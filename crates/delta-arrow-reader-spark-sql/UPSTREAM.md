@@ -3388,3 +3388,10 @@ offsets give the same result as checking each NULL slot. Sliced
 validity and either offset width use the same guard. Hidden NULL
 bytes, other charsets and invalid UTF-8 still use the existing
 validation and conversion paths.
+
+### Bounded ANSI BIGINT arithmetic (#1412)
+
+The checked integer operators can use Arrow wrapping arithmetic on
+two BIGINT arrays when every stored operand fits INT. Every sum,
+difference and product of two signed INT values fits BIGINT.
+Full-width operands and scalar forms retain checked execution.
