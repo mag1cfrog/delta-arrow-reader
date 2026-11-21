@@ -3388,3 +3388,9 @@ offsets give the same result as checking each NULL slot. Sliced
 validity and either offset width use the same guard. Hidden NULL
 bytes, other charsets and invalid UTF-8 still use the existing
 validation and conversion paths.
+
+### Check active floating-point zero divisors directly (#1412)
+
+The shared checked division and remainder helper scans array
+divisors and consults both validity masks at zero slots. Scalar
+broadcasting keeps its existing behavior.
