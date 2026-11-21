@@ -3347,3 +3347,11 @@ all stored microsecond values fit the existing calendar margin. This
 shares the null bitmap and avoids collecting a fallible result per row.
 Batches outside the guard use the same checked calendar iterator.
 [Attribution](benches/reports/time-conversions-1409-macos-calendar-profile.md).
+
+### Existing BIGINT child validity in INLINE (#1411)
+
+INLINE over List or LargeList columns can reuse a BIGINT STRUCT child
+when its validity already covers the parent STRUCT's NULLs. Projection
+keeps the same list offsets and element fields. Extra parent NULLs and
+other inputs use the existing validity union, and UNNEST still handles
+row expansion.
