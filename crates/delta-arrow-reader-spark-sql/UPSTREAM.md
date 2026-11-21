@@ -3409,3 +3409,12 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### Grouping-set presence filter (#1413)
+
+Mixed grouping sets still count input rows so they can suppress the
+synthetic total on empty input. Without HAVING, the filter only
+checks whether that count is positive. A user HAVING expression
+retains the conditional evaluation after the presence check.
+The [differential test](tests/empty_grouping_sets.rs) compares
+both forms and the independent Spark fixtures cover empty inputs.
