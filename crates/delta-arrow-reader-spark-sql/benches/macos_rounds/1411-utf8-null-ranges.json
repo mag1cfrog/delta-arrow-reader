@@ -1,0 +1,56 @@
+{
+  "staging_report_head": "cf314dda546d151343827345bbd90d59f8c5e655",
+  "staging": "1ca438bfebc583455b7cf1e331ebd43a4cb2bf6e",
+  "candidate": "629b3ca6ea8a718d81612ab496d9144653ab8278",
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "scalar.string.encode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.decode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.string.encode": 1000000,
+    "scalar.string.decode": 1000000
+  },
+  "validation": {
+    "scalar.string.decode_entry_points": {
+      "manifest": "decode-validation.json",
+      "sha256": "70b18e3fac744ea7df3ab1e51166785b7fdcf6c487fac7d1f2cab2ad5868e4fb",
+      "output_rows": 24,
+      "target": "scalar.string.decode",
+      "names": [
+        "id",
+        "decoded",
+        "formatted",
+        "varchar_value",
+        "dynamic_charset"
+      ],
+      "types": [
+        "Int64",
+        "Utf8",
+        "Utf8",
+        "Utf8",
+        "Utf8"
+      ]
+    }
+  },
+  "invalid_utf8": {
+    "manifest": "decode-validation.json",
+    "sha256": "70b18e3fac744ea7df3ab1e51166785b7fdcf6c487fac7d1f2cab2ad5868e4fb",
+    "case": "scalar.string.decode_invalid_utf8"
+  }
+}
