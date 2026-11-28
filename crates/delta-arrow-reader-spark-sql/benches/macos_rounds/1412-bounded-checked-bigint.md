@@ -13,9 +13,12 @@ hunks. Its UPSTREAM.md note was appended to current staging.
 The [session manifest](1412-bounded-checked-bigint.json) pins
 both Rust 1.96.0 release executables. The sealed #1625 release
 matches staging's current product and test inputs. Use the
-unchanged #1412 operator SQL and run all three statements in
+unchanged #1412 operator SQL and run all three operators in
 native, ANSI off and ANSI on. The checked ANSI-on cells are
 targets. The native and wrapping ANSI-off cells are controls.
+Also run the three TRY statements and their native references
+in the same schedule. TRY returns before the archived guard,
+but shares the UDF's compiled routine.
 
 Use the [adapter](arithmetic_pair_1412.py) to require equal
 decoded rows and executed types across builds and against
@@ -36,7 +39,7 @@ other builds and benchmarks before each process.
 Run nine blocks with staging, candidate and two staging A/A
 arms in each cell. Reverse cell and arm order in alternate
 blocks. Retain nine query and projection pairs per process.
-Cap the run at 324 processes, 130 seconds per process and two
+Cap the run at 648 processes, 130 seconds per process and three
 hours overall. Commit all emitted raw samples with the report.
 
 Judge ns per input row above projection by the #1560 paired

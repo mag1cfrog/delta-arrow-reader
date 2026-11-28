@@ -9,7 +9,7 @@
   "preflight_seconds": 3600,
   "preflight_process_seconds": 300,
   "process_seconds": 130,
-  "max_seconds": 7200,
+  "max_seconds": 10800,
   "cells": {
     "scalar.math.op_2a": [
       "native",
@@ -25,12 +25,30 @@
       "native",
       "spark-off",
       "spark-on"
+    ],
+    "scalar.math.try_multiply": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_subtract": [
+      "native",
+      "spark-off",
+      "spark-on"
     ]
   },
   "output_rows": {
     "scalar.math.op_2a": 1000000,
     "scalar.math.op_2b": 1000000,
-    "scalar.math.op_2d": 1000000
+    "scalar.math.op_2d": 1000000,
+    "scalar.math.try_multiply": 1000000,
+    "scalar.math.try_add": 1000000,
+    "scalar.math.try_subtract": 1000000
   },
   "validation": {},
   "archive": "4e88a2c9f7fa8099202813b733e6e334a088c0a2",
