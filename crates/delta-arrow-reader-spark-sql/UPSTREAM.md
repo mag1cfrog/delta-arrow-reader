@@ -3362,3 +3362,10 @@ columns are BIGINT. It uses the input null mask to filter inner rows or
 mask output values for outer rows. Other shapes use DataFusion's general
 expansion. The #1411 macOS profile attributes length calculation, child
 flattening and repeated-column selection in the general route.
+
+For INLINE_OUTER over a List or LargeList column, Sail's field projection
+marks empty list parents as NULL by combining offset differences with
+the original validity. An already nonempty layout keeps its existing
+parent bitmap. The general CASE selection remains for other expressions
+and representations. The #1411 macOS profile attributes this selection
+and its emptiness predicate separately from unnesting.

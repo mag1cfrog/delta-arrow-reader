@@ -15,7 +15,7 @@ use either::Either;
 use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::array::spark_array_item_with_position::ArrayItemWithPosition;
 use sail_function::scalar::array_struct_field::ArrayStructField;
-use sail_function::scalar::explode::{Explode, ExplodeKind, InlineOuterListEmpty};
+use sail_function::scalar::explode::{Explode, ExplodeKind};
 use sail_function::scalar::map::map_entries::SparkMapEntries;
 use sail_function::scalar::multi_expr::MultiExpr;
 
@@ -112,13 +112,8 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
         } else {
             arg
         };
-        let arg = if preserve_nulls {
-            let empty = if inline_list_column {
-                ScalarUDF::from(InlineOuterListEmpty::default()).call(vec![arg.clone()])
-            } else {
-                nested_fn::array_empty(arg.clone())
-            };
-            when(empty.is_false(), arg).end()?
+        let arg = if preserve_nulls && !inline_list_column {
+            when(nested_fn::array_empty(arg.clone()).is_false(), arg).end()?
         } else {
             arg
         };
@@ -150,10 +145,10 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
                     .map(|field| {
                         let field_name = field.name().to_string();
                         let field_column = self.state.register_field_name("");
-                        let projection = if inline_list_column && !preserve_nulls {
-                            ArrayStructField::for_inline_column()
-                        } else {
-                            ArrayStructField::new()
+                        let projection = match (inline_list_column, preserve_nulls) {
+                            (true, true) => ArrayStructField::for_inline_outer_column(),
+                            (true, false) => ArrayStructField::for_inline_column(),
+                            (false, _) => ArrayStructField::new(),
                         };
                         inline_projections.push((
                             ScalarUDF::from(projection)
