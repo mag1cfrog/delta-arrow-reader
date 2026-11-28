@@ -1,0 +1,106 @@
+{
+  "functions": [
+    {
+      "kind": "generator",
+      "category": "generator",
+      "name": "inline",
+      "registration": "F::udf(Explode::new(ExplodeKind::Inline))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:76",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/explode.rs:15",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/explode.rs:9",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:76"
+      ],
+      "id": "generator.generator.inline",
+      "aliases": [],
+      "spark_sql": "SELECT id,inline(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench WHERE records IS NOT NULL",
+      "input_columns": [
+        "id",
+        "i",
+        "records"
+      ],
+      "projection_sql": "SELECT id,i,records FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "kind": "generator",
+      "category": "generator",
+      "name": "inline_outer",
+      "registration": "F::udf(Explode::new(ExplodeKind::InlineOuter))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:77",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/explode.rs:15",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/explode.rs:9",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:77"
+      ],
+      "id": "generator.generator.inline_outer",
+      "aliases": [],
+      "spark_sql": "SELECT id,inline_outer(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench",
+      "input_columns": [
+        "id",
+        "i",
+        "records"
+      ],
+      "projection_sql": "SELECT id,i,records FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "kind": "generator",
+      "category": "generator",
+      "name": "stack",
+      "registration": "F::custom(stack)",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:86",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/array/spark_array.rs:22",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_explode.rs:93",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:14",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:86"
+      ],
+      "id": "generator.generator.stack",
+      "aliases": [],
+      "spark_sql": "SELECT id,stack(2,i,CAST(p AS BIGINT)) FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "input_columns": [
+        "id",
+        "i",
+        "p"
+      ],
+      "projection_sql": "SELECT id,i,p FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "kind": "generator",
+      "category": "generator",
+      "name": "explode",
+      "registration": "F::udf(Explode::new(ExplodeKind::Explode))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/generator.rs:74",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/dependencies/datafusion-physical-plan/src/unnest.rs"
+      ],
+      "id": "generator.generator.unnest_aligned_bigint",
+      "aliases": [],
+      "spark_sql": "SELECT id,explode(array(i)) AS value FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i)) AS value FROM bench",
+      "input_columns": [
+        "id",
+        "i"
+      ],
+      "projection_sql": "SELECT id,i FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Native executes a depth-one UNNEST of one aligned BIGINT child per row."
+    }
+  ],
+  "output_rows_by_case": {
+    "generator.generator.inline": 937500,
+    "generator.generator.stack": 2000000
+  }
+}
