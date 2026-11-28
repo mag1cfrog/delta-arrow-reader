@@ -13,7 +13,7 @@ confirmation.
 
 **Apple Silicon, native macOS.** Query cost above projection in ns per
 input row. Each triplet gives native, Spark ANSI off and Spark ANSI on.
-The last-gap column gives the paired Spark-minus-native changes with the
+The last-gap column gives the paired Spark-minus-native differences with the
 native A/A floor in parentheses. A gap within its floor is not resolvable
 on Apple Silicon. The last observation comes from the linked trial or
 the restricted baseline.
@@ -98,8 +98,8 @@ The probe observed 937,500 duplicate UTC metadata resolutions per
 query. The candidate removed them, but FROM_UNIXTIME slowed by
 3.283 / 3.571 ns per row against floors of 1.007 / 2.636. Its
 executed timestamp-second formatter dispatcher has different
-instructions. The gate stands. DATE_FORMAT and native interpret the
-committed pattern differently, so the target comparison uses Spark
+instructions. The gate stands. Spark and native interpret the DATE_FORMAT
+pattern differently, so the target comparison uses Spark
 projection and A/A arms. [Typed UTC attribution](typed-date-format-1516-macos-profile.md),
 [Held DATE_FORMAT trial and control evidence](typed-date-format-1516-macos-utc.md)
 
