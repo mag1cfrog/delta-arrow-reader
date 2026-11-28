@@ -1,0 +1,266 @@
+{
+  "protocol_sha256": "38fcd58c293ec10cad76531022399b62dca2df4e196ebe14a0b1c5c463c23144",
+  "releases": {
+    "staging": {
+      "source": "1ca438bfebc583455b7cf1e331ebd43a4cb2bf6e",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "be348545cd894f283139a54e00237bb2646b15d04c0bb78722fda08895f804f5"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "629b3ca6ea8a718d81612ab496d9144653ab8278",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "a01c6186bcd551f0502c1eaf8d1e08ee0ca922d408208e5587bf928332c90d11"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    }
+  },
+  "observations": {
+    "scalar.string.encode": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "e8ea4829397adf1ccdbe72210f9fd68e79f4f2bd077a14533a9237a018710f50"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "e8ea4829397adf1ccdbe72210f9fd68e79f4f2bd077a14533a9237a018710f50"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Binary"
+            ],
+            "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+            "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+          }
+        }
+      }
+    },
+    "scalar.string.decode": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "e1b34795a7ccc571cb283835ab7d967e6240e5f54b878acfa1b3aa04b2a4bd24"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "453e33b67042f3d4ac3daa8ca1e5135aaf6411c023df584c6644e72238973cf2"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "453e33b67042f3d4ac3daa8ca1e5135aaf6411c023df584c6644e72238973cf2"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "e1b34795a7ccc571cb283835ab7d967e6240e5f54b878acfa1b3aa04b2a4bd24"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "453e33b67042f3d4ac3daa8ca1e5135aaf6411c023df584c6644e72238973cf2"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6",
+            "plan_sha256": "453e33b67042f3d4ac3daa8ca1e5135aaf6411c023df584c6644e72238973cf2"
+          }
+        }
+      }
+    }
+  },
+  "validation": {
+    "scalar.string.decode_entry_points": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 24,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8",
+              "Utf8",
+              "Utf8",
+              "Utf8"
+            ],
+            "rows_sha256": "030336f81452cfbee5c3498d9612c1f7b312371083c6d1eae9b23710ffa968d6",
+            "plan_sha256": "5e11de49569e9fd78ebd41dc39fa0c492139e217bd004e319f3a1a07b536ec02",
+            "names": [
+              "id",
+              "decoded",
+              "formatted",
+              "varchar_value",
+              "dynamic_charset"
+            ]
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8",
+              "Utf8",
+              "Utf8",
+              "Utf8"
+            ],
+            "rows_sha256": "030336f81452cfbee5c3498d9612c1f7b312371083c6d1eae9b23710ffa968d6",
+            "plan_sha256": "5e11de49569e9fd78ebd41dc39fa0c492139e217bd004e319f3a1a07b536ec02",
+            "names": [
+              "id",
+              "decoded",
+              "formatted",
+              "varchar_value",
+              "dynamic_charset"
+            ]
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 24,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8",
+              "Utf8",
+              "Utf8",
+              "Utf8"
+            ],
+            "rows_sha256": "030336f81452cfbee5c3498d9612c1f7b312371083c6d1eae9b23710ffa968d6",
+            "plan_sha256": "5e11de49569e9fd78ebd41dc39fa0c492139e217bd004e319f3a1a07b536ec02",
+            "names": [
+              "id",
+              "decoded",
+              "formatted",
+              "varchar_value",
+              "dynamic_charset"
+            ]
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8",
+              "Utf8",
+              "Utf8",
+              "Utf8"
+            ],
+            "rows_sha256": "030336f81452cfbee5c3498d9612c1f7b312371083c6d1eae9b23710ffa968d6",
+            "plan_sha256": "5e11de49569e9fd78ebd41dc39fa0c492139e217bd004e319f3a1a07b536ec02",
+            "names": [
+              "id",
+              "decoded",
+              "formatted",
+              "varchar_value",
+              "dynamic_charset"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "excluded": {},
+  "invalid_utf8": {
+    "staging": {
+      "status": "ok",
+      "errors": {
+        "spark-off": "Execution error: Spark `decode` function: Failed to decode UTF-8 bytes: invalid utf-8 sequence of 1 bytes from index 1",
+        "spark-on": "Execution error: Spark `decode` function: Failed to decode UTF-8 bytes: invalid utf-8 sequence of 1 bytes from index 1"
+      }
+    },
+    "candidate": {
+      "status": "ok",
+      "errors": {
+        "spark-off": "Execution error: Spark `decode` function: Failed to decode UTF-8 bytes: invalid utf-8 sequence of 1 bytes from index 1",
+        "spark-on": "Execution error: Spark `decode` function: Failed to decode UTF-8 bytes: invalid utf-8 sequence of 1 bytes from index 1"
+      }
+    }
+  }
+}
