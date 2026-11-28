@@ -1,0 +1,69 @@
+{
+  "staging_report_head": "19d5ed7f0b3c496b3ad5ede4e5d501299a2a0c82",
+  "staging": "51359dac2001cce0e3f2b7126337fc7d7186eb2a",
+  "candidate": "3b382998557cd73fc11a533ee48742a2a9fe196c",
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "generator.generator.inline_outer": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.inline": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.stack": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "generator.generator.inline": 937500,
+    "generator.generator.inline_outer": 1000000,
+    "generator.generator.stack": 2000000
+  },
+  "validation": {
+    "generator.generator.inline_boundaries": {
+      "manifest": "inline-validation.json",
+      "sha256": "992e278f2b70641dee2e56d7c3ace121f06663388df758574c22caaabe78bd34",
+      "output_rows": 24,
+      "names": [
+        "id",
+        "x",
+        "y"
+      ],
+      "types": [
+        "Int64",
+        "Int64",
+        "Utf8"
+      ],
+      "target": "generator.generator.inline"
+    },
+    "generator.generator.inline_outer_boundaries": {
+      "manifest": "inline-outer-validation.json",
+      "sha256": "5281727d305be2b23e743702b0c7b68544f7dba1df2b50459baf9b7bb49292b9",
+      "output_rows": 32,
+      "names": [
+        "id",
+        "x",
+        "y"
+      ],
+      "types": [
+        "Int64",
+        "Int64",
+        "Int64"
+      ],
+      "target": "generator.generator.inline_outer"
+    }
+  }
+}
