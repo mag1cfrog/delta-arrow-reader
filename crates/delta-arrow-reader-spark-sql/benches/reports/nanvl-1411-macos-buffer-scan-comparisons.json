@@ -1,0 +1,65 @@
+{
+  "statuses": {
+    "ok": 108
+  },
+  "cells": {
+    "scalar.conditional.nanvl/native": {
+      "status": "ok",
+      "before": 0.222709,
+      "after": 0.221167,
+      "delta": -0.003584000000000004,
+      "floor": 0.0079375,
+      "decision": "within floor"
+    },
+    "scalar.conditional.nanvl/spark-off": {
+      "status": "ok",
+      "before": 1.209333,
+      "after": 0.492916,
+      "delta": -0.7162489999999999,
+      "floor": 0.11093750000000002,
+      "decision": "faster"
+    },
+    "scalar.conditional.nanvl/spark-on": {
+      "status": "ok",
+      "before": 1.207708,
+      "after": 0.489041,
+      "delta": -0.7170000000000001,
+      "floor": 0.014417000000000013,
+      "decision": "faster"
+    }
+  },
+  "native_gaps": {
+    "scalar.conditional.nanvl/spark-off": {
+      "before": {
+        "spark": 1.209333,
+        "native": 0.222709,
+        "gap": 0.9874589999999999,
+        "floor": 0.0079375,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.492916,
+        "native": 0.221167,
+        "gap": 0.271749,
+        "floor": 0.0079375,
+        "decision": "slower"
+      }
+    },
+    "scalar.conditional.nanvl/spark-on": {
+      "before": {
+        "spark": 1.207708,
+        "native": 0.222709,
+        "gap": 0.980541,
+        "floor": 0.0079375,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.489041,
+        "native": 0.221167,
+        "gap": 0.267874,
+        "floor": 0.0079375,
+        "decision": "slower"
+      }
+    }
+  }
+}
