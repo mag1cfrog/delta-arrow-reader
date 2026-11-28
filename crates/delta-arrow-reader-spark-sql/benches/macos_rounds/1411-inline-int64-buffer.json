@@ -1,0 +1,54 @@
+{
+  "staging_report_head": "c1bd798885f40210b11bc5308cfd9cad11afd7d7",
+  "staging": "8d71062d373a99095281eb61f8c69a0aae8d54b1",
+  "candidate": "36fd528bed1c4495b21bb8868af5f36f79030be3",
+  "archive": "4d419dead08b9194decd502930b00354710a0084",
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "generator.generator.inline": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.inline_outer": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.stack": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "generator.generator.inline": 937500,
+    "generator.generator.inline_outer": 1000000,
+    "generator.generator.stack": 2000000
+  },
+  "validation": {
+    "generator.generator.inline_boundaries": {
+      "manifest": "inline-validation.json",
+      "sha256": "992e278f2b70641dee2e56d7c3ace121f06663388df758574c22caaabe78bd34",
+      "output_rows": 24,
+      "names": [
+        "id",
+        "x",
+        "y"
+      ],
+      "types": [
+        "Int64",
+        "Int64",
+        "Utf8"
+      ],
+      "target": "generator.generator.inline"
+    }
+  }
+}
