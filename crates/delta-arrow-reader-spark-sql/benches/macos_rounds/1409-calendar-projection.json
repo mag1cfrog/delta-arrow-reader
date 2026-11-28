@@ -1,0 +1,54 @@
+{
+  "staging_report_head": "2b9b073994b006b218b8788a0fa70a3b7660c441",
+  "staging": "5043874b0382a4648949fbeb836578a008e069e0",
+  "candidate": "d5f9b906a786d43f2b1f8c5c6a720125133e21aa",
+  "manifest_sha256": "f79bbdb2e8920f590a13ccaa153d8dd9244fd5856253130b29cc0db38d4f46f6",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 10800,
+  "cells": {
+    "scalar.datetime.convert_timezone.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ]
+  }
+}
