@@ -33,13 +33,14 @@ use crate::{
 };
 
 use arrow::array::{
-    Array, ArrayRef, AsArray, BooleanBufferBuilder, FixedSizeListArray, Int64Array,
-    LargeListArray, LargeListViewArray, ListArray, ListViewArray, PrimitiveArray, Scalar,
-    StructArray, new_null_array,
+    Array, ArrayRef, AsArray, BooleanArray, BooleanBufferBuilder, FixedSizeListArray, Int64Array,
+    LargeListArray, LargeListViewArray, ListArray, ListViewArray, PrimitiveArray, Scalar, StructArray,
+    new_null_array,
 };
+use arrow::buffer::NullBuffer;
 use arrow::compute::kernels::length::length;
 use arrow::compute::kernels::zip::zip;
-use arrow::compute::{cast, is_not_null, kernels, sum};
+use arrow::compute::{FilterBuilder, cast, is_not_null, kernels, sum};
 use arrow::datatypes::{DataType, Int64Type, Schema, SchemaRef};
 use arrow::record_batch::RecordBatch;
 use arrow_ord::cmp::lt;
@@ -635,6 +636,89 @@ fn build_batch(
     struct_column_indices: &HashSet<usize>,
     options: &UnnestOptions,
 ) -> Result<Option<RecordBatch>> {
+    if let Some(batch) = aligned_bigint_unnest(
+        batch,
+        schema,
+        list_type_columns,
+        struct_column_indices,
+        options,
+    )? {
+        return Ok(Some(batch));
+    }
+    build_batch_general(
+        batch,
+        schema,
+        list_type_columns,
+        struct_column_indices,
+        options,
+    )
+}
+
+/// Expand a single aligned BIGINT list without building length and take arrays.
+fn aligned_bigint_unnest(
+    batch: &RecordBatch,
+    schema: &SchemaRef,
+    list_type_columns: &[ListUnnest],
+    struct_column_indices: &HashSet<usize>,
+    options: &UnnestOptions,
+) -> Result<Option<RecordBatch>> {
+    let [
+        ListUnnest {
+            index_in_input_schema: index,
+            depth: 1,
+        },
+    ] = list_type_columns
+    else {
+        return Ok(None);
+    };
+    let index = *index;
+    let Some(list) = batch.column(index).as_any().downcast_ref::<ListArray>() else {
+        return Ok(None);
+    };
+    let Some(values) = list.values().as_any().downcast_ref::<Int64Array>() else {
+        return Ok(None);
+    };
+    if !struct_column_indices.is_empty()
+        || list.is_empty()
+        || (!options.preserve_nulls && list.null_count() == list.len())
+        || batch
+            .columns()
+            .iter()
+            .enumerate()
+            .any(|(i, col)| i != index && col.data_type() != &DataType::Int64)
+    {
+        return Ok(None);
+    }
+    let offsets = list.value_offsets();
+    if !offsets.windows(2).all(|pair| pair[1] - pair[0] == 1) {
+        return Ok(None);
+    }
+
+    let child = values.slice(offsets[0] as usize, list.len());
+    let mut columns = batch.columns().to_vec();
+    if options.preserve_nulls {
+        let nulls = NullBuffer::union(list.nulls(), child.nulls());
+        columns[index] = Arc::new(Int64Array::new(child.values().clone(), nulls));
+    } else {
+        columns[index] = Arc::new(child);
+        if let Some(validity) = list.nulls().filter(|nulls| nulls.null_count() > 0) {
+            let keep = BooleanArray::new(validity.inner().clone(), None);
+            let filter = FilterBuilder::new(&keep).optimize().build();
+            for column in &mut columns {
+                *column = filter.filter(column.as_ref())?;
+            }
+        }
+    }
+    Ok(Some(RecordBatch::try_new(Arc::clone(schema), columns)?))
+}
+
+fn build_batch_general(
+    batch: &RecordBatch,
+    schema: &SchemaRef,
+    list_type_columns: &[ListUnnest],
+    struct_column_indices: &HashSet<usize>,
+    options: &UnnestOptions,
+) -> Result<Option<RecordBatch>> {
     let transformed = match list_type_columns.len() {
         0 => flatten_struct_cols(batch.columns(), schema, struct_column_indices),
         _ => {
@@ -1062,6 +1146,82 @@ mod tests {
     use arrow::datatypes::{Field, Int32Type};
     use datafusion_common::test_util::batches_to_string;
     use insta::assert_snapshot;
+
+    #[test]
+    fn aligned_bigint_unnest_matches_general_expansion() -> Result<()> {
+        let child: ArrayRef = Arc::new(Int64Array::from(vec![
+            Some(-1),
+            Some(1),
+            Some(20),
+            None,
+            Some(4),
+            Some(-2),
+        ]));
+        let field = Arc::new(Field::new_list_field(DataType::Int64, true));
+        let input_schema = Arc::new(Schema::new(vec![
+            Field::new("id", DataType::Int64, true),
+            Field::new("value", DataType::List(Arc::clone(&field)), true),
+        ]));
+        let output_schema = Arc::new(Schema::new(vec![
+            Field::new("id", DataType::Int64, true),
+            Field::new("value", DataType::Int64, true),
+        ]));
+        let specs = [ListUnnest {
+            index_in_input_schema: 1,
+            depth: 1,
+        }];
+        let struct_columns = HashSet::default();
+        for (offsets, validity, direct) in [
+            (
+                vec![0, 1, 2, 3, 4, 5, 6],
+                vec![true, true, false, true, true, true],
+                true,
+            ),
+            (
+                vec![0, 1, 2, 3, 4, 5, 6],
+                vec![true, true, true, true, true, true],
+                true,
+            ),
+            (
+                vec![0, 1, 1, 3, 4, 5, 6],
+                vec![true, true, true, true, true, true],
+                false,
+            ),
+            (
+                vec![0, 1, 2, 3, 4, 5, 6],
+                vec![true, false, false, false, false, true],
+                true,
+            ),
+        ] {
+            let list = ListArray::try_new(
+                Arc::clone(&field),
+                OffsetBuffer::new(offsets.into()),
+                Arc::clone(&child),
+                Some(NullBuffer::from(validity)),
+            )?;
+            let ids = Int64Array::from(vec![Some(0), None, Some(2), Some(3), Some(4), Some(5)]);
+            let batch = RecordBatch::try_new(
+                Arc::clone(&input_schema),
+                vec![Arc::new(ids), Arc::new(list)],
+            )?
+            .slice(1, 4);
+            for preserve_nulls in [false, true] {
+                let options = UnnestOptions {
+                    preserve_nulls,
+                    recursions: vec![],
+                };
+                let args = (&batch, &output_schema, &specs, &struct_columns, &options);
+                let expected = build_batch_general(args.0, args.1, args.2, args.3, args.4)?;
+                let actual = aligned_bigint_unnest(args.0, args.1, args.2, args.3, args.4)?;
+                assert_eq!(actual.is_some(), direct && expected.is_some());
+                assert_eq!(
+                    build_batch(args.0, args.1, args.2, args.3, args.4)?,
+                    expected
+                );
+            }
+        }
+        Ok(())
+    }
 
     // Create a GenericListArray with the following list values:
     //  [A, B, C], [], NULL, [D], NULL, [NULL, F]

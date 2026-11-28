@@ -3355,3 +3355,10 @@ when its validity already covers the parent STRUCT's NULLs. Projection
 keeps the same list offsets and element fields. Extra parent NULLs and
 other inputs use the existing validity union, and UNNEST still handles
 row expansion.
+
+The DataFusion physical-plan fork handles one depth-one List<BIGINT> UNNEST
+directly when every row occupies one child position and the remaining
+columns are BIGINT. It uses the input null mask to filter inner rows or
+mask output values for outer rows. Other shapes use DataFusion's general
+expansion. The #1411 macOS profile attributes length calculation, child
+flattening and repeated-column selection in the general route.
