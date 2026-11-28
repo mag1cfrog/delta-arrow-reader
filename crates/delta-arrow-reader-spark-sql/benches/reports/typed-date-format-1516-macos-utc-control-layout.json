@@ -1,0 +1,642 @@
+{
+  "routines": {
+    "spark_date_format_dispatch": [
+      {
+        "staging_symbol": "__ZN123_$LT$sail_function..scalar..datetime..spark_date_format..SparkDateFormat$u20$as$u20$datafusion_expr..udf..ScalarUDFImpl$GT$16invoke_with_args17h2b05a6dccde8cc25E",
+        "candidate_symbol": "__ZN123_$LT$sail_function..scalar..datetime..spark_date_format..SparkDateFormat$u20$as$u20$datafusion_expr..udf..ScalarUDFImpl$GT$16invoke_with_args17h2b05a6dccde8cc25E",
+        "instructions": [
+          2617,
+          2668
+        ],
+        "normalized_sha256": [
+          "91be4fcd8074826826393b563731421ca44c5e94181d066d1b8a29869a53a285",
+          "b210fd650674e6afc7137a7f049ea61463542bda672e62f5039834d82e45d17b"
+        ],
+        "entry_stack": [
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x3b0"
+          ],
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x3b0"
+          ]
+        ],
+        "normalizations": {},
+        "normalized_match": false,
+        "unresolved_operands": null,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "timestamp_second_format": [
+      {
+        "staging_symbol": "__ZN13sail_function6scalar8datetime17spark_date_format29format_timestamp_array_second17h975b3ef580fd5e40E",
+        "candidate_symbol": "__ZN13sail_function6scalar8datetime17spark_date_format29format_timestamp_array_second17h975b3ef580fd5e40E",
+        "instructions": [
+          485,
+          485
+        ],
+        "normalized_sha256": [
+          "37e069762b4d7c159657c2e7349b0d4e3fec9eacb06d1f9648ae6032303d030f",
+          "5e1a7bdf63c700e209641ed57c3a881f5e5fd3d78ab1928da315bdad63f450a3"
+        ],
+        "entry_stack": [
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x290",
+            "add x25, sp, #0xd8",
+            "str x2, [sp, #0x8]"
+          ],
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x290",
+            "add x25, sp, #0xd8",
+            "str x2, [sp, #0x8]"
+          ]
+        ],
+        "normalizations": {
+          "symbol_page_destinations": 4,
+          "equal_cstring_destinations": 2,
+          "equal_rebased_data_bytes_512": 4,
+          "import_stubs": 2
+        },
+        "normalized_match": false,
+        "unresolved_operands": 14,
+        "operand_examples": [
+          [
+            "adrp x8, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x8, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x8, x8, #0x6fb",
+            "add x8, x8, #0x7bb"
+          ],
+          [
+            "adrp x22, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x22, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x22, x22, #0x6c6",
+            "add x22, x22, #0x786"
+          ],
+          [
+            "adrp x1, 0x1074ad000 <_anon.7924bfea2f9e21f24b38d843dc3a4e6f.43+0xf0>",
+            "adrp x1, 0x1074ad000 <_anon.7924bfea2f9e21f24b38d843dc3a4e6f.462+0x72>"
+          ],
+          [
+            "add x1, x1, #0xe0e",
+            "add x1, x1, #0x90e"
+          ],
+          [
+            "adrp x10, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x10, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x10, x10, #0x38f",
+            "add x10, x10, #0x44f"
+          ],
+          [
+            "adrp x8, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x8, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x8, x8, #0x698",
+            "add x8, x8, #0x758"
+          ],
+          [
+            "adrp x0, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x0, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x0, x0, #0x364",
+            "add x0, x0, #0x424"
+          ]
+        ],
+        "status": "compared"
+      }
+    ],
+    "timestamp_value_format": [
+      {
+        "staging_symbol": "__ZN13sail_function6scalar8datetime17spark_date_format22format_timestamp_value17he01eb09351838138E",
+        "candidate_symbol": "__ZN13sail_function6scalar8datetime17spark_date_format22format_timestamp_value17he01eb09351838138E",
+        "instructions": [
+          325,
+          325
+        ],
+        "normalized_sha256": [
+          "b76a0259feae87f39dffc7b287ee44077770683e11aa3a5c59f01660c4daf944",
+          "3de08c2a19efc5486a5a798d735db0ef29a6940648d6907e6d745c61a1bda429"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0x1a0",
+            "stp x28, x27, [sp, #0x140]",
+            "stp x26, x25, [sp, #0x150]",
+            "stp x24, x23, [sp, #0x160]",
+            "stp x22, x21, [sp, #0x170]",
+            "stp x20, x19, [sp, #0x180]",
+            "stp x29, x30, [sp, #0x190]",
+            "add x29, sp, #0x190",
+            "add x8, sp, #0x58",
+            "bl <__ZN13sail_function6scalar8datetime17spark_date_format27timestamp_to_naive_datetime17h18d565e16c64d3a9E>",
+            "ldp x8, x9, [sp, #0x58]",
+            "ldr w9, [sp, #0x68]"
+          ],
+          [
+            "sub sp, sp, #0x1a0",
+            "stp x28, x27, [sp, #0x140]",
+            "stp x26, x25, [sp, #0x150]",
+            "stp x24, x23, [sp, #0x160]",
+            "stp x22, x21, [sp, #0x170]",
+            "stp x20, x19, [sp, #0x180]",
+            "stp x29, x30, [sp, #0x190]",
+            "add x29, sp, #0x190",
+            "add x8, sp, #0x58",
+            "bl <__ZN13sail_function6scalar8datetime17spark_date_format27timestamp_to_naive_datetime17h18d565e16c64d3a9E>",
+            "ldp x8, x9, [sp, #0x58]",
+            "ldr w9, [sp, #0x68]"
+          ]
+        ],
+        "normalizations": {
+          "symbol_page_destinations": 3,
+          "equal_cstring_destinations": 2,
+          "equal_rebased_data_bytes_512": 3,
+          "equal_rebased_data_bytes_176": 1,
+          "import_stubs": 4
+        },
+        "normalized_match": false,
+        "unresolved_operands": 4,
+        "operand_examples": [
+          [
+            "adrp x0, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x0, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x0, x0, #0x364",
+            "add x0, x0, #0x424"
+          ],
+          [
+            "adrp x0, 0x1070aa000 <_anon.ab330cd81730a58653d9352660eb1f8c.252+0xbc>",
+            "adrp x0, 0x1070a8000 <_anon.73ab4082d9a614997c848c77b8aa9280.246+0x9>"
+          ],
+          [
+            "add x0, x0, #0xbb4",
+            "add x0, x0, #0xc51"
+          ]
+        ],
+        "status": "compared"
+      }
+    ],
+    "date_pattern_preparation": [],
+    "scalar_invocation": [
+      {
+        "staging_symbol": "__ZN24datafusion_physical_expr15scalar_function18ScalarFunctionExpr21invoke_evaluated_rows17h6ef4019819c3d757E",
+        "candidate_symbol": "__ZN24datafusion_physical_expr15scalar_function18ScalarFunctionExpr21invoke_evaluated_rows17h6ef4019819c3d757E",
+        "instructions": [
+          377,
+          377
+        ],
+        "normalized_sha256": [
+          "cd4fd6573901b17f5b00a5278b5a92aafbb0834eefd5b29156b2a567ae2a276a",
+          "cd4fd6573901b17f5b00a5278b5a92aafbb0834eefd5b29156b2a567ae2a276a"
+        ],
+        "entry_stack": [
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x200",
+            "stp x8, x9, [sp, #0x18]",
+            "str x2, [sp, #0x28]",
+            "add x8, sp, #0xd0"
+          ],
+          [
+            "stp x28, x27, [sp, #-0x60]!",
+            "stp x26, x25, [sp, #0x10]",
+            "stp x24, x23, [sp, #0x20]",
+            "stp x22, x21, [sp, #0x30]",
+            "stp x20, x19, [sp, #0x40]",
+            "stp x29, x30, [sp, #0x50]",
+            "add x29, sp, #0x50",
+            "sub sp, sp, #0x200",
+            "stp x8, x9, [sp, #0x18]",
+            "str x2, [sp, #0x28]",
+            "add x8, sp, #0xd0"
+          ]
+        ],
+        "normalizations": {
+          "equal_rebased_data_bytes_512": 1,
+          "symbol_page_destinations": 3,
+          "equal_cstring_destinations": 1,
+          "import_stubs": 1
+        },
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "scalar_evaluate": [
+      {
+        "staging_symbol": "__ZN142_$LT$datafusion_physical_expr..scalar_function..ScalarFunctionExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17hfd15d3f203eb411bE",
+        "candidate_symbol": "__ZN142_$LT$datafusion_physical_expr..scalar_function..ScalarFunctionExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17hfd15d3f203eb411bE",
+        "instructions": [
+          90,
+          90
+        ],
+        "normalized_sha256": [
+          "95e97f1f63e46c597a397cf71116ac5450464f2c1d60fdc9f6504e2e6bd222a5",
+          "95e97f1f63e46c597a397cf71116ac5450464f2c1d60fdc9f6504e2e6bd222a5"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0x170",
+            "stp x20, x19, [sp, #0x150]",
+            "stp x29, x30, [sp, #0x160]",
+            "add x29, sp, #0x160"
+          ],
+          [
+            "sub sp, sp, #0x170",
+            "stp x20, x19, [sp, #0x150]",
+            "stp x29, x30, [sp, #0x160]",
+            "add x29, sp, #0x160"
+          ]
+        ],
+        "normalizations": {},
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "cast_evaluate": [
+      {
+        "staging_symbol": "__ZN134_$LT$datafusion_physical_expr..expressions..cast..CastExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17h51ecd8313593bbddE",
+        "candidate_symbol": "__ZN134_$LT$datafusion_physical_expr..expressions..cast..CastExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17h51ecd8313593bbddE",
+        "instructions": [
+          73,
+          73
+        ],
+        "normalized_sha256": [
+          "5f4faaa47587b348005b911026da2fb3f957a693993b55f6d3adc65c6eb1ceaa",
+          "5f4faaa47587b348005b911026da2fb3f957a693993b55f6d3adc65c6eb1ceaa"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0xb0",
+            "stp x24, x23, [sp, #0x70]",
+            "stp x22, x21, [sp, #0x80]",
+            "stp x20, x19, [sp, #0x90]",
+            "stp x29, x30, [sp, #0xa0]",
+            "add x29, sp, #0xa0",
+            "add x21, sp, #0x30",
+            "add x8, sp, #0x30"
+          ],
+          [
+            "sub sp, sp, #0xb0",
+            "stp x24, x23, [sp, #0x70]",
+            "stp x22, x21, [sp, #0x80]",
+            "stp x20, x19, [sp, #0x90]",
+            "stp x29, x30, [sp, #0xa0]",
+            "add x29, sp, #0xa0",
+            "add x21, sp, #0x30",
+            "add x8, sp, #0x30"
+          ]
+        ],
+        "normalizations": {
+          "import_stubs": 1
+        },
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      },
+      {
+        "staging_symbol": "__ZN141_$LT$datafusion_physical_expr..expressions..try_cast..TryCastExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17h9c2a28e5c7a51a47E",
+        "candidate_symbol": "__ZN141_$LT$datafusion_physical_expr..expressions..try_cast..TryCastExpr$u20$as$u20$datafusion_physical_expr_common..physical_expr..PhysicalExpr$GT$8evaluate17h9c2a28e5c7a51a47E",
+        "instructions": [
+          86,
+          86
+        ],
+        "normalized_sha256": [
+          "849f083318f6ec9df872136063800313abdbb6d9214aa504e8ae59f3180fa7a7",
+          "849f083318f6ec9df872136063800313abdbb6d9214aa504e8ae59f3180fa7a7"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0x130",
+            "stp x24, x23, [sp, #0xf0]",
+            "stp x22, x21, [sp, #0x100]",
+            "stp x20, x19, [sp, #0x110]",
+            "stp x29, x30, [sp, #0x120]",
+            "add x29, sp, #0x120",
+            "add x8, sp, #0x70",
+            "ldp x22, x21, [sp, #0x70]"
+          ],
+          [
+            "sub sp, sp, #0x130",
+            "stp x24, x23, [sp, #0xf0]",
+            "stp x22, x21, [sp, #0x100]",
+            "stp x20, x19, [sp, #0x110]",
+            "stp x29, x30, [sp, #0x120]",
+            "add x29, sp, #0x120",
+            "add x8, sp, #0x70",
+            "ldp x22, x21, [sp, #0x70]"
+          ]
+        ],
+        "normalizations": {
+          "symbol_page_destinations": 1,
+          "import_stubs": 1
+        },
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "result_metadata": [
+      {
+        "staging_symbol": "__ZN104_$LT$sail_plan..function..common..SparkResultMetadata$u20$as$u20$datafusion_expr..udf..ScalarUDFImpl$GT$16invoke_with_args17h50b5adb0c8b4d12cE",
+        "candidate_symbol": "__ZN104_$LT$sail_plan..function..common..SparkResultMetadata$u20$as$u20$datafusion_expr..udf..ScalarUDFImpl$GT$16invoke_with_args17h50b5adb0c8b4d12cE",
+        "instructions": [
+          476,
+          476
+        ],
+        "normalized_sha256": [
+          "6fcbfbc45d83191d65eb4b6687a8ed35798f32dde46c396eef1dbc638836c653",
+          "6fcbfbc45d83191d65eb4b6687a8ed35798f32dde46c396eef1dbc638836c653"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0x160",
+            "stp x28, x27, [sp, #0x110]",
+            "stp x24, x23, [sp, #0x120]",
+            "stp x22, x21, [sp, #0x130]",
+            "stp x20, x19, [sp, #0x140]",
+            "stp x29, x30, [sp, #0x150]",
+            "add x29, sp, #0x150",
+            "str q0, [sp]",
+            "str x8, [sp, #0x10]",
+            "mov x2, sp"
+          ],
+          [
+            "sub sp, sp, #0x160",
+            "stp x28, x27, [sp, #0x110]",
+            "stp x24, x23, [sp, #0x120]",
+            "stp x22, x21, [sp, #0x130]",
+            "stp x20, x19, [sp, #0x140]",
+            "stp x29, x30, [sp, #0x150]",
+            "add x29, sp, #0x150",
+            "str q0, [sp]",
+            "str x8, [sp, #0x10]",
+            "mov x2, sp"
+          ]
+        ],
+        "normalizations": {
+          "equal_readonly_constant_windows": 1,
+          "import_stubs": 1
+        },
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "projector": [
+      {
+        "staging_symbol": "__ZN24datafusion_physical_expr10projection9Projector13project_batch17hee673c75479c0072E",
+        "candidate_symbol": "__ZN24datafusion_physical_expr10projection9Projector13project_batch17hee673c75479c0072E",
+        "instructions": [
+          107,
+          107
+        ],
+        "normalized_sha256": [
+          "84aa75760d9270db6481f5681b7281775c63d07fd4972b37e9b40a876fe8abd1",
+          "84aa75760d9270db6481f5681b7281775c63d07fd4972b37e9b40a876fe8abd1"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0xf0",
+            "stp x20, x19, [sp, #0xd0]",
+            "stp x29, x30, [sp, #0xe0]",
+            "add x29, sp, #0xe0",
+            "str x11, [sp]",
+            "stp x11, x8, [sp, #0x58]"
+          ],
+          [
+            "sub sp, sp, #0xf0",
+            "stp x20, x19, [sp, #0xd0]",
+            "stp x29, x30, [sp, #0xe0]",
+            "add x29, sp, #0xe0",
+            "str x11, [sp]",
+            "stp x11, x8, [sp, #0x58]"
+          ]
+        ],
+        "normalizations": {},
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ],
+    "projection_stream": [
+      {
+        "staging_symbol": "__ZN103_$LT$datafusion_physical_plan..projection..ProjectionStream$u20$as$u20$futures_core..stream..Stream$GT$9poll_next17h375351a666d4668eE",
+        "candidate_symbol": "__ZN103_$LT$datafusion_physical_plan..projection..ProjectionStream$u20$as$u20$futures_core..stream..Stream$GT$9poll_next17h375351a666d4668eE",
+        "instructions": [
+          210,
+          210
+        ],
+        "normalized_sha256": [
+          "7a936addf8f5beb3396e27e9882a5add095c30748acac24b81d7d6426c3abec1",
+          "7a936addf8f5beb3396e27e9882a5add095c30748acac24b81d7d6426c3abec1"
+        ],
+        "entry_stack": [
+          [
+            "sub sp, sp, #0x180",
+            "stp x24, x23, [sp, #0x140]",
+            "stp x22, x21, [sp, #0x150]",
+            "stp x20, x19, [sp, #0x160]",
+            "stp x29, x30, [sp, #0x170]",
+            "add x29, sp, #0x170",
+            "add x22, sp, #0x58"
+          ],
+          [
+            "sub sp, sp, #0x180",
+            "stp x24, x23, [sp, #0x140]",
+            "stp x22, x21, [sp, #0x150]",
+            "stp x20, x19, [sp, #0x160]",
+            "stp x29, x30, [sp, #0x170]",
+            "add x29, sp, #0x170",
+            "add x22, sp, #0x58"
+          ]
+        ],
+        "normalizations": {
+          "import_stubs": 1
+        },
+        "normalized_match": true,
+        "unresolved_operands": 0,
+        "operand_examples": [],
+        "status": "compared"
+      }
+    ]
+  },
+  "method": "Apple LLVM Mach-O arm64 disassembly removes instruction addresses and symbolizes calls and local branches. Normalize calls to the same Mach-O stub target. Normalize adjacent page/offset pairs only when the linked symbol, full C string, 4096 destination bytes in __TEXT,__const, or exact loaded bytes match. Resolve loader-declared rebases when comparing data-constant records, including their pointees, nested supertrait vtables and unchanged scalar fields. Retain all other operands, including stack and field offsets and unresolved linked page destinations.",
+  "states": {
+    "SparkDateFormat": {
+      "method": "spark_date_format_dispatch",
+      "staging": [
+        [
+          168,
+          104,
+          8
+        ]
+      ],
+      "candidate": [
+        [
+          168,
+          104,
+          8
+        ]
+      ],
+      "matches": true
+    },
+    "ScalarFunctionExpr": {
+      "method": "scalar_evaluate",
+      "staging": [
+        [
+          112,
+          80,
+          8
+        ]
+      ],
+      "candidate": [
+        [
+          112,
+          80,
+          8
+        ]
+      ],
+      "matches": true
+    },
+    "ProjectionStream": {
+      "method": "projection_stream",
+      "staging": [
+        [
+          24,
+          168,
+          8
+        ]
+      ],
+      "candidate": [
+        [
+          24,
+          168,
+          8
+        ]
+      ],
+      "matches": true
+    }
+  },
+  "state_layout_order": [
+    "method offset",
+    "object size",
+    "object alignment"
+  ],
+  "state_layout_method": "For each selected method and state, read the nearest type-matched Mach-O vtable header and record its method slot, size and alignment.",
+  "dispatcher_second_route": [
+    {
+      "role": "staging",
+      "second_formatter_dispatch": [
+        "str x8, [x20, #0x10]",
+        "stp x10, x9, [x20, #0x28]",
+        "b <L126>",
+        "mov w4, #0x0",
+        "sub x0, x29, #0xf0",
+        "add x1, sp, #0x200",
+        "add x3, sp, #0x220",
+        "bl <__ZN13sail_function6scalar8datetime17spark_date_format29format_timestamp_array_second17h975b3ef580fd5e40E>",
+        "ldurb w8, [x29, #-0xf0]",
+        "cmp w8, #0x29"
+      ]
+    },
+    {
+      "role": "candidate",
+      "second_formatter_dispatch": [
+        "str x8, [x20, #0x10]",
+        "stp x10, x9, [x20, #0x28]",
+        "b <L126>",
+        "mov w4, #0x0",
+        "sub x0, x29, #0xf0",
+        "add x1, sp, #0x200",
+        "add x3, sp, #0x220",
+        "bl <__ZN13sail_function6scalar8datetime17spark_date_format29format_timestamp_array_second17h975b3ef580fd5e40E>",
+        "b <L151>",
+        "mov x21, #0x0"
+      ]
+    }
+  ],
+  "disassembler": "Apple LLVM version 21.0.0",
+  "scope": [
+    "scalar.datetime.from_unixtime/spark-off",
+    "scalar.datetime.from_unixtime/spark-on"
+  ],
+  "judgment": "control regression, executed dispatcher instructions differ",
+  "sealed_binaries": {
+    "staging": {
+      "source": "5da5ce012e24429afe9d5bfb19b158ac6b6cbd3b",
+      "sha256": "7bcd9dcfb40263ef4fdcc6c0764f4296d27f3e829fabc7fdcc2371ef1cca04b3"
+    },
+    "candidate": {
+      "source": "d3ddbbb818f7d5ceb460d88f52085b88bb5fdfcc",
+      "sha256": "a99984e1b82d23245dbed7cc1da09dfb08900dda86e856c2a552dd708def28f6"
+    }
+  },
+  "control_plans": {
+    "spark-off": {
+      "sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd",
+      "plan": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, spark_date_format(CAST(spark_result_metadata(CAST(p@1 AS Int64)) AS Timestamp(s, \"UTC\")), yyyy-MM-dd HH:mm:ss) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ]
+    },
+    "spark-on": {
+      "sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd",
+      "plan": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, spark_date_format(CAST(spark_result_metadata(CAST(p@1 AS Int64)) AS Timestamp(s, \"UTC\")), yyyy-MM-dd HH:mm:ss) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ]
+    }
+  }
+}
