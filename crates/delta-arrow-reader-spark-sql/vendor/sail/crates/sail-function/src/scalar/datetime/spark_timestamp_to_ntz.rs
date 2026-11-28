@@ -115,8 +115,13 @@ impl ScalarUDFImpl for SparkTimestampToNtz {
                 )))
             }
             ColumnarValue::Array(array) => {
+                let array = array.as_primitive::<TimestampMicrosecondType>();
+                if self.session_timezone.as_ref() == "UTC" {
+                    // The UTC offset is zero over the entire i64 microsecond range.
+                    let local = array.clone().with_timezone_opt(None::<Arc<str>>);
+                    return Ok(ColumnarValue::Array(Arc::new(local)));
+                }
                 let local = array
-                    .as_primitive::<TimestampMicrosecondType>()
                     .iter()
                     .map(|micros| match micros {
                         Some(micros) => self.convert(micros, &zone),
@@ -136,6 +141,7 @@ impl ScalarUDFImpl for SparkTimestampToNtz {
 
 #[cfg(test)]
 mod tests {
+    use datafusion::arrow::array::Array;
     use datafusion_common::exec_datafusion_err;
 
     use super::*;
@@ -180,6 +186,52 @@ mod tests {
         assert!(convert("America/Los_Angeles", i64::MIN).is_err());
         assert!(convert("Asia/Kathmandu", i64::MAX).is_err());
         assert_eq!(convert_with("Asia/Kathmandu", i64::MAX, true)?, None);
+        Ok(())
+    }
+
+    #[test]
+    fn utc_array_retag_matches_calendar_conversion() -> Result<()> {
+        let values = TimestampMicrosecondArray::from(vec![
+            Some(7),
+            Some(i64::MIN),
+            None,
+            Some(-1),
+            Some(0),
+            Some(i64::MAX),
+            Some(8),
+        ])
+        .with_timezone("America/Los_Angeles");
+        let zone = Tz::from_str("UTC")?;
+        for null_on_overflow in [false, true] {
+            let conversion = SparkTimestampToNtz::for_session_zone("UTC".into(), null_on_overflow)
+                .ok_or_else(|| exec_datafusion_err!("invalid test zone"))?;
+            for values in [values.slice(1, 5), values.slice(0, 0)] {
+                let expected = values
+                    .iter()
+                    .map(|value| match value {
+                        Some(value) => conversion.convert(value, &zone),
+                        None => Ok(None),
+                    })
+                    .collect::<Result<TimestampMicrosecondArray>>()?;
+                let arg_field = Arc::new(Field::new("ts", values.data_type().clone(), true));
+                let return_field = conversion.return_field_from_args(ReturnFieldArgs {
+                    arg_fields: std::slice::from_ref(&arg_field),
+                    scalar_arguments: &[None],
+                })?;
+                let number_rows = values.len();
+                let actual = conversion.invoke_with_args(ScalarFunctionArgs {
+                    args: vec![ColumnarValue::Array(Arc::new(values))],
+                    arg_fields: vec![arg_field],
+                    number_rows,
+                    return_field,
+                    config_options: Default::default(),
+                })?;
+                assert_eq!(
+                    actual.into_array(number_rows)?.to_data(),
+                    expected.to_data()
+                );
+            }
+        }
         Ok(())
     }
 
