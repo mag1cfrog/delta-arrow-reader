@@ -1,0 +1,536 @@
+{
+  "scalar.conditional.nanvl/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.17381400000000002,
+        "aa_floor": 0.007060499999999997
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.conditional.nanvl/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.2148705,
+        "aa_floor": 0.01337350000000001
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 1.0341635,
+        "aa_floor": 0.002334500000000017
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 1.014499,
+        "aa_floor": 0.0018904999999999061
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.conditional.nanvl/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.215233,
+        "aa_floor": 0.026669000000000012
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 1.034254,
+        "aa_floor": 0.007956999999999992
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 1.01452,
+        "aa_floor": 0.007585999999999982
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.string.encode/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.string.encode/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.594247,
+        "aa_floor": 0.0019990000000000285
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.5685374999999999,
+        "aa_floor": 0.001727000000000034
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.015043500000000001,
+        "aa_floor": 0.000562
+      }
+    }
+  },
+  "scalar.string.encode/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_right_arg": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_invoke": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_buffer_guard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nanvl_native_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "case_evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "encode_invoke": {
+        "ns_per_input_row": 0.594311,
+        "aa_floor": 0.005876999999999966
+      },
+      "encode_null_ranges": {
+        "ns_per_input_row": 0.568707,
+        "aa_floor": 0.005606499999999959
+      },
+      "encode_utf8_cast": {
+        "ns_per_input_row": 0.0150415,
+        "aa_floor": 0.000582
+      }
+    }
+  }
+}
