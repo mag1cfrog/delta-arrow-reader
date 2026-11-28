@@ -1,0 +1,41 @@
+{
+  "source": "3b382998557cd73fc11a533ee48742a2a9fe196c",
+  "case_ids": [
+    "scalar.conditional.nanvl",
+    "scalar.string.encode"
+  ],
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "instrument_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "prior_decisions": {},
+  "process_seconds": 130,
+  "max_seconds": 5400,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 300,
+  "phases": [
+    "create",
+    "discard",
+    "replay",
+    "update",
+    "retract",
+    "merge",
+    "evaluate",
+    "state",
+    "materialize",
+    "convert",
+    "summary_insert",
+    "summary_compress",
+    "summary_query",
+    "nanvl_right_arg",
+    "nanvl_invoke",
+    "nanvl_buffer_guard",
+    "nanvl_native_fallback",
+    "case_evaluate",
+    "encode_invoke",
+    "encode_null_ranges",
+    "encode_utf8_cast"
+  ],
+  "reference_sha256": "00b7c6de59186c8e8b4cf442a044c77df7df3ed16bdfcfb7168d00e8b765f9a4"
+}
