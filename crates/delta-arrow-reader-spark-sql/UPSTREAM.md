@@ -3317,3 +3317,12 @@ distinct for grouping and alias resolution, and empty batches keep the
 short-circuit. Other types and zones use the original conversion path.
 FROM_UTC_TIMESTAMP and TO_UTC_TIMESTAMP use the tagged timestamp casts
 introduced by #1513 to preserve the boundary results and executed types.
+
+### UTC TIMESTAMP to TIMESTAMP_NTZ arrays (#1409)
+
+When the Spark session zone is UTC, the TIMESTAMP-to-TIMESTAMP_NTZ function
+shares the microsecond values and validity bitmap with an untagged array.
+The UTC offset is zero across the full BIGINT timestamp range. Scalars and
+other session zones keep the existing conversion. The
+[literal conversion profile](benches/reports/time-conversions-1409-macos-literal-profile.md)
+locates the per-row conversion inside the timestamp lambda.
