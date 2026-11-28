@@ -11,6 +11,12 @@ second is that same column plus a DOUBLE literal. The existing
 left-buffer guard decides whether to run the original borrowed
 addition and NANVL kernel. Other replacements still run eagerly.
 
+The first untimed preflight did not reach the candidate route.
+The resolved plan carries an identity DOUBLE cast on the column
+and a DECIMAL literal cast to DOUBLE. The final candidate keeps
+the literal cast as an evaluated argument and recognizes the
+identity cast. No timing ran on the first candidate executable.
+
 The [session manifest](1411-nanvl-deferred-add.json) pins both
 native Rust 1.96.0 releases. Staging is the checked #1623 product
 tree. Use the same SQL and native CASE reference as the buffer
