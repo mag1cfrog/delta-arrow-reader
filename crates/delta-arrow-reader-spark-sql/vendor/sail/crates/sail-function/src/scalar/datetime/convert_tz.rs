@@ -358,18 +358,15 @@ impl ResolvedTimeZone {
         i64::from(self.utc_offset(&limit.naive_utc()).local_minus_utc()) * MICROS_PER_SECOND
     }
 
-    fn project_local(&self, micros: i64) -> Result<Option<ProjectedLocalTime>> {
-        let Some(instant) = DateTime::<Utc>::from_timestamp_micros(micros) else {
-            return Ok(None);
-        };
+    fn project_local(&self, micros: i64) -> Option<ProjectedLocalTime> {
+        let instant = DateTime::<Utc>::from_timestamp_micros(micros)?;
         let utc = instant.naive_utc();
         let offset = self.utc_offset(&utc);
         if let Some(local) = utc.checked_add_offset(offset) {
-            return Ok(Some(ProjectedLocalTime::Calendar(local)));
+            return Some(ProjectedLocalTime::Calendar(local));
         }
         let local = micros + i64::from(offset.local_minus_utc()) * MICROS_PER_SECOND;
-        self.check_boundary_zone()?;
-        Ok(Some(ProjectedLocalTime::BeyondChrono(local)))
+        Some(ProjectedLocalTime::BeyondChrono(local))
     }
 
     fn check_boundary_zone(&self) -> Result<()> {
@@ -833,9 +830,10 @@ fn convert_tz_classic(
     let Some(instant) = from_zone.resolve_local_datetime(local.naive_utc()) else {
         return Ok(None);
     };
-    match to_zone.project_local(instant.timestamp_micros())? {
+    match to_zone.project_local(instant.timestamp_micros()) {
         Some(ProjectedLocalTime::Calendar(local)) => Ok(Some(local.and_utc().timestamp_micros())),
         Some(ProjectedLocalTime::BeyondChrono(ticks)) => {
+            to_zone.check_boundary_zone()?;
             from_zone.check_boundary_zone()?;
             Ok(Some(ticks))
         }
@@ -851,13 +849,16 @@ fn convert_tz_non_classic(
     to_zone: &ResolvedTimeZone,
     recovered_wall_clock_input: bool,
 ) -> Result<Option<i64>> {
-    let boundary_local = match to_zone.project_local(ts_micros)? {
+    let boundary_local = match to_zone.project_local(ts_micros) {
         Some(ProjectedLocalTime::Calendar(local)) => {
             return Ok(from_zone
                 .resolve_local_datetime(local)
                 .map(|dt| dt.timestamp_micros()));
         }
-        Some(ProjectedLocalTime::BeyondChrono(local)) => local,
+        Some(ProjectedLocalTime::BeyondChrono(local)) => {
+            to_zone.check_boundary_zone()?;
+            local
+        }
         None if recovered_wall_clock_input => {
             to_zone.check_boundary_zone()?;
             ts_micros + to_zone.offset_at_range_limit(ts_micros)

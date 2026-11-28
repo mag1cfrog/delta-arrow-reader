@@ -3326,3 +3326,11 @@ The UTC offset is zero across the full BIGINT timestamp range. Scalars and
 other session zones keep the existing conversion. The
 [literal conversion profile](benches/reports/time-conversions-1409-macos-literal-profile.md)
 locates the per-row conversion inside the timestamp lambda.
+
+### Calendar projection before boundary validation (#1409)
+
+The checked time zone conversion projects a timestamp to a local calendar
+value before validating the zones on the out-of-range route. Both callers
+retain destination validation before source validation where the projected
+value crosses Chrono's limit. Ordinary calendar projections return their
+optional value directly. [Attribution](benches/reports/time-conversions-1409-macos-calendar-profile.md).
