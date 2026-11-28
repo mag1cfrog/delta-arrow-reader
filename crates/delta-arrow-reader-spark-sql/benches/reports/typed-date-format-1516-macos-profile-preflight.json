@@ -1,0 +1,91 @@
+{
+  "protocol_sha256": "b72f8d01520ccf65c8c1e2f6a36cd04da8f4ca440a00a2316354be2fda613aed",
+  "release": {
+    "source": "6f3e1713559c723e7deef00afc9403c9c85cc5f5",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "84b2b8f7ce69f3d7ea87df747ba349bd9f6a63cc9cbcdd077656e2548ea45814"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "1b98476d367418c618323be3196038b25551841eee25fccd959156e9ec8fd16e",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+      "vendor/dependencies/datafusion-physical-expr/src/aggregate.rs": "0b3dfa9a88a974392d164c5ab799fad3e3557d9ae90d65a6550aa99d9c628064",
+      "vendor/sail/crates/sail-function/src/scalar/datetime/spark_date_format.rs": "1e6f2d41c7e021787a1dbb94297d1ca8b1a1fc128bcb3519237e07aae6c5946f"
+    },
+    "profile_adapter_sha256": "0f516f13b2a2cd4078cd1b6abfdbcc7798dc136b0a5cee47ae3a84a9698c1501",
+    "restricted_adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3"
+  },
+  "cases": {
+    "scalar.datetime.date_format": {
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Utf8"
+          ],
+          "rows_sha256": "5b97d58941f94dbc0fd49ceb9b4a58165e7b4606cc5d41b5e069615b63974ac1",
+          "plan_sha256": "24fd3319db20c654c8f7a5a793602df342c49b5d4762ae06a3bfab62180ac7d0"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Utf8"
+          ],
+          "rows_sha256": "eaea1ad4cb1a8609a4d9a57cea62c9a04255feb4f96ecefd6545b84b6af15509",
+          "plan_sha256": "312357b4f864895e1040087bc02ce8a80db1127c6ba8c41abbbdaa40b32dcf68"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Utf8"
+          ],
+          "rows_sha256": "eaea1ad4cb1a8609a4d9a57cea62c9a04255feb4f96ecefd6545b84b6af15509",
+          "plan_sha256": "312357b4f864895e1040087bc02ce8a80db1127c6ba8c41abbbdaa40b32dcf68"
+        }
+      }
+    }
+  },
+  "uninstrumented_release": {
+    "source": "5da5ce012e24429afe9d5bfb19b158ac6b6cbd3b",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "7bcd9dcfb40263ef4fdcc6c0764f4296d27f3e829fabc7fdcc2371ef1cca04b3"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+    },
+    "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+    "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+  },
+  "expected_utc_results": {
+    "row_count": 1000000,
+    "expected_output": {
+      "null": 62500,
+      "formatted": 937500
+    },
+    "id_range": [
+      0,
+      999999
+    ],
+    "null_ids": "ids divisible by 16",
+    "non_null_expected": "2020-01-01"
+  },
+  "fixture_type": "Timestamp(Microsecond, Some(\"UTC\"))",
+  "example_id_1": {
+    "spark-off": "2020-01-01",
+    "spark-on": "2020-01-01",
+    "native": "yyyy-MM-dd"
+  }
+}

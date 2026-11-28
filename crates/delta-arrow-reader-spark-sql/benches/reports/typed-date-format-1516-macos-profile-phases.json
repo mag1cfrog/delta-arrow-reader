@@ -1,0 +1,316 @@
+{
+  "phases": {
+    "spark-off": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_metadata": {
+        "ns_per_input_row": 73.70395099999999,
+        "aa_floor": 3.0114289999999997
+      },
+      "typed_formatter": {
+        "ns_per_input_row": 277.5523285,
+        "aa_floor": 5.253081499999979
+      }
+    },
+    "spark-on": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_metadata": {
+        "ns_per_input_row": 72.6621535,
+        "aa_floor": 2.5293959999999984
+      },
+      "typed_formatter": {
+        "ns_per_input_row": 276.82275200000004,
+        "aa_floor": 5.745833500000003
+      }
+    }
+  },
+  "counts": {
+    "spark-off": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_metadata": [
+        [
+          937500,
+          937500
+        ]
+      ],
+      "typed_formatter": [
+        [
+          123,
+          1000000
+        ]
+      ]
+    },
+    "spark-on": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_metadata": [
+        [
+          937500,
+          937500
+        ]
+      ],
+      "typed_formatter": [
+        [
+          123,
+          1000000
+        ]
+      ]
+    }
+  },
+  "processes": 36,
+  "samples": 324
+}
