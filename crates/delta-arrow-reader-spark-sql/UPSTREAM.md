@@ -3381,3 +3381,10 @@ when it reads the same column as the left argument. The existing buffer
 guard can return the left result before addition. Other batches do the
 same borrowed DOUBLE addition and use DataFusion's NANVL kernel. Other
 expressions keep eager replacement evaluation, including casts that fail.
+
+The contiguous UTF-8 buffer check shared by Spark ENCODE and DECODE
+compares offsets at the ends of each run of NULL rows. Monotone
+offsets give the same result as checking each NULL slot. Sliced
+validity and either offset width use the same guard. Hidden NULL
+bytes, other charsets and invalid UTF-8 still use the existing
+validation and conversion paths.

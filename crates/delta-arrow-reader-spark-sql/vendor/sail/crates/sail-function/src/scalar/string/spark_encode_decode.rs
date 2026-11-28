@@ -669,11 +669,12 @@ where
 // STR_TO_MAP reads the stored delimiter bytes even when the delimiter is NULL.
 fn null_byte_ranges_are_empty<T: ByteArrayType>(array: &GenericByteArray<T>) -> bool {
     array.nulls().is_none_or(|nulls| {
+        let offsets = array.value_offsets();
+        // Monotone offsets make the endpoints sufficient for a run of NULL rows.
         nulls.null_count() == 0
-            || nulls
-                .iter()
-                .zip(array.value_offsets().windows(2))
-                .all(|(valid, offsets)| valid || offsets[0] == offsets[1])
+            || (!nulls.inner())
+                .set_slices()
+                .all(|(start, end)| offsets[start] == offsets[end])
     })
 }
 
@@ -999,6 +1000,39 @@ mod tests {
         compare_scalar_encode(hidden_null.clone(), "UTF-8")?;
         compare_scalar_encode(hidden_null.slice(0, 1), "UTF-8")?;
         compare_scalar_encode(hidden_null.slice(1, 1), "UTF-8")
+    }
+
+    #[test]
+    fn null_run_offsets_match_the_per_row_check_on_slices() {
+        fn check<O: OffsetSizeTrait>() {
+            let validity = (0..133)
+                .map(|row| !matches!(row, 2 | 3 | 63..=65 | 129..=131))
+                .collect::<Vec<_>>();
+            for hidden in [None, Some(3), Some(63), Some(64), Some(130)] {
+                let lengths = validity
+                    .iter()
+                    .enumerate()
+                    .map(|(row, valid)| usize::from(*valid || hidden == Some(row)))
+                    .collect::<Vec<_>>();
+                let values = Buffer::from_vec(vec![b'x'; lengths.iter().sum()]);
+                let strings = GenericStringArray::<O>::new(
+                    OffsetBuffer::from_lengths(lengths),
+                    values,
+                    Some(NullBuffer::from(validity.clone())),
+                );
+                for (start, len) in [(0, 133), (1, 131), (3, 62), (63, 3), (130, 3), (2, 0)] {
+                    let sliced = strings.slice(start, len);
+                    let expected = sliced
+                        .value_offsets()
+                        .windows(2)
+                        .enumerate()
+                        .all(|(row, offsets)| sliced.is_valid(row) || offsets[0] == offsets[1]);
+                    assert_eq!(null_byte_ranges_are_empty(&sliced), expected);
+                }
+            }
+        }
+        check::<i32>();
+        check::<i64>();
     }
 
     #[test]
