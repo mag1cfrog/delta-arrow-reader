@@ -1,0 +1,125 @@
+{
+  "protocol_sha256": "512125f605b95ffe21670762961bd9bb18561e869960b453e9549c3589c2ef77",
+  "releases": {
+    "staging": {
+      "source": "8d71062d373a99095281eb61f8c69a0aae8d54b1",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "ec92543ebd3a9ddbdd373e1a4e7ce1bb0e2f3f3f002a3c21ee557f24ac27974b"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "8d71062d373a99095281eb61f8c69a0aae8d54b1",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "ec57f2349f400fea48b63fec67c1f4cc28346176c5aed6a20b83a350e2929913"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+        "vendor/sail/crates/sail-plan/src/function/scalar/array.rs": "f58a14880c329e438dfb09fa9df707cb981c29a78e11f15c9ce73ee2f662155e"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160",
+      "slice_variant": "field",
+      "slice_adapter_sha256": "5a6156ffaf462855f5dfc5b618192a2d7a02ad7d3c1e992ef64caa6cf1b1c150"
+    }
+  },
+  "observations": {
+    "scalar.array.slice": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "223c805befcc522023353e040955ca6a6085b656fd85bcf242d7e025f473fb9b"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "b7b44ea8d6a72195609930ebddb1d4f8464b4db0df559c3bbbca68b18c3416ed"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "b7b44ea8d6a72195609930ebddb1d4f8464b4db0df559c3bbbca68b18c3416ed"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "223c805befcc522023353e040955ca6a6085b656fd85bcf242d7e025f473fb9b"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "b7b44ea8d6a72195609930ebddb1d4f8464b4db0df559c3bbbca68b18c3416ed"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int64, nullable: true })"
+            ],
+            "rows_sha256": "a1965633acaf4553b22379a90465845b9a89e572d8a450d02ddaac85dc189aff",
+            "plan_sha256": "b7b44ea8d6a72195609930ebddb1d4f8464b4db0df559c3bbbca68b18c3416ed"
+          }
+        }
+      }
+    }
+  },
+  "routes": {
+    "staging": {
+      "spark-off": {
+        "required_element_restoration": false,
+        "ordered_error_protocol": true
+      },
+      "spark-on": {
+        "required_element_restoration": false,
+        "ordered_error_protocol": true
+      }
+    },
+    "candidate": {
+      "spark-off": {
+        "required_element_restoration": false,
+        "ordered_error_protocol": true
+      },
+      "spark-on": {
+        "required_element_restoration": false,
+        "ordered_error_protocol": true
+      }
+    }
+  },
+  "excluded": {}
+}
