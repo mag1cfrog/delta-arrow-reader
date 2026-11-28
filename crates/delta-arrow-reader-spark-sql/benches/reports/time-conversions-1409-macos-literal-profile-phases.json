@@ -1,0 +1,1972 @@
+{
+  "phases": {
+    "scalar.datetime.to_utc_timestamp/native": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.to_utc_timestamp/spark-off": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 19.596728,
+        "aa_floor": 0.4358539999999991
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 19.457314500000003,
+        "aa_floor": 0.4375820000000008
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.030128000000000002,
+        "aa_floor": 0.001622499999999999
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.to_utc_timestamp/spark-on": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 19.4744815,
+        "aa_floor": 0.5101069999999996
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 19.338209,
+        "aa_floor": 0.5051129999999997
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.030415499999999998,
+        "aa_floor": 0.0015845000000000008
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.from_utc_timestamp/native": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.from_utc_timestamp/spark-off": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 19.567794,
+        "aa_floor": 0.39800849999999954
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 19.431337,
+        "aa_floor": 0.3958760000000012
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0303575,
+        "aa_floor": 0.0009584999999999993
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.from_utc_timestamp/spark-on": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 19.610080500000002,
+        "aa_floor": 0.2625445000000006
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 19.4728985,
+        "aa_floor": 0.2612509999999997
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0309115,
+        "aa_floor": 0.0023344999999999998
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.convert_timezone/native": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0258975,
+        "aa_floor": 0.0009554999999999998
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    },
+    "scalar.datetime.convert_timezone/spark-off": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.0694545,
+        "aa_floor": 0.0022709999999999952
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 36.146395,
+        "aa_floor": 0.6530239999999985
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.0022065,
+        "aa_floor": 0.0002720000000000001
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 36.1065855,
+        "aa_floor": 0.6519459999999988
+      }
+    },
+    "scalar.datetime.convert_timezone/spark-on": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_conversion": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_internal_tag": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_tag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "timestamp_untag_cast": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "utc_lambda_setup": {
+        "ns_per_input_row": 0.06959850000000001,
+        "aa_floor": 0.005082999999999997
+      },
+      "utc_timestamp_lambda": {
+        "ns_per_input_row": 36.132934,
+        "aa_floor": 1.8080800000000004
+      },
+      "utc_lazy_result": {
+        "ns_per_input_row": 0.002251,
+        "aa_floor": 0.0001250000000000001
+      },
+      "timestamp_to_ntz": {
+        "ns_per_input_row": 36.093421500000005,
+        "aa_floor": 1.8069124999999993
+      }
+    }
+  },
+  "counts": {
+    "scalar.datetime.to_utc_timestamp/native": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.to_utc_timestamp/spark-off": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.to_utc_timestamp/spark-on": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.from_utc_timestamp/native": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.from_utc_timestamp/spark-off": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.from_utc_timestamp/spark-on": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.convert_timezone/native": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          0,
+          0
+        ]
+      ]
+    },
+    "scalar.datetime.convert_timezone/spark-off": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          123,
+          1000000
+        ]
+      ]
+    },
+    "scalar.datetime.convert_timezone/spark-on": {
+      "create": [
+        [
+          0,
+          0
+        ]
+      ],
+      "discard": [
+        [
+          0,
+          0
+        ]
+      ],
+      "replay": [
+        [
+          0,
+          0
+        ]
+      ],
+      "update": [
+        [
+          0,
+          0
+        ]
+      ],
+      "retract": [
+        [
+          0,
+          0
+        ]
+      ],
+      "merge": [
+        [
+          0,
+          0
+        ]
+      ],
+      "evaluate": [
+        [
+          0,
+          0
+        ]
+      ],
+      "state": [
+        [
+          0,
+          0
+        ]
+      ],
+      "materialize": [
+        [
+          0,
+          0
+        ]
+      ],
+      "convert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_insert": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_compress": [
+        [
+          0,
+          0
+        ]
+      ],
+      "summary_query": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_conversion": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_internal_tag": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_tag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "timestamp_untag_cast": [
+        [
+          0,
+          0
+        ]
+      ],
+      "utc_lambda_setup": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_timestamp_lambda": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "utc_lazy_result": [
+        [
+          123,
+          1000000
+        ]
+      ],
+      "timestamp_to_ntz": [
+        [
+          123,
+          1000000
+        ]
+      ]
+    }
+  },
+  "whole_query": {
+    "scalar.datetime.to_utc_timestamp/native": {
+      "ns_per_input_row": 0.0436665,
+      "aa_floor": 0.002479499999999999
+    },
+    "scalar.datetime.to_utc_timestamp/spark-off": {
+      "ns_per_input_row": 19.691563000000002,
+      "aa_floor": 0.4403535000000005
+    },
+    "scalar.datetime.to_utc_timestamp/spark-on": {
+      "ns_per_input_row": 19.570541499999997,
+      "aa_floor": 0.5060210000000005
+    },
+    "scalar.datetime.from_utc_timestamp/native": {
+      "ns_per_input_row": 0.043687000000000004,
+      "aa_floor": 0.0027494999999999985
+    },
+    "scalar.datetime.from_utc_timestamp/spark-off": {
+      "ns_per_input_row": 19.659979,
+      "aa_floor": 0.40162499999999923
+    },
+    "scalar.datetime.from_utc_timestamp/spark-on": {
+      "ns_per_input_row": 19.6969375,
+      "aa_floor": 0.2893954999999995
+    },
+    "scalar.datetime.convert_timezone/native": {
+      "ns_per_input_row": 0.074708,
+      "aa_floor": 0.0036044999999999966
+    },
+    "scalar.datetime.convert_timezone/spark-off": {
+      "ns_per_input_row": 36.283874499999996,
+      "aa_floor": 0.6531874999999978
+    },
+    "scalar.datetime.convert_timezone/spark-on": {
+      "ns_per_input_row": 36.261667,
+      "aa_floor": 1.8344375
+    }
+  },
+  "retained_samples": 1458,
+  "processes": 162
+}

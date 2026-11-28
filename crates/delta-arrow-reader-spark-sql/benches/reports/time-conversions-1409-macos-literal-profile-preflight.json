@@ -1,0 +1,195 @@
+{
+  "protocol_sha256": "874821db2b169c5fa765ce89c0c788a359db0f7a2b61a219b3bf612348815daf",
+  "release": {
+    "source": "284946edc65ad4e12da6dc5ecaaa9cde93ac2db5",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "6fcef49f258c5fd537de01dacb51a0ae8fbec5d5e7d5b49aad074f79d9e9b451"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "1b98476d367418c618323be3196038b25551841eee25fccd959156e9ec8fd16e",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+      "vendor/dependencies/datafusion-physical-expr/src/aggregate.rs": "1057bada89ef0866596fc7fc646aad3cc9a387eab7efc7cdd88f9fc477bcdb2e",
+      "vendor/sail/crates/sail-function/src/scalar/datetime/convert_tz.rs": "9459da8445706f2963cc0a10a7da8f61c3cfad9f7e9eb08472889d00852258ec",
+      "vendor/dependencies/datafusion-physical-expr/src/expressions/cast.rs": "3f1018f12850e567a43243a36624aff23ff2ec06bc108eba9d319dbb43c5e19a",
+      "vendor/dependencies/datafusion-physical-expr/src/higher_order_function.rs": "237302eaa684eaf3803a563c75d7472c32687597cc982701f18bd28f454a6c7a",
+      "vendor/dependencies/datafusion-physical-expr/src/scalar_function.rs": "c2f1cc6d359ad4fd416c82152590e19bddd6dd3f30549ca4c14d9f6dfbf258f9"
+    },
+    "profile_adapter_sha256": "75ec030a5a5522c1deecd46b3f027361915c529bee281d90705454cd47a62fac",
+    "restricted_adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3"
+  },
+  "cases": {
+    "scalar.datetime.convert_timezone": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, None)"
+          ],
+          "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a",
+          "plan_sha256": "818c3a238b29f5ed07b42562c6f3f5124926eb12752220fa42e71a9176217bd0"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, None)"
+          ],
+          "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a",
+          "plan_sha256": "a841f34f075a5821d3fb94e009d3e106d385ddc89c183cde7a51fd0b367110db"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, None)"
+          ],
+          "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a",
+          "plan_sha256": "a841f34f075a5821d3fb94e009d3e106d385ddc89c183cde7a51fd0b367110db"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ]
+    },
+    "scalar.datetime.from_utc_timestamp": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "549333a0e9919428dd057c434aa73794511cdd7758082b5d208b45f7d71c0643"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "ad06c7ab5785d3d681289acbc749c909c627be79e645b9b5e276a81cf88714c1"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "ad06c7ab5785d3d681289acbc749c909c627be79e645b9b5e276a81cf88714c1"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ]
+    },
+    "scalar.datetime.to_utc_timestamp": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "549333a0e9919428dd057c434aa73794511cdd7758082b5d208b45f7d71c0643"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "ad06c7ab5785d3d681289acbc749c909c627be79e645b9b5e276a81cf88714c1"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Timestamp(Microsecond, Some(\"UTC\"))"
+          ],
+          "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56",
+          "plan_sha256": "ad06c7ab5785d3d681289acbc749c909c627be79e645b9b5e276a81cf88714c1"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ]
+    }
+  },
+  "uninstrumented_release": {
+    "source": "5da5ce012e24429afe9d5bfb19b158ac6b6cbd3b",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "7bcd9dcfb40263ef4fdcc6c0764f4296d27f3e829fabc7fdcc2371ef1cca04b3"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+    },
+    "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+    "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+  },
+  "physical_plans": {
+    "scalar.datetime.convert_timezone": {
+      "native": [
+        "ProjectionExec: expr=[id@0 as id, CAST(ts@1 AS Timestamp(\u00b5s)) as value]",
+        "  DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-off": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz_lazy((_convert_tz) -> UTC, (_convert_tz) -> UTC, (_convert_tz) -> spark_result_metadata(spark_timestamp_to_ntz(ts@1))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-on": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz_lazy((_convert_tz) -> UTC, (_convert_tz) -> UTC, (_convert_tz) -> spark_result_metadata(spark_timestamp_to_ntz(ts@1))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ]
+    },
+    "scalar.datetime.from_utc_timestamp": {
+      "native": [
+        "ProjectionExec: expr=[id@0 as id, ts@1 as value]",
+        "  DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-off": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz(UTC, UTC, CAST(ts@1 AS Timestamp(\u00b5s))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-on": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz(UTC, UTC, CAST(ts@1 AS Timestamp(\u00b5s))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ]
+    },
+    "scalar.datetime.to_utc_timestamp": {
+      "native": [
+        "ProjectionExec: expr=[id@0 as id, ts@1 as value]",
+        "  DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-off": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz(UTC, UTC, CAST(ts@1 AS Timestamp(\u00b5s))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ],
+      "spark-on": [
+        "ProjectionExec: expr=[#36@0 as id, #37@1 as value]",
+        "  ProjectionExec: expr=[id@0 as #36, convert_tz(UTC, UTC, CAST(ts@1 AS Timestamp(\u00b5s))) as #37]",
+        "    DataSourceExec: partitions=1, partition_sizes=[123]"
+      ]
+    }
+  }
+}
