@@ -3369,3 +3369,9 @@ the original validity. An already nonempty layout keeps its existing
 parent bitmap. The general CASE selection remains for other expressions
 and representations. The #1411 macOS profile attributes this selection
 and its emptiness predicate separately from unnesting.
+
+NANVL checks the contiguous DOUBLE values for NaNs in blocks, then
+checks only NULL indices for the old kernel's positive-zero storage
+requirement. The result-buffer guard accepts the same inputs. The
+native fallback and eager evaluation of both arguments remain.
+The #1411 macOS profile measures the guard separately from arguments.

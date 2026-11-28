@@ -43,19 +43,21 @@ impl ScalarUDFImpl for SparkNanvl {
 
 fn left_buffer_has_result(left: &Float64Array) -> bool {
     let values = left.values();
-    match left.nulls() {
-        Some(nulls) if nulls.null_count() != 0 => {
-            values.iter().zip(nulls.iter()).all(|(value, valid)| {
-                if valid {
-                    !value.is_nan()
-                } else {
-                    // The original output builder writes positive zero under NULL.
-                    value.to_bits() == 0
-                }
-            })
-        }
-        _ => values.iter().all(|value| !value.is_nan()),
+    // Reduce NaN checks in blocks without testing validity for every value.
+    if values.chunks(64).any(|chunk| {
+        chunk
+            .iter()
+            .fold(false, |has_nan, value| has_nan | value.is_nan())
+    }) {
+        return false;
     }
+    // The original output builder writes positive zero under NULL.
+    left.nulls().is_none_or(|nulls| {
+        nulls.null_count() == 0
+            || (!nulls.inner())
+                .set_indices()
+                .all(|index| values[index].to_bits() == 0)
+    })
 }
 
 #[cfg(test)]
@@ -67,6 +69,40 @@ mod tests {
     use datafusion_common::{ScalarValue, config::ConfigOptions};
 
     use super::*;
+
+    #[test]
+    fn buffer_check_matches_row_checks_across_bitmap_boundaries() {
+        let validity = (0..131).map(|row| row % 3 != 1).collect::<Vec<_>>();
+        let clean = validity
+            .iter()
+            .enumerate()
+            .map(|(row, valid)| if *valid { row as f64 } else { 0.0 })
+            .collect::<Vec<_>>();
+        let make_array = |values: Vec<f64>| {
+            Float64Array::new(values.into(), Some(NullBuffer::from(validity.clone())))
+        };
+        let check = |array: Float64Array| {
+            for (offset, len) in [(0, 131), (1, 129), (2, 64), (65, 66), (2, 0)] {
+                let left = array.slice(offset, len);
+                let expected = left.values().iter().enumerate().all(|(row, value)| {
+                    if left.is_valid(row) {
+                        !value.is_nan()
+                    } else {
+                        value.to_bits() == 0
+                    }
+                });
+                assert_eq!(left_buffer_has_result(&left), expected);
+            }
+        };
+        check(make_array(clean.clone()));
+        for index in [0, 1, 63, 64, 65, 129, 130] {
+            for value in [f64::NAN, -0.0, f64::INFINITY] {
+                let mut values = clean.clone();
+                values[index] = value;
+                check(make_array(values));
+            }
+        }
+    }
 
     #[test]
     fn nanvl_preserves_values_bits_and_errors() -> Result<()> {
