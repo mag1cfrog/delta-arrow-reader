@@ -2473,6 +2473,17 @@ volatile nodes, so a constant RAND seed cannot make its output column constant
 or remove a required sort. Nonvolatile constant inference retains its existing
 rules.
 
+### Checked direct UTC tags for microsecond conversion output (#1409)
+
+A ConvertTz microsecond result with canonical UTC output can
+reuse its values and validity buffers when every stored tick
+is within the original strict cast's calendar range. Equal
+literal UTC shifts already produce the original microseconds.
+The prior strict cast and its range recovery handle every
+unchecked output, other timestamp units and other output zones.
+The [Mac literal profile](benches/reports/time-conversions-1409-macos-literal-profile.md)
+records the strict output cast cost.
+
 ### Batch state for ordered Float64 TRY_AVG (#1516)
 
 The Float64 update checks the combined non-NULL count once per

@@ -5,7 +5,8 @@ use chrono::{DateTime, FixedOffset, MappedLocalTime, NaiveDateTime, Offset, Time
 use chrono_tz::{GapInfo, Tz};
 use datafusion::arrow::array::timezone::Tz as ArrowTz;
 use datafusion::arrow::array::{
-    Array, ArrayRef, AsArray, BooleanArray, Int64Array, NullArray, UInt64Array, new_null_array,
+    Array, ArrayRef, AsArray, BooleanArray, Int64Array, NullArray, TimestampMicrosecondArray,
+    UInt64Array, new_null_array,
 };
 use datafusion::arrow::compute::kernels::{cast, numeric, take, zip};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef, TimeUnit};
@@ -631,6 +632,12 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
     let Some(zone) = &conversion.output_zone else {
         return microseconds_to_timestamp(results, time_unit);
     };
+    if time_unit == TimeUnit::Microsecond
+        && zone.as_ref() == "UTC"
+        && let Some(tagged) = tag_in_range_utc_microseconds(&results, zone)
+    {
+        return Ok(Arc::new(tagged));
+    }
     let data_type = DataType::Timestamp(time_unit, Some(Arc::clone(zone)));
     let local = microseconds_to_timestamp(results.clone(), time_unit)?;
     match strict_timestamp_cast(&local, &data_type) {
@@ -662,6 +669,22 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
             cast_with_recovered_instants(&results, &repairs, time_unit, &data_type)
         }
     }
+}
+
+fn tag_in_range_utc_microseconds(
+    values: &Int64Array,
+    zone: &Arc<str>,
+) -> Option<TimestampMicrosecondArray> {
+    // The strict UTC cast checks Chrono's range before applying a zero offset.
+    // Checking the stored buffer also admits nulls with an in-range payload.
+    values
+        .values()
+        .iter()
+        .all(|tick| CHRONO_MICROS.contains(tick))
+        .then(|| {
+            TimestampMicrosecondArray::new(values.values().clone(), values.nulls().cloned())
+                .with_timezone(Arc::clone(zone))
+        })
 }
 
 fn strict_timestamp_cast(array: &ArrayRef, target: &DataType) -> Result<ArrayRef> {
@@ -900,6 +923,45 @@ fn microseconds_to_timestamp(array: Int64Array, time_unit: TimeUnit) -> Result<A
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_utc_tag_matches_strict_timestamp_cast() -> Result<()> {
+        let zone: Arc<str> = "UTC".into();
+        let dtype = DataType::Timestamp(TimeUnit::Microsecond, Some(Arc::clone(&zone)));
+        let checked = |values| {
+            let local = microseconds_to_timestamp(values, TimeUnit::Microsecond)?;
+            strict_timestamp_cast(&local, &dtype)
+        };
+        let ordinary = Int64Array::from(vec![
+            Some(9),
+            Some(MIN_CHRONO_MICROS),
+            None,
+            Some(-1),
+            Some(0),
+            Some(MAX_CHRONO_MICROS),
+            Some(8),
+        ]);
+        for values in [
+            ordinary.slice(1, 5),
+            Int64Array::new_null(3),
+            Int64Array::from(Vec::<i64>::new()),
+        ] {
+            let direct = tag_in_range_utc_microseconds(&values, &zone).unwrap();
+            let expected = checked(values)?;
+            assert_eq!(direct.to_data(), expected.to_data());
+        }
+        for tick in [
+            MIN_CHRONO_MICROS - 1,
+            MAX_CHRONO_MICROS + 1,
+            i64::MIN,
+            i64::MAX,
+        ] {
+            let values = Int64Array::from(vec![Some(0), None, Some(tick)]);
+            assert!(tag_in_range_utc_microseconds(&values, &zone).is_none());
+            assert!(checked(values).is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn fixed_zones_match_calendar_conversion_at_timestamp_boundaries() {
