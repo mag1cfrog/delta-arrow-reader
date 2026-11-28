@@ -71,3 +71,37 @@ successful processes and 972 retained pairs per session. The
 the same-session native gaps. The Mac stayed on mains power and in
 High Power mode. The benchmark main thread and its workers verified
 user-interactive QoS.
+
+## Apple Silicon, native macOS round selection
+
+The #1560 baseline placed all eighteen configurations within
+their own floors. The table records those baseline values, in
+ns per input row above projection. The two SLICE tables above
+are separate same-session adapter diagnostics.
+
+| Function | ANSI | Spark | Native | Gap | Floor |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `array_max` | off | 5.181 | 5.673 | -0.507 | 8.271 |
+| `array_max` | on | 5.188 | 5.673 | -0.493 | 8.271 |
+| `array_min` | off | 5.058 | 5.512 | -0.456 | 7.619 |
+| `array_min` | on | 5.042 | 5.512 | -0.470 | 7.619 |
+| `arrays_overlap` | off | 6.963 | 18.027 | -11.076 | 21.475 |
+| `arrays_overlap` | on | 6.966 | 18.027 | -11.079 | 21.475 |
+| `flatten` | off | 1.560 | 0.893 | 0.661 | 2.383 |
+| `flatten` | on | 1.555 | 0.893 | 0.658 | 2.383 |
+| `sequence` | off | 20.092 | 9.864 | 10.206 | 13.778 |
+| `sequence` | on | 20.345 | 9.864 | 10.485 | 13.778 |
+| `slice` | off | 21.695 | 21.804 | -0.054 | 24.331 |
+| `slice` | on | 21.809 | 21.804 | -0.034 | 24.331 |
+| `element_at` | off | 2.936 | 11.986 | -9.042 | 12.563 |
+| `element_at` | on | 2.939 | 11.986 | -9.029 | 12.563 |
+| `try_element_at` | off | 2.930 | 11.974 | -9.046 | 12.351 |
+| `try_element_at` | on | 2.920 | 11.974 | -9.052 | 12.351 |
+| `vector_inner_product` | off | 9.458 | 22.220 | -12.764 | 42.516 |
+| `vector_inner_product` | on | 9.499 | 22.220 | -12.720 | 42.516 |
+
+The remaining historical SEQUENCE, SLICE and FLATTEN gaps are not
+resolvable on Apple Silicon in the frozen baseline. SLICE also
+stayed within its native floor in both isolated sessions. This
+round leaves the staging paths in place. The issue remains open
+for Linux x86 confirmation.
