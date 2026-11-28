@@ -1,0 +1,29 @@
+{
+  "staging_report_head": "45e9ce5dad7d2696e6456adfcfddc0ddc9929cd8",
+  "staging": "ae6408f0a43b564ce1420d86e2f06b5730f2893d",
+  "candidate": "1ca438bfebc583455b7cf1e331ebd43a4cb2bf6e",
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "scalar.conditional.nanvl": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.conditional.nanvl": 1000000
+  },
+  "validation": {},
+  "failing_replacement": {
+    "manifest": "nanvl-validation.json",
+    "sha256": "8f95d1243292571dcdb8ae29621ef35afaef43eac6fe6ff67f314d723f115ce4",
+    "case": "scalar.conditional.nanvl_failing_replacement"
+  }
+}

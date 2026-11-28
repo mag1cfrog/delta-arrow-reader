@@ -3375,3 +3375,9 @@ checks only NULL indices for the old kernel's positive-zero storage
 requirement. The result-buffer guard accepts the same inputs. The
 native fallback and eager evaluation of both arguments remain.
 The #1411 macOS profile measures the guard separately from arguments.
+
+NANVL can defer a replacement of the form DOUBLE column plus DOUBLE literal
+when it reads the same column as the left argument. The existing buffer
+guard can return the left result before addition. Other batches do the
+same borrowed DOUBLE addition and use DataFusion's NANVL kernel. Other
+expressions keep eager replacement evaluation, including casts that fail.

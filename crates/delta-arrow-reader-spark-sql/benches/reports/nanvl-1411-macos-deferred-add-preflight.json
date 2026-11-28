@@ -1,0 +1,123 @@
+{
+  "protocol_sha256": "b3d4749a4743eb541d5cc43f02bd935031ab061d952d5d72f57f95bc7dcdfa8e",
+  "releases": {
+    "staging": {
+      "source": "ae6408f0a43b564ce1420d86e2f06b5730f2893d",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "e83bc2944192e7a6c6cf590691417060d8bf999fe80703b4388a136a24aac0ac"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "1ca438bfebc583455b7cf1e331ebd43a4cb2bf6e",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "be348545cd894f283139a54e00237bb2646b15d04c0bb78722fda08895f804f5"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    }
+  },
+  "observations": {
+    "scalar.conditional.nanvl": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "ef651d5008107ab828252d9b49fba9a4718bd8239ee7fa6acb2e7fa023639e71"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "662b20405b6d76fe092a1a2c3ed36a1a4976e0a14e5dbbbf6ac454de261f2ecf"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "662b20405b6d76fe092a1a2c3ed36a1a4976e0a14e5dbbbf6ac454de261f2ecf"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "ef651d5008107ab828252d9b49fba9a4718bd8239ee7fa6acb2e7fa023639e71"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "4faf90501e6a8b3421096d7250c34218009eaaf221f4819dd2f32ea303c69cb6"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+            "plan_sha256": "4faf90501e6a8b3421096d7250c34218009eaaf221f4819dd2f32ea303c69cb6"
+          }
+        }
+      }
+    }
+  },
+  "validation": {},
+  "excluded": {},
+  "failing_replacement": {
+    "staging": {
+      "status": "ok",
+      "rows": 24,
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows_sha256": "819dfd3f96ced706654f283ed993263f302010b374e4f0598577e6ffcd24301e",
+      "ansi_on_error": "Execution error: [CAST_INVALID_INPUT] Cannot cast string \"bad\" to Float64"
+    },
+    "candidate": {
+      "status": "ok",
+      "rows": 24,
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows_sha256": "819dfd3f96ced706654f283ed993263f302010b374e4f0598577e6ffcd24301e",
+      "ansi_on_error": "Execution error: [CAST_INVALID_INPUT] Cannot cast string \"bad\" to Float64"
+    }
+  }
+}
