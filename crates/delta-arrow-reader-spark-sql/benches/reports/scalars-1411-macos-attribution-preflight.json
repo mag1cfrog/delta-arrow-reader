@@ -1,0 +1,95 @@
+{
+  "protocol_sha256": "651dc3c1fb80bb4c2eee1f17b822101a15a75781e81adcc4ff4fb01a6c8334fe",
+  "release": {
+    "source": "3b382998557cd73fc11a533ee48742a2a9fe196c",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "1a2cc5ed632f302a1df9008ed76a839321347ce86a7f52f1b059eac77a41c911"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "1b98476d367418c618323be3196038b25551841eee25fccd959156e9ec8fd16e",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+      "vendor/dependencies/datafusion-physical-expr/src/aggregate.rs": "2d521e100d382d98dec7143f1c5a857697bb4214fb9f6f08fdf721eb2e7f2403",
+      "vendor/dependencies/datafusion-physical-expr/src/scalar_function.rs": "e3f658f516aeba4b12db0472e7abf01c48693f439085b05a8dc16fb673267975",
+      "vendor/dependencies/datafusion-physical-expr/src/expressions/case.rs": "59deef60bc49a124bb72b7c0bcfff0a338407cb01b3c8e44dfff9dfc17ec6bb4",
+      "vendor/sail/crates/sail-plan/src/function/scalar/conditional/nanvl.rs": "04debb5fa41a1273ec957ea63ecc929746518b59f4697107dda4b8de73ae0943",
+      "vendor/sail/crates/sail-function/src/scalar/string/spark_encode_decode.rs": "802cc09cb6dbb27565ef9859964bda566443d1ea660ee61276a837e1e4bf4ca6"
+    },
+    "profile_adapter_sha256": "f541344a9dec9152d99aea9e7f2ec531b02fbe0b9883bb01485afb98afb99cc4",
+    "restricted_adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3"
+  },
+  "cases": {
+    "scalar.conditional.nanvl": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+          "plan_sha256": "ef651d5008107ab828252d9b49fba9a4718bd8239ee7fa6acb2e7fa023639e71"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+          "plan_sha256": "662b20405b6d76fe092a1a2c3ed36a1a4976e0a14e5dbbbf6ac454de261f2ecf"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "11fd6f91a842d0c702774d8695492b2f8a060719f3010074863c000c64d02f8e",
+          "plan_sha256": "662b20405b6d76fe092a1a2c3ed36a1a4976e0a14e5dbbbf6ac454de261f2ecf"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    "scalar.string.encode": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Binary"
+          ],
+          "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+          "plan_sha256": "e8ea4829397adf1ccdbe72210f9fd68e79f4f2bd077a14533a9237a018710f50"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Binary"
+          ],
+          "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+          "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Binary"
+          ],
+          "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04",
+          "plan_sha256": "4286823565a47b5b6635eb583a1118eb795feb1b91b899a9617138299f74b5a4"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Binary"
+      ]
+    }
+  }
+}
