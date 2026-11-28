@@ -1,0 +1,177 @@
+{
+  "statuses": {
+    "ok": 324
+  },
+  "cells": {
+    "generator.generator.inline/native": {
+      "status": "ok",
+      "before": 1.702125,
+      "after": 1.70025,
+      "delta": -0.0005429999999999602,
+      "floor": 0.016270000000000007,
+      "decision": "within floor"
+    },
+    "generator.generator.inline/spark-off": {
+      "status": "ok",
+      "before": 9.649958,
+      "after": 9.4095,
+      "delta": -0.22608400000000017,
+      "floor": 0.1854585000000002,
+      "decision": "faster"
+    },
+    "generator.generator.inline/spark-on": {
+      "status": "ok",
+      "before": 9.650208,
+      "after": 9.428708,
+      "delta": -0.21174900000000108,
+      "floor": 0.02733350000000012,
+      "decision": "faster"
+    },
+    "generator.generator.inline_outer/native": {
+      "status": "ok",
+      "before": 0.046917,
+      "after": 0.0475,
+      "delta": 0.00037500000000000033,
+      "floor": 0.0017915000000000014,
+      "decision": "within floor"
+    },
+    "generator.generator.inline_outer/spark-off": {
+      "status": "ok",
+      "before": 12.945958,
+      "after": 12.678334,
+      "delta": -0.2615009999999991,
+      "floor": 0.040146000000000015,
+      "decision": "faster"
+    },
+    "generator.generator.inline_outer/spark-on": {
+      "status": "ok",
+      "before": 12.964791,
+      "after": 12.684458,
+      "delta": -0.28666899999999984,
+      "floor": 0.29916699999999974,
+      "decision": "within floor"
+    },
+    "generator.generator.stack/native": {
+      "status": "ok",
+      "before": 44.027292,
+      "after": 42.799084,
+      "delta": -1.2308339999999944,
+      "floor": 0.31110499999999774,
+      "decision": "faster"
+    },
+    "generator.generator.stack/spark-off": {
+      "status": "ok",
+      "before": 43.021041,
+      "after": 42.663999,
+      "delta": -0.3483749999999972,
+      "floor": 0.7164375000000014,
+      "decision": "within floor"
+    },
+    "generator.generator.stack/spark-on": {
+      "status": "ok",
+      "before": 42.980291,
+      "after": 42.673584,
+      "delta": -0.3230829999999969,
+      "floor": 0.7021879999999996,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "generator.generator.inline/spark-off": {
+      "before": {
+        "spark": 9.649958,
+        "native": 1.702125,
+        "gap": 7.945167,
+        "floor": 0.016270000000000007,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 9.4095,
+        "native": 1.70025,
+        "gap": 7.713543,
+        "floor": 0.016270000000000007,
+        "decision": "slower"
+      }
+    },
+    "generator.generator.inline/spark-on": {
+      "before": {
+        "spark": 9.650208,
+        "native": 1.702125,
+        "gap": 7.94971,
+        "floor": 0.016270000000000007,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 9.428708,
+        "native": 1.70025,
+        "gap": 7.721459,
+        "floor": 0.016270000000000007,
+        "decision": "slower"
+      }
+    },
+    "generator.generator.inline_outer/spark-off": {
+      "before": {
+        "spark": 12.945958,
+        "native": 0.046917,
+        "gap": 12.898416,
+        "floor": 0.0017915000000000014,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 12.678334,
+        "native": 0.0475,
+        "gap": 12.631041999999999,
+        "floor": 0.0017915000000000014,
+        "decision": "slower"
+      }
+    },
+    "generator.generator.inline_outer/spark-on": {
+      "before": {
+        "spark": 12.964791,
+        "native": 0.046917,
+        "gap": 12.917249,
+        "floor": 0.0017915000000000014,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 12.684458,
+        "native": 0.0475,
+        "gap": 12.637165999999999,
+        "floor": 0.0017915000000000014,
+        "decision": "slower"
+      }
+    },
+    "generator.generator.stack/spark-off": {
+      "before": {
+        "spark": 43.021041,
+        "native": 44.027292,
+        "gap": -1.0234159999999974,
+        "floor": 0.31110499999999774,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 42.663999,
+        "native": 42.799084,
+        "gap": -0.100001000000006,
+        "floor": 0.31110499999999774,
+        "decision": "within floor"
+      }
+    },
+    "generator.generator.stack/spark-on": {
+      "before": {
+        "spark": 42.980291,
+        "native": 44.027292,
+        "gap": -1.0465830000000054,
+        "floor": 0.31110499999999774,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 42.673584,
+        "native": 42.799084,
+        "gap": -0.10183400000000375,
+        "floor": 0.31110499999999774,
+        "decision": "within floor"
+      }
+    }
+  }
+}
