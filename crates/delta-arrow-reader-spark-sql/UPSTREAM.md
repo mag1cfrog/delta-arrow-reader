@@ -3339,3 +3339,11 @@ America/Los_Angeles table (IANA 2025b). The optimization checks the IANA
 version and uses only intervals with both endpoints in the table. The
 dependency, its existing APIs and its data remain unchanged.
 [Attribution](benches/reports/time-conversions-1409-macos-calendar-profile.md).
+
+### Fixed-offset array addition inside the calendar margin (#1409)
+
+The singleton fixed-offset branch uses an infallible array addition when
+all stored microsecond values fit the existing calendar margin. This
+shares the null bitmap and avoids collecting a fallible result per row.
+Batches outside the guard use the same checked calendar iterator.
+[Attribution](benches/reports/time-conversions-1409-macos-calendar-profile.md).

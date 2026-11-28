@@ -1,0 +1,273 @@
+{
+  "statuses": {
+    "ok": 756
+  },
+  "cells": {
+    "scalar.datetime.convert_timezone.offset/spark-off": {
+      "status": "ok",
+      "before": 24.341042,
+      "after": 21.520417,
+      "delta": -2.81475,
+      "floor": 0.7329380000000008,
+      "decision": "faster"
+    },
+    "scalar.datetime.convert_timezone.offset/spark-on": {
+      "status": "ok",
+      "before": 24.355833,
+      "after": 21.539375,
+      "delta": -2.805834000000001,
+      "floor": 0.7253954999999994,
+      "decision": "faster"
+    },
+    "scalar.datetime.to_utc_timestamp.offset/spark-off": {
+      "status": "ok",
+      "before": 5.167501,
+      "after": 1.127709,
+      "delta": -4.040082,
+      "floor": 0.15377050000000025,
+      "decision": "faster"
+    },
+    "scalar.datetime.to_utc_timestamp.offset/spark-on": {
+      "status": "ok",
+      "before": 5.15875,
+      "after": 1.138417,
+      "delta": -4.032375,
+      "floor": 0.1806040000000002,
+      "decision": "faster"
+    },
+    "scalar.datetime.from_utc_timestamp.offset/spark-off": {
+      "status": "ok",
+      "before": 5.157792,
+      "after": 1.145458,
+      "delta": -4.032208,
+      "floor": 0.1609995000000004,
+      "decision": "faster"
+    },
+    "scalar.datetime.from_utc_timestamp.offset/spark-on": {
+      "status": "ok",
+      "before": 5.160584,
+      "after": 1.129084,
+      "delta": -4.027541,
+      "floor": 0.1625000000000001,
+      "decision": "faster"
+    },
+    "scalar.datetime.convert_timezone.los_angeles/spark-off": {
+      "status": "ok",
+      "before": 22.070959,
+      "after": 22.038709,
+      "delta": -0.03370899999999821,
+      "floor": 0.5978745000000014,
+      "decision": "within floor"
+    },
+    "scalar.datetime.convert_timezone.los_angeles/spark-on": {
+      "status": "ok",
+      "before": 22.035125,
+      "after": 22.039709,
+      "delta": -0.0029590000000006,
+      "floor": 0.7528545000000015,
+      "decision": "within floor"
+    },
+    "scalar.datetime.to_utc_timestamp.los_angeles/spark-off": {
+      "status": "ok",
+      "before": 1.449334,
+      "after": 1.43525,
+      "delta": -0.0017920000000000158,
+      "floor": 0.1354160000000001,
+      "decision": "within floor"
+    },
+    "scalar.datetime.to_utc_timestamp.los_angeles/spark-on": {
+      "status": "ok",
+      "before": 1.447917,
+      "after": 1.437292,
+      "delta": -0.010624999999999885,
+      "floor": 0.05327099999999996,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_utc_timestamp.los_angeles/spark-off": {
+      "status": "ok",
+      "before": 1.436375,
+      "after": 1.439458,
+      "delta": -0.0005409999999999027,
+      "floor": 0.04466650000000005,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_utc_timestamp.los_angeles/spark-on": {
+      "status": "ok",
+      "before": 1.437125,
+      "after": 1.437834,
+      "delta": 0.0007090000000000707,
+      "floor": 0.08533299999999999,
+      "decision": "within floor"
+    },
+    "scalar.datetime.convert_timezone/native": {
+      "status": "ok",
+      "before": 0.074208,
+      "after": 0.074292,
+      "delta": -4.300000000000137e-05,
+      "floor": 0.004291500000000004,
+      "decision": "within floor"
+    },
+    "scalar.datetime.convert_timezone/spark-off": {
+      "status": "ok",
+      "before": 0.158626,
+      "after": 0.154833,
+      "delta": -0.0020840000000000025,
+      "floor": 0.006561499999999998,
+      "decision": "within floor"
+    },
+    "scalar.datetime.convert_timezone/spark-on": {
+      "status": "ok",
+      "before": 0.159625,
+      "after": 0.155458,
+      "delta": -0.005875000000000019,
+      "floor": 0.004624500000000004,
+      "decision": "faster"
+    },
+    "scalar.datetime.to_utc_timestamp/native": {
+      "status": "ok",
+      "before": 0.046709,
+      "after": 0.048458,
+      "delta": 0.0006670000000000009,
+      "floor": 0.005354500000000002,
+      "decision": "within floor"
+    },
+    "scalar.datetime.to_utc_timestamp/spark-off": {
+      "status": "ok",
+      "before": 0.571626,
+      "after": 0.569792,
+      "delta": -0.001498999999999917,
+      "floor": 0.02174999999999999,
+      "decision": "within floor"
+    },
+    "scalar.datetime.to_utc_timestamp/spark-on": {
+      "status": "ok",
+      "before": 0.571917,
+      "after": 0.570042,
+      "delta": -0.00187499999999996,
+      "floor": 0.01475000000000004,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_utc_timestamp/native": {
+      "status": "ok",
+      "before": 0.047083,
+      "after": 0.048667,
+      "delta": 0.0019590000000000024,
+      "floor": 0.0024995000000000017,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_utc_timestamp/spark-off": {
+      "status": "ok",
+      "before": 0.570416,
+      "after": 0.577791,
+      "delta": 0.0034170000000000034,
+      "floor": 0.02466750000000001,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_utc_timestamp/spark-on": {
+      "status": "ok",
+      "before": 0.572168,
+      "after": 0.568959,
+      "delta": -0.0013319999999999999,
+      "floor": 0.00897899999999996,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "scalar.datetime.convert_timezone/spark-off": {
+      "before": {
+        "spark": 0.158626,
+        "native": 0.074208,
+        "gap": 0.083373,
+        "floor": 0.004291500000000004,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.154833,
+        "native": 0.074292,
+        "gap": 0.08124800000000001,
+        "floor": 0.004291500000000004,
+        "decision": "slower"
+      }
+    },
+    "scalar.datetime.convert_timezone/spark-on": {
+      "before": {
+        "spark": 0.159625,
+        "native": 0.074208,
+        "gap": 0.08499899999999999,
+        "floor": 0.004291500000000004,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.155458,
+        "native": 0.074292,
+        "gap": 0.080624,
+        "floor": 0.004291500000000004,
+        "decision": "slower"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp/spark-off": {
+      "before": {
+        "spark": 0.571626,
+        "native": 0.046709,
+        "gap": 0.5246660000000001,
+        "floor": 0.005354500000000002,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.569792,
+        "native": 0.048458,
+        "gap": 0.521083,
+        "floor": 0.005354500000000002,
+        "decision": "slower"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp/spark-on": {
+      "before": {
+        "spark": 0.571917,
+        "native": 0.046709,
+        "gap": 0.524666,
+        "floor": 0.005354500000000002,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.570042,
+        "native": 0.048458,
+        "gap": 0.522293,
+        "floor": 0.005354500000000002,
+        "decision": "slower"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp/spark-off": {
+      "before": {
+        "spark": 0.570416,
+        "native": 0.047083,
+        "gap": 0.5231250000000001,
+        "floor": 0.0024995000000000017,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.577791,
+        "native": 0.048667,
+        "gap": 0.5292920000000001,
+        "floor": 0.0024995000000000017,
+        "decision": "slower"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp/spark-on": {
+      "before": {
+        "spark": 0.572168,
+        "native": 0.047083,
+        "gap": 0.526001,
+        "floor": 0.0024995000000000017,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.568959,
+        "native": 0.048667,
+        "gap": 0.520542,
+        "floor": 0.0024995000000000017,
+        "decision": "slower"
+      }
+    }
+  }
+}

@@ -828,6 +828,13 @@ fn convert_singleton_zones(
         (Some(0), Some(0)) if from_zone == to_zone => Ok(timestamps.clone()),
         (Some(from), Some(to)) => {
             let offset = i64::from(to - from) * MICROS_PER_SECOND;
+            if timestamps
+                .values()
+                .iter()
+                .all(|micros| (SAFE_MIN..=SAFE_MAX).contains(micros))
+            {
+                return Ok(timestamps.unary(|micros| micros + offset));
+            }
             timestamps
                 .iter()
                 .map(|value| match value {
