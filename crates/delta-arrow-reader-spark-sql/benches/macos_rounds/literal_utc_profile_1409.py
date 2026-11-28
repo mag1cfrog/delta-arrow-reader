@@ -79,8 +79,8 @@ def overlay(workspace, targets):
         "        value.cast_to(self.cast_type(), Some(&self.cast_options))",
         """        let cast = || value.cast_to(self.cast_type(), Some(&self.cast_options));
         let phase = match self.cast_type() {
-            DataType::Timestamp(_, Some(_)) => Some(Phase::TimestampTagCast),
-            DataType::Timestamp(_, None) => Some(Phase::TimestampUntagCast),
+            Timestamp(_, Some(_)) => Some(Phase::TimestampTagCast),
+            Timestamp(_, None) => Some(Phase::TimestampUntagCast),
             _ => None,
         };
         phase.map_or_else(&cast, |phase| probe::time(phase, batch.num_rows(), &cast))""",
