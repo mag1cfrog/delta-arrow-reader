@@ -21,7 +21,9 @@ use datafusion_expr::{
 use datafusion_expr_common::signature::Signature;
 use datafusion_functions::utils::make_scalar_function;
 
+use super::los_angeles_transitions::los_angeles_utc_span;
 use crate::functions_nested_utils::{evaluate_lambdas_until_null, scatter_active_rows};
+
 use crate::scalar::datetime::format::parse_fixed_zone_offset;
 
 /// A helper scalar UDF for converting time zones for timestamps.
@@ -758,6 +760,52 @@ fn cast_with_recovered_instants(
     Ok(zip::zip(&mask, &repaired, &ordinary)?)
 }
 
+/// Reuse one Los Angeles offset when every valid row falls in its certified span.
+fn convert_los_angeles_span(
+    timestamps: &Int64Array,
+    from: ResolvedTimeZone,
+    to: ResolvedTimeZone,
+) -> Option<Int64Array> {
+    const LOS_ANGELES: ResolvedTimeZone = ResolvedTimeZone::Region(Tz::America__Los_Angeles);
+    const UTC: ResolvedTimeZone = ResolvedTimeZone::Region(Tz::UTC);
+    const HOUR: i64 = 3_600 * MICROS_PER_SECOND;
+
+    let to_utc = match (from, to) {
+        (LOS_ANGELES, UTC) => true,
+        (UTC, LOS_ANGELES) => false,
+        _ => return None,
+    };
+    let first = timestamps.iter().flatten().next()?;
+    let probe = if to_utc {
+        first.checked_add(15 * HOUR / 2)?
+    } else {
+        first
+    };
+    let utc_span = los_angeles_utc_span(probe)?;
+    let input_span = if to_utc {
+        // Both supported offsets map this local range into the same UTC span.
+        // The margins leave skipped and repeated local times to the resolver.
+        (utc_span.start - 7 * HOUR)..(utc_span.end - 8 * HOUR)
+    } else {
+        utc_span
+    };
+    if !timestamps
+        .iter()
+        .flatten()
+        .all(|micros| input_span.contains(&micros))
+    {
+        return None;
+    }
+
+    let instant = DateTime::<Utc>::from_timestamp_micros(probe)?;
+    let offset = LOS_ANGELES
+        .utc_offset(&instant.naive_utc())
+        .local_minus_utc();
+    let delta = i64::from(if to_utc { -offset } else { offset }) * MICROS_PER_SECOND;
+    // Arrow also calls the operation for unused values under the null bitmap.
+    Some(timestamps.unary(|micros| micros.wrapping_add(delta)))
+}
+
 fn convert_singleton_zones(
     timestamps: &Int64Array,
     from_zone: Option<ResolvedTimeZone>,
@@ -791,13 +839,18 @@ fn convert_singleton_zones(
                 })
                 .collect()
         }
-        _ => timestamps
-            .iter()
-            .map(|value| match value {
-                Some(value) => convert(value),
-                None => Ok(None),
-            })
-            .collect(),
+        _ => {
+            if let Some(shifted) = convert_los_angeles_span(timestamps, from_zone, to_zone) {
+                return Ok(shifted);
+            }
+            timestamps
+                .iter()
+                .map(|value| match value {
+                    Some(value) => convert(value),
+                    None => Ok(None),
+                })
+                .collect()
+        }
     }
 }
 
@@ -959,6 +1012,93 @@ mod tests {
             let values = Int64Array::from(vec![Some(0), None, Some(tick)]);
             assert!(tag_in_range_utc_microseconds(&values, &zone).is_none());
             assert!(checked(values).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn los_angeles_spans_match_calendar_at_every_transition() -> Result<()> {
+        use crate::scalar::datetime::los_angeles_transitions::LA_UTC_TRANSITIONS_SECONDS;
+
+        if chrono_tz::IANA_TZDB_VERSION != "2025b" {
+            return Ok(());
+        }
+        const HOUR: i64 = 3_600 * MICROS_PER_SECOND;
+        let los_angeles = ResolvedTimeZone::Region(Tz::America__Los_Angeles);
+        let utc = ResolvedTimeZone::Region(Tz::UTC);
+
+        let check_batch = |values: Int64Array, to_utc: bool, uses_span: bool| -> Result<()> {
+            let (from, to) = if to_utc {
+                (los_angeles, utc)
+            } else {
+                (utc, los_angeles)
+            };
+            assert_eq!(
+                convert_los_angeles_span(&values, from, to).is_some(),
+                uses_span
+            );
+            for classic in [true, false] {
+                let checked = |micros, from: &ResolvedTimeZone, to: &ResolvedTimeZone| {
+                    if classic {
+                        convert_tz_classic(micros, from, to)
+                    } else {
+                        convert_tz_non_classic(micros, from, to, false)
+                    }
+                };
+                let expected = values
+                    .iter()
+                    .map(|value| value.map_or(Ok(None), |micros| checked(micros, &from, &to)))
+                    .collect::<Result<Int64Array>>()?;
+                let actual = convert_singleton_zones(&values, Some(from), Some(to), checked)?;
+                assert_eq!(actual, expected);
+            }
+            Ok(())
+        };
+
+        for seconds in LA_UTC_TRANSITIONS_SECONDS.windows(2) {
+            let start = seconds[0] * MICROS_PER_SECOND;
+            let end = seconds[1] * MICROS_PER_SECOND;
+            check_batch(
+                Int64Array::from(vec![Some(end - 1), None, Some(start)]),
+                false,
+                true,
+            )?;
+            check_batch(
+                Int64Array::from(vec![Some(end - 8 * HOUR - 1), None, Some(start - 7 * HOUR)]),
+                true,
+                true,
+            )?;
+        }
+        for seconds in LA_UTC_TRANSITIONS_SECONDS {
+            let change = seconds * MICROS_PER_SECOND;
+            check_batch(
+                Int64Array::from(vec![Some(change + 1), None, Some(change - 1), Some(change)]),
+                false,
+                false,
+            )?;
+            let first = change - 8 * HOUR;
+            let end = change - 7 * HOUR;
+            check_batch(
+                Int64Array::from(vec![
+                    Some(end + 1),
+                    None,
+                    Some(first - 1),
+                    Some((first + end) / 2),
+                    Some(first),
+                    Some(end - 1),
+                    Some(end),
+                ]),
+                true,
+                false,
+            )?;
+        }
+        for to_utc in [false, true] {
+            check_batch(Int64Array::new_null(3), to_utc, false)?;
+            check_batch(
+                Int64Array::from(vec![Some(i64::MAX), Some(i64::MIN)]),
+                to_utc,
+                false,
+            )?;
         }
         Ok(())
     }

@@ -4,6 +4,7 @@ pub mod format;
 pub mod interval_text;
 pub mod local_datetime_to_ltz;
 pub(crate) mod local_time;
+mod los_angeles_transitions;
 pub mod negate_duration;
 pub mod spark_date;
 pub mod spark_date_day_arithmetic;

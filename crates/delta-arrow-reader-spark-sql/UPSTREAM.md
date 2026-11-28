@@ -3326,3 +3326,16 @@ The UTC offset is zero across the full BIGINT timestamp range. Scalars and
 other session zones keep the existing conversion. The
 [literal conversion profile](benches/reports/time-conversions-1409-macos-literal-profile.md)
 locates the per-row conversion inside the timestamp lambda.
+
+### Los Angeles offset reuse within a batch (#1409)
+
+The scalar time zone adapter resolves one offset when a UTC/Los Angeles
+batch fits a single certified span. For local wall clocks the span excludes
+the regions where offsets can skip or repeat. The checked calendar path
+handles mixed spans, the omitted margins and other zones.
+
+The UTC boundary seconds come from the pinned chrono-tz 0.10.4 generated
+America/Los_Angeles table (IANA 2025b). The optimization checks the IANA
+version and uses only intervals with both endpoints in the table. The
+dependency, its existing APIs and its data remain unchanged.
+[Attribution](benches/reports/time-conversions-1409-macos-calendar-profile.md).
