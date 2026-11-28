@@ -1,0 +1,536 @@
+{
+  "generator.generator.inline_outer/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_case": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "list_lengths": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "flatten_list": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "generator.generator.inline_outer/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 1.2112854999999998,
+        "aa_floor": 0.02049449999999997
+      },
+      "outer_case": {
+        "ns_per_input_row": 1.9271475,
+        "aa_floor": 0.029810000000000003
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.06891800000000001,
+        "aa_floor": 0.010252500000000005
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 10.352129999999999,
+        "aa_floor": 0.20383700000000005
+      },
+      "list_lengths": {
+        "ns_per_input_row": 1.6762945,
+        "aa_floor": 0.011187999999999976
+      },
+      "flatten_list": {
+        "ns_per_input_row": 5.9162479999999995,
+        "aa_floor": 0.10771200000000025
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 2.079061,
+        "aa_floor": 0.004811499999999969
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.487168,
+        "aa_floor": 0.06637299999999999
+      }
+    }
+  },
+  "generator.generator.inline_outer/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 1.211538,
+        "aa_floor": 0.003059500000000104
+      },
+      "outer_case": {
+        "ns_per_input_row": 1.9267694999999998,
+        "aa_floor": 0.006470500000000046
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.069602,
+        "aa_floor": 0.0030185000000000003
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 10.342622500000001,
+        "aa_floor": 0.04924700000000026
+      },
+      "list_lengths": {
+        "ns_per_input_row": 1.6757084999999998,
+        "aa_floor": 0.01997300000000002
+      },
+      "flatten_list": {
+        "ns_per_input_row": 5.9116475,
+        "aa_floor": 0.044579500000000216
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 2.0787104999999997,
+        "aa_floor": 0.002582499999999932
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.4876625,
+        "aa_floor": 0.013081499999999996
+      }
+    }
+  },
+  "generator.generator.inline/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_case": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "list_lengths": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "flatten_list": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "generator.generator.inline/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_case": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.053131,
+        "aa_floor": 0.0082255
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 8.894708,
+        "aa_floor": 0.3662334999999999
+      },
+      "list_lengths": {
+        "ns_per_input_row": 1.751253,
+        "aa_floor": 0.061046500000000004
+      },
+      "flatten_list": {
+        "ns_per_input_row": 4.4299865,
+        "aa_floor": 0.16821049999999982
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 2.0602530000000003,
+        "aa_floor": 0.043889499999999915
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.4658095,
+        "aa_floor": 0.0615
+      }
+    }
+  },
+  "generator.generator.inline/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_empty": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "outer_case": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "struct_field": {
+        "ns_per_input_row": 0.0534635,
+        "aa_floor": 0.0068585
+      },
+      "unnest_batch": {
+        "ns_per_input_row": 8.9078315,
+        "aa_floor": 0.11996450000000003
+      },
+      "list_lengths": {
+        "ns_per_input_row": 1.7522925,
+        "aa_floor": 0.030935500000000005
+      },
+      "flatten_list": {
+        "ns_per_input_row": 4.434038,
+        "aa_floor": 0.06668750000000001
+      },
+      "repeat_indices": {
+        "ns_per_input_row": 2.0598185,
+        "aa_floor": 0.02079450000000005
+      },
+      "repeat_columns": {
+        "ns_per_input_row": 0.4689585,
+        "aa_floor": 0.07279049999999998
+      }
+    }
+  }
+}
