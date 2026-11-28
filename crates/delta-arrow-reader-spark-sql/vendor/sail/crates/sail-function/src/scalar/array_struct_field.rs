@@ -3,7 +3,7 @@ use std::sync::Arc;
 use datafusion::arrow::array::{
     Array, ArrayRef, FixedSizeListArray, GenericListArray, OffsetSizeTrait, StructArray, make_array,
 };
-use datafusion::arrow::buffer::NullBuffer;
+use datafusion::arrow::buffer::{BooleanBuffer, NullBuffer};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion_common::cast::{as_large_list_array, as_list_array};
 use datafusion_common::{
@@ -13,10 +13,17 @@ use datafusion_expr::{
     ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
 };
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+enum ListProjection {
+    General,
+    Inline,
+    InlineOuter,
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct ArrayStructField {
     signature: Signature,
-    reuse_int64_child: bool,
+    list_projection: ListProjection,
 }
 
 impl Default for ArrayStructField {
@@ -29,13 +36,20 @@ impl ArrayStructField {
     pub fn new() -> Self {
         Self {
             signature: Signature::any(2, Volatility::Immutable),
-            reuse_int64_child: false,
+            list_projection: ListProjection::General,
         }
     }
 
     pub fn for_inline_column() -> Self {
         Self {
-            reuse_int64_child: true,
+            list_projection: ListProjection::Inline,
+            ..Self::new()
+        }
+    }
+
+    pub fn for_inline_outer_column() -> Self {
+        Self {
+            list_projection: ListProjection::InlineOuter,
             ..Self::new()
         }
     }
@@ -124,18 +138,34 @@ impl ArrayStructField {
     fn project_list<O>(
         array: &GenericListArray<O>,
         field_name: &str,
-        reuse_int64_child: bool,
+        projection: ListProjection,
     ) -> Result<ArrayRef>
     where
         O: OffsetSizeTrait,
     {
         let list_field = Self::list_field(array.data_type())?;
-        let (values, child) = Self::struct_values(array.values(), field_name, reuse_int64_child)?;
+        let (values, child) = Self::struct_values(
+            array.values(),
+            field_name,
+            projection == ListProjection::Inline,
+        )?;
+        let offsets = array.value_offsets();
+        let nulls = if projection == ListProjection::InlineOuter
+            && offsets.windows(2).any(|pair| pair[0] == pair[1])
+        {
+            // Outer expansion preserves NULL lists as one row.
+            let nonempty = NullBuffer::from(BooleanBuffer::collect_bool(array.len(), |row| {
+                offsets[row] != offsets[row + 1]
+            }));
+            NullBuffer::union(array.nulls(), Some(&nonempty))
+        } else {
+            array.nulls().cloned()
+        };
         Ok(Arc::new(GenericListArray::<O>::try_new(
             Self::list_item_field(&child, list_field.is_nullable() || child.is_nullable()),
             array.offsets().clone(),
             values,
-            array.nulls().cloned(),
+            nulls,
         )?))
     }
 
@@ -202,14 +232,14 @@ impl ScalarUDFImpl for ArrayStructField {
         let [array] = arrays.as_slice() else {
             return exec_err!("{} requires an array argument", self.name());
         };
-        let reuse_int64_child =
-            self.reuse_int64_child && matches!(args.first(), Some(ColumnarValue::Array(_)));
+        let projection = match (self.list_projection, &args[0]) {
+            (ListProjection::Inline, ColumnarValue::Scalar(_)) => ListProjection::General,
+            (projection, _) => projection,
+        };
         let out = match array.data_type() {
-            DataType::List(_) => {
-                Self::project_list(as_list_array(array)?, field_name, reuse_int64_child)?
-            }
+            DataType::List(_) => Self::project_list(as_list_array(array)?, field_name, projection)?,
             DataType::LargeList(_) => {
-                Self::project_list(as_large_list_array(array)?, field_name, reuse_int64_child)?
+                Self::project_list(as_large_list_array(array)?, field_name, projection)?
             }
             DataType::FixedSizeList(_, size) => {
                 let Some(array) = array.as_any().downcast_ref::<FixedSizeListArray>() else {
@@ -238,6 +268,57 @@ mod tests {
     use datafusion_common::config::ConfigOptions;
 
     use super::*;
+
+    #[test]
+    fn inline_outer_projection_matches_case_selection() -> Result<()> {
+        let structs = StructArray::try_new(
+            vec![Arc::new(
+                Field::new("x", DataType::Int64, true)
+                    .with_metadata([("origin".into(), "outer_field".into())].into()),
+            )]
+            .into(),
+            vec![Arc::new(Int64Array::from(vec![
+                Some(91),
+                None,
+                Some(3),
+                Some(4),
+                Some(5),
+            ]))],
+            Some(NullBuffer::from(vec![true, true, true, false, true])),
+        )?;
+        let item = Arc::new(Field::new_list_field(structs.data_type().clone(), true));
+        let records = ListArray::try_new(
+            item.clone(),
+            OffsetBuffer::from_lengths([1, 0, 1, 1, 2]),
+            Arc::new(structs),
+            Some(NullBuffer::from(vec![true, true, false, true, true])),
+        )?;
+        fn compare<O: OffsetSizeTrait>(records: &GenericListArray<O>) -> Result<()> {
+            let offsets = records.value_offsets();
+            let mask = datafusion::arrow::array::BooleanArray::from_iter(
+                (0..records.len())
+                    .map(|row| records.is_null(row) || offsets[row] == offsets[row + 1]),
+            );
+            let selected = datafusion::arrow::compute::nullif(records, &mask)?;
+            let selected = selected
+                .as_any()
+                .downcast_ref::<GenericListArray<O>>()
+                .expect("nullif preserves the input list type");
+            let expected = ArrayStructField::project_list(selected, "x", ListProjection::General)?;
+            let actual = ArrayStructField::project_list(records, "x", ListProjection::InlineOuter)?;
+            actual.to_data().validate_full()?;
+            assert_eq!(actual.data_type(), expected.data_type());
+            assert_eq!(actual.as_ref(), expected.as_ref());
+            Ok(())
+        }
+        let wide = datafusion::arrow::compute::cast(&records, &DataType::LargeList(item))?;
+        let wide = as_large_list_array(&wide)?;
+        for (start, len) in [(0, 5), (1, 3), (3, 2), (1, 0)] {
+            compare(&records.slice(start, len))?;
+            compare(&wide.slice(start, len))?;
+        }
+        Ok(())
+    }
 
     #[test]
     fn inline_bigint_projection_matches_the_original_list_projection() -> Result<()> {
