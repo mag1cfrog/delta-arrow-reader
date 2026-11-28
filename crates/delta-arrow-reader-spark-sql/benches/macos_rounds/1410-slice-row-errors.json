@@ -1,0 +1,20 @@
+{
+  "staging_report_head": "31f8d79bc4b041370512aa8a99a3ad60da00df36",
+  "staging": "8d71062d373a99095281eb61f8c69a0aae8d54b1",
+  "variant": "row-errors",
+  "manifest_sha256": "e7957ec6dccaa03433d265eadd65c412a6d71e88aac5f280e80863ed9d2a658e",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 900,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 1800,
+  "cells": {
+    "scalar.array.slice": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  }
+}
