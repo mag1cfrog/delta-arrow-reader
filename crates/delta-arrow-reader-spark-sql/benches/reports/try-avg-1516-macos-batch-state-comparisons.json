@@ -1,0 +1,121 @@
+{
+  "statuses": {
+    "ok": 216
+  },
+  "cells": {
+    "aggregate.aggregate.try_avg/native": {
+      "status": "ok",
+      "before": 0.697209,
+      "after": 0.699291,
+      "delta": 0.00020799999999998597,
+      "floor": 0.05645599999999995,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.try_avg/spark-off": {
+      "status": "ok",
+      "before": 1.3695,
+      "after": 0.819001,
+      "delta": -0.5505429999999999,
+      "floor": 0.004437499999999983,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.try_avg/spark-on": {
+      "status": "ok",
+      "before": 1.367625,
+      "after": 0.819,
+      "delta": -0.54975,
+      "floor": 0.02270749999999999,
+      "decision": "faster"
+    },
+    "window.window.try_avg/native": {
+      "status": "ok",
+      "before": 266.271125,
+      "after": 264.369959,
+      "delta": -1.9011659999999893,
+      "floor": 5.913646,
+      "decision": "within floor"
+    },
+    "window.window.try_avg/spark-off": {
+      "status": "ok",
+      "before": 218.429208,
+      "after": 216.941042,
+      "delta": -0.5713750000000175,
+      "floor": 5.845124999999996,
+      "decision": "within floor"
+    },
+    "window.window.try_avg/spark-on": {
+      "status": "ok",
+      "before": 218.890374,
+      "after": 217.209376,
+      "delta": -1.6809980000000166,
+      "floor": 6.320645499999998,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "aggregate.aggregate.try_avg/spark-off": {
+      "before": {
+        "spark": 1.3695,
+        "native": 0.697209,
+        "gap": 0.6700830000000001,
+        "floor": 0.05645599999999995,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.819001,
+        "native": 0.699291,
+        "gap": 0.12012400000000001,
+        "floor": 0.05645599999999995,
+        "decision": "slower"
+      }
+    },
+    "aggregate.aggregate.try_avg/spark-on": {
+      "before": {
+        "spark": 1.367625,
+        "native": 0.697209,
+        "gap": 0.670584,
+        "floor": 0.05645599999999995,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.819,
+        "native": 0.699291,
+        "gap": 0.11950000000000005,
+        "floor": 0.05645599999999995,
+        "decision": "slower"
+      }
+    },
+    "window.window.try_avg/spark-off": {
+      "before": {
+        "spark": 218.429208,
+        "native": 266.271125,
+        "gap": -47.66074999999998,
+        "floor": 5.913646,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 216.941042,
+        "native": 264.369959,
+        "gap": -46.291082999999986,
+        "floor": 5.913646,
+        "decision": "faster"
+      }
+    },
+    "window.window.try_avg/spark-on": {
+      "before": {
+        "spark": 218.890374,
+        "native": 266.271125,
+        "gap": -45.99812600000001,
+        "floor": 5.913646,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 217.209376,
+        "native": 264.369959,
+        "gap": -46.367625000000004,
+        "floor": 5.913646,
+        "decision": "faster"
+      }
+    }
+  }
+}
