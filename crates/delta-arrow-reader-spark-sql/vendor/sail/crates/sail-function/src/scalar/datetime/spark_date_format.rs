@@ -106,7 +106,14 @@ impl ScalarUDFImpl for SparkDateFormat {
                     DataType::Date32 => format_date32_array(&array, &format)?,
                     DataType::Date64 => format_date64_array(&array, &format)?,
                     DataType::Timestamp(TimeUnit::Microsecond, tz) => {
-                        format_timestamp_array_microsecond(&array, tz.as_ref(), &format)?
+                        if tz.as_deref() == Some("UTC")
+                            && let Some(timestamps) =
+                                array.as_any().downcast_ref::<TimestampMicrosecondArray>()
+                        {
+                            format_utc_microsecond_array(timestamps, &format)?
+                        } else {
+                            format_timestamp_array_microsecond(&array, tz.as_ref(), &format)?
+                        }
                     }
                     DataType::Timestamp(TimeUnit::Millisecond, tz) => {
                         format_timestamp_array_millisecond(&array, tz.as_ref(), &format)?
@@ -788,6 +795,32 @@ fn format_date64_array(
     Ok(StringArray::from(result))
 }
 
+fn format_utc_microsecond_array(
+    timestamps: &TimestampMicrosecondArray,
+    format: &DateTimeFormat,
+) -> Result<StringArray> {
+    let timezone = Some(TimeZoneDisplay {
+        offset: chrono::Utc.fix(),
+        name: Some("UTC"),
+        abbreviation: Some("UTC"),
+    });
+    let result = timestamps
+        .iter()
+        .map(|value| {
+            value
+                .map(|value| {
+                    format.format(DateTimeFormatInput {
+                        datetime: timestamp_to_naive_datetime(value, &TimeUnit::Microsecond)?,
+                        timezone,
+                        zone_id: Some("UTC"),
+                    })
+                })
+                .transpose()
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(StringArray::from(result))
+}
+
 fn format_timestamp_array_microsecond(
     array: &Arc<dyn datafusion::arrow::array::Array>,
     tz: Option<&Arc<str>>,
@@ -938,6 +971,57 @@ fn format_timestamp_array_nanosecond(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn typed_utc_microseconds_match_the_general_formatter() -> Result<()> {
+        let input = [
+            Some(NaiveDateTime::MIN.and_utc().timestamp_micros() + 172_800_000_000),
+            None,
+            Some(-62_167_219_200_000_000),
+            Some(-86_400_000_001),
+            Some(-1),
+            Some(0),
+            Some(1_234_567),
+            Some(253_402_300_800_000_000),
+            Some(NaiveDateTime::MAX.and_utc().timestamp_micros() - 172_800_000_000),
+        ];
+        let zone: Arc<str> = "UTC".into();
+        let typed = TimestampMicrosecondArray::from(input.to_vec()).with_timezone("UTC");
+        let general: Arc<dyn Array> = Arc::new(typed.clone());
+        for pattern in [
+            "yyyy-MM-dd",
+            "yyyy-MM-dd HH:mm:ss.SSSSSS",
+            "z zzzz VV",
+            "X XX XXX OOOO ZZZZZ",
+            "G yyyy-MM-dd['T'HH:mm:ss]",
+        ] {
+            for fixed_zone in [None, Some("PST")] {
+                let format =
+                    DateTimeFormat::for_formatting(pattern)?.with_fixed_zone_name(fixed_zone);
+                assert_eq!(
+                    format_utc_microsecond_array(&typed, &format)?,
+                    format_timestamp_array_microsecond(&general, Some(&zone), &format)?,
+                    "{pattern}, {fixed_zone:?}",
+                );
+            }
+        }
+
+        let format = DateTimeFormat::for_formatting("yyyy-MM-dd")?;
+        for overflow in [i64::MAX, i64::MIN] {
+            let typed = TimestampMicrosecondArray::from(vec![Some(0), None, Some(overflow)])
+                .with_timezone("UTC");
+            let general: Arc<dyn Array> = Arc::new(typed.clone());
+            assert_eq!(
+                format_utc_microsecond_array(&typed, &format)
+                    .unwrap_err()
+                    .to_string(),
+                format_timestamp_array_microsecond(&general, Some(&zone), &format)
+                    .unwrap_err()
+                    .to_string(),
+            );
+        }
+        Ok(())
+    }
 
     #[test]
     fn default_second_builder_skips_value_allocation_for_nulls() -> Result<()> {

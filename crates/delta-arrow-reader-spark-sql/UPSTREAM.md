@@ -2473,6 +2473,16 @@ volatile nodes, so a constant RAND seed cannot make its output column constant
 or remove a required sort. Nonvolatile constant inference retains its existing
 rules.
 
+### Typed UTC microsecond DATE_FORMAT metadata (#1516)
+
+The typed microsecond array route with UTC metadata and a scalar
+pattern prepares one zero offset, zone name and abbreviation
+for the array. It uses the original timestamp conversion and
+formatter for each value. Other zones, string inputs, scalar
+timestamps and per-row patterns retain their existing routes.
+The [Mac profile](benches/reports/typed-date-format-1516-macos-profile.md)
+records the repeated metadata resolution on this input.
+
 ### Batch state for ordered Float64 TRY_AVG (#1516)
 
 The Float64 update checks the combined non-NULL count once per
