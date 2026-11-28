@@ -1,0 +1,895 @@
+{
+  "statuses": {
+    "ok": 216
+  },
+  "cases": {
+    "scalar.datetime.convert_timezone.los_angeles/spark-off": {
+      "calendar_project": {
+        "raw": 47.84113267747939,
+        "adjusted": 29.330200923148997,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 1.0895801259657176,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 39.41364256480218,
+        "adjusted": 21.14080750903227,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 0.4599664759598028,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 18.3994748182063,
+        "adjusted": 18.3994748182063,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.4502423915970919,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 89.97216599999999,
+        "adjusted": 89.97216599999999,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 1.9312255000000036,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 36.213643000000005,
+        "adjusted": 36.213643000000005,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.5696429999999992,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 89.865875,
+        "adjusted": 89.865875,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 1.931912000000004,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.convert_timezone.los_angeles/spark-on": {
+      "calendar_project": {
+        "raw": 47.472480723211916,
+        "adjusted": 28.925783569202483,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 1.0258740265469957,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 39.29099590723056,
+        "adjusted": 20.91885850349184,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 0.4415887139650554,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 18.312415836251013,
+        "adjusted": 18.312415836251013,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.2643415028279019,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 89.3000785,
+        "adjusted": 89.3000785,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 1.2881709999999984,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 35.919895,
+        "adjusted": 35.919895,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.6253765000000016,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 89.193104,
+        "adjusted": 89.193104,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 1.2859189999999998,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp.los_angeles/spark-off": {
+      "calendar_project": {
+        "raw": 47.04879021536826,
+        "adjusted": 28.48198398979476,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 1.3793305325833707,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 40.528785811732604,
+        "adjusted": 21.985103241477805,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 1.7254811915951809,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 18.653178023161864,
+        "adjusted": 18.653178023161864,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.6962698626447619,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 69.1055005,
+        "adjusted": 69.1055005,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.5045629999999974,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 68.58976949999999,
+        "adjusted": 68.58976949999999,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.5070845000000048,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp.los_angeles/spark-on": {
+      "calendar_project": {
+        "raw": 47.084286094123904,
+        "adjusted": 28.372027312217405,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 1.2848693119806658,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 40.972305593451566,
+        "adjusted": 22.081067845764426,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 0.5089342448952454,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 18.73276326420684,
+        "adjusted": 18.73276326420684,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.34917856180985574,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 69.5271055,
+        "adjusted": 69.5271055,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.3462320000000005,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 69.009818,
+        "adjusted": 69.009818,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.3419560000000033,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp.los_angeles/spark-off": {
+      "calendar_project": {
+        "raw": 37.78476469024196,
+        "adjusted": 19.9375622511877,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 0.6588740359278606,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 25.8806275579809,
+        "adjusted": 8.053394290698694,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 0.783035490876971,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 17.815647724212226,
+        "adjusted": 17.815647724212226,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.30494209534069583,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 75.490038,
+        "adjusted": 75.490038,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.5926635000000005,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 74.967333,
+        "adjusted": 74.967333,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.585647999999999,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp.los_angeles/spark-on": {
+      "calendar_project": {
+        "raw": 37.739165115660725,
+        "adjusted": 19.951683715379318,
+        "calls": 3761.0,
+        "timed_rows": 3761.0,
+        "aa_floor": 0.5657937900517425,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 25.832332878581173,
+        "adjusted": 8.083100984741124,
+        "calls": 3665.0,
+        "timed_rows": 3665.0,
+        "aa_floor": 0.6453134317719282,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 17.817196337193643,
+        "adjusted": 17.817196337193643,
+        "calls": 7426.0,
+        "timed_rows": 7426.0,
+        "aa_floor": 0.4253972528952339,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 74.9477485,
+        "adjusted": 74.9477485,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.5791005000000027,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 74.427213,
+        "adjusted": 74.427213,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 1.5698064999999986,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.convert_timezone.offset/spark-off": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 3.292066,
+        "adjusted": 3.292066,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 0.11877350000000009,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 37.2057335,
+        "adjusted": 37.2057335,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.9515840000000004,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 3.1824175,
+        "adjusted": 3.1824175,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 0.10928899999999997,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.convert_timezone.offset/spark-on": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 3.2991905,
+        "adjusted": 3.2991905,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 0.09132999999999991,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 37.362792999999996,
+        "adjusted": 37.362792999999996,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.6004795000000023,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 3.190603,
+        "adjusted": 3.190603,
+        "calls": 123.0,
+        "timed_rows": 937500.0,
+        "aa_floor": 0.08047899999999997,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp.offset/spark-off": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 5.684479,
+        "adjusted": 5.684479,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.08814499999999992,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 5.1613145,
+        "adjusted": 5.1613145,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.08358249999999989,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.to_utc_timestamp.offset/spark-on": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 5.6839395,
+        "adjusted": 5.6839395,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.07221100000000025,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 5.1618735000000004,
+        "adjusted": 5.1618735000000004,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.067685,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp.offset/spark-off": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 5.6761435,
+        "adjusted": 5.6761435,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.15395249999999994,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 5.1549365,
+        "adjusted": 5.1549365,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.13996350000000035,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    },
+    "scalar.datetime.from_utc_timestamp.offset/spark-on": {
+      "calendar_project": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_utc_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "los_angeles_local_lookup": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "empty_calendar_probe": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per sampled call"
+      },
+      "utc_conversion": {
+        "raw": 5.680021,
+        "adjusted": 5.680021,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.014958499999999653,
+        "unit": "ns per input row"
+      },
+      "utc_internal_tag": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "timestamp_to_ntz": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      },
+      "fixed_zone_collect": {
+        "raw": 5.1603505,
+        "adjusted": 5.1603505,
+        "calls": 123.0,
+        "timed_rows": 1000000.0,
+        "aa_floor": 0.014229499999999895,
+        "unit": "ns per input row"
+      },
+      "named_zone_collect": {
+        "raw": 0.0,
+        "adjusted": 0.0,
+        "calls": 0.0,
+        "timed_rows": 0.0,
+        "aa_floor": 0,
+        "unit": "ns per input row"
+      }
+    }
+  }
+}
