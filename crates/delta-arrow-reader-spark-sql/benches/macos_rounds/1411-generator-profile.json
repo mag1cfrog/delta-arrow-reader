@@ -1,0 +1,41 @@
+{
+  "source": "36fd528bed1c4495b21bb8868af5f36f79030be3",
+  "case_ids": [
+    "generator.generator.inline_outer",
+    "generator.generator.inline"
+  ],
+  "manifest_sha256": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+  "instrument_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "prior_decisions": {},
+  "process_seconds": 130,
+  "max_seconds": 5400,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 300,
+  "phases": [
+    "create",
+    "discard",
+    "replay",
+    "update",
+    "retract",
+    "merge",
+    "evaluate",
+    "state",
+    "materialize",
+    "convert",
+    "summary_insert",
+    "summary_compress",
+    "summary_query",
+    "outer_empty",
+    "outer_case",
+    "struct_field",
+    "unnest_batch",
+    "list_lengths",
+    "flatten_list",
+    "repeat_indices",
+    "repeat_columns"
+  ],
+  "reference_sha256": "ac3a005cbd9a99e9fd834d700f131306623a22e1d925df3c4c907e6566d5e647"
+}
