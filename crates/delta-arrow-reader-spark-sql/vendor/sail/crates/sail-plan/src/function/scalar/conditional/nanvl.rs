@@ -6,7 +6,7 @@ use arrow::datatypes::{DataType, Float64Type};
 use datafusion::functions::math::nanvl::NanvlFunc;
 use datafusion::physical_expr_common::datum::apply;
 use datafusion_common::{Result, ScalarValue, internal_err};
-use datafusion_expr::expr::BinaryExpr;
+use datafusion_expr::expr::{BinaryExpr, Cast};
 use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion_expr::{
     ColumnarValue, Documentation, Expr, Operator, ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl,
@@ -49,12 +49,22 @@ impl ScalarUDFImpl for SparkNanvl {
                 right,
             }),
         ] = args.as_slice()
-            && left.as_ref() == column
-            && matches!(
+            && matches!(info.get_data_type(column), Ok(DataType::Float64))
+            && (left.as_ref() == column
+                || matches!(
+                    left.as_ref(),
+                    Expr::Cast(Cast { expr, field })
+                        if expr.as_ref() == column && field.data_type() == &DataType::Float64
+                ))
+            && (matches!(
                 right.as_ref(),
                 Expr::Literal(ScalarValue::Float64(Some(_)), _)
-            )
-            && matches!(info.get_data_type(column), Ok(DataType::Float64))
+            ) || matches!(
+                right.as_ref(),
+                Expr::Cast(Cast { expr, field })
+                    if field.data_type() == &DataType::Float64
+                        && matches!(expr.as_ref(), Expr::Literal(ScalarValue::Decimal128(Some(_), _, _), _))
+            ))
         {
             // Adding a DOUBLE literal to this same column cannot fail.
             let func = ScalarUDF::from(Self {
