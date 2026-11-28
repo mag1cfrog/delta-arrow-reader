@@ -1,0 +1,91 @@
+{
+  "statuses": {
+    "ok": 180
+  },
+  "cells": {
+    "scalar.datetime.date_format/spark-off": {
+      "status": "ok",
+      "before": 251.212708,
+      "after": 169.9605,
+      "delta": -80.722791,
+      "floor": 5.741332999999997,
+      "decision": "faster"
+    },
+    "scalar.datetime.date_format/spark-on": {
+      "status": "ok",
+      "before": 250.09875,
+      "after": 169.978541,
+      "delta": -80.638542,
+      "floor": 4.9392705000000205,
+      "decision": "faster"
+    },
+    "scalar.datetime.from_unixtime/native": {
+      "status": "ok",
+      "before": 197.920209,
+      "after": 197.35825,
+      "delta": -0.5191660000000127,
+      "floor": 1.1142710000000022,
+      "decision": "within floor"
+    },
+    "scalar.datetime.from_unixtime/spark-off": {
+      "status": "ok",
+      "before": 121.411625,
+      "after": 124.738,
+      "delta": 3.282749999999993,
+      "floor": 1.0068959999999976,
+      "decision": "slower"
+    },
+    "scalar.datetime.from_unixtime/spark-on": {
+      "status": "ok",
+      "before": 120.720291,
+      "after": 124.538334,
+      "delta": 3.570623999999995,
+      "floor": 2.636249999999997,
+      "decision": "slower"
+    }
+  },
+  "native_gaps": {
+    "scalar.datetime.from_unixtime/spark-off": {
+      "before": {
+        "spark": 121.411625,
+        "native": 197.920209,
+        "gap": -76.714,
+        "floor": 1.1142710000000022,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 124.738,
+        "native": 197.35825,
+        "gap": -72.51424999999999,
+        "floor": 1.1142710000000022,
+        "decision": "faster"
+      }
+    },
+    "scalar.datetime.from_unixtime/spark-on": {
+      "before": {
+        "spark": 120.720291,
+        "native": 197.920209,
+        "gap": -76.92025000000001,
+        "floor": 1.1142710000000022,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 124.538334,
+        "native": 197.35825,
+        "gap": -72.615293,
+        "floor": 1.1142710000000022,
+        "decision": "faster"
+      }
+    }
+  },
+  "control_judgments": {
+    "scalar.datetime.from_unixtime/spark-off": {
+      "decision": "slower",
+      "comparison": "typed-date-format-1516-macos-utc-control-layout.json"
+    },
+    "scalar.datetime.from_unixtime/spark-on": {
+      "decision": "slower",
+      "comparison": "typed-date-format-1516-macos-utc-control-layout.json"
+    }
+  }
+}
