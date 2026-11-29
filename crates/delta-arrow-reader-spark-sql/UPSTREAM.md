@@ -3424,3 +3424,11 @@ LIKE kernel. The scalar evaluator uses its existing right-operand
 safety check before bypassing the first-NULL batch filter and scatter.
 Pattern initialization and the original conditional path remain for
 other arguments. The #1413 macOS profile measures both selection stages.
+
+### Literal REGEXP_EXTRACT_ALL capture group replay (#1414)
+
+This macOS replay uses the source from `7c38659a` on current staging.
+The parser checks the capture group once per batch when the pattern and
+group are constant and the group exists. Invalid groups and dynamic
+arguments use the existing row checks, preserving when an invalid group
+is reported for input with no matches.
