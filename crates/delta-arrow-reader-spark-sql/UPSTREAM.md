@@ -727,6 +727,12 @@ baseline selection evaluator and check routing, exact types/bits/NULLs, errors
 and argument effects in both ANSI modes. The existing native kernels and other
 NULL-first UDF opt-ins are unchanged.
 
+The #620 macOS BIGINT change exposes a direct INT right column when the
+explicit CAST to BIGINT would repeat the comparison's exact widening.
+The Sail NULLIF kernel can process NULL-left rows for this type pair.
+DataFusion's existing proof for a column or literal still guards the
+unfiltered path, so computed arguments retain selection and error order.
+
 IFNULL and NVL use the existing COALESCE planning path for Spark numeric inputs
 or when either argument is temporal, retaining their two-argument arity. Other
 inputs keep the native NVL path. CASE, IF and fallback functions share mixed DATE/LTZ/NTZ promotion with

@@ -317,6 +317,21 @@ pub(super) fn list_built_in_conditional_functions() -> Vec<(&'static str, Scalar
                     "=",
                     "DATATYPE_MISMATCH.BINARY_OP_DIFF_TYPES",
                 )?;
+                // NULLIF comparison already widens INT to BIGINT. Exposing the
+                // direct INT column lets physical evaluation skip NULL selection.
+                let right = if left.get_type(schema)? == DataType::Int64
+                    && let expr::Expr::Cast(widening) = without_inherited_column_metadata(&right)
+                    && widening.field.data_type() == &DataType::Int64
+                    && let column @ expr::Expr::Column(_) =
+                        without_inherited_column_metadata(&widening.expr)
+                    && column
+                        .get_type(schema)
+                        .is_ok_and(|ty| ty == DataType::Int32)
+                {
+                    column.clone()
+                } else {
+                    right
+                };
                 Ok(ScalarUDF::from(SparkNullIf::new(
                     input.function_context.plan_config.ansi_mode,
                     input.function_context.plan_config.session_timezone.clone(),
