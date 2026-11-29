@@ -2,9 +2,9 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, macOS 26.7.3 (25G342).
 
-The [arithmetic profile](../reports/arithmetic-1412-macos-attribution.md)
-measures 0.340 to 0.420 ns per selected row in Arrow's checked integer
-kernel. The [scan-operand trial](../reports/checked-scan-1412-macos.md)
+The [selection profile](../reports/arithmetic-1412-macos-null-selection.md)
+measures 0.340 to 0.420 ns per input row in Arrow's checked integer kernel
+on the selected rows. The [scan-operand trial](../reports/checked-scan-1412-macos.md)
 removed filtering and scattering. Its remaining checked gaps are about
 0.5 ns per row for addition and subtraction and 0.8 ns for multiplication.
 
