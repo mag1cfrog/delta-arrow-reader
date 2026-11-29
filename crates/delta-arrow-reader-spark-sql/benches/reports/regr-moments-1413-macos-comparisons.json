@@ -1,0 +1,345 @@
+{
+  "statuses": {
+    "ok": 648
+  },
+  "cells": {
+    "aggregate.aggregate.regr_intercept/native": {
+      "status": "ok",
+      "before": 5.658417,
+      "after": 5.654667,
+      "delta": -0.009166999999999703,
+      "floor": 0.15102100000000007,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.regr_intercept/spark-off": {
+      "status": "ok",
+      "before": 5.500959,
+      "after": 5.241333,
+      "delta": -0.2569170000000005,
+      "floor": 0.1516449999999998,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_intercept/spark-on": {
+      "status": "ok",
+      "before": 5.507334,
+      "after": 5.233916,
+      "delta": -0.2734180000000004,
+      "floor": 0.04156249999999995,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_slope/native": {
+      "status": "ok",
+      "before": 5.800416,
+      "after": 5.666374,
+      "delta": -0.008541000000000132,
+      "floor": 0.15131300000000003,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.regr_slope/spark-off": {
+      "status": "ok",
+      "before": 5.506416,
+      "after": 5.246417,
+      "delta": -0.2594579999999995,
+      "floor": 0.007854000000000028,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_slope/spark-on": {
+      "status": "ok",
+      "before": 5.500417,
+      "after": 5.243582,
+      "delta": -0.26241699999999923,
+      "floor": 0.05566650000000006,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_sxx/native": {
+      "status": "ok",
+      "before": 5.711417,
+      "after": 5.735666,
+      "delta": -0.00558300000000056,
+      "floor": 0.13970850000000024,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.regr_sxx/spark-off": {
+      "status": "ok",
+      "before": 5.507875,
+      "after": 5.247959,
+      "delta": -0.2523350000000004,
+      "floor": 0.008208000000000215,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_sxx/spark-on": {
+      "status": "ok",
+      "before": 5.504,
+      "after": 5.241624,
+      "delta": -0.267417,
+      "floor": 0.031478499999999965,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_syy/native": {
+      "status": "ok",
+      "before": 5.81175,
+      "after": 5.661333,
+      "delta": -0.0003750000000000142,
+      "floor": 0.14716649999999998,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.regr_syy/spark-off": {
+      "status": "ok",
+      "before": 5.509292,
+      "after": 5.250375,
+      "delta": -0.25841700000000056,
+      "floor": 0.17304200000000014,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_syy/spark-on": {
+      "status": "ok",
+      "before": 5.504041,
+      "after": 5.247834,
+      "delta": -0.25391600000000025,
+      "floor": 0.010916499999999996,
+      "decision": "faster"
+    },
+    "aggregate.aggregate.regr_count/native": {
+      "status": "ok",
+      "before": 5.788874,
+      "after": 5.664749,
+      "delta": 0.01812500000000039,
+      "floor": 0.21300000000000008,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.regr_count/spark-off": {
+      "status": "ok",
+      "before": 5.505417,
+      "after": 5.50975,
+      "delta": 0.008456999999999937,
+      "floor": 0.007479000000000013,
+      "decision": "slower"
+    },
+    "aggregate.aggregate.regr_count/spark-on": {
+      "status": "ok",
+      "before": 5.504458,
+      "after": 5.510583,
+      "delta": 0.004209999999999603,
+      "floor": 0.05883299999999991,
+      "decision": "within floor"
+    },
+    "window.window.regr_count/native": {
+      "status": "ok",
+      "before": 383.224417,
+      "after": 379.939084,
+      "delta": -3.1049580000000105,
+      "floor": 2.84212500000001,
+      "decision": "faster"
+    },
+    "window.window.regr_count/spark-off": {
+      "status": "ok",
+      "before": 385.950958,
+      "after": 383.543458,
+      "delta": -2.20474999999999,
+      "floor": 2.9516874999999914,
+      "decision": "within floor"
+    },
+    "window.window.regr_count/spark-on": {
+      "status": "ok",
+      "before": 385.4345,
+      "after": 383.285709,
+      "delta": -2.3577490000000125,
+      "floor": 2.507542000000001,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "aggregate.aggregate.regr_intercept/spark-off": {
+      "before": {
+        "spark": 5.500959,
+        "native": 5.658417,
+        "gap": -0.1536660000000003,
+        "floor": 0.15102100000000007,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.241333,
+        "native": 5.654667,
+        "gap": -0.4259599999999999,
+        "floor": 0.15102100000000007,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_intercept/spark-on": {
+      "before": {
+        "spark": 5.507334,
+        "native": 5.658417,
+        "gap": -0.13741599999999998,
+        "floor": 0.15102100000000007,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 5.233916,
+        "native": 5.654667,
+        "gap": -0.3990429999999998,
+        "floor": 0.15102100000000007,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_slope/spark-off": {
+      "before": {
+        "spark": 5.506416,
+        "native": 5.800416,
+        "gap": -0.29195800000000016,
+        "floor": 0.15131300000000003,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.246417,
+        "native": 5.666374,
+        "gap": -0.5259160000000005,
+        "floor": 0.15131300000000003,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_slope/spark-on": {
+      "before": {
+        "spark": 5.500417,
+        "native": 5.800416,
+        "gap": -0.3068340000000003,
+        "floor": 0.15131300000000003,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.243582,
+        "native": 5.666374,
+        "gap": -0.5345009999999997,
+        "floor": 0.15131300000000003,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_sxx/spark-off": {
+      "before": {
+        "spark": 5.507875,
+        "native": 5.711417,
+        "gap": -0.1831239999999994,
+        "floor": 0.13970850000000024,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.247959,
+        "native": 5.735666,
+        "gap": -0.4150830000000001,
+        "floor": 0.13970850000000024,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_sxx/spark-on": {
+      "before": {
+        "spark": 5.504,
+        "native": 5.711417,
+        "gap": -0.22175100000000025,
+        "floor": 0.13970850000000024,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.241624,
+        "native": 5.735666,
+        "gap": -0.48733300000000046,
+        "floor": 0.13970850000000024,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_syy/spark-off": {
+      "before": {
+        "spark": 5.509292,
+        "native": 5.81175,
+        "gap": -0.20249999999999968,
+        "floor": 0.14716649999999998,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.250375,
+        "native": 5.661333,
+        "gap": -0.41141700000000014,
+        "floor": 0.14716649999999998,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_syy/spark-on": {
+      "before": {
+        "spark": 5.504041,
+        "native": 5.81175,
+        "gap": -0.2307079999999999,
+        "floor": 0.14716649999999998,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.247834,
+        "native": 5.661333,
+        "gap": -0.5667080000000002,
+        "floor": 0.14716649999999998,
+        "decision": "faster"
+      }
+    },
+    "aggregate.aggregate.regr_count/spark-off": {
+      "before": {
+        "spark": 5.505417,
+        "native": 5.788874,
+        "gap": -0.14195899999999995,
+        "floor": 0.21300000000000008,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 5.50975,
+        "native": 5.664749,
+        "gap": -0.15303999999999984,
+        "floor": 0.21300000000000008,
+        "decision": "within floor"
+      }
+    },
+    "aggregate.aggregate.regr_count/spark-on": {
+      "before": {
+        "spark": 5.504458,
+        "native": 5.788874,
+        "gap": -0.27799899999999944,
+        "floor": 0.21300000000000008,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 5.510583,
+        "native": 5.664749,
+        "gap": -0.15353999999999957,
+        "floor": 0.21300000000000008,
+        "decision": "within floor"
+      }
+    },
+    "window.window.regr_count/spark-off": {
+      "before": {
+        "spark": 385.950958,
+        "native": 383.224417,
+        "gap": 2.7265409999999974,
+        "floor": 2.84212500000001,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 383.543458,
+        "native": 379.939084,
+        "gap": 3.604374000000007,
+        "floor": 2.84212500000001,
+        "decision": "slower"
+      }
+    },
+    "window.window.regr_count/spark-on": {
+      "before": {
+        "spark": 385.4345,
+        "native": 383.224417,
+        "gap": 2.786915000000022,
+        "floor": 2.84212500000001,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 383.285709,
+        "native": 379.939084,
+        "gap": 3.274333000000013,
+        "floor": 2.84212500000001,
+        "decision": "slower"
+      }
+    }
+  }
+}
