@@ -3424,3 +3424,11 @@ LIKE kernel. The scalar evaluator uses its existing right-operand
 safety check before bypassing the first-NULL batch filter and scatter.
 Pattern initialization and the original conditional path remain for
 other arguments. The #1413 macOS profile measures both selection stages.
+
+### Literal numeric TO_CHAR and TO_VARCHAR replay (#1414)
+
+This macOS replay uses the source from `39277deb` on current staging.
+The numeric formatter receives one copy of a literal Utf8 format
+when the input column is nonempty and the old broadcast fits in
+the signed Utf8 offset range. Empty input, other argument forms and
+over-limit formats use the original adapter.
