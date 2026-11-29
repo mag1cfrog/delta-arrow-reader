@@ -1,0 +1,40 @@
+{
+  "staging": "b707a1c324f19b2f191562690a29ae652fda00f3",
+  "candidate": "482672e6a120b33e90d302b5fb3f85f11a11a77a",
+  "blocks": 9,
+  "samples": {
+    "functions": 9,
+    "nullif_620": 9
+  },
+  "cell_session_seconds": 2400,
+  "process_seconds": 180,
+  "case_keys": [
+    [
+      "functions",
+      "scalar.conditional.nullif"
+    ],
+    [
+      "nullif_620",
+      "nullif-columns-sparse-8192"
+    ],
+    [
+      "nullif_620",
+      "nullif-computed_right-sparse-8192"
+    ],
+    [
+      "nullif_620",
+      "nullif-column_nonzero-sparse-8192"
+    ],
+    [
+      "nullif_620",
+      "nullif-column_zero-sparse-8192"
+    ]
+  ],
+  "spark_plan_fragments": {
+    "staging": "nullif(i@1, spark_result_metadata(CAST(p@2 AS Int64)))",
+    "candidate": "nullif(i@1, p@2)"
+  },
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "baseline_sha256": "24acfd7009304b9ab2367e434e3f0257110afd14e52de469f435e1c63b10831d",
+  "eligibility_sha256": "402de844f7dbbf177b9d2783bf2348f1e369f9d7a9061fdbfa5c8737fdfe42d5"
+}

@@ -102,8 +102,12 @@ impl ScalarUDFImpl for SparkNullIf {
     }
 
     fn kernel_accepts_null_first_arg(&self, arg_types: &[DataType]) -> bool {
-        // Equal DOUBLE inputs skip casts; normalization only changes comparison values.
-        matches!(arg_types, [DataType::Float64, DataType::Float64])
+        // Equal DOUBLE inputs skip casts. INT-to-BIGINT comparison widening
+        // is exact and cannot fail on the NULL-left rows.
+        matches!(
+            arg_types,
+            [DataType::Float64, DataType::Float64] | [DataType::Int64, DataType::Int32]
+        )
     }
 
     fn conditional_arguments<'a>(
@@ -467,12 +471,12 @@ mod tests {
 
         use arrow::array::{
             Array, ArrayRef, AsArray, Decimal128Array, DictionaryArray, Float32Array, Float64Array,
-            Int8Array, Int64Array, StringArray, TimestampMicrosecondArray,
+            Int8Array, Int32Array, Int64Array, StringArray, TimestampMicrosecondArray,
             TimestampNanosecondArray,
         };
         use arrow::datatypes::{DataType, Field, Float32Type, Float64Type, Int8Type, Schema};
         use arrow::record_batch::RecordBatch;
-        use datafusion::physical_expr::expressions::{BinaryExpr, Column, Literal};
+        use datafusion::physical_expr::expressions::{BinaryExpr, CastExpr, Column, Literal};
         use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
         use datafusion::prelude::SessionContext;
         use datafusion_common::{DFSchema, Result, ScalarValue, config::ConfigOptions};
@@ -582,6 +586,42 @@ mod tests {
                 observed(original_selection(function, batch), batch.num_rows())?,
                 observed(function.evaluate(batch), batch.num_rows())?
             );
+            Ok(())
+        }
+
+        #[test]
+        fn bigint_nullif_with_int_column_matches_selected_widening() -> TestResult {
+            let input = batch(
+                Arc::new(Int64Array::from(vec![
+                    Some(9007199254740993),
+                    None,
+                    Some(i64::from(i32::MIN)),
+                    Some(i64::MAX),
+                    Some(7),
+                    None,
+                ])),
+                Arc::new(Int32Array::from(vec![
+                    Some(0),
+                    Some(i32::MAX),
+                    Some(i32::MIN),
+                    Some(i32::MAX),
+                    None,
+                    None,
+                ])),
+            )?;
+            for ansi in [false, true] {
+                for (offset, len) in [(0, 6), (1, 4), (1, 0), (5, 1)] {
+                    let input = input.slice(offset, len);
+                    let schema = input.schema();
+                    let widened = Arc::new(CastExpr::new(column(1), DataType::Int64, None));
+                    let old = function(ansi, vec![column(0), widened], schema.as_ref())?;
+                    let new = function(ansi, vec![column(0), column(1)], schema.as_ref())?;
+                    assert_eq!(
+                        observed(original_selection(&old, &input), len)?,
+                        observed(new.evaluate(&input), len)?
+                    );
+                }
+            }
             Ok(())
         }
 
