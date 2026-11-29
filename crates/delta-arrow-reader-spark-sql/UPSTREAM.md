@@ -3424,3 +3424,11 @@ LIKE kernel. The scalar evaluator uses its existing right-operand
 safety check before bypassing the first-NULL batch filter and scatter.
 Pattern initialization and the original conditional path remain for
 other arguments. The #1413 macOS profile measures both selection stages.
+
+### TO_NUMBER and TRY_TO_NUMBER literal formats (#1414)
+
+The macOS profile found that each spelling copies a literal format into
+one million Utf8 slots in 123 calls. The parser reads the first entry.
+For nonempty value arrays, the adapter supplies a single format entry
+when the original broadcast fits its Utf8 offsets. Oversized, NULL and
+nonliteral formats and empty inputs follow the original path.
