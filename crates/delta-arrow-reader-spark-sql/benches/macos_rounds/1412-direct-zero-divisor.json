@@ -1,0 +1,175 @@
+{
+  "staging_report_head": "77756cb322c43e456354e3df8003d258b3c58ad3",
+  "staging": "629b3ca6ea8a718d81612ab496d9144653ab8278",
+  "candidate": "e2f4ffbd373dca5a5124b2910f9e03a9f0ebaac3",
+  "manifest_sha256": "890d472f860a879238a8ab45b3df2c43d434b9e926058bba9818de4c6c7b4e2b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "scalar.math.op_2f": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.math.op_2f": 1000000
+  },
+  "validation": {},
+  "archive": "e90cb7678df8438550eb26a915da56eb308d6b52",
+  "boundaries": [
+    {
+      "manifest": "float-divisor-validation.json",
+      "sha256": "ab7abb88e8ebf515afee05c204f163772578483094793a5abb9ee4c324752c5a",
+      "outcomes": {
+        "scalar.math.float_divisor_positive_zero": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "execution_error",
+            "error_class": "Arrow error: Divide by zero error"
+          }
+        },
+        "scalar.math.float_divisor_negative_zero": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "execution_error",
+            "error_class": "Arrow error: Divide by zero error"
+          }
+        },
+        "scalar.math.float_divisor_masked_zero": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          }
+        },
+        "scalar.math.float_divisor_nan_and_infinities": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          }
+        },
+        "scalar.math.float_divisor_scalar_left": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "execution_error",
+            "error_class": "Arrow error: Divide by zero error"
+          }
+        },
+        "scalar.math.float_divisor_scalar_right": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "execution_error",
+            "error_class": "Arrow error: Divide by zero error"
+          }
+        },
+        "scalar.math.float_divisor_float32_modulo": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float32"
+            ]
+          },
+          "spark-on": {
+            "status": "execution_error",
+            "error_class": "Arrow error: Compute error: [REMAINDER_BY_ZERO] Remainder by zero"
+          }
+        },
+        "scalar.math.float_divisor_float64_masked_modulo": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "ok",
+            "rows": 8,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          }
+        },
+        "scalar.math.float_divisor_empty": {
+          "spark-off": {
+            "status": "ok",
+            "rows": 0,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          },
+          "spark-on": {
+            "status": "ok",
+            "rows": 0,
+            "types": [
+              "Int64",
+              "Float64"
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
