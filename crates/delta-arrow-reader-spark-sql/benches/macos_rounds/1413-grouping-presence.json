@@ -1,0 +1,32 @@
+{
+  "staging_report_head": "091d65ba4721095a5633bd4fa8fd94efccf47479",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "c156d94db82d5f4c3a3d6e66351d15c955db5f5e",
+  "manifest_sha256": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "source_archive": "a33865a9222d76f089ea94d5b86898f95ff9983b",
+  "archive_tip": "f8f60a365d26b8b9b6333d74be6111a059df39ae",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "aggregate.aggregate.grouping": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping_id": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "aggregate.aggregate.grouping": 4097,
+    "aggregate.aggregate.grouping_id": 4097
+  },
+  "validation": {}
+}
