@@ -3409,3 +3409,11 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### Regression accumulator row work (#1413)
+
+Spark REGR_SXX, REGR_SYY, REGR_SLOPE and REGR_INTERCEPT skip accumulation of
+the correlation-only buffers and running sums. Their observed statistics
+follow the same arithmetic and partial-state layout. The full update
+remains available to the other reducers and constructor callers.
+The macOS replay retains the later Spark window flag and frame rebuild policy.
