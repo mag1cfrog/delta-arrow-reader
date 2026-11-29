@@ -1,0 +1,22 @@
+{
+  "staging": "482672e6a120b33e90d302b5fb3f85f11a11a77a",
+  "candidate": "9472af9ee4386da37b5f38860d8f8248f1e01269",
+  "archive": "7c38659a614621e233f2ea0e92298b32ffc014ab",
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 120,
+  "max_seconds": 2400,
+  "preflight_seconds": 600,
+  "preflight_process_seconds": 180,
+  "cells": {
+    "scalar.string.regexp_extract_all": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.string.regexp_extract_all": 1000000
+  },
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102"
+}
