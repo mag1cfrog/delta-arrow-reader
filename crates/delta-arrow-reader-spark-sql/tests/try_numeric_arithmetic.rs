@@ -465,3 +465,183 @@ async fn checked_scan_operands_preserve_null_selection_and_overflow() -> TestRes
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn batch_overflow_matches_row_checks_at_each_integer_width() -> TestResult {
+    use std::sync::Arc;
+
+    use arrow::array::{Array, ArrayRef, ArrowPrimitiveType, AsArray, PrimitiveArray, RecordBatch};
+    use arrow::buffer::NullBuffer;
+    use arrow::compute::kernels::numeric::{
+        add, add_wrapping, mul, mul_wrapping, sub, sub_wrapping,
+    };
+    use arrow::datatypes::{Int8Type, Int16Type, Int32Type, Int64Type};
+    use arrow::error::ArrowError;
+
+    type Kernel =
+        fn(&dyn arrow::array::Datum, &dyn arrow::array::Datum) -> Result<ArrayRef, ArrowError>;
+
+    async fn check<T: ArrowPrimitiveType>(
+        session: &SessionContext,
+        min: T::Native,
+        max: T::Native,
+        negative_one: T::Native,
+        zero: T::Native,
+        one: T::Native,
+        two: T::Native,
+    ) -> TestResult {
+        for (op, try_fn, checked, wrapping, identity, overflow_pairs) in [
+            (
+                "+",
+                "TRY_ADD",
+                add as Kernel,
+                add_wrapping as Kernel,
+                zero,
+                [(min, negative_one), (max, one)],
+            ),
+            (
+                "-",
+                "TRY_SUBTRACT",
+                sub as Kernel,
+                sub_wrapping as Kernel,
+                zero,
+                [(min, one), (max, negative_one)],
+            ),
+            (
+                "*",
+                "TRY_MULTIPLY",
+                mul as Kernel,
+                mul_wrapping as Kernel,
+                one,
+                [(min, negative_one), (max, two)],
+            ),
+        ] {
+            for (a, b) in overflow_pairs {
+                for overflow_at in [None, Some(0), Some(1), Some(2), Some(4)] {
+                    // Slice a batch with NULLs on both sides. With no overflow,
+                    // include both signed limits as live values. Index 1
+                    // also exercises an overflow hidden by a NULL.
+                    let mut left = vec![zero, min, max, two, max, max, zero];
+                    let mut right = vec![identity; left.len()];
+                    if let Some(index) = overflow_at {
+                        left[index + 1] = a;
+                        right[index + 1] = b;
+                    }
+                    let left = PrimitiveArray::<T>::new(
+                        left.into(),
+                        Some(NullBuffer::from(vec![
+                            true, true, false, true, true, true, true,
+                        ])),
+                    )
+                    .slice(1, 5);
+                    let right = PrimitiveArray::<T>::new(
+                        right.into(),
+                        Some(NullBuffer::from(vec![
+                            true, true, true, true, false, true, true,
+                        ])),
+                    )
+                    .slice(1, 5);
+                    session.deregister_table("limits")?;
+                    session.register_batch(
+                        "limits",
+                        RecordBatch::try_from_iter([
+                            ("lhs", Arc::new(left.clone()) as ArrayRef),
+                            ("rhs", Arc::new(right.clone()) as ArrayRef),
+                        ])?,
+                    )?;
+
+                    let expected_try = (0..left.len())
+                        .map(|index| {
+                            let value =
+                                checked(&left.slice(index, 1), &right.slice(index, 1)).ok()?;
+                            let value = value.as_primitive::<T>();
+                            value.is_valid(0).then(|| value.value(0))
+                        })
+                        .collect::<PrimitiveArray<T>>();
+                    for ansi_mode in [false, true] {
+                        let options = SparkSqlOptions {
+                            ansi_mode,
+                            ..Default::default()
+                        };
+                        for (expr, expected, is_try) in [
+                            (
+                                format!("lhs {op} rhs"),
+                                if ansi_mode {
+                                    checked(&left, &right)
+                                } else {
+                                    wrapping(&left, &right)
+                                },
+                                false,
+                            ),
+                            (
+                                format!("{try_fn}(lhs, rhs)"),
+                                Ok(Arc::new(expected_try.clone()) as ArrayRef),
+                                true,
+                            ),
+                        ] {
+                            let sql = format!("SELECT {expr} AS value FROM limits");
+                            let plan = plan_query(session, &sql, &options)
+                                .await?
+                                .create_physical_plan(session)
+                                .await?;
+                            assert_eq!(plan.schema().field(0).data_type(), &T::DATA_TYPE);
+                            let actual = collect(plan, session.task_ctx()).await;
+                            let case = (T::DATA_TYPE, &expr, ansi_mode, a, b, overflow_at);
+                            match expected {
+                                Ok(expected) => {
+                                    let batches = actual?;
+                                    let values = batches
+                                        .iter()
+                                        .flat_map(|batch| {
+                                            batch.column(0).as_primitive::<T>().iter()
+                                        })
+                                        .collect::<Vec<_>>();
+                                    assert_eq!(
+                                        values,
+                                        expected.as_primitive::<T>().iter().collect::<Vec<_>>(),
+                                        "{case:?}"
+                                    );
+                                }
+                                Err(error) => {
+                                    assert!(
+                                        !is_try && ansi_mode && overflow_at.is_some(),
+                                        "{case:?}"
+                                    );
+                                    let actual = actual.unwrap_err().to_string();
+                                    let condition = if matches!(
+                                        T::DATA_TYPE,
+                                        arrow::datatypes::DataType::Int8
+                                            | arrow::datatypes::DataType::Int16
+                                    ) {
+                                        "[BINARY_ARITHMETIC_OVERFLOW]"
+                                    } else {
+                                        "[ARITHMETIC_OVERFLOW]"
+                                    };
+                                    assert!(actual.contains(condition), "{case:?}: {actual}");
+                                    assert!(
+                                        actual.contains(&error.to_string()),
+                                        "{case:?}: {actual}"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(
+            SessionStateBuilder::new()
+                .with_default_features()
+                .with_config(SessionConfig::new().with_target_partitions(1)),
+        )
+        .build(),
+    );
+    check::<Int8Type>(&session, i8::MIN, i8::MAX, -1, 0, 1, 2).await?;
+    check::<Int16Type>(&session, i16::MIN, i16::MAX, -1, 0, 1, 2).await?;
+    check::<Int32Type>(&session, i32::MIN, i32::MAX, -1, 0, 1, 2).await?;
+    check::<Int64Type>(&session, i64::MIN, i64::MAX, -1, 0, 1, 2).await
+}

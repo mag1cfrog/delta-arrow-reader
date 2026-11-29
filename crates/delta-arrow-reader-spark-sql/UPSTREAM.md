@@ -3395,3 +3395,9 @@ kernel combines operand validity and preserves overflow behavior.
 Other operands retain first-NULL selection so a NULL left input can
 mask a fallible right expression. The #1412 macOS profile attributes
 input filtering and result scatter in that selection.
+
+For equal-length arrays of one signed integer width, checked and TRY
+arithmetic collect wrapping results and an overflow flag. The existing
+checked path handles any flagged batch, preserving ANSI errors and
+TRY NULLs. Other inputs retain the existing path. The #1412 macOS
+profile measures the checked kernel after accounting for selection.

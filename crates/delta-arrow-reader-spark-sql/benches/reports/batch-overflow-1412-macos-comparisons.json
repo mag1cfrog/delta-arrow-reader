@@ -1,0 +1,345 @@
+{
+  "statuses": {
+    "ok": 648
+  },
+  "cells": {
+    "scalar.math.try_multiply/native": {
+      "status": "ok",
+      "before": 0.629375,
+      "after": 0.626084,
+      "delta": -0.0014600000000000168,
+      "floor": 0.01127149999999999,
+      "decision": "within floor"
+    },
+    "scalar.math.try_multiply/spark-off": {
+      "status": "ok",
+      "before": 1.431625,
+      "after": 1.147834,
+      "delta": -0.28374999999999995,
+      "floor": 0.00985349999999996,
+      "decision": "faster"
+    },
+    "scalar.math.try_multiply/spark-on": {
+      "status": "ok",
+      "before": 1.430708,
+      "after": 1.136917,
+      "delta": -0.29791600000000007,
+      "floor": 0.020229000000000052,
+      "decision": "faster"
+    },
+    "scalar.math.op_2a/native": {
+      "status": "ok",
+      "before": 0.629374,
+      "after": 0.623083,
+      "delta": -0.005832999999999977,
+      "floor": 0.034833,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2a/spark-off": {
+      "status": "ok",
+      "before": 0.561416,
+      "after": 0.558,
+      "delta": -0.0017919999999999048,
+      "floor": 0.00637449999999995,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2a/spark-on": {
+      "status": "ok",
+      "before": 1.433584,
+      "after": 1.136667,
+      "delta": -0.2925,
+      "floor": 0.018437999999999954,
+      "decision": "faster"
+    },
+    "scalar.math.op_2b/native": {
+      "status": "ok",
+      "before": 0.567251,
+      "after": 0.564375,
+      "delta": -0.002874999999999961,
+      "floor": 0.007938,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2b/spark-off": {
+      "status": "ok",
+      "before": 0.489541,
+      "after": 0.491541,
+      "delta": 0.004832999999999976,
+      "floor": 0.018583500000000003,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2b/spark-on": {
+      "status": "ok",
+      "before": 1.059958,
+      "after": 0.993083,
+      "delta": -0.06495899999999988,
+      "floor": 0.05625049999999998,
+      "decision": "faster"
+    },
+    "scalar.math.try_subtract/native": {
+      "status": "ok",
+      "before": 0.569708,
+      "after": 0.565709,
+      "delta": -0.003998999999999975,
+      "floor": 0.015354499999999993,
+      "decision": "within floor"
+    },
+    "scalar.math.try_subtract/spark-off": {
+      "status": "ok",
+      "before": 1.061083,
+      "after": 0.987708,
+      "delta": -0.08025099999999996,
+      "floor": 0.017041500000000043,
+      "decision": "faster"
+    },
+    "scalar.math.try_subtract/spark-on": {
+      "status": "ok",
+      "before": 1.060708,
+      "after": 0.998416,
+      "delta": -0.06458299999999983,
+      "floor": 0.013541999999999943,
+      "decision": "faster"
+    },
+    "scalar.math.try_add/native": {
+      "status": "ok",
+      "before": 0.567792,
+      "after": 0.564834,
+      "delta": -0.0023329999999999185,
+      "floor": 0.014541499999999985,
+      "decision": "within floor"
+    },
+    "scalar.math.try_add/spark-off": {
+      "status": "ok",
+      "before": 1.060791,
+      "after": 0.999333,
+      "delta": -0.07258399999999998,
+      "floor": 0.022186999999999957,
+      "decision": "faster"
+    },
+    "scalar.math.try_add/spark-on": {
+      "status": "ok",
+      "before": 1.063875,
+      "after": 1.014249,
+      "delta": -0.06279000000000012,
+      "floor": 0.012312499999999948,
+      "decision": "faster"
+    },
+    "scalar.math.op_2d/native": {
+      "status": "ok",
+      "before": 0.566084,
+      "after": 0.562041,
+      "delta": -0.003542000000000045,
+      "floor": 0.015458499999999986,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2d/spark-off": {
+      "status": "ok",
+      "before": 0.493166,
+      "after": 0.4915,
+      "delta": -0.0002089999999999037,
+      "floor": 0.016437000000000035,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2d/spark-on": {
+      "status": "ok",
+      "before": 1.06025,
+      "after": 0.983625,
+      "delta": -0.07699900000000004,
+      "floor": 0.013082999999999956,
+      "decision": "faster"
+    }
+  },
+  "native_gaps": {
+    "scalar.math.try_multiply/spark-off": {
+      "before": {
+        "spark": 1.431625,
+        "native": 0.629375,
+        "gap": 0.8042079999999999,
+        "floor": 0.01127149999999999,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.147834,
+        "native": 0.626084,
+        "gap": 0.5118330000000001,
+        "floor": 0.01127149999999999,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.try_multiply/spark-on": {
+      "before": {
+        "spark": 1.430708,
+        "native": 0.629375,
+        "gap": 0.8011240000000001,
+        "floor": 0.01127149999999999,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.136917,
+        "native": 0.626084,
+        "gap": 0.5062490000000001,
+        "floor": 0.01127149999999999,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.op_2a/spark-off": {
+      "before": {
+        "spark": 0.561416,
+        "native": 0.629374,
+        "gap": -0.06654199999999999,
+        "floor": 0.034833,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 0.558,
+        "native": 0.623083,
+        "gap": -0.06687500000000002,
+        "floor": 0.034833,
+        "decision": "faster"
+      }
+    },
+    "scalar.math.op_2a/spark-on": {
+      "before": {
+        "spark": 1.433584,
+        "native": 0.629374,
+        "gap": 0.805167,
+        "floor": 0.034833,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.136667,
+        "native": 0.623083,
+        "gap": 0.5155410000000001,
+        "floor": 0.034833,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.op_2b/spark-off": {
+      "before": {
+        "spark": 0.489541,
+        "native": 0.567251,
+        "gap": -0.07550000000000001,
+        "floor": 0.007938,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 0.491541,
+        "native": 0.564375,
+        "gap": -0.07145800000000002,
+        "floor": 0.007938,
+        "decision": "faster"
+      }
+    },
+    "scalar.math.op_2b/spark-on": {
+      "before": {
+        "spark": 1.059958,
+        "native": 0.567251,
+        "gap": 0.49095900000000003,
+        "floor": 0.007938,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.993083,
+        "native": 0.564375,
+        "gap": 0.431667,
+        "floor": 0.007938,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.try_subtract/spark-off": {
+      "before": {
+        "spark": 1.061083,
+        "native": 0.569708,
+        "gap": 0.49250000000000005,
+        "floor": 0.015354499999999993,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.987708,
+        "native": 0.565709,
+        "gap": 0.42716600000000005,
+        "floor": 0.015354499999999993,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.try_subtract/spark-on": {
+      "before": {
+        "spark": 1.060708,
+        "native": 0.569708,
+        "gap": 0.4982089999999999,
+        "floor": 0.015354499999999993,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.998416,
+        "native": 0.565709,
+        "gap": 0.437874,
+        "floor": 0.015354499999999993,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.try_add/spark-off": {
+      "before": {
+        "spark": 1.060791,
+        "native": 0.567792,
+        "gap": 0.49375,
+        "floor": 0.014541499999999985,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.999333,
+        "native": 0.564834,
+        "gap": 0.43845900000000004,
+        "floor": 0.014541499999999985,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.try_add/spark-on": {
+      "before": {
+        "spark": 1.063875,
+        "native": 0.567792,
+        "gap": 0.4985829999999999,
+        "floor": 0.014541499999999985,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.014249,
+        "native": 0.564834,
+        "gap": 0.449082,
+        "floor": 0.014541499999999985,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.op_2d/spark-off": {
+      "before": {
+        "spark": 0.493166,
+        "native": 0.566084,
+        "gap": -0.06683399999999995,
+        "floor": 0.015458499999999986,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 0.4915,
+        "native": 0.562041,
+        "gap": -0.07650000000000001,
+        "floor": 0.015458499999999986,
+        "decision": "faster"
+      }
+    },
+    "scalar.math.op_2d/spark-on": {
+      "before": {
+        "spark": 1.06025,
+        "native": 0.566084,
+        "gap": 0.49437399999999987,
+        "floor": 0.015458499999999986,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 0.983625,
+        "native": 0.562041,
+        "gap": 0.41554099999999994,
+        "floor": 0.015458499999999986,
+        "decision": "slower"
+      }
+    }
+  }
+}
