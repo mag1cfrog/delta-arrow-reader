@@ -24,6 +24,7 @@ pub struct SparkCheckedArithmetic {
     op: Operator,
     signature: Signature,
     null_on_overflow: bool,
+    right_is_infallible: bool,
 }
 
 impl SparkCheckedArithmetic {
@@ -36,6 +37,7 @@ impl SparkCheckedArithmetic {
             op,
             signature: Signature::user_defined(Volatility::Immutable),
             null_on_overflow: false,
+            right_is_infallible: false,
         }
     }
 
@@ -43,6 +45,15 @@ impl SparkCheckedArithmetic {
         Self {
             null_on_overflow: true,
             ..Self::new(op)
+        }
+    }
+
+    pub fn with_infallible_right(&self) -> Self {
+        Self {
+            op: self.op,
+            signature: self.signature.clone(),
+            null_on_overflow: self.null_on_overflow,
+            right_is_infallible: true,
         }
     }
 }
@@ -69,7 +80,7 @@ impl ScalarUDFImpl for SparkCheckedArithmetic {
     }
 
     fn short_circuits_on_null_first_arg(&self) -> bool {
-        true
+        !self.right_is_infallible
     }
 
     fn conditional_arguments<'a>(
