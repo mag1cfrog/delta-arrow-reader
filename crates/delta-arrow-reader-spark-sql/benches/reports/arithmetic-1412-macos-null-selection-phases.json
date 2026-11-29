@@ -1,0 +1,1892 @@
+{
+  "scalar.math.try_multiply/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5701864999999999,
+        "aa_floor": 0.063753
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.18330950000000001,
+        "aa_floor": 0.013832499999999998
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.try_multiply/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.4251015,
+        "aa_floor": 0.016081000000000012
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.418832,
+        "aa_floor": 0.016185000000000005
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.15675,
+        "aa_floor": 0.014205999999999996
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.844841,
+        "aa_floor": 0.15756250000000005
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6665015,
+        "aa_floor": 0.10693600000000014
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.1857875,
+        "aa_floor": 0.016082
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5323555,
+        "aa_floor": 0.022189999999999988
+      }
+    }
+  },
+  "scalar.math.try_multiply/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.425161,
+        "aa_floor": 0.04106600000000002
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.4187325,
+        "aa_floor": 0.04069049999999999
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.1562065,
+        "aa_floor": 0.030981499999999995
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.8496445,
+        "aa_floor": 0.3892929999999999
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6654145,
+        "aa_floor": 0.26602099999999984
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.18552849999999999,
+        "aa_floor": 0.03264399999999999
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5341695,
+        "aa_floor": 0.05034050000000001
+      }
+    }
+  },
+  "scalar.math.op_2a/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5680215,
+        "aa_floor": 0.005664500000000017
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.182664,
+        "aa_floor": 0.0034010000000000012
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2a/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5949774999999999,
+        "aa_floor": 0.01553850000000001
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.187755,
+        "aa_floor": 0.003812999999999997
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2a/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.4251865,
+        "aa_floor": 0.004835000000000006
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.4196215,
+        "aa_floor": 0.004870000000000013
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.1583715,
+        "aa_floor": 0.007295499999999996
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.8480635000000003,
+        "aa_floor": 0.24730950000000007
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6664745,
+        "aa_floor": 0.20603649999999996
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.187104,
+        "aa_floor": 0.007399000000000003
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.530853,
+        "aa_floor": 0.01356050000000003
+      }
+    }
+  },
+  "scalar.math.op_2b/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5127465,
+        "aa_floor": 0.016540000000000027
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.186707,
+        "aa_floor": 0.004333500000000004
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2b/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5360605,
+        "aa_floor": 0.020015000000000005
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.192936,
+        "aa_floor": 0.0037689999999999946
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2b/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.345543,
+        "aa_floor": 0.009084000000000009
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.33987449999999997,
+        "aa_floor": 0.008771499999999988
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.156628,
+        "aa_floor": 0.017952499999999996
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7545665,
+        "aa_floor": 0.08370250000000001
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.663518,
+        "aa_floor": 0.052663499999999974
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.1851895,
+        "aa_floor": 0.0181655
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5264995,
+        "aa_floor": 0.016309000000000018
+      }
+    }
+  },
+  "scalar.math.try_subtract/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.506732,
+        "aa_floor": 0.011329499999999965
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.185418,
+        "aa_floor": 0.0061905000000000016
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.try_subtract/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.3462105,
+        "aa_floor": 0.008382500000000015
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.339958,
+        "aa_floor": 0.007710500000000009
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.1569395,
+        "aa_floor": 0.012311500000000003
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7578355,
+        "aa_floor": 0.15035350000000003
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6613995,
+        "aa_floor": 0.1031645000000001
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.185833,
+        "aa_floor": 0.013565499999999994
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5275635000000001,
+        "aa_floor": 0.024124499999999993
+      }
+    }
+  },
+  "scalar.math.try_subtract/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.3467505,
+        "aa_floor": 0.006102999999999997
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.340123,
+        "aa_floor": 0.005953000000000014
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.156559,
+        "aa_floor": 0.006876499999999994
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7637745000000002,
+        "aa_floor": 0.07085450000000004
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6645260000000004,
+        "aa_floor": 0.042420000000000124
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.18494,
+        "aa_floor": 0.007706500000000005
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5289585,
+        "aa_floor": 0.0157235
+      }
+    }
+  },
+  "scalar.math.try_add/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.510025,
+        "aa_floor": 0.013191500000000023
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.18723,
+        "aa_floor": 0.0080205
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.try_add/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.34681399999999996,
+        "aa_floor": 0.0029555
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.3405675,
+        "aa_floor": 0.002980499999999997
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.1561255,
+        "aa_floor": 0.013646999999999992
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7686615000000003,
+        "aa_floor": 0.04979
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6651230000000004,
+        "aa_floor": 0.014373500000000039
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.1851035,
+        "aa_floor": 0.014892000000000002
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.529979,
+        "aa_floor": 0.020394000000000023
+      }
+    }
+  },
+  "scalar.math.try_add/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.346686,
+        "aa_floor": 0.0016039999999999943
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.3405605,
+        "aa_floor": 0.0015005000000000157
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.1575435,
+        "aa_floor": 0.003832999999999989
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7631449999999997,
+        "aa_floor": 0.015940000000000065
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6645795,
+        "aa_floor": 0.010896500000000087
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.185693,
+        "aa_floor": 0.0030639999999999973
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5291865,
+        "aa_floor": 0.00726549999999998
+      }
+    }
+  },
+  "scalar.math.op_2d/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5101505,
+        "aa_floor": 0.020704499999999987
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.18670799999999999,
+        "aa_floor": 0.009018499999999999
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2d/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.5307465,
+        "aa_floor": 0.024372000000000005
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.19173099999999998,
+        "aa_floor": 0.0037500000000000033
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.math.op_2d/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_insert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_compress": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "summary_query": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "checked_integer": {
+        "ns_per_input_row": 0.34585200000000005,
+        "aa_floor": 0.011433499999999985
+      },
+      "checked_integer_kernel": {
+        "ns_per_input_row": 0.34027450000000004,
+        "aa_floor": 0.011287500000000006
+      },
+      "try_integer_fallback": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_binary": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "physical_cast": {
+        "ns_per_input_row": 0.158503,
+        "aa_floor": 0.020004000000000008
+      },
+      "checked_divide": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "zero_divisor_check": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "nullif_kernel": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 3.7629780000000004,
+        "aa_floor": 0.13978999999999986
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.6641459999999997,
+        "aa_floor": 0.09079449999999989
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.18645,
+        "aa_floor": 0.022022
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.5290239999999999,
+        "aa_floor": 0.018788499999999986
+      }
+    }
+  }
+}
