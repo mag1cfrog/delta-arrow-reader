@@ -1,0 +1,158 @@
+{
+  "scalar.csv.from_csv/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.940293,
+        "aa_floor": 0.10235350000000004
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 564.7965615,
+        "aa_floor": 14.560579000000018
+      }
+    }
+  },
+  "scalar.csv.from_csv/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.951407,
+        "aa_floor": 0.09922549999999997
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 563.495956,
+        "aa_floor": 3.0966455000000224
+      }
+    }
+  },
+  "scalar.string.try_to_number/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.464608,
+        "aa_floor": 0.015458
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 547.9825645000001,
+        "aa_floor": 8.244247500000029
+      }
+    }
+  },
+  "scalar.string.try_to_number/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.463272,
+        "aa_floor": 0.01733399999999999
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 547.981044,
+        "aa_floor": 7.098704499999997
+      }
+    }
+  },
+  "scalar.string.to_number/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.456939,
+        "aa_floor": 0.030002499999999988
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 542.09042,
+        "aa_floor": 9.0987255
+      }
+    }
+  },
+  "scalar.string.to_number/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.4555625,
+        "aa_floor": 0.019351499999999994
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 540.683771,
+        "aa_floor": 8.763547999999957
+      }
+    }
+  },
+  "scalar.json.from_json/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.851854,
+        "aa_floor": 0.0800575
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 284.556338,
+        "aa_floor": 1.990958500000005
+      }
+    }
+  },
+  "scalar.json.from_json/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.840003,
+        "aa_floor": 0.10158
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 284.336581,
+        "aa_floor": 1.8361030000000085
+      }
+    }
+  },
+  "scalar.url.try_parse_url/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.397647,
+        "aa_floor": 0.005920499999999995
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 185.7098145,
+        "aa_floor": 1.4546615000000003
+      }
+    }
+  },
+  "scalar.url.try_parse_url/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.3984205,
+        "aa_floor": 0.005309499999999995
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 185.74419,
+        "aa_floor": 1.0755399999999895
+      }
+    }
+  },
+  "scalar.url.parse_url/spark-off": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.397039,
+        "aa_floor": 0.00421100000000002
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 184.7848785,
+        "aa_floor": 1.150377000000006
+      }
+    }
+  },
+  "scalar.url.parse_url/spark-on": {
+    "status": "ok",
+    "phases": {
+      "scalar_expansion": {
+        "ns_per_input_row": 0.39780950000000004,
+        "aa_floor": 0.004184999999999994
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 184.95712650000002,
+        "aa_floor": 1.5589154999999977
+      }
+    }
+  }
+}

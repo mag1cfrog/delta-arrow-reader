@@ -1,0 +1,357 @@
+{
+  "release": {
+    "source": "482672e6a120b33e90d302b5fb3f85f11a11a77a",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "98608d4e90658481137269947c14411adfa1e109a148c1be271d70e2bf1a25e8"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "a6d3523a1e629ffd6bc50e1f682afaed8035c4072473c1e4bc2ab1cb14253584",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+      "vendor/sail/crates/sail-function/src/lib.rs": "86541716b01dbe3672da22638fc5698c844f573397e81026414ca72c3cfa6910",
+      "vendor/sail/crates/sail-function/src/functions_utils.rs": "d25fc39932a07d3359ec0106b72c1d818f18a2758a07d3eb25fd9968109a08d6",
+      "vendor/sail/crates/sail-function/src/scalar/csv/spark_from_csv.rs": "567413ca06fab6d973fb5a2f1ed2d73c51a03f37ba9ddaeb9f273ec9d8782574",
+      "vendor/sail/crates/sail-function/src/scalar/json/from_json.rs": "f3d41cd082c957b90075e60d443e94e9ca0ef9345622f42c115cbcd88684dc47",
+      "vendor/sail/crates/sail-function/src/scalar/string/spark_to_number.rs": "2180d1ca34630e6d35518a75d20b224080e717e15f9ebbb34944221c1d4bafd4",
+      "vendor/sail/crates/sail-function/src/scalar/url/parse_url.rs": "e7d3ab5bce7d694660ae835926e63892b30aa7145cd40924ed50d12fc263468e",
+      "vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs": "a36fe2da1fd22ad6e253fc0ebeb4059205661a10daf1b7ebe281eae91abf0f1c"
+    },
+    "profile_adapter_sha256": "19eb5ca87204c33e8ec963793e82b5ffeae5f187cf8360ef2148ee5bc9da5e51",
+    "restricted_adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3"
+  },
+  "cases": {
+    "scalar.csv.from_csv": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+              ],
+              "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+              "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+              ],
+              "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+              "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+              ],
+              "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+              "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+              ],
+              "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+              "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+      ]
+    },
+    "scalar.string.try_to_number": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "d55a030221f90bf17ecc30a7d42d9d10631bb6f336bfc3c2c84fab9dc824e430"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "d55a030221f90bf17ecc30a7d42d9d10631bb6f336bfc3c2c84fab9dc824e430"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "d55a030221f90bf17ecc30a7d42d9d10631bb6f336bfc3c2c84fab9dc824e430"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "d55a030221f90bf17ecc30a7d42d9d10631bb6f336bfc3c2c84fab9dc824e430"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Decimal256(6, 2)"
+      ]
+    },
+    "scalar.string.to_number": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "131adb27967ad26667da533f148d81796e4bd8076019d76fc7f53c6cf7812ebe"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "131adb27967ad26667da533f148d81796e4bd8076019d76fc7f53c6cf7812ebe"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "131adb27967ad26667da533f148d81796e4bd8076019d76fc7f53c6cf7812ebe"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Decimal256(6, 2)"
+              ],
+              "rows_sha256": "04f81eaaa5831c587e7be92a7e8c0f040b600b91ca1807d0f75efd34dd8b0cf8",
+              "plan_sha256": "131adb27967ad26667da533f148d81796e4bd8076019d76fc7f53c6cf7812ebe"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Decimal256(6, 2)"
+      ]
+    },
+    "scalar.json.from_json": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+              ],
+              "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+              "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+              ],
+              "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+              "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+              ],
+              "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+              "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+              ],
+              "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+              "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+      ]
+    },
+    "scalar.url.try_parse_url": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "640b195b6d55e4fbb45c481b406e8fa26e0ca3c5ebe8347d2b374620b990116c"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "640b195b6d55e4fbb45c481b406e8fa26e0ca3c5ebe8347d2b374620b990116c"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "640b195b6d55e4fbb45c481b406e8fa26e0ca3c5ebe8347d2b374620b990116c"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "640b195b6d55e4fbb45c481b406e8fa26e0ca3c5ebe8347d2b374620b990116c"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Utf8"
+      ]
+    },
+    "scalar.url.parse_url": {
+      "results": {
+        "reference": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "f2664d0a0411bb9e288a6bc4c4ccea7f3099c40a9f51ea180a7a2dccf87802e6"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "f2664d0a0411bb9e288a6bc4c4ccea7f3099c40a9f51ea180a7a2dccf87802e6"
+            }
+          }
+        },
+        "profile": {
+          "input_rows": 1000000,
+          "output_rows": 1000000,
+          "modes": {
+            "spark-off": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "f2664d0a0411bb9e288a6bc4c4ccea7f3099c40a9f51ea180a7a2dccf87802e6"
+            },
+            "spark-on": {
+              "types": [
+                "Int64",
+                "Utf8"
+              ],
+              "rows_sha256": "b1262675e782b977c0915bb9b045cd378c1442ff17a8e3d0fdc00d3aa8d421f0",
+              "plan_sha256": "f2664d0a0411bb9e288a6bc4c4ccea7f3099c40a9f51ea180a7a2dccf87802e6"
+            }
+          }
+        }
+      },
+      "status": "eligible",
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "types": [
+        "Int64",
+        "Utf8"
+      ]
+    }
+  },
+  "protocol_sha256": "dc19de068d6f57cc26173da6ff42668c82789f059e5dcb8ff6897bd73aa0f8f8"
+}
