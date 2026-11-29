@@ -1,0 +1,59 @@
+{
+  "protocol_sha256": "3644ca1d262e9e3daee18f291227d27ac7a56067cec4279a1b18c5503de34a6f",
+  "release": {
+    "source": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+    "profile": "release",
+    "rustc": "1.96.0",
+    "binaries": {
+      "functions": "6c8cfe091dfd7104e864caaa7b0da5ac32344e9bd3171a805006f649fed17e8a"
+    },
+    "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+    "overlays": {
+      "benches/functions.rs": "1b98476d367418c618323be3196038b25551841eee25fccd959156e9ec8fd16e",
+      "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633",
+      "vendor/dependencies/datafusion-physical-expr/src/aggregate.rs": "57e08776100236f13e4d108a0eb99c933308eb8d985479fb23cacd21179663e2",
+      "vendor/dependencies/datafusion-physical-expr/src/scalar_function.rs": "e611f91ed98cf0b91c100488729f92ee8f9f443a33842df4085fec7185e515fd",
+      "vendor/sail/crates/sail-function/src/scalar/predicate/spark_like.rs": "219c241f19d9677d0355e0d1d636f0d363d1341a0aaee2f3a6819a089272afb5",
+      "vendor/dependencies/datafusion-physical-expr/src/expressions/like.rs": "1e148838a80b3de4546ba664dba39d8a95d0112a0cfad9088336c93a19ae91d8"
+    },
+    "profile_adapter_sha256": "cfb599025dc9f2d0f6defb9f69f2e4210f0c84fc937afdccf450427b48264be2",
+    "restricted_adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3"
+  },
+  "cases": {
+    "scalar.predicate.like": {
+      "input_rows": 1000000,
+      "output_rows": 1000000,
+      "modes": {
+        "native": {
+          "types": [
+            "Int64",
+            "Boolean"
+          ],
+          "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217",
+          "plan_sha256": "9d9b3e4356e98f336165017651863b094cb93aeb7c8cd895bf99fbf314b58b28"
+        },
+        "spark-off": {
+          "types": [
+            "Int64",
+            "Boolean"
+          ],
+          "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217",
+          "plan_sha256": "284d90a413318a65973c91d0e37f107ba6154a12c5ffadd685e13f73a29c7b98"
+        },
+        "spark-on": {
+          "types": [
+            "Int64",
+            "Boolean"
+          ],
+          "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217",
+          "plan_sha256": "284d90a413318a65973c91d0e37f107ba6154a12c5ffadd685e13f73a29c7b98"
+        }
+      },
+      "status": "eligible",
+      "types": [
+        "Int64",
+        "Boolean"
+      ]
+    }
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "source": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "case_ids": [
+    "scalar.predicate.like"
+  ],
+  "manifest_sha256": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+  "instrument_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "prior_decisions": {},
+  "process_seconds": 130,
+  "max_seconds": 5400,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 300,
+  "phases": [
+    "create",
+    "discard",
+    "replay",
+    "update",
+    "retract",
+    "merge",
+    "evaluate",
+    "state",
+    "materialize",
+    "convert",
+    "first_null_selection",
+    "input_filter",
+    "selected_right",
+    "output_scatter",
+    "spark_like",
+    "like_prepare",
+    "spark_like_compare",
+    "native_like",
+    "native_like_compare"
+  ],
+  "reference_sha256": "8c0dbcabb651769ee10a827b4511dfe488de90a0232e5990683eafdb4ed4ade9"
+}

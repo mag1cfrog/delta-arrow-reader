@@ -1,0 +1,245 @@
+{
+  "scalar.predicate.like/native": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "input_filter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "output_scatter": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "spark_like": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "like_prepare": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "spark_like_compare": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "native_like": {
+        "ns_per_input_row": 2.2506875,
+        "aa_floor": 0.06622700000000004
+      },
+      "native_like_compare": {
+        "ns_per_input_row": 2.2399994999999997,
+        "aa_floor": 0.06510749999999987
+      }
+    }
+  },
+  "scalar.predicate.like/spark-off": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 6.182354999999999,
+        "aa_floor": 0.12846199999999985
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.8528130000000003,
+        "aa_floor": 0.089337
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.00425,
+        "aa_floor": 0.0002704999999999999
+      },
+      "output_scatter": {
+        "ns_per_input_row": 1.1247310000000001,
+        "aa_floor": 0.028192500000000065
+      },
+      "spark_like": {
+        "ns_per_input_row": 2.1721880000000002,
+        "aa_floor": 0.03624700000000014
+      },
+      "like_prepare": {
+        "ns_per_input_row": 0.0039629999999999995,
+        "aa_floor": 0.0011055000000000001
+      },
+      "spark_like_compare": {
+        "ns_per_input_row": 2.1542465,
+        "aa_floor": 0.03574949999999988
+      },
+      "native_like": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "native_like_compare": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  },
+  "scalar.predicate.like/spark-on": {
+    "status": "ok",
+    "phases": {
+      "create": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "discard": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "replay": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "update": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "retract": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "merge": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "evaluate": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "state": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "materialize": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "convert": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "first_null_selection": {
+        "ns_per_input_row": 6.1631885,
+        "aa_floor": 0.11085650000000014
+      },
+      "input_filter": {
+        "ns_per_input_row": 2.839331,
+        "aa_floor": 0.06641800000000009
+      },
+      "selected_right": {
+        "ns_per_input_row": 0.0041615,
+        "aa_floor": 0.000353
+      },
+      "output_scatter": {
+        "ns_per_input_row": 1.132169,
+        "aa_floor": 0.020400000000000085
+      },
+      "spark_like": {
+        "ns_per_input_row": 2.1679215000000003,
+        "aa_floor": 0.026832500000000037
+      },
+      "like_prepare": {
+        "ns_per_input_row": 0.003876,
+        "aa_floor": 0.000415
+      },
+      "spark_like_compare": {
+        "ns_per_input_row": 2.15052,
+        "aa_floor": 0.024518999999999957
+      },
+      "native_like": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      },
+      "native_like_compare": {
+        "ns_per_input_row": 0.0,
+        "aa_floor": 0.0
+      }
+    }
+  }
+}
