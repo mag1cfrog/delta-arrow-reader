@@ -1,0 +1,26 @@
+{
+  "staging_report_head": "ae898ccdcdfbe44dc2d68c5afc676aa05d77656f",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "83d5a795e9f6bbe8e57c1c7a1b5c2ebe2d658cef",
+  "manifest_sha256": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "source_archive": "f3961949d5b3ca1da4019434f9dd92a7218ecf50",
+  "archive_tip": "5857f465053e291a0a4ad2816b518eb91ffbe811",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "scalar.string.rtrim": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.string.rtrim": 1000000
+  },
+  "validation": {}
+}
