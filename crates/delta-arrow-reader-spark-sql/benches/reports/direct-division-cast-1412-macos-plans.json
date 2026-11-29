@@ -1,0 +1,12 @@
+{
+  "staging": {
+    "native": "ProjectionExec: expr=[id@0 as id, CAST(i@1 AS Float64) / CAST(p@2 AS Float64) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, CAST(i@1 AS Float64) / CAST(nullif(spark_result_metadata(CAST(p@2 AS Int64)), 0) AS Float64) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_checked_divide(CAST(i@1 AS Float64), CAST(spark_result_metadata(CAST(p@2 AS Int64)) AS Float64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+  },
+  "candidate": {
+    "native": "ProjectionExec: expr=[id@0 as id, CAST(i@1 AS Float64) / CAST(p@2 AS Float64) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, CAST(i@1 AS Float64) / CAST(nullif(p@2, 0) AS Float64) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_checked_divide(CAST(i@1 AS Float64), CAST(p@2 AS Float64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+  }
+}

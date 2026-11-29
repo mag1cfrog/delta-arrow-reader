@@ -645,3 +645,70 @@ async fn batch_overflow_matches_row_checks_at_each_integer_width() -> TestResult
     check::<Int32Type>(&session, i32::MIN, i32::MAX, -1, 0, 1, 2).await?;
     check::<Int64Type>(&session, i64::MIN, i64::MAX, -1, 0, 1, 2).await
 }
+
+#[tokio::test]
+async fn wide_integer_division_preserves_zero_policy_and_float_bits() -> TestResult {
+    use std::sync::Arc;
+
+    use arrow::array::{ArrayRef, Int32Array, Int64Array, RecordBatch};
+
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    let divisors = [
+        Some(i32::MIN),
+        Some(i32::MAX),
+        Some(0),
+        None,
+        Some(-1),
+        Some(0),
+    ];
+    session.register_batch(
+        "division_inputs",
+        RecordBatch::try_from_iter([
+            (
+                "id",
+                Arc::new(Int32Array::from_iter_values(0..6)) as ArrayRef,
+            ),
+            (
+                "dividend",
+                Arc::new(Int64Array::from(vec![
+                    Some(i64::MAX),
+                    Some(i64::MIN),
+                    None,
+                    Some(5),
+                    Some(-7),
+                    Some(8),
+                ])),
+            ),
+            ("narrow", Arc::new(Int32Array::from(divisors.to_vec()))),
+            (
+                "wide",
+                Arc::new(Int64Array::from_iter(
+                    divisors.into_iter().map(|v| v.map(i64::from)),
+                )),
+            ),
+        ])?,
+    )?;
+
+    for ansi in [false, true] {
+        for filter in ["", " WHERE id < 5"] {
+            let observe_division = |divisor| {
+                format!(
+                    "SELECT id, dividend / {divisor} AS value FROM division_inputs{filter} ORDER BY id"
+                )
+            };
+            let old = observe(&session, &observe_division("wide"), ansi).await;
+            let new = observe(&session, &observe_division("CAST(narrow AS BIGINT)"), ansi).await;
+            assert_eq!(new, old, "ANSI={ansi}, filter={filter}");
+            if ansi && filter.is_empty() {
+                assert_eq!(new["status"], "error");
+                assert!(new["error"].to_string().contains("Divide by zero"));
+            } else {
+                assert_eq!(new["status"], "ok");
+                assert_eq!(result_fields(&new["executed_schema"])?[1]["type"], "double");
+            }
+        }
+    }
+    Ok(())
+}
