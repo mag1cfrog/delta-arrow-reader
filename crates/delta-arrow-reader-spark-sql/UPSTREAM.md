@@ -3401,3 +3401,11 @@ arithmetic collect wrapping results and an overflow flag. The existing
 checked path handles any flagged batch, preserving ANSI errors and
 TRY NULLs. Other inputs retain the existing path. The #1412 macOS
 profile measures the checked kernel after accounting for selection.
+
+### Direct conversion of a widened integer divisor (#1412)
+
+BIGINT division over a plain INT divisor column widened to BIGINT
+can use the original INT column. In ANSI mode its conversion to
+DOUBLE is exact. In non-ANSI mode the zero guard also works directly
+on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
+other divisors keep their original planning paths.
