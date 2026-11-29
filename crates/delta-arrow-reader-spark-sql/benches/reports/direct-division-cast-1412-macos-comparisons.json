@@ -1,0 +1,65 @@
+{
+  "statuses": {
+    "ok": 108
+  },
+  "cells": {
+    "scalar.math.op_2f/native": {
+      "status": "ok",
+      "before": 1.7175,
+      "after": 1.720916,
+      "delta": 0.002958000000000016,
+      "floor": 0.008416500000000049,
+      "decision": "within floor"
+    },
+    "scalar.math.op_2f/spark-off": {
+      "status": "ok",
+      "before": 2.101001,
+      "after": 1.866958,
+      "delta": -0.22949900000000012,
+      "floor": 0.018604499999999913,
+      "decision": "faster"
+    },
+    "scalar.math.op_2f/spark-on": {
+      "status": "ok",
+      "before": 2.027417,
+      "after": 1.811376,
+      "delta": -0.21624999999999983,
+      "floor": 0.06816700000000009,
+      "decision": "faster"
+    }
+  },
+  "native_gaps": {
+    "scalar.math.op_2f/spark-off": {
+      "before": {
+        "spark": 2.101001,
+        "native": 1.7175,
+        "gap": 0.3799180000000002,
+        "floor": 0.008416500000000049,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.866958,
+        "native": 1.720916,
+        "gap": 0.14366800000000013,
+        "floor": 0.008416500000000049,
+        "decision": "slower"
+      }
+    },
+    "scalar.math.op_2f/spark-on": {
+      "before": {
+        "spark": 2.027417,
+        "native": 1.7175,
+        "gap": 0.30674999999999986,
+        "floor": 0.008416500000000049,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 1.811376,
+        "native": 1.720916,
+        "gap": 0.09099999999999997,
+        "floor": 0.008416500000000049,
+        "decision": "slower"
+      }
+    }
+  }
+}
