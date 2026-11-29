@@ -1537,13 +1537,77 @@ fn check_float_divisor<T: datafusion::arrow::datatypes::ArrowPrimitiveType>(
                 "division array lengths differ".into(),
             ));
         }
-        BooleanArray::from_binary(a, b, |_, b| b.is_zero()).has_true()
+        const BLOCK_ROWS: usize = 64;
+        if b.len() < BLOCK_ROWS {
+            BooleanArray::from_binary(a, b, |_, b| b.is_zero()).has_true()
+        } else {
+            b.values()
+                .chunks(BLOCK_ROWS)
+                .enumerate()
+                .any(|(block, values)| {
+                    // The reduction lets full nonzero blocks skip validity checks.
+                    values
+                        .iter()
+                        .fold(false, |found, value| found | value.is_zero())
+                        && values.iter().enumerate().any(|(offset, value)| {
+                            let row = block * BLOCK_ROWS + offset;
+                            value.is_zero() && a.is_valid(row) && b.is_valid(row)
+                        })
+                })
+        }
     };
     if has_zero {
         Err(ArrowError::DivideByZero)
     } else {
         Ok(())
     }
+}
+
+#[test]
+fn checked_float_divisor_blocks_match_the_arrow_mask() {
+    use datafusion::arrow::array::{ArrowNativeTypeOp, BooleanArray, PrimitiveArray};
+    use datafusion::arrow::buffer::NullBuffer;
+    use datafusion::arrow::datatypes::{ArrowPrimitiveType, Float32Type, Float64Type};
+
+    fn compare<T: ArrowPrimitiveType>(nan: T::Native, negative_zero: T::Native) {
+        for len in [63, 64, 65, 129] {
+            for row in [0, 62, 63, 64, len - 1]
+                .into_iter()
+                .filter(|row| *row < len)
+            {
+                for zero in [T::Native::ZERO, negative_zero] {
+                    for (left_valid, right_valid) in [(true, true), (true, false), (false, true)] {
+                        let mut left_mask = vec![true; len + 2];
+                        let mut right_mask = left_mask.clone();
+                        let mut divisors = vec![T::Native::ONE; len + 2];
+                        left_mask[row + 1] = left_valid;
+                        right_mask[row + 1] = right_valid;
+                        divisors[0] = T::Native::ZERO;
+                        divisors[len + 1] = T::Native::ZERO;
+                        divisors[(row + 1) % len + 1] = nan;
+                        divisors[row + 1] = zero;
+                        let left = PrimitiveArray::<T>::new(
+                            vec![T::Native::ONE; len + 2].into(),
+                            Some(NullBuffer::from(left_mask)),
+                        )
+                        .slice(1, len);
+                        let right = PrimitiveArray::<T>::new(
+                            divisors.into(),
+                            Some(NullBuffer::from(right_mask)),
+                        )
+                        .slice(1, len);
+                        let old_has_zero =
+                            BooleanArray::from_binary(&left, &right, |_, b| b.is_zero()).has_true();
+                        let new = check_float_divisor::<T>(&left, &right);
+                        assert_eq!(old_has_zero, matches!(new, Err(ArrowError::DivideByZero)));
+                        assert_eq!(old_has_zero, left_valid && right_valid);
+                    }
+                }
+            }
+        }
+    }
+    compare::<Float32Type>(f32::NAN, -0.0);
+    compare::<Float64Type>(f64::NAN, -0.0);
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]

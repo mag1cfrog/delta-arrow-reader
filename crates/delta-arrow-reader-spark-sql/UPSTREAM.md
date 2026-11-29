@@ -3409,3 +3409,11 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### Block zero checks for floating arrays (#1412)
+
+Checked floating division and remainder reduce blocks of divisor values
+before looking at validity. Blocks containing zero consult both masks
+before reporting the existing error. Scalar broadcasting, small
+arrays and the length-error path retain the original checks. The
+#1412 Mac profile measured the validity-aware Boolean mask separately.
