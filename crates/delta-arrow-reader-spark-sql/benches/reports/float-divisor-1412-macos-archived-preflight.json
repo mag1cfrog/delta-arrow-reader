@@ -1,0 +1,431 @@
+{
+  "protocol_sha256": "e906c45c2804e04140831d049aeac86bef14580b74fc542588e76253d82b8092",
+  "releases": {
+    "staging": {
+      "source": "629b3ca6ea8a718d81612ab496d9144653ab8278",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "a01c6186bcd551f0502c1eaf8d1e08ee0ca922d408208e5587bf928332c90d11"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "e2f4ffbd373dca5a5124b2910f9e03a9f0ebaac3",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "cf42d6957ab8c29c2a3c4f6a1635edd76ec34fdd895676b26aac1edbea942f6a"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    }
+  },
+  "observations": {
+    "scalar.math.op_2f": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "76d490ec525dbcdeea11dd29037a04952bb7dc30b133be01b08b307d5c9495af"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "f290cbbec5621299b5a3eed50a9a3790d08661f452e5389dfe7c37cf1e345f6a"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "fd87b15759544b82e8e7f6a5319593f4b57ae1f541db60b0738944f825e6dacd"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "76d490ec525dbcdeea11dd29037a04952bb7dc30b133be01b08b307d5c9495af"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "f290cbbec5621299b5a3eed50a9a3790d08661f452e5389dfe7c37cf1e345f6a"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Float64"
+            ],
+            "rows_sha256": "45c1b84293778b6e37f3f20c129823da7eaeda95f22331b05610bcb426c2d9da",
+            "plan_sha256": "fd87b15759544b82e8e7f6a5319593f4b57ae1f541db60b0738944f825e6dacd"
+          }
+        }
+      }
+    }
+  },
+  "validation": {},
+  "excluded": {},
+  "boundaries": {
+    "scalar.math.float_divisor_positive_zero": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "fd359256f6d9d51bac5bf6d20e15cdf039e0c6501552820673f69390b07fe2c3"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "fd359256f6d9d51bac5bf6d20e15cdf039e0c6501552820673f69390b07fe2c3"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      }
+    },
+    "scalar.math.float_divisor_negative_zero": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "fd359256f6d9d51bac5bf6d20e15cdf039e0c6501552820673f69390b07fe2c3"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "fd359256f6d9d51bac5bf6d20e15cdf039e0c6501552820673f69390b07fe2c3"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      }
+    },
+    "scalar.math.float_divisor_masked_zero": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "f1112804b1eb65dadfa7a3b67a724af03368e7734106cea39cef30a79b0eef3d"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "f1112804b1eb65dadfa7a3b67a724af03368e7734106cea39cef30a79b0eef3d"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "f1112804b1eb65dadfa7a3b67a724af03368e7734106cea39cef30a79b0eef3d"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "f1112804b1eb65dadfa7a3b67a724af03368e7734106cea39cef30a79b0eef3d"
+        }
+      }
+    },
+    "scalar.math.float_divisor_nan_and_infinities": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "03eb10897735299abff8cc1b5c980fe003c1e9df65396bf49d7a2229a2904a3f"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "03eb10897735299abff8cc1b5c980fe003c1e9df65396bf49d7a2229a2904a3f"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "03eb10897735299abff8cc1b5c980fe003c1e9df65396bf49d7a2229a2904a3f"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "03eb10897735299abff8cc1b5c980fe003c1e9df65396bf49d7a2229a2904a3f"
+        }
+      }
+    },
+    "scalar.math.float_divisor_scalar_left": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "c2fa377bd2f7698b804a827ff384bd757fb5a2adb7af94a59e5c049c9098e07f"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "c2fa377bd2f7698b804a827ff384bd757fb5a2adb7af94a59e5c049c9098e07f"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      }
+    },
+    "scalar.math.float_divisor_scalar_right": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "399e3ca0fb61b94f461eb30626f4a6056ebe48ad4c5dca9fcbaeb1679c3e04e2"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "399e3ca0fb61b94f461eb30626f4a6056ebe48ad4c5dca9fcbaeb1679c3e04e2"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Divide by zero error"
+        }
+      }
+    },
+    "scalar.math.float_divisor_float32_modulo": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float32"
+          ],
+          "rows_sha256": "7f1cb734d681cde6c2f39b198e42733e3262ee49d958718fa23c622fb1d2bc4d"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Compute error: [REMAINDER_BY_ZERO] Remainder by zero"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float32"
+          ],
+          "rows_sha256": "7f1cb734d681cde6c2f39b198e42733e3262ee49d958718fa23c622fb1d2bc4d"
+        },
+        "spark-on": {
+          "status": "execution_error",
+          "error": "Arrow error: Compute error: [REMAINDER_BY_ZERO] Remainder by zero"
+        }
+      }
+    },
+    "scalar.math.float_divisor_float64_masked_modulo": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "a52c026a5704501adb02c082cdf986ee5e61ecc90ffcb05f8ad6b72d746da05c"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "a52c026a5704501adb02c082cdf986ee5e61ecc90ffcb05f8ad6b72d746da05c"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "a52c026a5704501adb02c082cdf986ee5e61ecc90ffcb05f8ad6b72d746da05c"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 8,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "a52c026a5704501adb02c082cdf986ee5e61ecc90ffcb05f8ad6b72d746da05c"
+        }
+      }
+    },
+    "scalar.math.float_divisor_empty": {
+      "staging": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 0,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 0,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      },
+      "candidate": {
+        "spark-off": {
+          "status": "ok",
+          "rows": 0,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        },
+        "spark-on": {
+          "status": "ok",
+          "rows": 0,
+          "types": [
+            "Int64",
+            "Float64"
+          ],
+          "rows_sha256": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+        }
+      }
+    }
+  }
+}
