@@ -3409,3 +3409,11 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### RTRIM on nullable Utf8 columns (#1413)
+
+When a single RTRIM argument is a nullable Utf8 column, the native
+function already declares the required result field. That call can
+use native RTRIM directly. Other arguments retain the Spark field
+adapter. The [differential test](tests/trim_case_fields.rs) compares
+values and fields with the same space trimming through the adapter.
