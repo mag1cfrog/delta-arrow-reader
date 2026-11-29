@@ -1,0 +1,26 @@
+{
+  "staging_report_head": "377f5b5bd8e1a820158f38fc9b560c74c43ed5e7",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "3fbf14f8bae4bb363a313a41b7e32b9e8d9cd873",
+  "manifest_sha256": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "source_archive": "107ddd5d1862a71d6787badce9c39dfe8b4cc229",
+  "archive_tip": "37560ac1439076e8c5abb3e14af1a86d69b0462a",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 7200,
+  "cells": {
+    "aggregate.aggregate.min_by": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "aggregate.aggregate.min_by": 1
+  },
+  "validation": {}
+}
