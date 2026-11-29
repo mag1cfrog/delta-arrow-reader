@@ -170,7 +170,7 @@ async fn oversized_literal_csv_schema_preserves_broadcast_failure() -> TestResul
             .catch_unwind()
             .await;
         let Err(panic) = outcome else {
-            panic!("expected schema broadcast to exceed the Utf8 offset range, ANSI {ansi_mode}");
+            return Err(format!("expected Utf8 schema broadcast failure, ANSI {ansi_mode}").into());
         };
         let message = panic
             .downcast_ref::<String>()
