@@ -1,0 +1,49 @@
+{
+  "source": "629b3ca6ea8a718d81612ab496d9144653ab8278",
+  "case_ids": [
+    "scalar.math.try_multiply",
+    "scalar.math.op_2a",
+    "scalar.math.op_2b",
+    "scalar.math.try_subtract",
+    "scalar.math.try_add",
+    "scalar.math.op_2d",
+    "scalar.math.op_2f"
+  ],
+  "manifest_sha256": "890d472f860a879238a8ab45b3df2c43d434b9e926058bba9818de4c6c7b4e2b",
+  "instrument_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "prior_decisions": {},
+  "process_seconds": 130,
+  "max_seconds": 5400,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 300,
+  "phases": [
+    "create",
+    "discard",
+    "replay",
+    "update",
+    "retract",
+    "merge",
+    "evaluate",
+    "state",
+    "materialize",
+    "convert",
+    "summary_insert",
+    "summary_compress",
+    "summary_query",
+    "checked_integer",
+    "checked_integer_kernel",
+    "try_integer_fallback",
+    "physical_binary",
+    "physical_cast",
+    "checked_divide",
+    "zero_divisor_check",
+    "nullif_kernel"
+  ],
+  "references": {
+    "checked-bigint-1412-macos-archived-preflight.json": "d12001a074b2e92a0a541da5f92a1afda3276e223f8c9b5244f9e33d8ee58fee",
+    "float-divisor-1412-macos-archived-preflight.json": "0545dee43638f66075edfb1b34e4cb3a726dff55679112a6ca74a313e771d94a"
+  }
+}
