@@ -157,7 +157,7 @@ async fn oversized_literal_csv_schema_preserves_broadcast_failure() -> TestResul
         "csv_boundary",
         RecordBatch::try_from_iter([("csv_s", records)])?,
     )?;
-    let schema = format!("{:<262144}", "x BIGINT");
+    let schema = "x BIGINT".to_owned() + &" ".repeat(262_144 - "x BIGINT".len());
     let sql = format!("SELECT from_csv(csv_s, '{schema}') FROM csv_boundary");
     for ansi_mode in [false, true] {
         let options = SparkSqlOptions {
