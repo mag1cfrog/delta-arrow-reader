@@ -1,0 +1,110 @@
+{
+  "cells": {
+    "concat_only/native": {
+      "status": "ok",
+      "before": 152567875,
+      "after": 152587458,
+      "delta": 87375,
+      "floor": 2282083.5,
+      "decision": "within floor"
+    },
+    "concat_only/spark-off": {
+      "status": "ok",
+      "before": 156422750,
+      "after": 154457167,
+      "delta": -1877833,
+      "floor": 4014187.5,
+      "decision": "within floor"
+    },
+    "concat_only/spark-on": {
+      "status": "ok",
+      "before": 156545500,
+      "after": 154303584,
+      "delta": -2412375,
+      "floor": 2566729.0,
+      "decision": "within floor"
+    },
+    "string_functions/native": {
+      "status": "ok",
+      "before": 376290542,
+      "after": 376881084,
+      "delta": -120042,
+      "floor": 4082646.0,
+      "decision": "within floor"
+    },
+    "string_functions/spark-off": {
+      "status": "ok",
+      "before": 366349500,
+      "after": 365219708,
+      "delta": 242125,
+      "floor": 6059458.5,
+      "decision": "within floor"
+    },
+    "string_functions/spark-on": {
+      "status": "ok",
+      "before": 366219500,
+      "after": 364729625,
+      "delta": -1656833,
+      "floor": 5165083.5,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "concat_only/spark-off": {
+      "before": {
+        "native": 152567875,
+        "spark": 156422750,
+        "gap": 4108958,
+        "floor": 2282083.5
+      },
+      "after": {
+        "native": 152587458,
+        "spark": 154457167,
+        "gap": 1961124,
+        "floor": 2282083.5
+      }
+    },
+    "concat_only/spark-on": {
+      "before": {
+        "native": 152567875,
+        "spark": 156545500,
+        "gap": 4201208,
+        "floor": 2282083.5
+      },
+      "after": {
+        "native": 152587458,
+        "spark": 154303584,
+        "gap": 1709125,
+        "floor": 2282083.5
+      }
+    },
+    "string_functions/spark-off": {
+      "before": {
+        "native": 376290542,
+        "spark": 366349500,
+        "gap": -10508833,
+        "floor": 4082646.0
+      },
+      "after": {
+        "native": 376881084,
+        "spark": 365219708,
+        "gap": -10900418,
+        "floor": 4082646.0
+      }
+    },
+    "string_functions/spark-on": {
+      "before": {
+        "native": 376290542,
+        "spark": 366219500,
+        "gap": -10415625,
+        "floor": 4082646.0
+      },
+      "after": {
+        "native": 376881084,
+        "spark": 364729625,
+        "gap": -10888958,
+        "floor": 4082646.0
+      }
+    }
+  }
+}
