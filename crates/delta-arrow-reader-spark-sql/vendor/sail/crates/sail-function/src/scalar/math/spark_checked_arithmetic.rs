@@ -1,6 +1,9 @@
 use std::sync::Arc;
 
-use datafusion::arrow::array::{ArrayRef, ArrowNativeTypeOp, ArrowPrimitiveType, AsArray};
+use datafusion::arrow::array::{
+    Array, ArrayRef, ArrowNativeTypeOp, ArrowPrimitiveType, AsArray, PrimitiveArray,
+};
+use datafusion::arrow::buffer::NullBuffer;
 use datafusion::arrow::compute::kernels::numeric::{add, mul, sub};
 use datafusion::arrow::datatypes::{
     DataType, Field, FieldRef, Int8Type, Int16Type, Int32Type, Int64Type,
@@ -15,6 +18,8 @@ use datafusion_expr::{
     ColumnarValue, Expr, Operator, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
     Volatility,
 };
+
+use num::traits::ops::overflowing::{OverflowingAdd, OverflowingMul, OverflowingSub};
 
 use super::utils::try_op::try_binary_op_primitive;
 
@@ -143,6 +148,23 @@ impl ScalarUDFImpl for SparkCheckedArithmetic {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let [ColumnarValue::Array(left), ColumnarValue::Array(right)] = args.args.as_slice()
+            && !left.is_empty()
+            && left.len() == right.len()
+            && left.data_type() == right.data_type()
+        {
+            let result = match left.data_type() {
+                DataType::Int8 => batch_arithmetic::<Int8Type>(left, right, self.op),
+                DataType::Int16 => batch_arithmetic::<Int16Type>(left, right, self.op),
+                DataType::Int32 => batch_arithmetic::<Int32Type>(left, right, self.op),
+                DataType::Int64 => batch_arithmetic::<Int64Type>(left, right, self.op),
+                _ => None,
+            };
+            if let Some(result) = result {
+                return Ok(ColumnarValue::Array(result));
+            }
+        }
+
         let kernel = match self.op {
             Operator::Plus => add,
             Operator::Minus => sub,
@@ -191,6 +213,68 @@ impl ScalarUDFImpl for SparkCheckedArithmetic {
             result => result,
         }
     }
+}
+
+fn batch_arithmetic<T: ArrowPrimitiveType>(
+    left: &ArrayRef,
+    right: &ArrayRef,
+    op: Operator,
+) -> Option<ArrayRef>
+where
+    T::Native: OverflowingAdd + OverflowingSub + OverflowingMul,
+{
+    let left = left.as_primitive::<T>();
+    let right = right.as_primitive::<T>();
+    let mut values = match op {
+        Operator::Plus => collect_wrapping(
+            left.values(),
+            right.values(),
+            OverflowingAdd::overflowing_add,
+        ),
+        Operator::Minus => collect_wrapping(
+            left.values(),
+            right.values(),
+            OverflowingSub::overflowing_sub,
+        ),
+        Operator::Multiply => collect_wrapping(
+            left.values(),
+            right.values(),
+            OverflowingMul::overflowing_mul,
+        ),
+        _ => unreachable!("constructor validates the operator"),
+    }?;
+    let nulls = if left.null_count() == 0 && right.null_count() == 0 {
+        None
+    } else {
+        NullBuffer::union(left.nulls(), right.nulls())
+    };
+    if let Some(nulls) = &nulls {
+        // The checked Arrow kernel stores zero in invalid slots.
+        for (start, end) in (!nulls.inner()).set_slices() {
+            values[start..end].fill(T::Native::default());
+        }
+    }
+    Some(Arc::new(PrimitiveArray::<T>::new(values.into(), nulls)))
+}
+
+fn collect_wrapping<T>(
+    left: &[T],
+    right: &[T],
+    operation: impl Fn(&T, &T) -> (T, bool),
+) -> Option<Vec<T>> {
+    let mut overflowed = false;
+    let values = left
+        .iter()
+        .zip(right)
+        .map(|(a, b)| {
+            let (value, overflow) = operation(a, b);
+            overflowed |= overflow;
+            value
+        })
+        .collect();
+    // The original checked and TRY paths handle an overflowing batch, including
+    // overflow in the physical value behind a NULL.
+    if overflowed { None } else { Some(values) }
 }
 
 fn try_integer_arithmetic<T: ArrowPrimitiveType>(
