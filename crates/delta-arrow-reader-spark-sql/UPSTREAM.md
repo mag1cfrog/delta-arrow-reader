@@ -3424,3 +3424,12 @@ LIKE kernel. The scalar evaluator uses its existing right-operand
 safety check before bypassing the first-NULL batch filter and scatter.
 Pattern initialization and the original conditional path remain for
 other arguments. The #1413 macOS profile measures both selection stages.
+
+### FROM_CSV literal schema (#1414)
+
+The macOS profile measured 123 schema broadcasts per million input rows.
+For a nonempty CSV column and an ordinary Utf8 literal schema, the Sail
+adapter supplies one schema entry to the parser. The parser reads entry
+zero. When the padded schema would exceed the signed 32-bit Arrow offset
+range, the adapter uses its original broadcast and preserves its failure.
+Option maps retain their original expansion.

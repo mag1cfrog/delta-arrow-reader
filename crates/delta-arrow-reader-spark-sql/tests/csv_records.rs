@@ -11,6 +11,7 @@ use datafusion::execution::SessionStateBuilder;
 use datafusion::physical_plan::collect;
 use datafusion::prelude::{SessionConfig, SessionContext};
 use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
+use futures_util::FutureExt;
 use serde_json::{Value, json};
 
 type TestResult<T = ()> = Result<T, Box<dyn Error + Send + Sync>>;
@@ -133,5 +134,49 @@ async fn match_spark_csv_record_validity() -> TestResult {
         differences.len(),
         differences.join("\n")
     );
+    Ok(())
+}
+
+#[tokio::test]
+async fn oversized_literal_csv_schema_preserves_broadcast_failure() -> TestResult {
+    let batch_size = 8192;
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(
+            SessionStateBuilder::new()
+                .with_default_features()
+                .with_config(
+                    SessionConfig::new()
+                        .with_batch_size(batch_size)
+                        .with_target_partitions(1),
+                ),
+        )
+        .build(),
+    );
+    let records: ArrayRef = Arc::new(StringArray::from(vec!["1"; batch_size]));
+    session.register_batch(
+        "csv_boundary",
+        RecordBatch::try_from_iter([("csv_s", records)])?,
+    )?;
+    let schema = "x BIGINT".to_owned() + &" ".repeat(262_144 - "x BIGINT".len());
+    let sql = format!("SELECT from_csv(csv_s, '{schema}') FROM csv_boundary");
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..Default::default()
+        };
+        let query = plan_query(&session, &sql, &options).await?;
+        let physical = query.create_physical_plan(&session).await?;
+        let outcome = std::panic::AssertUnwindSafe(collect(physical, session.task_ctx()))
+            .catch_unwind()
+            .await;
+        let Err(panic) = outcome else {
+            return Err(format!("expected Utf8 schema broadcast failure, ANSI {ansi_mode}").into());
+        };
+        let message = panic
+            .downcast_ref::<String>()
+            .map(String::as_str)
+            .or_else(|| panic.downcast_ref::<&str>().copied());
+        assert_eq!(message, Some("offset overflow"));
+    }
     Ok(())
 }
