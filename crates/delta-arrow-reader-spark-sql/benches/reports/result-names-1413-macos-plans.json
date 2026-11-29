@@ -1,0 +1,1116 @@
+{
+  "classifications": {
+    "scalar.string.char": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.repeat": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.replace": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.right": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "window.window.row_number": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "window.window.stddev_samp": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.grouping": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.grouping_id": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.median": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.min_by": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.percentile": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.regr_intercept": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.regr_slope": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.regr_sxx": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "aggregate.aggregate.regr_syy": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.datetime.day": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.datetime.dayofyear": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.datetime.weekofyear": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.datetime.year": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.datetime.years": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.math.ln": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.math.log": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.math.log10": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.math.log1p": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.math.log2": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.predicate.ilike": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.predicate.like": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.predicate.regexp": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.predicate.regexp_like": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.predicate.rlike": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.character_length": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.lpad": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.overlay": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.rpad": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.rtrim": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.split": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    },
+    "scalar.string.unbase64": {
+      "spark-off": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      },
+      "spark-on": {
+        "removed_outer_projection": true,
+        "query_plan_changed": true,
+        "subtracted_projection_plan_changed": true
+      }
+    }
+  },
+  "plans": {
+    "scalar.string.char": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, chr(CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, chr(CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as p]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, chr(CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as p]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, chr(CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, chr(CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, p@1 as p]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, chr(CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, p@1 as p]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.repeat": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, repeat(s@2, CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, repeat(s@2, CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as p, #38@2 as s]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37, s@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, repeat(s@2, CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as p, #38@2 as s]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37, s@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, repeat(s@2, CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, repeat(s@2, CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, p@1 as p, s@2 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, repeat(s@2, CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, p@1 as p, s@2 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.replace": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, replace(s@1, item, row) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, replace(s@1, item, row) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, replace(s@1, item, row) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, replace(s@1, item, row) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, replace(s@1, item, row) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, replace(s@1, item, row) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.right": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as p, #38@2 as s]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37, s@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as p, #38@2 as s]\n  ProjectionExec: expr=[id@0 as #36, p@1 as #37, s@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, p@1 as p, s@2 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, right(CAST(s@2 AS Utf8View), CAST(p@1 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, p@1 as p, s@2 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "window.window.row_number": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, CAST(row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as value]\n  BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[grp@1 ASC NULLS LAST, id@0 ASC NULLS LAST], preserve_partitioning=[false]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#37@0 as id, #38@1 as value]\n  ProjectionExec: expr=[#0@0 as #37, CAST(row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as #38]\n    BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n      SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n        ProjectionExec: expr=[id@0 as #0, grp@1 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as grp]\n  ProjectionExec: expr=[id@0 as #36, grp@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#37@0 as id, #38@1 as value]\n  ProjectionExec: expr=[#0@0 as #37, CAST(row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as #38]\n    BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n      SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n        ProjectionExec: expr=[id@0 as #0, grp@1 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as grp]\n  ProjectionExec: expr=[id@0 as #36, grp@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, CAST(row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as value]\n  BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[grp@1 ASC NULLS LAST, id@0 ASC NULLS LAST], preserve_partitioning=[false]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#0@0 as id, CAST(row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as value]\n  BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n      ProjectionExec: expr=[id@0 as #0, grp@1 as #1]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, grp@1 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#0@0 as id, CAST(row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW@2 AS Int32) as value]\n  BoundedWindowAggExec: wdw=[row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW: Field { \"row_number() PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\": UInt64 }, frame: ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n      ProjectionExec: expr=[id@0 as #0, grp@1 as #1]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, grp@1 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "window.window.stddev_samp": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as value]\n  BoundedWindowAggExec: wdw=[stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[grp@1 ASC NULLS LAST, id@0 ASC NULLS LAST], preserve_partitioning=[false]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#37@0 as id, #38@1 as value]\n  ProjectionExec: expr=[#0@0 as #37, stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as #38]\n    BoundedWindowAggExec: wdw=[stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n      SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n        ProjectionExec: expr=[id@0 as #0, grp@1 as #1, d@2 as #5]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as grp, #38@2 as d]\n  ProjectionExec: expr=[id@0 as #36, grp@1 as #37, d@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#37@0 as id, #38@1 as value]\n  ProjectionExec: expr=[#0@0 as #37, stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as #38]\n    BoundedWindowAggExec: wdw=[stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n      SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n        ProjectionExec: expr=[id@0 as #0, grp@1 as #1, d@2 as #5]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as grp, #38@2 as d]\n  ProjectionExec: expr=[id@0 as #36, grp@1 as #37, d@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as value]\n  BoundedWindowAggExec: wdw=[stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.d) PARTITION BY [bench.grp] ORDER BY [bench.id ASC NULLS LAST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[grp@1 ASC NULLS LAST, id@0 ASC NULLS LAST], preserve_partitioning=[false]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#0@0 as id, stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as value]\n  BoundedWindowAggExec: wdw=[stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n      ProjectionExec: expr=[id@0 as #0, grp@1 as #1, d@2 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, grp@1 as grp, d@2 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#0@0 as id, stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW@3 as value]\n  BoundedWindowAggExec: wdw=[stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW: Field { \"stddev(bench.#5) PARTITION BY [bench.#1] ORDER BY [bench.#0 ASC NULLS FIRST] ROWS BETWEEN 4 PRECEDING AND CURRENT ROW\": nullable Float64 }, frame: ROWS BETWEEN 4 PRECEDING AND CURRENT ROW], mode=[Sorted]\n    SortExec: expr=[#1@1 ASC NULLS LAST, #0@0 ASC], preserve_partitioning=[false]\n      ProjectionExec: expr=[id@0 as #0, grp@1 as #1, d@2 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, grp@1 as grp, d@2 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.grouping": {
+      "staging": {
+        "native": "ProjectionExec: expr=[grp@0 as grp, CAST(CAST(__grouping_id@1 & 1 AS Int32) AS Int8) as value]\n  AggregateExec: mode=Final, gby=[grp@0 as grp, __grouping_id@1 as __grouping_id], aggr=[]\n    AggregateExec: mode=Partial, gby=[(grp@0 as grp), (NULL as grp)], aggr=[]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#37@0 as grp, #38@1 as value]\n  ProjectionExec: expr=[#1@0 as #37, CAST(__grouping_id@1 & 1 AS Int8) as #38]\n    FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n      AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n        AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n          ProjectionExec: expr=[grp@0 as #1]\n            DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as grp]\n  ProjectionExec: expr=[grp@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#37@0 as grp, #38@1 as value]\n  ProjectionExec: expr=[#1@0 as #37, CAST(__grouping_id@1 & 1 AS Int8) as #38]\n    FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n      AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n        AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n          ProjectionExec: expr=[grp@0 as #1]\n            DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as grp]\n  ProjectionExec: expr=[grp@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[grp@0 as grp, CAST(CAST(__grouping_id@1 & 1 AS Int32) AS Int8) as value]\n  AggregateExec: mode=Final, gby=[grp@0 as grp, __grouping_id@1 as __grouping_id], aggr=[]\n    AggregateExec: mode=Partial, gby=[(grp@0 as grp), (NULL as grp)], aggr=[]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#1@0 as grp, CAST(__grouping_id@1 & 1 AS Int8) as value]\n  FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n    AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n      AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n        ProjectionExec: expr=[grp@0 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[grp@0 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#1@0 as grp, CAST(__grouping_id@1 & 1 AS Int8) as value]\n  FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n    AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n      AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n        ProjectionExec: expr=[grp@0 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[grp@0 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.grouping_id": {
+      "staging": {
+        "native": "ProjectionExec: expr=[grp@0 as grp, CAST(CAST(__grouping_id@1 & 1 AS Int32) AS Int64) as value]\n  AggregateExec: mode=Final, gby=[grp@0 as grp, __grouping_id@1 as __grouping_id], aggr=[]\n    AggregateExec: mode=Partial, gby=[(grp@0 as grp), (NULL as grp)], aggr=[]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#37@0 as grp, #38@1 as value]\n  ProjectionExec: expr=[#1@0 as #37, CAST(__grouping_id@1 & 1 AS Int64) as #38]\n    FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n      AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n        AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n          ProjectionExec: expr=[grp@0 as #1]\n            DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as grp]\n  ProjectionExec: expr=[grp@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#37@0 as grp, #38@1 as value]\n  ProjectionExec: expr=[#1@0 as #37, CAST(__grouping_id@1 & 1 AS Int64) as #38]\n    FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n      AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n        AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n          ProjectionExec: expr=[grp@0 as #1]\n            DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as grp]\n  ProjectionExec: expr=[grp@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[grp@0 as grp, CAST(CAST(__grouping_id@1 & 1 AS Int32) AS Int64) as value]\n  AggregateExec: mode=Final, gby=[grp@0 as grp, __grouping_id@1 as __grouping_id], aggr=[]\n    AggregateExec: mode=Partial, gby=[(grp@0 as grp), (NULL as grp)], aggr=[]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#1@0 as grp, CAST(__grouping_id@1 & 1 AS Int64) as value]\n  FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n    AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n      AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n        ProjectionExec: expr=[grp@0 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[grp@0 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#1@0 as grp, CAST(__grouping_id@1 & 1 AS Int64) as value]\n  FilterExec: (#36@2 > 0 OR #36@2 <= 0 AND NULL) IS NOT DISTINCT FROM true, projection=[#1@0, __grouping_id@1]\n    AggregateExec: mode=Final, gby=[#1@0 as #1, __grouping_id@1 as __grouping_id], aggr=[count(1) as #36]\n      AggregateExec: mode=Partial, gby=[(#1@0 as #1), (NULL as #1)], aggr=[count(1) as #36]\n        ProjectionExec: expr=[grp@0 as #1]\n          DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[grp@0 as grp]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.median": {
+      "staging": {
+        "native": "ProjectionExec: expr=[median(bench.d)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[median(bench.d)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[percentile(bench.#5,Float64(0.5))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Float64(0.5))]\n      ProjectionExec: expr=[d@0 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as d]\n  ProjectionExec: expr=[d@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[percentile(bench.#5,Float64(0.5))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Float64(0.5))]\n      ProjectionExec: expr=[d@0 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as d]\n  ProjectionExec: expr=[d@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[median(bench.d)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[median(bench.d)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[percentile(bench.#5,Float64(0.5))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Float64(0.5))]\n    ProjectionExec: expr=[d@0 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[d@0 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[percentile(bench.#5,Float64(0.5))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Float64(0.5))]\n    ProjectionExec: expr=[d@0 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[d@0 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.min_by": {
+      "staging": {
+        "native": "ProjectionExec: expr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as i]\n  ProjectionExec: expr=[id@0 as #36, i@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as i]\n  ProjectionExec: expr=[id@0 as #36, i@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n    ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, i@1 as i]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n    ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, i@1 as i]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.percentile": {
+      "staging": {
+        "native": "ProjectionExec: expr=[percentile_cont(Float64(0.5)) WITHIN GROUP [bench.d ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile_cont(Float64(0.5)) WITHIN GROUP [bench.d ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[percentile(bench.#5,Decimal128(Some(5),1,1))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Decimal128(Some(5),1,1))]\n      ProjectionExec: expr=[d@0 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as d]\n  ProjectionExec: expr=[d@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[percentile(bench.#5,Decimal128(Some(5),1,1))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Decimal128(Some(5),1,1))]\n      ProjectionExec: expr=[d@0 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as d]\n  ProjectionExec: expr=[d@0 as #36]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[percentile_cont(Float64(0.5)) WITHIN GROUP [bench.d ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile_cont(Float64(0.5)) WITHIN GROUP [bench.d ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[percentile(bench.#5,Decimal128(Some(5),1,1))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Decimal128(Some(5),1,1))]\n    ProjectionExec: expr=[d@0 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[d@0 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[percentile(bench.#5,Decimal128(Some(5),1,1))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[percentile(bench.#5,Decimal128(Some(5),1,1))]\n    ProjectionExec: expr=[d@0 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[d@0 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.regr_intercept": {
+      "staging": {
+        "native": "ProjectionExec: expr=[regr_intercept(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[regr_intercept(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_intercept(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.regr_slope": {
+      "staging": {
+        "native": "ProjectionExec: expr=[regr_slope(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[regr_slope(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_slope(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.regr_sxx": {
+      "staging": {
+        "native": "ProjectionExec: expr=[regr_sxx(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[regr_sxx(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_sxx(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "aggregate.aggregate.regr_syy": {
+      "staging": {
+        "native": "ProjectionExec: expr=[regr_syy(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))]\n      ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as p, #37@1 as d]\n  ProjectionExec: expr=[p@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[regr_syy(bench.d,bench.p)@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.d,bench.p)]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[regr_syy(bench.#5,spark_result_metadata(bench.#4))]\n    ProjectionExec: expr=[p@0 as #4, d@1 as #5]\n      DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[p@0 as p, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.datetime.day": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(day, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(DAY, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(DAY, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(day, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, date_part(DAY, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, date_part(DAY, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.datetime.dayofyear": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(doy, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(DOY, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(DOY, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(doy, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, date_part(DOY, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, date_part(DOY, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.datetime.weekofyear": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(week, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(WEEK, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(WEEK, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(week, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, date_part(WEEK, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, date_part(WEEK, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.datetime.year": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(year, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_year(dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_year(dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(year, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, spark_year(dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, spark_year(dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.datetime.years": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(year, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(YEAR, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, date_part(YEAR, dt@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as dt]\n  ProjectionExec: expr=[id@0 as #36, dt@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, date_part(year, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, date_part(YEAR, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, date_part(YEAR, dt@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, dt@1 as dt]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.math.ln": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, ln(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, ln(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, ln(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, ln(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, ln(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, ln(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.math.log": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, log(10, d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log(10, spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log(10, spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, log(10, d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, log(10, spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, log(10, spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.math.log10": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, log10(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log10(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log10(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, log10(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, log10(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, log10(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.math.log1p": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, ln(d@1 + 1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, ln(spark_positive_double_or_null(d@1 + 1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, ln(spark_positive_double_or_null(d@1 + 1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, ln(d@1 + 1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, ln(spark_positive_double_or_null(d@1 + 1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, ln(spark_positive_double_or_null(d@1 + 1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.math.log2": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, log2(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log2(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, log2(spark_positive_double_or_null(d@1)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as d]\n  ProjectionExec: expr=[id@0 as #36, d@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, log2(d@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, log2(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, log2(spark_positive_double_or_null(d@1)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, d@1 as d]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.predicate.ilike": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 ILIKE item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_ilike_result(spark_ilike_ascii_prefix(s@1, item%)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_ilike_result(spark_ilike_ascii_prefix(s@1, item%)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 ILIKE item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, spark_ilike_result(spark_ilike_ascii_prefix(s@1, item%)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, spark_ilike_result(spark_ilike_ascii_prefix(s@1, item%)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.predicate.like": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_like(s@1, item%) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_like(s@1, item%) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, spark_like(s@1, item%) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, spark_like(s@1, item%) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.predicate.regexp": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.predicate.regexp_like": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.predicate.rlike": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, s@1 LIKE %item% as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, s@1 LIKE %item% as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.character_length": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, character_length(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, length(s@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, length(s@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, character_length(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, length(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, length(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.lpad": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, lpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, lpad(s@1, 12, x) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, lpad(s@1, 12, x) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, lpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, lpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, lpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.overlay": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, overlay(s@1, s2@2, 2) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, overlay(s@1, s2@2, 2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s, #38@2 as s2]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37, s2@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, overlay(s@1, s2@2, 2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s, #38@2 as s2]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37, s2@2 as #38]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, overlay(s@1, s2@2, 2) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, overlay(s@1, s2@2, 2) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s, s2@2 as s2]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, overlay(s@1, s2@2, 2) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s, s2@2 as s2]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.rpad": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, rpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, rpad(s@1, 12, x) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, rpad(s@1, 12, x) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, rpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, rpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, rpad(s@1, 12, x) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.rtrim": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, rtrim(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, rtrim(s@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, rtrim(s@1) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, rtrim(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, rtrim(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, rtrim(s@1) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.split": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, string_to_array(s@1, -) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, split(s@1, -) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, split(s@1, -) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as s]\n  ProjectionExec: expr=[id@0 as #36, s@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, string_to_array(s@1, -) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, split(s@1, -) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, split(s@1, -) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, s@1 as s]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    },
+    "scalar.string.unbase64": {
+      "staging": {
+        "native": "ProjectionExec: expr=[id@0 as id, decode(CAST(CAST(b@1 AS Utf8View) AS BinaryView), base64) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_unbase64(CAST(b@1 AS Utf8)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as b]\n  ProjectionExec: expr=[id@0 as #36, b@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, spark_unbase64(CAST(b@1 AS Utf8)) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as b]\n  ProjectionExec: expr=[id@0 as #36, b@1 as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]"
+      },
+      "candidate": {
+        "native": "ProjectionExec: expr=[id@0 as id, decode(CAST(CAST(b@1 AS Utf8View) AS BinaryView), base64) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-native": "DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-off": "ProjectionExec: expr=[id@0 as id, spark_unbase64(CAST(b@1 AS Utf8)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-off": "ProjectionExec: expr=[id@0 as id, b@1 as b]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "spark-on": "ProjectionExec: expr=[id@0 as id, spark_unbase64(CAST(b@1 AS Utf8)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]",
+        "projection-spark-on": "ProjectionExec: expr=[id@0 as id, b@1 as b]\n  DataSourceExec: partitions=1, partition_sizes=[123]"
+      }
+    }
+  }
+}

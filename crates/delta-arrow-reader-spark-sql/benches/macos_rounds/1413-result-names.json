@@ -1,0 +1,250 @@
+{
+  "staging_report_head": "1cd3f36c393f099f86dc544a7dc4c42d432738b3",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "c1f9051b10e896ac835b11a74a7e2a88790276b4",
+  "manifest_sha256": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "source_archive": "72ea61603c5cb707dc50cd884a2b4f076f1b6177",
+  "archive_tip": "7560b67bf4eed0e274c1808daa8462281bfd279b",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 14400,
+  "cells": {
+    "scalar.string.char": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.repeat": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.replace": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.right": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "window.window.row_number": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "window.window.stddev_samp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping_id": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.median": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.min_by": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.percentile": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_intercept": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_slope": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_sxx": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_syy": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.day": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.dayofyear": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.weekofyear": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.year": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.years": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.ln": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log10": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log1p": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log2": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.ilike": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.like": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.regexp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.regexp_like": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.rlike": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.character_length": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.lpad": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.overlay": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.rpad": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.rtrim": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.split": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.unbase64": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.string.char": 1000000,
+    "scalar.string.repeat": 1000000,
+    "scalar.string.replace": 1000000,
+    "scalar.string.right": 1000000,
+    "window.window.row_number": 1000000,
+    "window.window.stddev_samp": 1000000,
+    "aggregate.aggregate.grouping": 4097,
+    "aggregate.aggregate.grouping_id": 4097,
+    "aggregate.aggregate.median": 1,
+    "aggregate.aggregate.min_by": 1,
+    "aggregate.aggregate.percentile": 1,
+    "aggregate.aggregate.regr_intercept": 1,
+    "aggregate.aggregate.regr_slope": 1,
+    "aggregate.aggregate.regr_sxx": 1,
+    "aggregate.aggregate.regr_syy": 1,
+    "scalar.datetime.day": 1000000,
+    "scalar.datetime.dayofyear": 1000000,
+    "scalar.datetime.weekofyear": 1000000,
+    "scalar.datetime.year": 1000000,
+    "scalar.datetime.years": 1000000,
+    "scalar.math.ln": 1000000,
+    "scalar.math.log": 1000000,
+    "scalar.math.log10": 1000000,
+    "scalar.math.log1p": 1000000,
+    "scalar.math.log2": 1000000,
+    "scalar.predicate.ilike": 1000000,
+    "scalar.predicate.like": 1000000,
+    "scalar.predicate.regexp": 1000000,
+    "scalar.predicate.regexp_like": 1000000,
+    "scalar.predicate.rlike": 1000000,
+    "scalar.string.character_length": 1000000,
+    "scalar.string.lpad": 1000000,
+    "scalar.string.overlay": 1000000,
+    "scalar.string.rpad": 1000000,
+    "scalar.string.rtrim": 1000000,
+    "scalar.string.split": 1000000,
+    "scalar.string.unbase64": 1000000
+  },
+  "validation": {},
+  "target_cases": [
+    "scalar.string.char",
+    "scalar.string.repeat",
+    "scalar.string.replace",
+    "scalar.string.right",
+    "window.window.row_number",
+    "window.window.stddev_samp"
+  ]
+}
