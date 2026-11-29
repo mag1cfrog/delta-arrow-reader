@@ -1,0 +1,266 @@
+{
+  "cells": {
+    "scalar.conditional.nullif/native": {
+      "status": "ok",
+      "before": 0.584834,
+      "after": 0.587042,
+      "delta": 0.005792000000000019,
+      "floor": 0.01799999999999996,
+      "decision": "within floor"
+    },
+    "scalar.conditional.nullif/spark-off": {
+      "status": "ok",
+      "before": 4.864166,
+      "after": 0.520833,
+      "delta": -4.327834,
+      "floor": 0.050895500000000204,
+      "decision": "faster"
+    },
+    "scalar.conditional.nullif/spark-on": {
+      "status": "ok",
+      "before": 4.858626,
+      "after": 0.531167,
+      "delta": -4.330041,
+      "floor": 0.11785449999999997,
+      "decision": "faster"
+    },
+    "nullif-computed_right-sparse-8192/native": {
+      "status": "ok",
+      "before": 195917,
+      "after": 195250,
+      "delta": 249,
+      "floor": 20937.5,
+      "decision": "within floor"
+    },
+    "nullif-computed_right-sparse-8192/spark-off": {
+      "status": "ok",
+      "before": 302292,
+      "after": 299708,
+      "delta": -4583,
+      "floor": 4666.5,
+      "decision": "within floor"
+    },
+    "nullif-computed_right-sparse-8192/spark-on": {
+      "status": "ok",
+      "before": 300875,
+      "after": 300708,
+      "delta": -167,
+      "floor": 4333.0,
+      "decision": "within floor"
+    },
+    "nullif-columns-sparse-8192/native": {
+      "status": "ok",
+      "before": 110292,
+      "after": 111041,
+      "delta": 874,
+      "floor": 16437.5,
+      "decision": "within floor"
+    },
+    "nullif-columns-sparse-8192/spark-off": {
+      "status": "ok",
+      "before": 230625,
+      "after": 232625,
+      "delta": -417,
+      "floor": 10312.5,
+      "decision": "within floor"
+    },
+    "nullif-columns-sparse-8192/spark-on": {
+      "status": "ok",
+      "before": 231000,
+      "after": 231917,
+      "delta": 416,
+      "floor": 13395.5,
+      "decision": "within floor"
+    },
+    "nullif-column_zero-sparse-8192/native": {
+      "status": "ok",
+      "before": 77416,
+      "after": 76916,
+      "delta": -584,
+      "floor": 7875.0,
+      "decision": "within floor"
+    },
+    "nullif-column_zero-sparse-8192/spark-off": {
+      "status": "ok",
+      "before": 154833,
+      "after": 154584,
+      "delta": 250,
+      "floor": 4167.0,
+      "decision": "within floor"
+    },
+    "nullif-column_zero-sparse-8192/spark-on": {
+      "status": "ok",
+      "before": 154000,
+      "after": 154166,
+      "delta": 832,
+      "floor": 5229.0,
+      "decision": "within floor"
+    },
+    "nullif-column_nonzero-sparse-8192/native": {
+      "status": "ok",
+      "before": 76958,
+      "after": 77292,
+      "delta": 251,
+      "floor": 2500.0,
+      "decision": "within floor"
+    },
+    "nullif-column_nonzero-sparse-8192/spark-off": {
+      "status": "ok",
+      "before": 89875,
+      "after": 89542,
+      "delta": -84,
+      "floor": 13729.0,
+      "decision": "within floor"
+    },
+    "nullif-column_nonzero-sparse-8192/spark-on": {
+      "status": "ok",
+      "before": 90000,
+      "after": 90000,
+      "delta": -333,
+      "floor": 11666.5,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "scalar.conditional.nullif/spark-off": {
+      "before": {
+        "native": 0.584834,
+        "spark": 4.864166,
+        "spark_minus_native": 4.271333,
+        "floor": 0.01799999999999996
+      },
+      "after": {
+        "native": 0.587042,
+        "spark": 0.520833,
+        "spark_minus_native": -0.06374999999999997,
+        "floor": 0.01799999999999996
+      }
+    },
+    "scalar.conditional.nullif/spark-on": {
+      "before": {
+        "native": 0.584834,
+        "spark": 4.858626,
+        "spark_minus_native": 4.280958,
+        "floor": 0.01799999999999996
+      },
+      "after": {
+        "native": 0.587042,
+        "spark": 0.531167,
+        "spark_minus_native": -0.058791999999999955,
+        "floor": 0.01799999999999996
+      }
+    },
+    "nullif-computed_right-sparse-8192/spark-off": {
+      "before": {
+        "native": 195917,
+        "spark": 302292,
+        "spark_minus_native": 105541,
+        "floor": 20937.5
+      },
+      "after": {
+        "native": 195250,
+        "spark": 299708,
+        "spark_minus_native": 104458,
+        "floor": 20937.5
+      }
+    },
+    "nullif-computed_right-sparse-8192/spark-on": {
+      "before": {
+        "native": 195917,
+        "spark": 300875,
+        "spark_minus_native": 104541,
+        "floor": 20937.5
+      },
+      "after": {
+        "native": 195250,
+        "spark": 300708,
+        "spark_minus_native": 104875,
+        "floor": 20937.5
+      }
+    },
+    "nullif-columns-sparse-8192/spark-off": {
+      "before": {
+        "native": 110292,
+        "spark": 230625,
+        "spark_minus_native": 122208,
+        "floor": 16437.5
+      },
+      "after": {
+        "native": 111041,
+        "spark": 232625,
+        "spark_minus_native": 120374,
+        "floor": 16437.5
+      }
+    },
+    "nullif-columns-sparse-8192/spark-on": {
+      "before": {
+        "native": 110292,
+        "spark": 231000,
+        "spark_minus_native": 120542,
+        "floor": 16437.5
+      },
+      "after": {
+        "native": 111041,
+        "spark": 231917,
+        "spark_minus_native": 120251,
+        "floor": 16437.5
+      }
+    },
+    "nullif-column_zero-sparse-8192/spark-off": {
+      "before": {
+        "native": 77416,
+        "spark": 154833,
+        "spark_minus_native": 75208,
+        "floor": 7875.0
+      },
+      "after": {
+        "native": 76916,
+        "spark": 154584,
+        "spark_minus_native": 77708,
+        "floor": 7875.0
+      }
+    },
+    "nullif-column_zero-sparse-8192/spark-on": {
+      "before": {
+        "native": 77416,
+        "spark": 154000,
+        "spark_minus_native": 75417,
+        "floor": 7875.0
+      },
+      "after": {
+        "native": 76916,
+        "spark": 154166,
+        "spark_minus_native": 76833,
+        "floor": 7875.0
+      }
+    },
+    "nullif-column_nonzero-sparse-8192/spark-off": {
+      "before": {
+        "native": 76958,
+        "spark": 89875,
+        "spark_minus_native": 12917,
+        "floor": 2500.0
+      },
+      "after": {
+        "native": 77292,
+        "spark": 89542,
+        "spark_minus_native": 12417,
+        "floor": 2500.0
+      }
+    },
+    "nullif-column_nonzero-sparse-8192/spark-on": {
+      "before": {
+        "native": 76958,
+        "spark": 90000,
+        "spark_minus_native": 13042,
+        "floor": 2500.0
+      },
+      "after": {
+        "native": 77292,
+        "spark": 90000,
+        "spark_minus_native": 12666,
+        "floor": 2500.0
+      }
+    }
+  }
+}
