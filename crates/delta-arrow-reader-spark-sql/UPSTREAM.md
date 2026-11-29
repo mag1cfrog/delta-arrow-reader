@@ -733,6 +733,12 @@ The Sail NULLIF kernel can process NULL-left rows for this type pair.
 DataFusion's existing proof for a column or literal still guards the
 unfiltered path, so computed arguments retain selection and error order.
 
+The #620 macOS DOUBLE candidate delegates equal-width comparisons to
+DataFusion's native NULLIF when normalization cannot change equality.
+It checks for a nonzero non-NaN scalar or DOUBLE operands with no
+negative zero or NaN. Other inputs use Sail's existing normalization
+and comparison. Both paths preserve original left values and types.
+
 IFNULL and NVL use the existing COALESCE planning path for Spark numeric inputs
 or when either argument is temporal, retaining their two-argument arity. Other
 inputs keep the native NVL path. CASE, IF and fallback functions share mixed DATE/LTZ/NTZ promotion with
