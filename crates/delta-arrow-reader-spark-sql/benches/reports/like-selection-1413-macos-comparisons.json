@@ -1,0 +1,177 @@
+{
+  "statuses": {
+    "ok": 324
+  },
+  "cells": {
+    "scalar.predicate.like/native": {
+      "status": "ok",
+      "before": 2.169249,
+      "after": 2.164167,
+      "delta": -0.002375000000000238,
+      "floor": 0.13291649999999988,
+      "decision": "within floor"
+    },
+    "scalar.predicate.like/spark-off": {
+      "status": "ok",
+      "before": 5.734875,
+      "after": 2.126083,
+      "delta": -3.6077079999999997,
+      "floor": 0.26952050000000005,
+      "decision": "faster"
+    },
+    "scalar.predicate.like/spark-on": {
+      "status": "ok",
+      "before": 5.738084,
+      "after": 2.125792,
+      "delta": -3.612418,
+      "floor": 0.1868335000000001,
+      "decision": "faster"
+    },
+    "scalar.predicate.ilike/native": {
+      "status": "ok",
+      "before": 3.643501,
+      "after": 3.619083,
+      "delta": -0.016583999999999932,
+      "floor": 0.19968750000000002,
+      "decision": "within floor"
+    },
+    "scalar.predicate.ilike/spark-off": {
+      "status": "ok",
+      "before": 3.894501,
+      "after": 3.908208,
+      "delta": -0.007624999999999993,
+      "floor": 0.2378745,
+      "decision": "within floor"
+    },
+    "scalar.predicate.ilike/spark-on": {
+      "status": "ok",
+      "before": 3.912125,
+      "after": 3.876334,
+      "delta": -0.038834000000000035,
+      "floor": 0.16502100000000008,
+      "decision": "within floor"
+    },
+    "scalar.predicate.like_dynamic_selection_control/native": {
+      "status": "ok",
+      "before": 11.012167,
+      "after": 11.005459,
+      "delta": -0.009124999999999162,
+      "floor": 0.3873749999999996,
+      "decision": "within floor"
+    },
+    "scalar.predicate.like_dynamic_selection_control/spark-off": {
+      "status": "ok",
+      "before": 7.1695,
+      "after": 7.166667,
+      "delta": -0.005625000000000213,
+      "floor": 0.33325000000000005,
+      "decision": "within floor"
+    },
+    "scalar.predicate.like_dynamic_selection_control/spark-on": {
+      "status": "ok",
+      "before": 7.171917,
+      "after": 7.213417,
+      "delta": 0.03183299999999978,
+      "floor": 0.295604,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "scalar.predicate.like/spark-off": {
+      "before": {
+        "spark": 5.734875,
+        "native": 2.169249,
+        "gap": 3.5668759999999997,
+        "floor": 0.13291649999999988,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 2.126083,
+        "native": 2.164167,
+        "gap": -0.03808299999999987,
+        "floor": 0.13291649999999988,
+        "decision": "within floor"
+      }
+    },
+    "scalar.predicate.like/spark-on": {
+      "before": {
+        "spark": 5.738084,
+        "native": 2.169249,
+        "gap": 3.577041,
+        "floor": 0.13291649999999988,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 2.125792,
+        "native": 2.164167,
+        "gap": -0.03570699999999993,
+        "floor": 0.13291649999999988,
+        "decision": "within floor"
+      }
+    },
+    "scalar.predicate.ilike/spark-off": {
+      "before": {
+        "spark": 3.894501,
+        "native": 3.643501,
+        "gap": 0.2546240000000002,
+        "floor": 0.19968750000000002,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 3.908208,
+        "native": 3.619083,
+        "gap": 0.28495800000000004,
+        "floor": 0.19968750000000002,
+        "decision": "slower"
+      }
+    },
+    "scalar.predicate.ilike/spark-on": {
+      "before": {
+        "spark": 3.912125,
+        "native": 3.643501,
+        "gap": 0.2695829999999999,
+        "floor": 0.19968750000000002,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 3.876334,
+        "native": 3.619083,
+        "gap": 0.25224899999999995,
+        "floor": 0.19968750000000002,
+        "decision": "slower"
+      }
+    },
+    "scalar.predicate.like_dynamic_selection_control/spark-off": {
+      "before": {
+        "spark": 7.1695,
+        "native": 11.012167,
+        "gap": -3.843209,
+        "floor": 0.3873749999999996,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 7.166667,
+        "native": 11.005459,
+        "gap": -3.831250999999999,
+        "floor": 0.3873749999999996,
+        "decision": "faster"
+      }
+    },
+    "scalar.predicate.like_dynamic_selection_control/spark-on": {
+      "before": {
+        "spark": 7.171917,
+        "native": 11.012167,
+        "gap": -3.8463340000000006,
+        "floor": 0.3873749999999996,
+        "decision": "faster"
+      },
+      "after": {
+        "spark": 7.213417,
+        "native": 11.005459,
+        "gap": -3.827292000000001,
+        "floor": 0.3873749999999996,
+        "decision": "faster"
+      }
+    }
+  }
+}

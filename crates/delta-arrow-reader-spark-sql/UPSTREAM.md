@@ -3409,3 +3409,12 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### LIKE selection for a plain literal prefix (#1413)
+
+An ASCII alphanumeric literal prefix followed by one wildcard over
+a Utf8 column can accept the original array validity in Arrow's
+LIKE kernel. The scalar evaluator uses its existing right-operand
+safety check before bypassing the first-NULL batch filter and scatter.
+Pattern initialization and the original conditional path remain for
+other arguments. The #1413 macOS profile measures both selection stages.

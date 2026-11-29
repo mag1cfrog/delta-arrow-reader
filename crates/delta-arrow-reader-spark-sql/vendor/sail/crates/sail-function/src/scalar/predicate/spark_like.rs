@@ -10,19 +10,20 @@ use datafusion_common::{Result, ScalarValue, exec_err, plan_err};
 use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion_expr::type_coercion::binary::like_coercion;
 use datafusion_expr::{
-    ColumnarValue, Expr, Operator, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility, lit,
+    ColumnarValue, Expr, ExprSchemable, Operator, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF,
+    ScalarUDFImpl, Signature, Volatility, lit,
 };
 
 use super::rewrite_like_pattern::rewrite_like_into_string;
 
 /// Validate only live dynamic patterns, then delegate matching to native LIKE.
 /// The mandatory Spark analyzer checks foldable patterns after dead-input pruning.
-#[derive(Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Debug, PartialEq, Eq, Hash)]
 pub struct SparkLike {
     escape: char,
     signature: Signature,
     interpreted_local: bool,
+    plain_prefix_literal: bool,
 }
 
 impl SparkLike {
@@ -31,6 +32,7 @@ impl SparkLike {
             escape,
             signature: Signature::user_defined(Volatility::Immutable),
             interpreted_local: false,
+            plain_prefix_literal: false,
         }
     }
 
@@ -39,9 +41,8 @@ impl SparkLike {
     // validation and matching never consult the marker.
     pub fn after_local_evaluation(&self) -> Self {
         Self {
-            escape: self.escape,
-            signature: self.signature.clone(),
             interpreted_local: true,
+            ..self.clone()
         }
     }
 
@@ -68,6 +69,14 @@ impl SparkLike {
         }
     }
 
+    fn has_plain_prefix(&self, pattern: &str) -> bool {
+        self.escape == '\\'
+            && pattern.strip_suffix('%').is_some_and(|prefix| {
+                (1..=32).contains(&prefix.len())
+                    && prefix.bytes().all(|byte| byte.is_ascii_alphanumeric())
+            })
+    }
+
     fn native_like_args(
         &self,
         mut source: ColumnarValue,
@@ -75,11 +84,8 @@ impl SparkLike {
         source_nulls: Option<&NullBuffer>,
     ) -> Result<[ColumnarValue; 2]> {
         // A plain prefix and trailing wildcard already have Arrow's default escaping.
-        if self.escape == '\\'
-            && let ColumnarValue::Scalar(ScalarValue::Utf8(Some(text))) = &pattern
-            && let Some(prefix) = text.strip_suffix('%')
-            && (1..=32).contains(&prefix.len())
-            && prefix.bytes().all(|byte| byte.is_ascii_alphanumeric())
+        if let ColumnarValue::Scalar(ScalarValue::Utf8(Some(text))) = &pattern
+            && self.has_plain_prefix(text)
             && source.data_type() == DataType::Utf8
         {
             return Ok([source, pattern]);
@@ -176,6 +182,10 @@ impl ScalarUDFImpl for SparkLike {
         true
     }
 
+    fn kernel_accepts_null_first_arg(&self, arg_types: &[DataType]) -> bool {
+        self.plain_prefix_literal && matches!(arg_types, [DataType::Utf8, DataType::Utf8])
+    }
+
     fn conditional_arguments<'a>(
         &self,
         args: &'a [Expr],
@@ -183,7 +193,7 @@ impl ScalarUDFImpl for SparkLike {
         Some((args.iter().take(1).collect(), args.iter().skip(1).collect()))
     }
 
-    fn simplify(&self, args: Vec<Expr>, _info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
         // Known NULL operands precede pattern compilation. Column NULLs retain
         // the literal-pattern initialization check in the mandatory Spark analyzer.
         if args
@@ -193,6 +203,21 @@ impl ScalarUDFImpl for SparkLike {
             Ok(ExprSimplifyResult::Simplified(lit(ScalarValue::Boolean(
                 None,
             ))))
+        } else if !self.plain_prefix_literal
+            && let [
+                source @ Expr::Column(_),
+                Expr::Literal(ScalarValue::Utf8(Some(pattern)), _),
+            ] = args.as_slice()
+            && self.has_plain_prefix(pattern)
+            && matches!(source.get_type(info.schema().as_ref()), Ok(DataType::Utf8))
+        {
+            // The native kernel can carry the source validity through a plain prefix.
+            // The physical evaluator still has to prove that the RHS is safe to evaluate.
+            let function = ScalarUDF::from(Self {
+                plain_prefix_literal: true,
+                ..self.clone()
+            });
+            Ok(ExprSimplifyResult::Simplified(function.call(args)))
         } else {
             Ok(ExprSimplifyResult::Original(args))
         }
