@@ -1,0 +1,77 @@
+{
+  "staging_report_head": "bfca3a13f09bb577d65f7a9d0375eba955771e4b",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "12ca6620a43959e23782934f22892aa9fd2d7b91",
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "source_archive": "536ed0a3f4395571ed74a234237b7ab3bf4fca10",
+  "archive_tip": "0e304ba7e0133b41ac2b005be61cce918726882e",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 10800,
+  "cells": {
+    "aggregate.aggregate.regr_intercept": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_slope": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_sxx": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_syy": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.regr_count": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "window.window.regr_count": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "aggregate.aggregate.regr_intercept": 1,
+    "aggregate.aggregate.regr_slope": 1,
+    "aggregate.aggregate.regr_sxx": 1,
+    "aggregate.aggregate.regr_syy": 1,
+    "aggregate.aggregate.regr_count": 1,
+    "window.window.regr_count": 1000000
+  },
+  "validation": {},
+  "target_cases": [
+    "aggregate.aggregate.regr_intercept",
+    "aggregate.aggregate.regr_slope",
+    "aggregate.aggregate.regr_sxx",
+    "aggregate.aggregate.regr_syy"
+  ],
+  "known_native_differences": {
+    "aggregate.aggregate.regr_avgx": "full rows or exact executed types differ: spark-off, spark-on",
+    "aggregate.aggregate.regr_avgy": "full rows or exact executed types differ: spark-off, spark-on",
+    "aggregate.aggregate.regr_r2": "full rows or exact executed types differ: spark-off, spark-on",
+    "aggregate.aggregate.regr_sxy": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_avgx": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_avgy": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_intercept": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_r2": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_slope": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_sxx": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_sxy": "full rows or exact executed types differ: spark-off, spark-on",
+    "window.window.regr_syy": "full rows or exact executed types differ: spark-off, spark-on"
+  },
+  "baseline_sha256": "24acfd7009304b9ab2367e434e3f0257110afd14e52de469f435e1c63b10831d"
+}
