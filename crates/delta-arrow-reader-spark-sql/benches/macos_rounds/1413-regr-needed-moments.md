@@ -5,7 +5,7 @@ MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, macOS 26.7.3 (25G342).
 The [original trial](../reports/functions-1413-regr-moments.md)
 was held because INTERCEPT with ANSI on slowed and both SXX
 gains were within its floor. Carry the archive's limited-moment
-branch forward while preserving #1513's Spark window flag and
+branch forward while preserving #1512's Spark window flag and
 frame rebuild behavior.
 
 The [manifest](1413-regr-needed-moments.json) pins both local
