@@ -1,0 +1,18 @@
+{
+  "staging_report_head": "04c4f1dcdeeab2a7721d19b18871af42aadbd895",
+  "staging": "b707a1c324f19b2f191562690a29ae652fda00f3",
+  "candidate": "ec4166a35dc0bb38b5cfe35217af3870e08e360f",
+  "source_archive": "ae904950d6130d3037cf18dab1a95f24134f7b5a",
+  "archive_tip": "954b732bac0d3608ef658251235bcf07e0dbd7c5",
+  "query_sha256": "82e08edf20e562d54ec2b794ee174611e4d6a6b52aed698d3dd130b8599b8ecd",
+  "runner_schedule_sha256": "8086a8932ff51dd2c7390fdeadf214a95083b3c84eea758cc8b261947af16dfa",
+  "fixture_proof_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "expected_rows": 6001215,
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 300,
+  "process_seconds": 300,
+  "cell_session_seconds": 14400
+}
