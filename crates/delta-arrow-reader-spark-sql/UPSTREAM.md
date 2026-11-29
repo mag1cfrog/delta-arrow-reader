@@ -3409,3 +3409,10 @@ can use the original INT column. In ANSI mode its conversion to
 DOUBLE is exact. In non-ANSI mode the zero guard also works directly
 on INT. The #1412 Mac profile recorded the extra BIGINT cast, and
 other divisors keep their original planning paths.
+
+### MIN_BY on required key columns (#1413)
+
+The Spark MIN_BY rewrite omits its synthesized key-null filter for a bare
+required column when no user filter is present. The same ordered reducer
+handles NULL values, ties and empty input. Nullable or computed keys and
+explicit filters keep the original rewrite.

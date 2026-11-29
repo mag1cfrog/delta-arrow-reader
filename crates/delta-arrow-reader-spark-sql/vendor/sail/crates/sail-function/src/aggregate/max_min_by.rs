@@ -385,24 +385,26 @@ impl AggregateUDFImpl for MinByFunction {
     }
 
     fn simplify(&self) -> Option<function::AggregateFunctionSimplification> {
-        let simplify = |mut aggr_func: AggregateFunction, _: &SimplifyContext| {
+        let simplify = |mut aggr_func: AggregateFunction, info: &SimplifyContext| {
             let mut order_by = aggr_func.params.order_by;
-            let (second_arg, first_arg) = (
-                aggr_func.params.args.remove(1),
-                aggr_func.params.args.remove(0),
-            );
+            let key = aggr_func.params.args.remove(1);
+            let value = aggr_func.params.args.remove(0);
 
-            let null_filter = second_arg.clone().is_not_null();
             let filter = match aggr_func.params.filter {
-                Some(existing) => Some(Box::new((*existing).and(null_filter))),
-                None => Some(Box::new(null_filter)),
+                Some(existing) => Some(Box::new((*existing).and(key.clone().is_not_null()))),
+                None if matches!(key, Expr::Column(_))
+                    && matches!(info.nullable(&key), Ok(false)) =>
+                {
+                    None
+                }
+                None => Some(Box::new(key.clone().is_not_null())),
             };
 
-            order_by.push(Sort::new(second_arg, false, true)); // DESC, NULLS FIRST
+            order_by.push(Sort::new(key, false, true)); // DESC, NULLS FIRST
 
             Ok(Expr::AggregateFunction(AggregateFunction::new_udf(
                 last_value_udaf(),
-                vec![first_arg],
+                vec![value],
                 aggr_func.params.distinct,
                 filter,
                 order_by,
