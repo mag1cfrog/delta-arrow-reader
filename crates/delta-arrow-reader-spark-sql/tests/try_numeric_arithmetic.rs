@@ -347,3 +347,121 @@ async fn stored_integer_division_preserves_nullable_zero_divisors() -> TestResul
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn checked_scan_operands_preserve_null_selection_and_overflow() -> TestResult {
+    use std::sync::Arc;
+
+    use arrow::array::{ArrayRef, Int32Array, Int64Array, RecordBatch};
+    use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
+    use datafusion::physical_plan::{ExecutionPlan, projection::ProjectionExec};
+
+    fn expression_flags(expr: &dyn PhysicalExpr, flags: &mut Vec<bool>) {
+        if let Some(checked) = expr.downcast_ref::<ScalarFunctionExpr>()
+            && matches!(checked.name(), "spark_checked_add" | "spark_try_add")
+        {
+            flags.push(checked.fun().inner().short_circuits_on_null_first_arg());
+        }
+        for child in expr.children() {
+            expression_flags(child.as_ref(), flags);
+        }
+    }
+
+    fn plan_flags(plan: &dyn ExecutionPlan, flags: &mut Vec<bool>) {
+        if let Some(projection) = plan.downcast_ref::<ProjectionExec>() {
+            for item in projection.expr() {
+                expression_flags(item.expr.as_ref(), flags);
+            }
+        }
+        for child in plan.children() {
+            plan_flags(child.as_ref(), flags);
+        }
+    }
+
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    session.register_batch(
+        "stored",
+        RecordBatch::try_from_iter([
+            (
+                "id",
+                Arc::new(Int64Array::from(vec![0, 1, 2, 3, 4])) as ArrayRef,
+            ),
+            (
+                "lhs",
+                Arc::new(Int64Array::from(vec![
+                    None,
+                    Some(3),
+                    Some(i64::MAX),
+                    None,
+                    Some(1),
+                ])),
+            ),
+            (
+                "rhs",
+                Arc::new(Int32Array::from(vec![
+                    Some(0),
+                    Some(2),
+                    Some(1),
+                    Some(3),
+                    None,
+                ])),
+            ),
+        ])?,
+    )?;
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..Default::default()
+        };
+        for (sql, selection, expected, failure) in [
+            (
+                "SELECT TRY_ADD(lhs, CAST(rhs AS BIGINT)) AS result FROM stored",
+                vec![false],
+                vec![None, Some(5), None, None, None],
+                false,
+            ),
+            (
+                "SELECT lhs + CAST(rhs AS BIGINT) AS result FROM stored",
+                if ansi_mode { vec![false] } else { vec![] },
+                vec![None, Some(5), Some(i64::MIN), None, None],
+                ansi_mode,
+            ),
+            (
+                "SELECT TRY_ADD(lhs, CAST(CASE WHEN lhs IS NULL THEN 'bad' ELSE '1' END AS BIGINT)) AS result FROM stored WHERE id < 2",
+                vec![true],
+                vec![None, Some(4)],
+                false,
+            ),
+        ] {
+            let plan = plan_query(&session, sql, &options)
+                .await?
+                .create_physical_plan(&session)
+                .await?;
+            let mut flags = Vec::new();
+            plan_flags(plan.as_ref(), &mut flags);
+            assert_eq!(flags, selection, "{sql}, ANSI={ansi_mode}");
+            let result = collect(plan, session.task_ctx()).await;
+            if failure {
+                let error = result.unwrap_err().to_string();
+                assert!(error.contains("[ARITHMETIC_OVERFLOW]"), "{error}");
+                assert!(error.contains("9223372036854775807 + 1"), "{error}");
+            } else {
+                let values = result?
+                    .iter()
+                    .flat_map(|batch| {
+                        batch
+                            .column(0)
+                            .as_any()
+                            .downcast_ref::<Int64Array>()
+                            .expect("executed BIGINT arithmetic")
+                            .iter()
+                    })
+                    .collect::<Vec<_>>();
+                assert_eq!(values, expected, "{sql}, ANSI={ansi_mode}");
+            }
+        }
+    }
+    Ok(())
+}

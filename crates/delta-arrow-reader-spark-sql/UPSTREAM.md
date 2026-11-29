@@ -3388,3 +3388,10 @@ offsets give the same result as checking each NULL slot. Sliced
 validity and either offset width use the same guard. Hidden NULL
 bytes, other charsets and invalid UTF-8 still use the existing
 validation and conversion paths.
+
+Checked and TRY integer operators can evaluate proven stored operands
+and their infallible widening casts on the full batch. The arithmetic
+kernel combines operand validity and preserves overflow behavior.
+Other operands retain first-NULL selection so a NULL left input can
+mask a fallible right expression. The #1412 macOS profile attributes
+input filtering and result scatter in that selection.

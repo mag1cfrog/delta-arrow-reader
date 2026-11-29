@@ -2093,6 +2093,23 @@ pub(crate) fn guard_cast_arithmetic(
             _ => false,
         }
     }
+    if let Expr::ScalarFunction(function) = &expr
+        && let Some(checked) = function
+            .func
+            .inner()
+            .downcast_ref::<SparkCheckedArithmetic>()
+        && function.func.inner().short_circuits_on_null_first_arg()
+        && let [left, right] = function.args.as_slice()
+        && projection_input.is_some_and(|input| {
+            [left, right].iter().all(|operand| {
+                is_infallible_scan_operand(without_metadata_annotations(operand), input, schema)
+            })
+        })
+    {
+        // The checked kernel already combines the operand validity masks.
+        let checked = ScalarUDF::from(checked.with_infallible_right());
+        return Ok(Transformed::yes(checked.call(function.args.clone())));
+    }
     let args = match &expr {
         Expr::BinaryExpr(binary) if matches!(binary.op, Operator::Divide | Operator::Modulo) => {
             Some((
