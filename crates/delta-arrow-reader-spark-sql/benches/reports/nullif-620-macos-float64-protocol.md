@@ -24,8 +24,8 @@ samples per process for nine blocks. The session is bounded at
 Run on mains with High Power and caffeinate. Schedule this session
 after local builds and tests finish. The adapter sets and verifies
 user-interactive QoS on driver and worker threads to favor the
-performance cores. It omits macOS equivalents for Linux CPU
-pinning, the address-space limit and peak RSS.
+performance cores. The session omits Linux-only CPU pinning,
+address-space limits and peak RSS readings.
 
 Both builds must pass the exact 72-shape native and formula
 preflight and the typed BIGINT sweep check. The differential test
