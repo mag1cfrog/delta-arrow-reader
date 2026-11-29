@@ -1,0 +1,34 @@
+{
+  "scalar.string.to_char/spark-off": {
+    "status": "ok",
+    "before": 188.896917,
+    "after": 188.048334,
+    "delta": -0.24058400000001257,
+    "floor": 13.527624500000002,
+    "decision": "within floor"
+  },
+  "scalar.string.to_char/spark-on": {
+    "status": "ok",
+    "before": 188.966417,
+    "after": 188.294666,
+    "delta": -0.594791999999984,
+    "floor": 7.572333499999999,
+    "decision": "within floor"
+  },
+  "scalar.string.to_varchar/spark-off": {
+    "status": "ok",
+    "before": 188.318124,
+    "after": 188.150458,
+    "delta": -0.24520900000001689,
+    "floor": 3.9671880000000073,
+    "decision": "within floor"
+  },
+  "scalar.string.to_varchar/spark-on": {
+    "status": "ok",
+    "before": 189.077793,
+    "after": 187.8655,
+    "delta": -0.2447090000000003,
+    "floor": 12.954667,
+    "decision": "within floor"
+  }
+}
