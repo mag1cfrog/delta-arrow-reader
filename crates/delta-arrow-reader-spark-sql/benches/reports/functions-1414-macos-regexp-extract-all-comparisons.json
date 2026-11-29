@@ -1,0 +1,18 @@
+{
+  "scalar.string.regexp_extract_all/spark-off": {
+    "status": "ok",
+    "before": 173.915875,
+    "after": 171.397625,
+    "delta": -2.1884170000000154,
+    "floor": 6.798208500000001,
+    "decision": "within floor"
+  },
+  "scalar.string.regexp_extract_all/spark-on": {
+    "status": "ok",
+    "before": 173.212625,
+    "after": 169.630791,
+    "delta": -0.8283750000000225,
+    "floor": 5.15322900000001,
+    "decision": "within floor"
+  }
+}
