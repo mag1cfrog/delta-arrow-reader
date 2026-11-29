@@ -1,0 +1,39 @@
+{
+  "staging_report_head": "58579178e9dbe5ed8fe6fb23dafcb8d4bf725607",
+  "staging": "6ef7c38339b5e0b896e3b4c448490af1804ac177",
+  "candidate": "b707a1c324f19b2f191562690a29ae652fda00f3",
+  "manifest_sha256": "b2628a94bf0c1a6eef0046bbf0995b2fda2d849a17d76100c93ab01a85361f63",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 180,
+  "process_seconds": 130,
+  "max_seconds": 10800,
+  "cells": {
+    "scalar.predicate.like": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.ilike": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.like_dynamic_selection_control": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.predicate.like": 1000000,
+    "scalar.predicate.ilike": 1000000,
+    "scalar.predicate.like_dynamic_selection_control": 1000000
+  },
+  "validation": {},
+  "target_cases": [
+    "scalar.predicate.like"
+  ]
+}

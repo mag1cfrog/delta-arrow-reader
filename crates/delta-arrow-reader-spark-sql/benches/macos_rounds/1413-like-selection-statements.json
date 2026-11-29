@@ -1,0 +1,76 @@
+{
+  "functions": [
+    {
+      "kind": "scalar",
+      "category": "predicate",
+      "name": "like",
+      "registration": "F::custom(|input| build_like_expr(input, false))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:275",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/predicate/spark_like.rs:22",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:275",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:39"
+      ],
+      "id": "scalar.predicate.like",
+      "aliases": [],
+      "spark_sql": "SELECT id,like(s,'item%') AS value FROM bench",
+      "native_sql": "SELECT id,s LIKE 'item%' AS value FROM bench",
+      "input_columns": [
+        "id",
+        "s"
+      ],
+      "projection_sql": "SELECT id,s FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "kind": "scalar",
+      "category": "predicate",
+      "name": "ilike",
+      "registration": "F::custom(|input| build_like_expr(input, true))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:263",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/predicate/spark_like.rs:22",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:263",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:39"
+      ],
+      "id": "scalar.predicate.ilike",
+      "aliases": [],
+      "spark_sql": "SELECT id,ilike(s,'item%') AS value FROM bench",
+      "native_sql": "SELECT id,s ILIKE 'item%' AS value FROM bench",
+      "input_columns": [
+        "id",
+        "s"
+      ],
+      "projection_sql": "SELECT id,s FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "kind": "scalar",
+      "category": "predicate",
+      "name": "like_dynamic_selection_control",
+      "registration": "F::custom(|input| build_like_expr(input, false))",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:275",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/predicate/spark_like.rs:22",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:275",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/predicate.rs:39"
+      ],
+      "id": "scalar.predicate.like_dynamic_selection_control",
+      "aliases": [],
+      "spark_sql": "SELECT id,like(s,CASE WHEN id < 500000 THEN 'item%' ELSE 'item0%' END) AS value FROM bench",
+      "native_sql": "SELECT id,s LIKE (CASE WHEN id < 500000 THEN 'item%' ELSE 'item0%' END) AS value FROM bench",
+      "input_columns": [
+        "id",
+        "s"
+      ],
+      "projection_sql": "SELECT id,s FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Valid row-dependent patterns exercise the same Spark adapter with its original selection."
+    }
+  ]
+}
