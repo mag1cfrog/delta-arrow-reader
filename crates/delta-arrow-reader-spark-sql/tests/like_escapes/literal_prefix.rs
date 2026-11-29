@@ -87,3 +87,72 @@ async fn literal_prefix_like_matches_the_default_escape_path() -> DataFusionResu
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn plain_prefix_like_uses_original_rows_and_preserves_masked_patterns() -> DataFusionResult<()>
+{
+    use datafusion::physical_expr::ScalarFunctionExpr;
+    use datafusion::physical_plan::{ExecutionPlan, projection::ProjectionExec};
+
+    fn accepts_null_source(plan: &dyn ExecutionPlan) -> Option<bool> {
+        if let Some(projection) = plan.downcast_ref::<ProjectionExec>() {
+            for expression in projection.expr() {
+                if let Some(like) = expression.expr.downcast_ref::<ScalarFunctionExpr>()
+                    && like.name() == "spark_like"
+                {
+                    assert!(like.fun().inner().short_circuits_on_null_first_arg());
+                    return Some(
+                        like.fun()
+                            .kernel_accepts_null_first_arg(&[DataType::Utf8, DataType::Utf8]),
+                    );
+                }
+            }
+        }
+        plan.children()
+            .into_iter()
+            .find_map(|child| accepts_null_source(child.as_ref()))
+    }
+
+    let session = session(32);
+    let source = Arc::new(StringArray::from(vec![
+        Some("item"),
+        Some("itemé"),
+        None,
+        Some("Item"),
+        Some("it"),
+        Some("item🙂"),
+    ]));
+    let patterns = Arc::new(StringArray::from(vec![
+        "item%", "item%", r"a\q", "item%", "item%", "item%",
+    ]));
+    session.register_batch(
+        "prefix_rows",
+        RecordBatch::try_from_iter([("s", source as ArrayRef), ("p", patterns as ArrayRef)])?,
+    )?;
+
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..Default::default()
+        };
+        let mut results = Vec::new();
+        for (pattern, whole_batch) in [("'item%'", true), ("p", false)] {
+            let sql = format!("SELECT like(s, {pattern}) AS matched FROM prefix_rows");
+            let plan = plan_query(&session, &sql, &options)
+                .await?
+                .create_physical_plan(&session)
+                .await?;
+            assert_eq!(
+                accepts_null_source(plan.as_ref()),
+                Some(whole_batch),
+                "ANSI={ansi_mode}, {sql}"
+            );
+            let schema = plan.schema();
+            let rows = collect(plan, session.task_ctx()).await?;
+            results.push(concat_batches(&schema, &rows)?);
+        }
+        assert_eq!(results[0], results[1], "ANSI={ansi_mode}");
+    }
+
+    Ok(())
+}
