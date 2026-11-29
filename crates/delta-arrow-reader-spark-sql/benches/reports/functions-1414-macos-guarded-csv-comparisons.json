@@ -1,0 +1,18 @@
+{
+  "scalar.csv.from_csv/spark-off": {
+    "status": "ok",
+    "before": 568.97875,
+    "after": 569.790458,
+    "delta": 0.7575829999999542,
+    "floor": 9.340270999999973,
+    "decision": "within floor"
+  },
+  "scalar.csv.from_csv/spark-on": {
+    "status": "ok",
+    "before": 568.379167,
+    "after": 568.967541,
+    "delta": -0.2684590000000071,
+    "floor": 14.156604500000014,
+    "decision": "within floor"
+  }
+}
