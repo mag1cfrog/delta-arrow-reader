@@ -3424,3 +3424,10 @@ LIKE kernel. The scalar evaluator uses its existing right-operand
 safety check before bypassing the first-NULL batch filter and scatter.
 Pattern initialization and the original conditional path remain for
 other arguments. The #1413 macOS profile measures both selection stages.
+
+### FROM_XML scalar settings replay (#1414)
+
+This macOS replay uses the source from `b6d9f8f34` on current staging.
+FROM_XML supplies a single copy of literal schema and options for a
+nonempty XML column. The existing parser reads each setting once.
+Empty input, NULL option maps and array settings use the prior expansion.
