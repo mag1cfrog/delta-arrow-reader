@@ -1,0 +1,121 @@
+{
+  "statuses": {
+    "ok": 216
+  },
+  "cells": {
+    "aggregate.aggregate.grouping/native": {
+      "status": "ok",
+      "before": 14.963166,
+      "after": 14.963125,
+      "delta": -0.009456999999999383,
+      "floor": 0.05789549999999988,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.grouping/spark-off": {
+      "status": "ok",
+      "before": 17.352916,
+      "after": 17.351583,
+      "delta": -0.0034999999999989484,
+      "floor": 0.06375050000000115,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.grouping/spark-on": {
+      "status": "ok",
+      "before": 17.356958,
+      "after": 17.373791,
+      "delta": 0.011542000000002162,
+      "floor": 0.023333000000000936,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.grouping_id/native": {
+      "status": "ok",
+      "before": 14.963833,
+      "after": 14.957916,
+      "delta": -0.013332000000000122,
+      "floor": 0.020937500000000497,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.grouping_id/spark-off": {
+      "status": "ok",
+      "before": 17.360375,
+      "after": 17.350917,
+      "delta": -0.0019580000000019027,
+      "floor": 0.13643800000000006,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.grouping_id/spark-on": {
+      "status": "ok",
+      "before": 17.358542,
+      "after": 17.349834,
+      "delta": -0.012789999999998969,
+      "floor": 0.029729500000000186,
+      "decision": "within floor"
+    }
+  },
+  "native_gaps": {
+    "aggregate.aggregate.grouping/spark-off": {
+      "before": {
+        "spark": 17.352916,
+        "native": 14.963166,
+        "gap": 2.3886670000000017,
+        "floor": 0.05789549999999988,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 17.351583,
+        "native": 14.963125,
+        "gap": 2.3770830000000007,
+        "floor": 0.05789549999999988,
+        "decision": "slower"
+      }
+    },
+    "aggregate.aggregate.grouping/spark-on": {
+      "before": {
+        "spark": 17.356958,
+        "native": 14.963166,
+        "gap": 2.3978329999999985,
+        "floor": 0.05789549999999988,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 17.373791,
+        "native": 14.963125,
+        "gap": 2.410666000000001,
+        "floor": 0.05789549999999988,
+        "decision": "slower"
+      }
+    },
+    "aggregate.aggregate.grouping_id/spark-off": {
+      "before": {
+        "spark": 17.360375,
+        "native": 14.963833,
+        "gap": 2.389333999999998,
+        "floor": 0.020937500000000497,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 17.350917,
+        "native": 14.957916,
+        "gap": 2.393293,
+        "floor": 0.020937500000000497,
+        "decision": "slower"
+      }
+    },
+    "aggregate.aggregate.grouping_id/spark-on": {
+      "before": {
+        "spark": 17.358542,
+        "native": 14.963833,
+        "gap": 2.3969579999999997,
+        "floor": 0.020937500000000497,
+        "decision": "slower"
+      },
+      "after": {
+        "spark": 17.349834,
+        "native": 14.957916,
+        "gap": 2.3895410000000012,
+        "floor": 0.020937500000000497,
+        "decision": "slower"
+      }
+    }
+  }
+}
