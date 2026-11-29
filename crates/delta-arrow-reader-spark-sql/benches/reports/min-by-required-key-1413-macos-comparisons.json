@@ -1,0 +1,65 @@
+{
+  "statuses": {
+    "ok": 108
+  },
+  "cells": {
+    "aggregate.aggregate.min_by/native": {
+      "status": "ok",
+      "before": 2.750917,
+      "after": 2.754833,
+      "delta": 0.12220699999999995,
+      "floor": 0.45635349999999986,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.min_by/spark-off": {
+      "status": "ok",
+      "before": 2.312125,
+      "after": 2.460208,
+      "delta": 0.005291000000000157,
+      "floor": 0.355375,
+      "decision": "within floor"
+    },
+    "aggregate.aggregate.min_by/spark-on": {
+      "status": "ok",
+      "before": 2.339542,
+      "after": 2.821167,
+      "delta": 0.551167,
+      "floor": 0.43081250000000004,
+      "decision": "slower"
+    }
+  },
+  "native_gaps": {
+    "aggregate.aggregate.min_by/spark-off": {
+      "before": {
+        "spark": 2.312125,
+        "native": 2.750917,
+        "gap": -0.38870899999999997,
+        "floor": 0.45635349999999986,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 2.460208,
+        "native": 2.754833,
+        "gap": -0.26729100000000017,
+        "floor": 0.45635349999999986,
+        "decision": "within floor"
+      }
+    },
+    "aggregate.aggregate.min_by/spark-on": {
+      "before": {
+        "spark": 2.339542,
+        "native": 2.750917,
+        "gap": -0.2891670000000004,
+        "floor": 0.45635349999999986,
+        "decision": "within floor"
+      },
+      "after": {
+        "spark": 2.821167,
+        "native": 2.754833,
+        "gap": -0.07129100000000044,
+        "floor": 0.45635349999999986,
+        "decision": "within floor"
+      }
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "staging": {
+    "native": "ProjectionExec: expr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) FILTER (WHERE Boolean(true)) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]"
+  },
+  "candidate": {
+    "native": "ProjectionExec: expr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]@0 as value]\n  AggregateExec: mode=Single, gby=[], aggr=[first_value(bench.i) ORDER BY [bench.id ASC NULLS LAST]]\n    DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-off": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]",
+    "spark-on": "ProjectionExec: expr=[#36@0 as value]\n  ProjectionExec: expr=[min_by(bench.#3,bench.#0)@0 as #36]\n    AggregateExec: mode=Single, gby=[], aggr=[last_value(bench.#3) ORDER BY [bench.#0 DESC NULLS FIRST] as min_by(bench.#3,bench.#0)]\n      ProjectionExec: expr=[id@0 as #0, i@1 as #3]\n        DataSourceExec: partitions=1, partition_sizes=[123]"
+  }
+}
