@@ -1,0 +1,250 @@
+{
+  "parsers/date_fallback/native": {
+    "status": "ok",
+    "before": 323158625,
+    "after": 328247084,
+    "delta": 5169500,
+    "floor": 1654125.5,
+    "decision": "slower"
+  },
+  "parsers/date_fallback/spark-off": {
+    "status": "ok",
+    "before": 335326167,
+    "after": 340695334,
+    "delta": 5125291,
+    "floor": 2568896.0,
+    "decision": "slower"
+  },
+  "parsers/date_fallback/spark-on": {
+    "status": "ok",
+    "before": 334824208,
+    "after": 341381375,
+    "delta": 5273000,
+    "floor": 2413958.5,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ltz/native": {
+    "status": "ok",
+    "before": 339606500,
+    "after": 344052250,
+    "delta": 4694791,
+    "floor": 1768729.0,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ltz/spark-off": {
+    "status": "ok",
+    "before": 295125166,
+    "after": 298392833,
+    "delta": 3151417,
+    "floor": 1638958.0,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ltz/spark-on": {
+    "status": "ok",
+    "before": 295280542,
+    "after": 299324417,
+    "delta": 3842834,
+    "floor": 1326708.5,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ntz/native": {
+    "status": "ok",
+    "before": 310447334,
+    "after": 313853667,
+    "delta": 3100709,
+    "floor": 1971208.5,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ntz/spark-off": {
+    "status": "ok",
+    "before": 295956083,
+    "after": 299432084,
+    "delta": 3483043,
+    "floor": 1688458.5,
+    "decision": "slower"
+  },
+  "parsers/timestamp_ntz/spark-on": {
+    "status": "ok",
+    "before": 295681250,
+    "after": 298896167,
+    "delta": 3464667,
+    "floor": 2194500.0,
+    "decision": "slower"
+  },
+  "parsers/interval_year_month/native": {
+    "status": "ok",
+    "before": 31791875,
+    "after": 31724459,
+    "delta": -134084,
+    "floor": 874208.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month/spark-off": {
+    "status": "ok",
+    "before": 32483250,
+    "after": 32435459,
+    "delta": -95792,
+    "floor": 358749.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month/spark-on": {
+    "status": "ok",
+    "before": 32552375,
+    "after": 32541209,
+    "delta": 4126,
+    "floor": 565458.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time/spark-off": {
+    "status": "ok",
+    "before": 32541833,
+    "after": 32556625,
+    "delta": 3375,
+    "floor": 339812.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time/spark-on": {
+    "status": "ok",
+    "before": 32590500,
+    "after": 32559375,
+    "delta": 1374,
+    "floor": 735604.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/native": {
+    "status": "ok",
+    "before": 31649292,
+    "after": 31718333,
+    "delta": 1750,
+    "floor": 878937.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/spark-off": {
+    "status": "ok",
+    "before": 32483917,
+    "after": 32440417,
+    "delta": -75458,
+    "floor": 525979.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/spark-on": {
+    "status": "ok",
+    "before": 32519917,
+    "after": 32455083,
+    "delta": -70334,
+    "floor": 287000.5,
+    "decision": "within floor"
+  },
+  "parsers/date_format_string/native": {
+    "status": "ok",
+    "before": 1097746583,
+    "after": 1101688791,
+    "delta": 4294958,
+    "floor": 4264188.0,
+    "decision": "slower"
+  },
+  "parsers/date_format_string/spark-off": {
+    "status": "ok",
+    "before": 606088667,
+    "after": 617496875,
+    "delta": 11425917,
+    "floor": 2708500.0,
+    "decision": "slower"
+  },
+  "parsers/date_format_string/spark-on": {
+    "status": "ok",
+    "before": 605919125,
+    "after": 617426416,
+    "delta": 12438416,
+    "floor": 3359979.0,
+    "decision": "slower"
+  },
+  "parsers/interval_day_time_input/spark-off": {
+    "status": "ok",
+    "before": 32411125,
+    "after": 32447750,
+    "delta": 21000,
+    "floor": 414625.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time_input/spark-on": {
+    "status": "ok",
+    "before": 32480208,
+    "after": 32360250,
+    "delta": 20667,
+    "floor": 261666.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/native": {
+    "status": "ok",
+    "before": 31698083,
+    "after": 31732209,
+    "delta": 38792,
+    "floor": 447312.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/spark-off": {
+    "status": "ok",
+    "before": 32812209,
+    "after": 32716291,
+    "delta": -83000,
+    "floor": 783375.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/spark-on": {
+    "status": "ok",
+    "before": 32699750,
+    "after": 32695250,
+    "delta": 9625,
+    "floor": 347437.5,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/native": {
+    "status": "ok",
+    "before": 211754000,
+    "after": 212077042,
+    "delta": 323417,
+    "floor": 1308541.5,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/spark-off": {
+    "status": "ok",
+    "before": 210947959,
+    "after": 210479083,
+    "delta": -450334,
+    "floor": 1613188.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/spark-on": {
+    "status": "ok",
+    "before": 210519042,
+    "after": 210547083,
+    "delta": 150875,
+    "floor": 1312687.5,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/native": {
+    "status": "ok",
+    "before": 846756625,
+    "after": 846086875,
+    "delta": 29042,
+    "floor": 16965437.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/spark-off": {
+    "status": "ok",
+    "before": 843269292,
+    "after": 842269792,
+    "delta": -1115207,
+    "floor": 14356771.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/spark-on": {
+    "status": "ok",
+    "before": 842907583,
+    "after": 841717292,
+    "delta": -2351000,
+    "floor": 6100687.5,
+    "decision": "within floor"
+  }
+}

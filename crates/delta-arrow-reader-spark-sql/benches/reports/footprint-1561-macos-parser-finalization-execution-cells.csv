@@ -1,0 +1,32 @@
+cell,before,after,delta,floor,decision
+parsers/date_fallback/native,323158625,328247084,5169500,1654125.5,slower
+parsers/date_fallback/spark-off,335326167,340695334,5125291,2568896.0,slower
+parsers/date_fallback/spark-on,334824208,341381375,5273000,2413958.5,slower
+parsers/timestamp_ltz/native,339606500,344052250,4694791,1768729.0,slower
+parsers/timestamp_ltz/spark-off,295125166,298392833,3151417,1638958.0,slower
+parsers/timestamp_ltz/spark-on,295280542,299324417,3842834,1326708.5,slower
+parsers/timestamp_ntz/native,310447334,313853667,3100709,1971208.5,slower
+parsers/timestamp_ntz/spark-off,295956083,299432084,3483043,1688458.5,slower
+parsers/timestamp_ntz/spark-on,295681250,298896167,3464667,2194500.0,slower
+parsers/interval_year_month/native,31791875,31724459,-134084,874208.0,within floor
+parsers/interval_year_month/spark-off,32483250,32435459,-95792,358749.5,within floor
+parsers/interval_year_month/spark-on,32552375,32541209,4126,565458.5,within floor
+parsers/interval_day_time/spark-off,32541833,32556625,3375,339812.5,within floor
+parsers/interval_day_time/spark-on,32590500,32559375,1374,735604.0,within floor
+parsers/interval_calendar/native,31649292,31718333,1750,878937.5,within floor
+parsers/interval_calendar/spark-off,32483917,32440417,-75458,525979.5,within floor
+parsers/interval_calendar/spark-on,32519917,32455083,-70334,287000.5,within floor
+parsers/date_format_string/native,1097746583,1101688791,4294958,4264188.0,slower
+parsers/date_format_string/spark-off,606088667,617496875,11425917,2708500.0,slower
+parsers/date_format_string/spark-on,605919125,617426416,12438416,3359979.0,slower
+parsers/interval_day_time_input/spark-off,32411125,32447750,21000,414625.0,within floor
+parsers/interval_day_time_input/spark-on,32480208,32360250,20667,261666.5,within floor
+parsers/interval_year_month_quoted/native,31698083,31732209,38792,447312.5,within floor
+parsers/interval_year_month_quoted/spark-off,32812209,32716291,-83000,783375.0,within floor
+parsers/interval_year_month_quoted/spark-on,32699750,32695250,9625,347437.5,within floor
+casts-date/cast_date/native,211754000,212077042,323417,1308541.5,within floor
+casts-date/cast_date/spark-off,210947959,210479083,-450334,1613188.0,within floor
+casts-date/cast_date/spark-on,210519042,210547083,150875,1312687.5,within floor
+casts-date/cast_strings/native,846756625,846086875,29042,16965437.0,within floor
+casts-date/cast_strings/spark-off,843269292,842269792,-1115207,14356771.0,within floor
+casts-date/cast_strings/spark-on,842907583,841717292,-2351000,6100687.5,within floor
