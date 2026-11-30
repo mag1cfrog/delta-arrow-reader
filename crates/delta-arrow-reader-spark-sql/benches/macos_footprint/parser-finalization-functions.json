@@ -1,0 +1,125 @@
+{
+  "staging": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+  "candidate": "f3d31498f25d83c4d114c4f3879959496dbf02d9",
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 120,
+  "max_seconds": 14400,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 180,
+  "cells": {
+    "scalar.array.sequence": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.csv.from_csv": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.date_format": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_unixtime": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_timestamp_ltz": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_timestamp_ntz": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_unix_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.unix_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.json.from_json": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.json.get_json_object": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.floor": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.variant.try_variant_get": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.variant.variant_get": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.array.sequence": 1000000,
+    "scalar.conversion.date": 1000000,
+    "scalar.conversion.timestamp": 1000000,
+    "scalar.csv.from_csv": 1000000,
+    "scalar.datetime.date_format": 1000000,
+    "scalar.datetime.from_unixtime": 1000000,
+    "scalar.datetime.to_date": 1000000,
+    "scalar.datetime.to_timestamp": 1000000,
+    "scalar.datetime.to_timestamp_ltz": 1000000,
+    "scalar.datetime.to_timestamp_ntz": 1000000,
+    "scalar.datetime.to_unix_timestamp": 1000000,
+    "scalar.datetime.try_to_date": 1000000,
+    "scalar.datetime.try_to_timestamp": 1000000,
+    "scalar.datetime.unix_timestamp": 1000000,
+    "scalar.json.from_json": 1000000,
+    "scalar.json.get_json_object": 1000000,
+    "scalar.math.floor": 1000000,
+    "scalar.variant.try_variant_get": 1000000,
+    "scalar.variant.variant_get": 1000000
+  },
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102"
+}

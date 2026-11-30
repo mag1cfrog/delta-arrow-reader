@@ -1,0 +1,114 @@
+{
+  "baseline_manifest_sha256": "edec91c39ef60e9710d6d33b1b407d8b4765522bf7e95e73f73d3ed3b5e05c81",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "fixture_proof_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "date_cast_manifest_sha256": "7b254a1f5b2138cdb5ed4e19a845542baaf3776a45e6c43e16792c98b7201836",
+  "blocks": 9,
+  "metric": "query_complete_ns",
+  "mixed_date_control": {
+    "suite": "casts-date",
+    "id": "cast_strings",
+    "configurations": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "samples_per_process": {
+    "parsers": 9,
+    "casts-date": 3
+  },
+  "staging": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+  "candidate": "f3d31498f25d83c4d114c4f3879959496dbf02d9",
+  "max_seconds": 14400,
+  "statements": [
+    {
+      "suite": "parsers",
+      "id": "date_fallback",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "interval_year_month",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "interval_day_time",
+      "configurations": [
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "interval_calendar",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "date_format_string",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "interval_day_time_input",
+      "configurations": [
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "parsers",
+      "id": "interval_year_month_quoted",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "casts-date",
+      "id": "cast_date",
+      "configurations": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    }
+  ]
+}

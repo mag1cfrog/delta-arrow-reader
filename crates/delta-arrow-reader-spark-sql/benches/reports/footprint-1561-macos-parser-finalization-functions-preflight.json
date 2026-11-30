@@ -1,0 +1,1277 @@
+{
+  "protocol_sha256": "85827044e5b07eb2a0e4ae82432f4873ad2d38e723e03288f74f4489a8767445",
+  "releases": {
+    "staging": {
+      "source": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "8b12401e64760f634b795ce5bfb66b519bc93e893bacb951ddb420afc267dd4e"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "f3d31498f25d83c4d114c4f3879959496dbf02d9",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "7d5128b31bcb30a842115301ee1f01cdec2d1083589f181205749ad8b32bff50"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    }
+  },
+  "observations": {
+    "scalar.array.sequence": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "aa4770346abf47544536b5c300e010083498332906ed0ebc45aaba0b945d7b03"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "609d3b1ecbe4614dda01e8ef04bf553eee585cf3f4350a8a075395068f97085a"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "225cc68c563260c18f048502591f1e41a34ec2903e9443eb55d2bfef6bd8d717"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "aa4770346abf47544536b5c300e010083498332906ed0ebc45aaba0b945d7b03"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "609d3b1ecbe4614dda01e8ef04bf553eee585cf3f4350a8a075395068f97085a"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "List(Field { data_type: Int32 })"
+            ],
+            "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac",
+            "plan_sha256": "225cc68c563260c18f048502591f1e41a34ec2903e9443eb55d2bfef6bd8d717"
+          }
+        }
+      }
+    },
+    "scalar.conversion.date": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "cec11f06fa64f03b38bdad6334c13222617bdab710025cedaffc7347e75dc1c8"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "cec11f06fa64f03b38bdad6334c13222617bdab710025cedaffc7347e75dc1c8"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      }
+    },
+    "scalar.conversion.timestamp": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "b9445fc881bf5a1fc8abcf6041c820a5e4d37096e77d0e0a37d306e59f63ec70"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "b9445fc881bf5a1fc8abcf6041c820a5e4d37096e77d0e0a37d306e59f63ec70"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      }
+    },
+    "scalar.csv.from_csv": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+            ],
+            "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+            "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+            ],
+            "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+            "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+            ],
+            "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+            "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"label\", data_type: Utf8, nullable: true }])"
+            ],
+            "rows_sha256": "25403f33d90b055b911ee2034e8844dc1e0f36723edb69f71bd8dcf7927cb743",
+            "plan_sha256": "1561efde372c3abf0626c00ee77e5687772d68929b9625c4713a7e77ff933bf7"
+          }
+        }
+      }
+    },
+    "scalar.datetime.date_format": {
+      "staging": {
+        "reason": "decoded values or executed types differ from native",
+        "results": [
+          {
+            "configuration": "native",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000
+          },
+          {
+            "configuration": "spark-off",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000,
+            "comparison": {
+              "equal": false,
+              "same_types": true,
+              "same_rows": false,
+              "native_rows": 1000000,
+              "spark_rows": 1000000,
+              "native_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "spark_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "first_difference": 1
+            },
+            "identical_plan_candidate": false,
+            "same_physical_function": false,
+            "function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: SparkDateFormat { session_timezone: \"UTC\", fixed_zone_name: None, signature: Signature { type_signature: VariadicAny, volatility: Immutable, parameter_names: None } } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"spark_date_format\", args: [Column { name: \"ts\", index: 1 }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"spark_date_format\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            },
+            "native_function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: ToCharFunc { signature: Signature { type_signature: OneOf([Exact([Date32, Utf8]), Exact([Date64, Utf8]), Exact([Time64(Nanosecond), Utf8]), Exact([Time64(Microsecond), Utf8]), Exact([Time32(Millisecond), Utf8]), Exact([Time32(Second), Utf8]), Exact([Timestamp(Nanosecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Nanosecond, None), Utf8]), Exact([Timestamp(Microsecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Microsecond, None), Utf8]), Exact([Timestamp(Millisecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Millisecond, None), Utf8]), Exact([Timestamp(Second, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Second, None), Utf8]), Exact([Duration(Nanosecond), Utf8]), Exact([Duration(Microsecond), Utf8]), Exact([Duration(Millisecond), Utf8]), Exact([Duration(Second), Utf8])]), volatility: Immutable, parameter_names: None }, aliases: [\"date_format\"] } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"to_char\", args: [CastExpr { expr: Column { name: \"ts\", index: 1 }, target_field: Field { name: \"\", data_type: Timestamp(Nanosecond, Some(\"UTC\")), nullable: true }, cast_options: CastOptions { safe: false, format_options: FormatOptions { safe: true, null: \"\", date_format: None, datetime_format: None, timestamp_format: None, timestamp_tz_format: None, time_format: None, duration_format: Pretty, types_info: false, quoted_strings: false, formatter_factory: None } } }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"to_char\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            }
+          },
+          {
+            "configuration": "spark-on",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000,
+            "comparison": {
+              "equal": false,
+              "same_types": true,
+              "same_rows": false,
+              "native_rows": 1000000,
+              "spark_rows": 1000000,
+              "native_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "spark_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "first_difference": 1
+            },
+            "identical_plan_candidate": false,
+            "same_physical_function": false,
+            "function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: SparkDateFormat { session_timezone: \"UTC\", fixed_zone_name: None, signature: Signature { type_signature: VariadicAny, volatility: Immutable, parameter_names: None } } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"spark_date_format\", args: [Column { name: \"ts\", index: 1 }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"spark_date_format\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            },
+            "native_function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: ToCharFunc { signature: Signature { type_signature: OneOf([Exact([Date32, Utf8]), Exact([Date64, Utf8]), Exact([Time64(Nanosecond), Utf8]), Exact([Time64(Microsecond), Utf8]), Exact([Time32(Millisecond), Utf8]), Exact([Time32(Second), Utf8]), Exact([Timestamp(Nanosecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Nanosecond, None), Utf8]), Exact([Timestamp(Microsecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Microsecond, None), Utf8]), Exact([Timestamp(Millisecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Millisecond, None), Utf8]), Exact([Timestamp(Second, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Second, None), Utf8]), Exact([Duration(Nanosecond), Utf8]), Exact([Duration(Microsecond), Utf8]), Exact([Duration(Millisecond), Utf8]), Exact([Duration(Second), Utf8])]), volatility: Immutable, parameter_names: None }, aliases: [\"date_format\"] } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"to_char\", args: [CastExpr { expr: Column { name: \"ts\", index: 1 }, target_field: Field { name: \"\", data_type: Timestamp(Nanosecond, Some(\"UTC\")), nullable: true }, cast_options: CastOptions { safe: false, format_options: FormatOptions { safe: true, null: \"\", date_format: None, datetime_format: None, timestamp_format: None, timestamp_tz_format: None, time_format: None, duration_format: Pretty, types_info: false, quoted_strings: false, formatter_factory: None } } }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"to_char\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "reason": "decoded values or executed types differ from native",
+        "results": [
+          {
+            "configuration": "native",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000
+          },
+          {
+            "configuration": "spark-off",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000,
+            "comparison": {
+              "equal": false,
+              "same_types": true,
+              "same_rows": false,
+              "native_rows": 1000000,
+              "spark_rows": 1000000,
+              "native_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "spark_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "first_difference": 1
+            },
+            "identical_plan_candidate": false,
+            "same_physical_function": false,
+            "function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: SparkDateFormat { session_timezone: \"UTC\", fixed_zone_name: None, signature: Signature { type_signature: VariadicAny, volatility: Immutable, parameter_names: None } } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"spark_date_format\", args: [Column { name: \"ts\", index: 1 }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"spark_date_format\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            },
+            "native_function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: ToCharFunc { signature: Signature { type_signature: OneOf([Exact([Date32, Utf8]), Exact([Date64, Utf8]), Exact([Time64(Nanosecond), Utf8]), Exact([Time64(Microsecond), Utf8]), Exact([Time32(Millisecond), Utf8]), Exact([Time32(Second), Utf8]), Exact([Timestamp(Nanosecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Nanosecond, None), Utf8]), Exact([Timestamp(Microsecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Microsecond, None), Utf8]), Exact([Timestamp(Millisecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Millisecond, None), Utf8]), Exact([Timestamp(Second, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Second, None), Utf8]), Exact([Duration(Nanosecond), Utf8]), Exact([Duration(Microsecond), Utf8]), Exact([Duration(Millisecond), Utf8]), Exact([Duration(Second), Utf8])]), volatility: Immutable, parameter_names: None }, aliases: [\"date_format\"] } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"to_char\", args: [CastExpr { expr: Column { name: \"ts\", index: 1 }, target_field: Field { name: \"\", data_type: Timestamp(Nanosecond, Some(\"UTC\")), nullable: true }, cast_options: CastOptions { safe: false, format_options: FormatOptions { safe: true, null: \"\", date_format: None, datetime_format: None, timestamp_format: None, timestamp_tz_format: None, time_format: None, duration_format: Pretty, types_info: false, quoted_strings: false, formatter_factory: None } } }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"to_char\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            }
+          },
+          {
+            "configuration": "spark-on",
+            "status": "ok",
+            "rows": 1000000,
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "source_guard_rows": 1000000,
+            "comparison": {
+              "equal": false,
+              "same_types": true,
+              "same_rows": false,
+              "native_rows": 1000000,
+              "spark_rows": 1000000,
+              "native_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "spark_types": [
+                "Int64",
+                "Utf8"
+              ],
+              "first_difference": 1
+            },
+            "identical_plan_candidate": false,
+            "same_physical_function": false,
+            "function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: SparkDateFormat { session_timezone: \"UTC\", fixed_zone_name: None, signature: Signature { type_signature: VariadicAny, volatility: Immutable, parameter_names: None } } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"spark_date_format\", args: [Column { name: \"ts\", index: 1 }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"spark_date_format\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            },
+            "native_function_evidence": {
+              "kernels": "[Scalar(ScalarUDF { inner: ToCharFunc { signature: Signature { type_signature: OneOf([Exact([Date32, Utf8]), Exact([Date64, Utf8]), Exact([Time64(Nanosecond), Utf8]), Exact([Time64(Microsecond), Utf8]), Exact([Time32(Millisecond), Utf8]), Exact([Time32(Second), Utf8]), Exact([Timestamp(Nanosecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Nanosecond, None), Utf8]), Exact([Timestamp(Microsecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Microsecond, None), Utf8]), Exact([Timestamp(Millisecond, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Millisecond, None), Utf8]), Exact([Timestamp(Second, Some(\"+TZ\")), Utf8]), Exact([Timestamp(Second, None), Utf8]), Exact([Duration(Nanosecond), Utf8]), Exact([Duration(Microsecond), Utf8]), Exact([Duration(Millisecond), Utf8]), Exact([Duration(Second), Utf8])]), volatility: Immutable, parameter_names: None }, aliases: [\"date_format\"] } })]",
+              "expressions": [
+                "ScalarFunctionExpr { fun: \"<FUNC>\", name: \"to_char\", args: [CastExpr { expr: Column { name: \"ts\", index: 1 }, target_field: Field { name: \"\", data_type: Timestamp(Nanosecond, Some(\"UTC\")), nullable: true }, cast_options: CastOptions { safe: false, format_options: FormatOptions { safe: true, null: \"\", date_format: None, datetime_format: None, timestamp_format: None, timestamp_tz_format: None, time_format: None, duration_format: Pretty, types_info: false, quoted_strings: false, formatter_factory: None } } }, Literal { value: Utf8(\"yyyy-MM-dd\"), field: Field { name: \"lit\", data_type: Utf8 } }], return_field: Field { name: \"to_char\", data_type: Utf8, nullable: true } }"
+              ],
+              "unknown_window": false
+            }
+          }
+        ]
+      }
+    },
+    "scalar.datetime.from_unixtime": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "7c757231a5e4878e3d4b9301ba55349a02766dbc2e48bb14029c137bfa0d6670"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "7c757231a5e4878e3d4b9301ba55349a02766dbc2e48bb14029c137bfa0d6670"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff",
+            "plan_sha256": "c5c6e7f85006f31f308890d07f98cda391cfe1f940c0c65ea9b334ab1466a5dd"
+          }
+        }
+      }
+    },
+    "scalar.datetime.to_date": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "cec11f06fa64f03b38bdad6334c13222617bdab710025cedaffc7347e75dc1c8"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "cec11f06fa64f03b38bdad6334c13222617bdab710025cedaffc7347e75dc1c8"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      }
+    },
+    "scalar.datetime.to_timestamp": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "ab393c7e19178a8d9216e6f29d14f3ca34bdd9f49a467ac0ed68f7d1dffced19"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "ab393c7e19178a8d9216e6f29d14f3ca34bdd9f49a467ac0ed68f7d1dffced19"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      }
+    },
+    "scalar.datetime.to_timestamp_ltz": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "ab393c7e19178a8d9216e6f29d14f3ca34bdd9f49a467ac0ed68f7d1dffced19"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "ab393c7e19178a8d9216e6f29d14f3ca34bdd9f49a467ac0ed68f7d1dffced19"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "add35bce96ffbc36b75e92fdf4999ffb02bb8e8868bc377980e6724b94e869d8"
+          }
+        }
+      }
+    },
+    "scalar.datetime.to_timestamp_ntz": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "b8d0d8001b885e3e6eb7676f915fb28740f15863fbb0792d59742778a0d9985c"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "6b6e04723a88cf19511a35f7162519c4dcbba5f8ede504d527e16b4027be1814"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "6b6e04723a88cf19511a35f7162519c4dcbba5f8ede504d527e16b4027be1814"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "b8d0d8001b885e3e6eb7676f915fb28740f15863fbb0792d59742778a0d9985c"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "6b6e04723a88cf19511a35f7162519c4dcbba5f8ede504d527e16b4027be1814"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, None)"
+            ],
+            "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696",
+            "plan_sha256": "6b6e04723a88cf19511a35f7162519c4dcbba5f8ede504d527e16b4027be1814"
+          }
+        }
+      }
+    },
+    "scalar.datetime.to_unix_timestamp": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "94125bda5c206fbd0d77f66a80472b52413d10ec8e6d42b263d0151e169ef184"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "94125bda5c206fbd0d77f66a80472b52413d10ec8e6d42b263d0151e169ef184"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          }
+        }
+      }
+    },
+    "scalar.datetime.try_to_date": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "dcccf163a750adeb5191045dd99b9ac3a8b2d14d56eb6184b2f86ece390ddb5e"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "dcccf163a750adeb5191045dd99b9ac3a8b2d14d56eb6184b2f86ece390ddb5e"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Date32"
+            ],
+            "rows_sha256": "2dfb0ed9f6706f83aeb9f2ad741e87d2471c10e75be39ad9fe4bc7643c547393",
+            "plan_sha256": "5e5c897409e062a1fc7cb55b0d70f4d15fcee53640c252aed9e17b068c330f37"
+          }
+        }
+      }
+    },
+    "scalar.datetime.try_to_timestamp": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "f36ea9204fbdc431c342b78ce2e6d9a72005d0180521d3a18366c2af5041c392"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "66f641b1ef9e2cc4cc3fe4dd62d98998170314dd519fdb739984620ec2bec495"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "66f641b1ef9e2cc4cc3fe4dd62d98998170314dd519fdb739984620ec2bec495"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "f36ea9204fbdc431c342b78ce2e6d9a72005d0180521d3a18366c2af5041c392"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "66f641b1ef9e2cc4cc3fe4dd62d98998170314dd519fdb739984620ec2bec495"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Timestamp(Microsecond, Some(\"UTC\"))"
+            ],
+            "rows_sha256": "ae8a53a1b062dc125444c61a1db92bf2b19268c7bc9721b2e113d447746e841d",
+            "plan_sha256": "66f641b1ef9e2cc4cc3fe4dd62d98998170314dd519fdb739984620ec2bec495"
+          }
+        }
+      }
+    },
+    "scalar.datetime.unix_timestamp": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "94125bda5c206fbd0d77f66a80472b52413d10ec8e6d42b263d0151e169ef184"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "94125bda5c206fbd0d77f66a80472b52413d10ec8e6d42b263d0151e169ef184"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8",
+            "plan_sha256": "a554f132802e5ea724c8df91b18fd1a5f6f7654f3144fb4c22e873f27d53ae5e"
+          }
+        }
+      }
+    },
+    "scalar.json.from_json": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          }
+        }
+      }
+    },
+    "scalar.json.get_json_object": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "8f981be4c82950a30176c9326b58be395d2b5e67b9f0d35bf7800271fbc8e81b"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "8f981be4c82950a30176c9326b58be395d2b5e67b9f0d35bf7800271fbc8e81b"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "8f981be4c82950a30176c9326b58be395d2b5e67b9f0d35bf7800271fbc8e81b"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Utf8"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "8f981be4c82950a30176c9326b58be395d2b5e67b9f0d35bf7800271fbc8e81b"
+          }
+        }
+      }
+    },
+    "scalar.math.floor": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "dbe302aa1eb892da0488874091399c375430b40f5612be790230fc68ad50353d"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "a4ad05567c1199631b8a38196a4e4680ddeea22debacf244905f18a43dd087c7"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "a4ad05567c1199631b8a38196a4e4680ddeea22debacf244905f18a43dd087c7"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "native": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "dbe302aa1eb892da0488874091399c375430b40f5612be790230fc68ad50353d"
+          },
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "a4ad05567c1199631b8a38196a4e4680ddeea22debacf244905f18a43dd087c7"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "3e5e60c3fffe2807476215712dcca74562bda962256ea6a57c0747de25e7f3e6",
+            "plan_sha256": "a4ad05567c1199631b8a38196a4e4680ddeea22debacf244905f18a43dd087c7"
+          }
+        }
+      }
+    },
+    "scalar.variant.try_variant_get": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "2c713b1c9ef704d011ce61eff930281516404f7a846d8a3c63c2635faf780ef3"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "2c713b1c9ef704d011ce61eff930281516404f7a846d8a3c63c2635faf780ef3"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "2c713b1c9ef704d011ce61eff930281516404f7a846d8a3c63c2635faf780ef3"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "2c713b1c9ef704d011ce61eff930281516404f7a846d8a3c63c2635faf780ef3"
+          }
+        }
+      }
+    },
+    "scalar.variant.variant_get": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "b3f31f15751827d275c32b11ba8cc4a5cfba82344bfbff6f91382fe43a439382"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "b3f31f15751827d275c32b11ba8cc4a5cfba82344bfbff6f91382fe43a439382"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "b3f31f15751827d275c32b11ba8cc4a5cfba82344bfbff6f91382fe43a439382"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Int64"
+            ],
+            "rows_sha256": "ee3eda6a416f8d3b0023bf88a34552426359cd81b98e25e29320c10b68427d27",
+            "plan_sha256": "b3f31f15751827d275c32b11ba8cc4a5cfba82344bfbff6f91382fe43a439382"
+          }
+        }
+      }
+    }
+  },
+  "validation": {},
+  "excluded": {
+    "scalar.datetime.date_format": "paired preflight did not establish equal values and types"
+  }
+}

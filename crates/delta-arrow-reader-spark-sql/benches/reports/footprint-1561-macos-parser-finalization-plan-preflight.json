@@ -1,0 +1,66 @@
+{
+  "builds": [
+    {
+      "source": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "planning_attribution": "1a2be8c65ac14ef9a914111c9d6573bdd379663413a9ebdf1496243d4810db43",
+        "planning": "996472c52a0fb3c22b359bb0d033ceb35b39fb993f59c5c4d196a18619129b2e"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/planning.rs": "3943375027b4923aab4645aec54432644ba8df2eed942b8998fbcd9d0b5f89bd",
+        "benches/planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+        "benches/planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+        "benches/planning_attribution_entry.rs": "1beb885c8c2e141bed74b4a418e4783e1412bcf13e71225a8a101c355f6715df",
+        "Cargo.toml": "433d1da66ce0db39742e51b1596db7315bdfa4a161b5610a63deda332494c16c"
+      },
+      "product_manifest_sha256": "52f4b20e2892ed1a17cb32d9d0a73bf43923ca95067a99f6a999ca7d91e4c751",
+      "build_manifest_sha256": "c718c70ac7f409c2d059f103fc95ef67e8b9125816428b2083d540e7f33a4f4c"
+    },
+    {
+      "source": "f3d31498f25d83c4d114c4f3879959496dbf02d9",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "planning_attribution": "1d825f8130f6fe29ba4d61b3541e2875a472c2b54f722c61c63e82243c614cbd",
+        "planning": "80c83d6d62bafeacc1c529a31523174dd3a73cf346405e824ba84b88521d9a41"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/planning.rs": "3943375027b4923aab4645aec54432644ba8df2eed942b8998fbcd9d0b5f89bd",
+        "benches/planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+        "benches/planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+        "benches/planning_attribution_entry.rs": "1beb885c8c2e141bed74b4a418e4783e1412bcf13e71225a8a101c355f6715df",
+        "Cargo.toml": "433d1da66ce0db39742e51b1596db7315bdfa4a161b5610a63deda332494c16c"
+      },
+      "product_manifest_sha256": "fd8c4402d6eccf426585850014d4751b4ab95233a5946dd82f5d2a7bdca9773c",
+      "build_manifest_sha256": "ee17375a0fb28860ea42ab936964af202fcf8bd620720cef3a2a512564da08c8"
+    }
+  ],
+  "traces": {
+    "native-configured": {
+      "rows": 30,
+      "before_sha256": "87e7f32a720ac3af106f329adac9747b19b3ebe6f8074e77a93b1f859b1e08fe",
+      "after_sha256": "87e7f32a720ac3af106f329adac9747b19b3ebe6f8074e77a93b1f859b1e08fe"
+    },
+    "spark-off": {
+      "rows": 309,
+      "before_sha256": "18a9367273413cfe24255ac80cab147e7fb80e9527b824bd4a8d3d942524153f",
+      "after_sha256": "18a9367273413cfe24255ac80cab147e7fb80e9527b824bd4a8d3d942524153f"
+    },
+    "spark-on": {
+      "rows": 309,
+      "before_sha256": "6012dc16b9c4d50bad5a8b8ebb41d2dad5b9eafd289902660b98d26f421dcaf2",
+      "after_sha256": "6012dc16b9c4d50bad5a8b8ebb41d2dad5b9eafd289902660b98d26f421dcaf2"
+    },
+    "native-plain": {
+      "rows": 30,
+      "before_sha256": "5818e119c178fae96bc4ec635b3a6cfd7a18afc7b53f9c2162f8317ad8b08045",
+      "after_sha256": "5818e119c178fae96bc4ec635b3a6cfd7a18afc7b53f9c2162f8317ad8b08045"
+    }
+  },
+  "typed_result_checks_per_build": 120,
+  "protocol_sha256": "1be8edb702fe552ce71903348cdc64484811af79f0525fc3cc6cfc175e999643"
+}

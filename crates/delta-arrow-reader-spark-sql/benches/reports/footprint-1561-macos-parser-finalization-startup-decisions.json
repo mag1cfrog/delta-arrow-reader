@@ -1,0 +1,24 @@
+[
+  {
+    "after": 208034959,
+    "base_floor": 1509125.0,
+    "before": 208969250,
+    "case": "version",
+    "decision": "within floor",
+    "delta": -977125,
+    "floor": 4264103.5,
+    "trial_floor": 4264103.5,
+    "units": "ns"
+  },
+  {
+    "after": 213510125,
+    "base_floor": 2291146.0,
+    "before": 214658750,
+    "case": "trivial",
+    "decision": "within floor",
+    "delta": -1321917,
+    "floor": 4238562.5,
+    "trial_floor": 4238562.5,
+    "units": "ns"
+  }
+]
