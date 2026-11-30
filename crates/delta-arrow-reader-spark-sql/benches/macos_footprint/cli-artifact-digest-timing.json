@@ -1,0 +1,26 @@
+{
+  "sources": {
+    "stock": {
+      "staging": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+      "candidate": "4b960e463845b11e1d0bea959ef72e1a2c6b2e0f"
+    },
+    "linked": {
+      "staging": "ce4cfa0233363e15743084aac654163ae5c82985",
+      "candidate": "349ba8f4f4e9dfc683963f0adbdb51ffc9fdeb24"
+    }
+  },
+  "blocks": 9,
+  "repeats": 3,
+  "process_seconds": 120,
+  "max_seconds": 3600,
+  "fixture_proof_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "queries_sha256": "7337fa7e898a42eb5108579501fda9e295ea8312dc57160811dfb71a015af103",
+  "cases": [
+    "version",
+    "trivial",
+    "json-manifest",
+    "json-plain",
+    "arrow-manifest",
+    "arrow-plain"
+  ]
+}
