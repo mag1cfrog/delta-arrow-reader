@@ -11,8 +11,14 @@ graphs. Before timing, check the hash of each ordinary and QoS release,
 the six input data files and the derived Delta log. Check the native
 version, typed literal query and both linked Spark planning probes.
 Require exact equality of the six JSON and Arrow result artifacts,
-including their manifests, replay-input hashes and CLI receipts, for all
-eight executables. Use the original startup commands and the [committed
+manifests, replay-input hashes and CLI receipts among the four
+executables of each graph. Also compare complete decoded JSON documents
+and exact Arrow bytes between graphs. The unchanged staging graphs
+already serialize schema-field properties in a different order. Stock
+places data_type before name, and linked places name before data_type.
+The original preflight stopped on that byte difference before any clock
+started. All three staging JSON documents decode identically and all
+three staging Arrow streams match byte for byte. Each timing decision compares the two releases within its graph. Use the original startup commands and the [committed
 queries](../macos_footprint/cli-artifact-queries.json).
 
 Time fresh processes for version, the trivial query, and publication of

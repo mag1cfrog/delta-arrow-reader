@@ -32,7 +32,8 @@ def commands(args, cfg, runner):
     result = args.output / "result"
     proof = read(args.proof)
     assert proof["queries_sha256"] == digest(queries)
-    assert len(proof["cases"]) == 6
+    assert len(proof["cases"]) == 6 and set(proof["same_graph"]) == {"stock", "linked"}
+    assert all(len(g["cli_sha256"]) == 4 and len(g["cases"]) == 6 for g in proof["same_graph"].values())
     observed = {}
     cmds = {}
     hashes = set()
@@ -69,7 +70,7 @@ def commands(args, cfg, runner):
                     cmds[case, graph, role] = cmd
     assert hashes == set(proof["cli_sha256"])
     startup.save(args.output / "preflight.json", dict(startup=observed,
-                 source_checksums=cfg["sources"], artifact_proof_sha256=digest(args.proof),
+                 sources=cfg["sources"], artifact_proof_sha256=digest(args.proof),
                  sql_sha256=digest(sql), executable_sha256=sorted(hashes)))
     return cmds
 
