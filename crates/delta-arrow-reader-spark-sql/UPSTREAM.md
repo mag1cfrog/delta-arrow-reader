@@ -71,7 +71,7 @@ failures and avoiding false missing-column reports.
 
 ## Dependency forks
 
-Eighteen dependencies have local source overrides in this crate's Cargo.toml.
+Nineteen dependencies have local source overrides in this crate's Cargo.toml.
 
 | Source | Version | Retained changes |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ Eighteen dependencies have local source overrides in this crate's Cargo.toml.
 | DataFusion expression and execution crates | 54.1.0 | Spark coercion and nullability, subquery preparation, filtering and sorting, and accepted arithmetic execution changes |
 | DataFusion aggregate functions | 54.1.0 | Clear cached sliding MIN/MAX values when no contributing value remains; expose shallow MovingMin queue buffer accounting |
 | DataFusion nested functions | 54.1.0 | Match native MAP_ENTRIES physical entry fields to the declared list type |
+| Chumsky | 0.12.0 | Share final error extraction across parser types |
 | DataFusion Spark | 54.1.0 | Reuse fixed Float64 WIDTH_BUCKET bounds and count |
 | DataFusion datasource | 54.1.0 | Supply the owned complete table schema width when unprojecting filters, including custom file sources |
 | DataFusion SQL | 54.1.0 | Unparse explicit NULL RANGE bounds as typed expressions and preserve native UNBOUNDED sentinels |
@@ -3452,3 +3453,13 @@ array and suitable literal bounds and count, the kernel computes the
 bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
 outside the guarded range.
+
+### Chumsky parser finalization (#1561)
+
+The Mac linker map contains 565 Sail copies of Chumsky 0.12's
+parse_with_state, occupying 1,281,048 code bytes. Each parser keeps
+its own parsing implementation. The final error extraction depends on
+the input and error types and can be shared across parser and output
+types. The local change calls the same error constructor at the same
+point, including on success. The check-only path and the XPath
+dependency on Chumsky 1.0.0-alpha.8 retain their original code.
