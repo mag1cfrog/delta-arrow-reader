@@ -92,3 +92,45 @@ FROM_UNIXTIME improved by 10.309 and 10.596 against floors of 1.944
 and 1.119. Every native scalar control stayed within its floor.
 Across all four sessions, the report retains 63,828 observations from
 7,524 processes.
+
+## Native controls on Apple Silicon, native macOS
+
+The native inner join planned a HashJoinExec over a projection and two
+data sources. Of 26 paired routine bodies, 23 matched across 9,040
+normalized instructions. These include the native parser, hash-join
+constructor, join optimizer, scan and projection constructors. The
+three remaining bodies have the same instruction counts and stack
+frames, but the planning driver, statement lowering and physical-plan
+entry retain different call or data operands. The hash join, projection
+and data-source states have the same size and alignment in both
+executables (240/8, 104/8 and 32/8 bytes). Twelve of thirteen projection
+method tables matched through the checked slot. The two-level callee
+comparison found different INSERT and CREATE FUNCTION cleanup bodies.
+Neither statement occurs in the timed inner join.
+
+The four native SF1 statements timed planning and execution together.
+Their recorded plans have the same projection, expressions and Delta
+scan in both builds. Of 32 paired bodies, 28 matched across 23,396
+instructions, including Arrow cast dispatch, the timestamp conversions,
+TO_CHAR, projection, scan and Parquet stream. The eight checked operator
+and expression states have the same size and alignment. The common
+query builder, timing driver, SQL lowering and physical-plan entry
+retain unresolved call or data operands. Some native SQL cleanup bodies
+also differ in the execution executable, including Query at 3,274 versus
+3,509 instructions. An untimed check for entries into the differing
+bodies exceeded its 300-second bound in both harnesses. It produced no
+entry counts for these SQL statements.
+
+The native inner join and four native SF1 cells therefore remain open.
+Their measured slowdowns appear in the tables. The comparison did not
+establish either identical executed code or an executed code change
+for those individual cells. The Spark EXISTS and VARIANT_GET
+regressions independently hold the candidate. The original product
+and its 161,352,688-byte stripped linked CLI remain the reference for
+the next reduction trial.
+
+[Planning routines and layouts](footprint-1561-macos-parser-finalization-plan-layout.json.gz),
+[planning callees](footprint-1561-macos-parser-finalization-plan-callees.json.gz),
+[SF1 routines and layouts](footprint-1561-macos-parser-finalization-sf1-layout.json.gz),
+[SF1 callees](footprint-1561-macos-parser-finalization-sf1-callees.json.gz),
+[comparison program](../macos_footprint/parser_control_comparison.py).
