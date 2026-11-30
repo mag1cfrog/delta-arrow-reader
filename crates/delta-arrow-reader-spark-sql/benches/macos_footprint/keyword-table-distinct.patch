@@ -1,0 +1,15 @@
+--- parser_control_comparison.py
++++ keyword_control_comparison.py
+@@ -154,0 +155,7 @@
++if suite == "plan":
++    # Both native DISTINCT cells plan an aggregate over a DataSourceExec.
++    for name in ("hash_join_constructor", "hash_join_marker", "native_projection_constructor",
++                 "projection_marker", "join_optimizer"):
++        patterns.pop(name)
++    patterns["aggregate_constructor"] = r"aggregates13AggregateExec7try_new17h"
++    patterns["aggregate_marker"] = r"\.\.AggregateExec.*\$GT\$7execute17h"
+@@ -366,0 +374,4 @@
++if suite == "plan":
++    state_methods = {"AggregateExec": ("aggregate_marker",168), "DataSourceExec": ("source_marker",168)}
++
++

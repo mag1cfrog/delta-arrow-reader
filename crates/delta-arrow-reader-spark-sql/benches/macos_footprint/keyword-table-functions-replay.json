@@ -1,0 +1,39 @@
+{
+  "staging": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+  "candidate": "9948ab930172b9fd6765cb8437f858abf7824fc5",
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 120,
+  "max_seconds": 14400,
+  "preflight_seconds": 3600,
+  "preflight_process_seconds": 180,
+  "cells": {
+    "scalar.csv.from_csv": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.json.from_json": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.json.get_json_object": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.floor": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "output_rows": {
+    "scalar.csv.from_csv": 1000000,
+    "scalar.json.from_json": 1000000,
+    "scalar.json.get_json_object": 1000000,
+    "scalar.math.floor": 1000000
+  },
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "recovery_of_sha256": "a77117e724debfe9b6b4210ad3252bf4b0ea4b9e3bd797b79a3a4313a48cac25",
+  "recovery": "Repeat all nine blocks from the beginning with the same binaries and no Cargo commands during the session."
+}
