@@ -25,3 +25,20 @@ rows in all nine scheduled function cells.
 [SF1 checks](footprint-1561-macos-keyword-table-execution-preflight.json),
 [function checks](footprint-1561-macos-keyword-table-functions-preflight.json),
 [timing protocol](footprint-1561-macos-keyword-table-hot-protocol.md).
+
+Formatting, strict Clippy and the full Spark workspace passed on this Mac.
+The run covered 252 test binaries, with 3,352 passing tests and three ignored.
+
+## Startup on Apple Silicon, native macOS
+
+The two linked executables ran in alternating order in each of nine blocks.
+The floor is the larger of the two builds' A/A floors.
+
+| Command | Staging ms | Candidate ms | Paired change ms | Floor ms | Result |
+| --- | ---: | ---: | ---: | ---: | --- |
+| dar --version | 209.459 | 209.085 | -0.492 | 3.188 | within floor |
+| Trivial BIGINT query | 214.377 | 214.775 | +0.558 | 4.217 | within floor |
+
+All 324 fresh processes exited successfully.
+[Startup results](footprint-1561-macos-keyword-table-startup-decisions.json), [preflight](footprint-1561-macos-keyword-table-startup-preflight.json),
+[raw samples](footprint-1561-macos-keyword-table-startup-samples.jsonl.gz).
