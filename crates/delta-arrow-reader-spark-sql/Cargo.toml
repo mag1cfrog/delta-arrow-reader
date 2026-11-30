@@ -124,6 +124,7 @@ sail-sql-analyzer = { path = "vendor/sail/crates/sail-sql-analyzer" }
 delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafusion"] }
 
 [dev-dependencies]
+datafusion-spark = { workspace = true }
 async-trait = { workspace = true }
 arrow = "=58.4.0"
 bytes = "1"
@@ -168,6 +169,7 @@ name = "functions"
 harness = false
 
 [patch.crates-io]
+datafusion-spark = { path = "vendor/dependencies/datafusion-spark" }
 arrow-arith = { path = "vendor/dependencies/arrow-arith" }
 arrow-array = { path = "vendor/dependencies/arrow-array" }
 arrow-cast = { path = "vendor/dependencies/arrow-cast" }

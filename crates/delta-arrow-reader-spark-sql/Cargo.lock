@@ -1482,8 +1482,6 @@ dependencies = [
 [[package]]
 name = "datafusion-spark"
 version = "54.1.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e"
 dependencies = [
  "arrow",
  "bigdecimal",
@@ -1570,6 +1568,7 @@ dependencies = [
  "async-trait",
  "bytes",
  "datafusion",
+ "datafusion-spark",
  "datasketches",
  "delta-arrow-reader",
  "delta_kernel",
