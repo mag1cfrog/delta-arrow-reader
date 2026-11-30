@@ -1,0 +1,32 @@
+{
+  "forks-only": {
+    "__DATA,__data": "50c7534b123c3e6052337cc8d7dc6982757fcf0c43f5bdf45a19eaa962aaa5e0",
+    "__DATA,__thread_data": "39cbc94e20b501e26038b427980bfe8e86983e2a8310070201f2415b18d87bda",
+    "__DATA,__thread_vars": "33e4630a4caff59d43a8be1f4da532281f30594910773c64656ab9a42fa6b805",
+    "__DATA_CONST,__const": "9f296e7352ea48124af7a277b21db4aa8e06cbf27d218d56e99c4da6a5db3697",
+    "__DATA_CONST,__got": "3a48f7da9cafba7e73146479aee202df06f2df3852d76ddfc3679b06eead9e66",
+    "__TEXT,__const": "831bf4e29e3cb63cc0d79b723d680e82571bdd281a1753a2a083304daa403c5f",
+    "__TEXT,__cstring": "fb07041aebbf8ab2b4656c6e28fd8c11289dd15c9490ef52c609bc35747cbe91",
+    "__TEXT,__eh_frame": "1b026ebffae53b5808458fa256d403508e5fa38683e8559386110c9eadd54a48",
+    "__TEXT,__gcc_except_tab": "2e1fd3af28ff6cb2c95af12df35affca8867058dd0fb6d5a1313e8d185ef3690",
+    "__TEXT,__init_offsets": "323b443a8dd3e01ff18a1c24cef1385faafd5da49dda105294ed7306ee0ce956",
+    "__TEXT,__stubs": "f35492d11ccca025963d01f964a2b115424d5b49124a0f3304dc395f4f6102f5",
+    "__TEXT,__text": "f21b6d07b3763e7e307b553831d331ccceb38e09039d82742eae5a281f85588f",
+    "__TEXT,__unwind_info": "b7f7290abf7e78d772a0820e1b55dd7fa213e60d8383dce6c0d7334898855b7d"
+  },
+  "linked": {
+    "__DATA,__data": "0aa1a82d55f06cc0669ebd486ff0b1306956ad5b7c71336c4db0a3932c2fc569",
+    "__DATA,__thread_data": "39cbc94e20b501e26038b427980bfe8e86983e2a8310070201f2415b18d87bda",
+    "__DATA,__thread_vars": "7f1fd8b4690ef01e3072b2b658cbe6bee9e90a602f3ab90bc53eb60c95ba6eb2",
+    "__DATA_CONST,__const": "f484dccef0992c387d759848d08810c27fc720b8fdab72f550307cb301417136",
+    "__DATA_CONST,__got": "1db39080fb02304f22a766306263b28eecbfac0491ba49e0cb5c13f54f283675",
+    "__TEXT,__const": "9b2f1650631ece703810ca5cb624cdaf7287f174aee27c298fa09dd5ba8975b8",
+    "__TEXT,__cstring": "95579a96402ae2a36ab6f6f3ef26b8034ce3fb941709e722a5c8b2b34dbabcd0",
+    "__TEXT,__eh_frame": "8ef06c88e9c215d93a494c0a61b476f6f1e04f20071328abe282506021f4129d",
+    "__TEXT,__gcc_except_tab": "17ce08a401b73fea5ebaf2aaf775f8b8e8756917eb6bd957ca2c4708272bfd93",
+    "__TEXT,__init_offsets": "9dae8d66387cfaa498cc5cd8ca90717fb14410ea6396aa694ed38950bc8ae36c",
+    "__TEXT,__stubs": "3e960ee86f579488c98b1f33b8b8d03fac467667e34b1cefc78741b5674944f6",
+    "__TEXT,__text": "15d31bbf6a8b7f596ccf1750030aa0a1c95360508b099e678c8e44399bb6cfa5",
+    "__TEXT,__unwind_info": "e9d9d3dba990abe486a378d4efeb10d81321bf444c0a69a90afaa4721ad26912"
+  }
+}
