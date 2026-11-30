@@ -34,7 +34,7 @@ between ANSI modes. Of the 19 scalar functions, 18 qualified for
 timing in 49 modes. DATE_FORMAT returned the same executed types as
 native, but the formatted strings differed in both Spark modes on
 both builds. The earlier DATE_FORMAT round records the pattern
-difference. The candidate decision is pending the SQL timing sessions.
+difference. The Spark EXISTS result below keeps this candidate on its held branch.
 [Planning checks](footprint-1561-macos-parser-finalization-plan-preflight.json),
 [SF1 checks](footprint-1561-macos-parser-finalization-execution-preflight.json),
 [function checks](footprint-1561-macos-parser-finalization-functions-preflight.json),
@@ -76,3 +76,19 @@ complete query execution.
 | timestamp_ltz | +4.695 / 1.769 | +3.151 / 1.639 | +3.843 / 1.327 |
 | timestamp_ntz | +3.101 / 1.971 | +3.483 / 1.688 | +3.465 / 2.195 |
 | date_format_string | +4.295 / 4.264 | +11.426 / 2.708 | +12.438 / 3.360 |
+
+## Scalar execution on Apple Silicon, native macOS
+
+The session retained 15,876 observations in 1,764 processes. Across 49 cells, 2 improved beyond the A/A floor, 2 slowed beyond it and 45 fell within it.
+The cell table gives staging, candidate, paired change and floor in ns per input row above projection.
+
+[Cell table](footprint-1561-macos-parser-finalization-functions-cells.csv), [all decisions](footprint-1561-macos-parser-finalization-functions-comparisons.json),
+[raw samples](footprint-1561-macos-parser-finalization-functions-samples.jsonl.gz).
+
+With ANSI off and on respectively, VARIANT_GET went from 695.170 to
+702.797 and from 697.571 to 703.494 ns per input row. Its paired
+increases of 7.506 and 8.575 exceeded floors of 4.616 and 6.048.
+FROM_UNIXTIME improved by 10.309 and 10.596 against floors of 1.944
+and 1.119. Every native scalar control stayed within its floor.
+Across all four sessions, the report retains 63,828 observations from
+7,524 processes.

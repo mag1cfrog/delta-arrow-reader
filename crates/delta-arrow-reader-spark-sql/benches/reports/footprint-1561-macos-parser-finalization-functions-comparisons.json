@@ -1,0 +1,394 @@
+{
+  "scalar.array.sequence/native": {
+    "status": "ok",
+    "before": 9.855334,
+    "after": 9.870833,
+    "delta": -0.030624999999998792,
+    "floor": 0.07549950000000027,
+    "decision": "within floor"
+  },
+  "scalar.array.sequence/spark-off": {
+    "status": "ok",
+    "before": 20.243416,
+    "after": 20.251959,
+    "delta": 0.05129299999999759,
+    "floor": 0.06322850000000102,
+    "decision": "within floor"
+  },
+  "scalar.array.sequence/spark-on": {
+    "status": "ok",
+    "before": 20.452958,
+    "after": 20.479376,
+    "delta": 0.06166600000000244,
+    "floor": 0.16731300000000005,
+    "decision": "within floor"
+  },
+  "scalar.conversion.date/native": {
+    "status": "ok",
+    "before": 12.880041,
+    "after": 12.863541,
+    "delta": -0.01504200000000111,
+    "floor": 0.13375000000000004,
+    "decision": "within floor"
+  },
+  "scalar.conversion.date/spark-off": {
+    "status": "ok",
+    "before": 16.402708,
+    "after": 16.393541,
+    "delta": 0.0024599999999992406,
+    "floor": 0.25975000000000037,
+    "decision": "within floor"
+  },
+  "scalar.conversion.date/spark-on": {
+    "status": "ok",
+    "before": 16.431376,
+    "after": 16.402917,
+    "delta": -0.011708999999999747,
+    "floor": 0.26495900000000105,
+    "decision": "within floor"
+  },
+  "scalar.conversion.timestamp/native": {
+    "status": "ok",
+    "before": 29.218916,
+    "after": 29.391458,
+    "delta": 0.037834000000000145,
+    "floor": 0.3677709999999994,
+    "decision": "within floor"
+  },
+  "scalar.conversion.timestamp/spark-off": {
+    "status": "ok",
+    "before": 14.580083,
+    "after": 14.558458,
+    "delta": 0.0014990000000008052,
+    "floor": 0.3634165000000005,
+    "decision": "within floor"
+  },
+  "scalar.conversion.timestamp/spark-on": {
+    "status": "ok",
+    "before": 14.631584,
+    "after": 14.564333,
+    "delta": -0.077376000000001,
+    "floor": 0.33704100000000015,
+    "decision": "within floor"
+  },
+  "scalar.csv.from_csv/spark-off": {
+    "status": "ok",
+    "before": 564.870666,
+    "after": 566.328958,
+    "delta": 1.244668000000047,
+    "floor": 5.7546464999999785,
+    "decision": "within floor"
+  },
+  "scalar.csv.from_csv/spark-on": {
+    "status": "ok",
+    "before": 565.666541,
+    "after": 565.301084,
+    "delta": 0.12820899999996982,
+    "floor": 7.215041499999984,
+    "decision": "within floor"
+  },
+  "scalar.datetime.from_unixtime/native": {
+    "status": "ok",
+    "before": 198.994291,
+    "after": 196.817125,
+    "delta": -2.1890420000000006,
+    "floor": 2.5880415000000028,
+    "decision": "within floor"
+  },
+  "scalar.datetime.from_unixtime/spark-off": {
+    "status": "ok",
+    "before": 131.965167,
+    "after": 121.652709,
+    "delta": -10.309083000000001,
+    "floor": 1.9440199999999948,
+    "decision": "faster"
+  },
+  "scalar.datetime.from_unixtime/spark-on": {
+    "status": "ok",
+    "before": 132.470124,
+    "after": 121.780666,
+    "delta": -10.595709,
+    "floor": 1.1192915000000028,
+    "decision": "faster"
+  },
+  "scalar.datetime.to_date/native": {
+    "status": "ok",
+    "before": 12.918584,
+    "after": 12.877083,
+    "delta": -0.00045800000000006946,
+    "floor": 0.18001999999999985,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_date/spark-off": {
+    "status": "ok",
+    "before": 16.426917,
+    "after": 16.665541,
+    "delta": 0.22824999999999918,
+    "floor": 0.24572899999999898,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_date/spark-on": {
+    "status": "ok",
+    "before": 16.457917,
+    "after": 16.454,
+    "delta": -0.03187499999999943,
+    "floor": 0.25285449999999976,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp/native": {
+    "status": "ok",
+    "before": 41.719333,
+    "after": 41.481999,
+    "delta": -0.0905830000000023,
+    "floor": 0.31572900000000104,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp/spark-off": {
+    "status": "ok",
+    "before": 14.5795,
+    "after": 14.56075,
+    "delta": -0.005041000000000295,
+    "floor": 0.1988335000000001,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp/spark-on": {
+    "status": "ok",
+    "before": 14.580917,
+    "after": 14.541459,
+    "delta": -0.019707999999999615,
+    "floor": 0.1363335000000001,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ltz/native": {
+    "status": "ok",
+    "before": 41.500625,
+    "after": 41.501334,
+    "delta": 0.06012599999999679,
+    "floor": 0.3289580000000001,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ltz/spark-off": {
+    "status": "ok",
+    "before": 14.592208,
+    "after": 14.564292,
+    "delta": 8.399999999930685e-05,
+    "floor": 0.34629249999999967,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ltz/spark-on": {
+    "status": "ok",
+    "before": 14.585375,
+    "after": 14.558583,
+    "delta": -0.05816699999999919,
+    "floor": 0.17787549999999985,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ntz/native": {
+    "status": "ok",
+    "before": 22.353166,
+    "after": 22.389125,
+    "delta": -0.015083000000000624,
+    "floor": 0.2907914999999992,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ntz/spark-off": {
+    "status": "ok",
+    "before": 15.372917,
+    "after": 15.375,
+    "delta": 0.02316699999999905,
+    "floor": 0.23985400000000023,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_timestamp_ntz/spark-on": {
+    "status": "ok",
+    "before": 15.374166,
+    "after": 15.335041,
+    "delta": -0.0391250000000003,
+    "floor": 0.10527100000000011,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_unix_timestamp/native": {
+    "status": "ok",
+    "before": 22.628208,
+    "after": 22.771375,
+    "delta": 0.1054169999999992,
+    "floor": 0.29043750000000124,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_unix_timestamp/spark-off": {
+    "status": "ok",
+    "before": 12.727917,
+    "after": 12.718791,
+    "delta": 0.06904100000000035,
+    "floor": 0.11312500000000014,
+    "decision": "within floor"
+  },
+  "scalar.datetime.to_unix_timestamp/spark-on": {
+    "status": "ok",
+    "before": 12.768375,
+    "after": 12.732791,
+    "delta": -0.02833200000000069,
+    "floor": 0.491104,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_date/native": {
+    "status": "ok",
+    "before": 13.359458,
+    "after": 13.346667,
+    "delta": 0.010000999999999038,
+    "floor": 0.9783324999999996,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_date/spark-off": {
+    "status": "ok",
+    "before": 16.399291,
+    "after": 16.649251,
+    "delta": 0.17020899999999983,
+    "floor": 0.27581200000000017,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_date/spark-on": {
+    "status": "ok",
+    "before": 16.404417,
+    "after": 16.465,
+    "delta": 0.060583000000001164,
+    "floor": 0.11714599999999997,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_timestamp/native": {
+    "status": "ok",
+    "before": 39.094501,
+    "after": 39.071625,
+    "delta": 0.10837399999999775,
+    "floor": 0.39714599999999933,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_timestamp/spark-off": {
+    "status": "ok",
+    "before": 14.551541,
+    "after": 14.557,
+    "delta": -0.015333000000000041,
+    "floor": 0.1448545000000001,
+    "decision": "within floor"
+  },
+  "scalar.datetime.try_to_timestamp/spark-on": {
+    "status": "ok",
+    "before": 14.557416,
+    "after": 14.573375,
+    "delta": 0.03641600000000089,
+    "floor": 0.12314550000000057,
+    "decision": "within floor"
+  },
+  "scalar.datetime.unix_timestamp/native": {
+    "status": "ok",
+    "before": 22.638041,
+    "after": 22.710209,
+    "delta": 0.06904099999999858,
+    "floor": 0.3700840000000003,
+    "decision": "within floor"
+  },
+  "scalar.datetime.unix_timestamp/spark-off": {
+    "status": "ok",
+    "before": 12.688541,
+    "after": 12.7255,
+    "delta": 0.030750000000001165,
+    "floor": 0.3427914999999997,
+    "decision": "within floor"
+  },
+  "scalar.datetime.unix_timestamp/spark-on": {
+    "status": "ok",
+    "before": 12.684292,
+    "after": 12.692167,
+    "delta": 0.019291000000000835,
+    "floor": 0.14993750000000006,
+    "decision": "within floor"
+  },
+  "scalar.json.from_json/spark-off": {
+    "status": "ok",
+    "before": 283.953084,
+    "after": 286.460916,
+    "delta": 2.6238329999999905,
+    "floor": 5.828812499999998,
+    "decision": "within floor"
+  },
+  "scalar.json.from_json/spark-on": {
+    "status": "ok",
+    "before": 282.366584,
+    "after": 285.370834,
+    "delta": 3.283042000000023,
+    "floor": 6.701417000000021,
+    "decision": "within floor"
+  },
+  "scalar.json.get_json_object/spark-off": {
+    "status": "ok",
+    "before": 236.923917,
+    "after": 236.683958,
+    "delta": -0.20770799999999667,
+    "floor": 1.5705414999999903,
+    "decision": "within floor"
+  },
+  "scalar.json.get_json_object/spark-on": {
+    "status": "ok",
+    "before": 238.317749,
+    "after": 236.961458,
+    "delta": -0.9118750000000091,
+    "floor": 7.436125000000004,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/native": {
+    "status": "ok",
+    "before": 1.123499,
+    "after": 1.124457,
+    "delta": 0.0023329999999999185,
+    "floor": 0.10616599999999998,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-off": {
+    "status": "ok",
+    "before": 0.920208,
+    "after": 0.916958,
+    "delta": -0.003083000000000058,
+    "floor": 0.09993749999999996,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-on": {
+    "status": "ok",
+    "before": 0.920084,
+    "after": 0.919874,
+    "delta": 0.0007099999999999884,
+    "floor": 0.03102100000000002,
+    "decision": "within floor"
+  },
+  "scalar.variant.try_variant_get/spark-off": {
+    "status": "ok",
+    "before": 692.490625,
+    "after": 703.279541,
+    "delta": 12.350833999999963,
+    "floor": 23.107792000000018,
+    "decision": "within floor"
+  },
+  "scalar.variant.try_variant_get/spark-on": {
+    "status": "ok",
+    "before": 697.722917,
+    "after": 703.809375,
+    "delta": 6.600542000000019,
+    "floor": 34.205791999999974,
+    "decision": "within floor"
+  },
+  "scalar.variant.variant_get/spark-off": {
+    "status": "ok",
+    "before": 695.169543,
+    "after": 702.797291,
+    "delta": 7.505832999999939,
+    "floor": 4.616332999999997,
+    "decision": "slower"
+  },
+  "scalar.variant.variant_get/spark-on": {
+    "status": "ok",
+    "before": 697.571084,
+    "after": 703.494001,
+    "delta": 8.57487500000002,
+    "floor": 6.047770500000013,
+    "decision": "slower"
+  }
+}
