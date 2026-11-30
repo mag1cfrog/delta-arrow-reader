@@ -27,7 +27,7 @@ def selected_graph(source, toolchain, target):
             "--prefix", "none", "--format", "{p}\t{f}"]
     packages = {}
     for line in command(source, *args).splitlines():
-        match = re.fullmatch(r"(\S+) v([^\s]+)(?: \(([^)]*)\))?\t(.*?)(?: \(\*\))?", line)
+        match = re.fullmatch(r"(\S+) v([^\s]+)(?: \(proc-macro\))?(?: \(([^)]*)\))?\t(.*?)(?: \(\*\))?", line)
         if not match:
             if re.match(r"\S+ v\d", line):
                 raise ValueError("unparsed package in selected graph")
