@@ -26,6 +26,7 @@ unwrap_used = "deny"
 cargo-about-version = "0.9.2"
 
 [patch.crates-io]
+chumsky = { path = "crates/delta-arrow-reader-spark-sql/vendor/dependencies/chumsky" }
 arrow-arith = { path = "crates/delta-arrow-reader-spark-sql/vendor/dependencies/arrow-arith" }
 arrow-array = { path = "crates/delta-arrow-reader-spark-sql/vendor/dependencies/arrow-array" }
 arrow-cast = { path = "crates/delta-arrow-reader-spark-sql/vendor/dependencies/arrow-cast" }

@@ -172,6 +172,7 @@ harness = false
 arrow-arith = { path = "vendor/dependencies/arrow-arith" }
 arrow-array = { path = "vendor/dependencies/arrow-array" }
 arrow-cast = { path = "vendor/dependencies/arrow-cast" }
+chumsky = { path = "vendor/dependencies/chumsky" }
 datafusion-datasource = { path = "vendor/dependencies/datafusion-datasource" }
 datafusion-common = { path = "vendor/dependencies/datafusion-common" }
 datafusion-expr = { path = "vendor/dependencies/datafusion-expr" }

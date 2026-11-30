@@ -198,3 +198,10 @@ revision = "4a44505f23844d6101a8da7397e434562b1ac513"
 version = "0.31.2"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = ["xot"]
+
+[[local]]
+project = "chumsky"
+revision = "c727d07d93dbc523124bca497360f7fcd86131fb"
+version = "0.12.0"
+directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
+packages = ["chumsky"]

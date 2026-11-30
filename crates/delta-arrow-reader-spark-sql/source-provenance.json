@@ -214,6 +214,26 @@
         "Cargo.lock",
         "Cargo.toml.orig"
       ]
+    },
+    {
+      "package": "chumsky",
+      "version": "0.12.0",
+      "registry_archive_sha256": "4ba4a05c9ce83b07de31b31c874e87c069881ac4355db9e752e3a55c11ec75a6",
+      "source": "vendor/dependencies/chumsky",
+      "upstream_commit": "c727d07d93dbc523124bca497360f7fcd86131fb",
+      "change_summary": "Factor final error extraction out of parser-specific implementations.",
+      "modified_files": [
+        {
+          "path": "src/lib.rs",
+          "registry_source_sha256": "76677259500c19cd21df4452861fb773c8481fee13ed34503ec513aa94660c5a",
+          "vendored_source_sha256": "0bd71512764ddd1bf7070cb9c0140db805bf63740d91b900f72f773eddccf8b0",
+          "change": "Share error finalization without changing constructor or drop order."
+        }
+      ],
+      "excluded_archive_members": [
+        "Cargo.lock",
+        "Cargo.toml.orig"
+      ]
     }
   ],
   "accepted_files": [
