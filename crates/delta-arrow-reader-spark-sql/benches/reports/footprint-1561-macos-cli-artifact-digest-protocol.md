@@ -11,6 +11,13 @@ The linked CLI builds sha2 0.10.9 for native result manifests and
 attribution assigned 7,776 bytes of linked code to the 0.10 object.
 Measure the complete stripped binary to determine the saving.
 
+The manifest-only draft did not compile because the new digest type
+does not implement Rust's LowerHex formatting trait. The two manifest
+writers now use hex 0.4.3, already present in both release graphs.
+Existing tests continue to compute their expected values with the
+original sha2 0.10 dev-dependency. No size or timing observation was
+taken from the unbuildable draft.
+
 Use the original release profile, target, deployment target and strip
 command. Compare the two ordinary linked executables. Check the
 proof-only Spark planning command, CLI version and typed native query.
