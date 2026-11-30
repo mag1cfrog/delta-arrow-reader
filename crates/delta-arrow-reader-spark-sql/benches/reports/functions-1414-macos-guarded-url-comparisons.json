@@ -1,0 +1,34 @@
+{
+  "scalar.url.try_parse_url/spark-off": {
+    "status": "ok",
+    "before": 187.50425,
+    "after": 182.016417,
+    "delta": -5.482500000000016,
+    "floor": 1.4292085000000014,
+    "decision": "faster"
+  },
+  "scalar.url.try_parse_url/spark-on": {
+    "status": "ok",
+    "before": 188.043501,
+    "after": 182.089707,
+    "delta": -6.01545999999999,
+    "floor": 0.9021254999999968,
+    "decision": "faster"
+  },
+  "scalar.url.parse_url/spark-off": {
+    "status": "ok",
+    "before": 186.52675,
+    "after": 181.478958,
+    "delta": -5.095291000000003,
+    "floor": 5.720687499999997,
+    "decision": "within floor"
+  },
+  "scalar.url.parse_url/spark-on": {
+    "status": "ok",
+    "before": 186.685874,
+    "after": 181.347501,
+    "delta": -5.2149989999999775,
+    "floor": 0.8001259999999917,
+    "decision": "faster"
+  }
+}
