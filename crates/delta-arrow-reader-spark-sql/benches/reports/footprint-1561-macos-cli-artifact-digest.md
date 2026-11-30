@@ -5,6 +5,12 @@ Rust 1.96.0 release. Stock product revisions are `2f8e6fd4` and `4b960e46`.
 
 ## Apple Silicon, native macOS
 
+The candidate meets the size and timing gates. It saves 64 stripped
+bytes in the linked CLI. All 12 stock and linked timing cells stayed
+within their own A/A floors. The ordinary stock executable grew by
+16,336 bytes. The [PR](https://github.com/mag1cfrog/delta-arrow-reader/pull/1683)
+records the pre-merge Spark workspace check.
+
 The common-path linked build shrank from 161,352,688 to 161,352,624
 stripped bytes, a saving of 64 bytes. The earlier build at a separate
 candidate path yielded the same sizes. The freshly rebuilt baseline
@@ -15,7 +21,7 @@ result and version and passed the linked planning probe.
 
 The initial ordinary releases agreed on six JSON and Arrow artifacts:
 zero, three and 65,536 rows, with and without result manifests. The
-complete output bytes matched. Both CLI receipts and the optional
+complete output bytes matched. The CLI receipts and optional
 manifests matched between releases, including the independently checked
 SHA-256 values for result bytes and SQL inputs. Existing tests still use
 the original sha2 version as their reference. The linked release graph
