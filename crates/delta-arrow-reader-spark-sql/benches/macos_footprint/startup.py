@@ -84,15 +84,13 @@ def commands(runner, config, inputs, builds, output):
                 for executable in (work / "dar-original", binary):
                     assert subprocess.run([executable, "--spark-proof-1561"], capture_output=True,
                                           timeout=config["process_seconds"]).returncode == 0
-            rows = output / (name + "-" + build + ".json") if name != "version" else None
-            preflight = strip_controls(runner["command"](binary, case, inputs, rows))
-            r = subprocess.run(preflight, capture_output=True, timeout=config["process_seconds"])
-            assert r.returncode == 0, build + " " + name + " preflight failed"
-            runner["success_diagnostics"](r.stderr, case["kind"])
-            if rows:
-                observations.append(rows)
-            else:
-                observations.append(r.stdout.decode())
+            for variant, executable in (("ordinary", work / "dar-original"), ("timing", binary)):
+                rows = output / f"{name}-{build}-{variant}.json" if name != "version" else None
+                preflight = strip_controls(runner["command"](executable, case, inputs, rows))
+                r = subprocess.run(preflight, capture_output=True, timeout=config["process_seconds"])
+                assert r.returncode == 0, build + " " + name + " preflight failed"
+                runner["success_diagnostics"](r.stderr, case["kind"])
+                observations.append(rows if rows is not None else r.stdout.decode())
             commands_by_case[name][build] = strip_controls(runner["command"](binary, case, inputs))
         if name == "version":
             assert len(set(observations)) == 1 and observations[0].startswith("dar ")
