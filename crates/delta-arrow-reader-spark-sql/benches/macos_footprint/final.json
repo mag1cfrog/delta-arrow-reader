@@ -1,0 +1,20 @@
+{
+  "issue": 1561,
+  "sources": {
+    "stock": "6d3ae7a3f1d7bf14a85b5a08005d385a6ac2c2a0",
+    "forks-only": "3b5307c799deb7ef9c9b9baa4231fe84c627c1fd",
+    "linked": "fce20deceed79256ec1cf46c23b8611adcbf9463"
+  },
+  "target": "aarch64-apple-darwin",
+  "toolchain": "1.96.0",
+  "jobs": 2,
+  "build_seconds": 5400,
+  "blocks": 9,
+  "startup_cases": [
+    "version",
+    "trivial"
+  ],
+  "startup_repeats": 3,
+  "process_seconds": 120,
+  "startup_seconds": 1800
+}
