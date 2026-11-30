@@ -1,0 +1,17 @@
+{
+  "name": "datafusion-spark",
+  "version": "54.1.0",
+  "source": "registry+https://github.com/rust-lang/crates.io-index",
+  "checksum": "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e",
+  "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
+  "files": {
+    "src/function/json/json_tuple.rs": {
+      "release_blob": "3496f979ffe06d896bf446b2bcdf9755964b18da",
+      "registry_source_sha256": "0461e8bf490881fbf00e6977673a82d6b86dc1ca4a1114cfd622f55c02dc2de5"
+    },
+    "src/function/math/width_bucket.rs": {
+      "release_blob": "93be47a4ca7192c7580e11cf77ef61ab0c246b8d",
+      "registry_source_sha256": "b6df9a3ae0fa852b4026c3f446f697a1223e59c6b87c0587a814cf7432631f7e"
+    }
+  }
+}
