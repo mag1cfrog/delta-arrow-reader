@@ -1,0 +1,70 @@
+{
+  "scalar.json.json_tuple/spark-off": {
+    "status": "ok",
+    "phases": {
+      "invocation": {
+        "ns_per_input_row": 272.8523695,
+        "aa_floor": 4.8715629999999805
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 272.5003545,
+        "aa_floor": 4.871960000000001
+      },
+      "argument_preparation": {
+        "ns_per_input_row": 0.3505645,
+        "aa_floor": 0.0035624999999999962
+      }
+    }
+  },
+  "scalar.json.json_tuple/spark-on": {
+    "status": "ok",
+    "phases": {
+      "invocation": {
+        "ns_per_input_row": 272.277458,
+        "aa_floor": 7.673977500000007
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 271.928812,
+        "aa_floor": 7.671583999999996
+      },
+      "argument_preparation": {
+        "ns_per_input_row": 0.35056750000000003,
+        "aa_floor": 0.005622000000000016
+      }
+    }
+  },
+  "scalar.math.width_bucket/spark-off": {
+    "status": "ok",
+    "phases": {
+      "invocation": {
+        "ns_per_input_row": 4.8499745,
+        "aa_floor": 0.041087000000000096
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 4.458959,
+        "aa_floor": 0.032083000000000084
+      },
+      "argument_preparation": {
+        "ns_per_input_row": 0.39073599999999997,
+        "aa_floor": 0.013749000000000011
+      }
+    }
+  },
+  "scalar.math.width_bucket/spark-on": {
+    "status": "ok",
+    "phases": {
+      "invocation": {
+        "ns_per_input_row": 4.84958,
+        "aa_floor": 0.10600049999999994
+      },
+      "inner_kernel": {
+        "ns_per_input_row": 4.4593485,
+        "aa_floor": 0.08906349999999996
+      },
+      "argument_preparation": {
+        "ns_per_input_row": 0.388604,
+        "aa_floor": 0.01295650000000001
+      }
+    }
+  }
+}
