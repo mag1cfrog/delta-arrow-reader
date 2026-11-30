@@ -71,7 +71,7 @@ failures and avoiding false missing-column reports.
 
 ## Dependency forks
 
-Seventeen dependencies have local source overrides in this crate's Cargo.toml.
+Eighteen dependencies have local source overrides in this crate's Cargo.toml.
 
 | Source | Version | Retained changes |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ Seventeen dependencies have local source overrides in this crate's Cargo.toml.
 | DataFusion expression and execution crates | 54.1.0 | Spark coercion and nullability, subquery preparation, filtering and sorting, and accepted arithmetic execution changes |
 | DataFusion aggregate functions | 54.1.0 | Clear cached sliding MIN/MAX values when no contributing value remains; expose shallow MovingMin queue buffer accounting |
 | DataFusion nested functions | 54.1.0 | Match native MAP_ENTRIES physical entry fields to the declared list type |
+| DataFusion Spark | 54.1.0 | Read fitting literal JSON_TUPLE field names once per batch |
 | DataFusion datasource | 54.1.0 | Supply the owned complete table schema width when unprojecting filters, including custom file sources |
 | DataFusion SQL | 54.1.0 | Unparse explicit NULL RANGE bounds as typed expressions and preserve native UNBOUNDED sentinels |
 | Arrow array, arithmetic and cast crates | 58.4.0 | Accepted cast, checked arithmetic, buffer handling and logical List child validation changes |
@@ -3432,3 +3433,14 @@ one million Utf8 slots in 123 calls. The parser reads the first entry.
 For nonempty value arrays, the adapter supplies a single format entry
 when the original broadcast fits its Utf8 offsets. Oversized, NULL and
 nonliteral formats and empty inputs follow the original path.
+
+### JSON_TUPLE literal field names (#1414)
+
+The macOS profile measured the adapter expanding one field name to one
+million string entries in 123 calls. The Spark workspace selects a local
+datafusion-spark 54.1.0 from the published archive. For a Utf8 JSON
+array and non-NULL Utf8 literal field names whose broadcasts fit the Arrow
+offsets, the kernel reads field entry zero for every JSON row. Dynamic
+names, empty input and oversized literals use the original array adapter.
+The return struct, JSON parsing and field lookup rules are shared by both
+paths. The Spark integration test compares the two routes directly.

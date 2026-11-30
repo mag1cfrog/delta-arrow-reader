@@ -194,6 +194,26 @@
         "Cargo.lock",
         "Cargo.toml.orig"
       ]
+    },
+    {
+      "package": "datafusion-spark",
+      "version": "54.1.0",
+      "registry_archive_sha256": "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e",
+      "source": "vendor/dependencies/datafusion-spark",
+      "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
+      "change_summary": "Keep fitting literal JSON_TUPLE field names singular in each batch.",
+      "modified_files": [
+        {
+          "path": "src/function/json/json_tuple.rs",
+          "registry_source_sha256": "0461e8bf490881fbf00e6977673a82d6b86dc1ca4a1114cfd622f55c02dc2de5",
+          "vendored_source_sha256": "644093a15cc35d989f6356b4c2c399825620b380fe6c6719b3d2ec0bf85256a6",
+          "change": "Preserve offset failures and read one entry for fitting scalar fields."
+        }
+      ],
+      "excluded_archive_members": [
+        "Cargo.lock",
+        "Cargo.toml.orig"
+      ]
     }
   ],
   "accepted_files": [
