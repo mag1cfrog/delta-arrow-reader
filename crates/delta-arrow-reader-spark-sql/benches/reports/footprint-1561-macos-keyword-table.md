@@ -5,6 +5,11 @@ Rust 1.96.0 release, staging product `2f8e6fd4`, candidate `9948ab93`.
 
 ## Apple Silicon, native macOS
 
+The candidate stays on its branch. Two Spark filter-planning cells crossed
+their slowdown floors. Startup and all 40 SF1 and scalar cells fell within
+their floors. The four completed sessions retained 50,868 observations
+from 6,084 processes. The two interrupted sessions are archived separately.
+
 The linked CLI shrank from 161,352,688 to 161,286,640 stripped bytes,
 a saving of 66,048. The ordinary binaries returned the same version
 and typed BIGINT result. Both passed the linked Spark planning check.
@@ -127,3 +132,35 @@ hashes. The restoration receipt records the new generator and manifest hashes.
 
 [Restoration receipt](footprint-1561-macos-keyword-table-execution-restoration.json),
 [replay preflight](footprint-1561-macos-keyword-table-execution-replay-preflight.json).
+
+## Native DISTINCT planning on Apple Silicon, native macOS
+
+Both releases planned an aggregate over a data source. The configured
+and plain native cells slowed by 75.374 and 61.208 us against floors of
+53.249 and 49.980 us. The two executables have the same checked state
+sizes and alignments: 176/8 bytes for AggregateExec and 32/8 bytes for
+DataSourceExec. The six aggregate and seven data-source method tables
+on each side could not be matched through every checked slot.
+
+The 18 directly paired routine bodies had 11,094 instructions on each
+side, with equal instruction counts and entry stack adjustments in
+every pair. Calls and references to linked data kept all 18 pairs from
+matching completely after normalization. Both emitted aggregate
+constructor variants had the same opcode sequences in their unique
+length pairings (1,415 and 1,439 instructions). The pairs retained
+72 and 76 unequal operands.
+
+Following direct calls from the driver, SQL statement lowering and
+physical planning compared 299 routine pairs. Of those, 48 matched
+after normalization and 12 differed in instruction count. The emitted
+SQLparser Query cleanup had 3,305 versus 3,070 instructions and
+SetExpr cleanup had 2,059 versus 1,899. These routines are reachable
+from the planner. The comparison does not establish which emitted
+cleanup variants the two timed DISTINCT statements executed. Both
+native control differences remain open. The two Spark filter cells
+independently decide the merge.
+
+[Direct routine and state comparison](footprint-1561-macos-keyword-table-plan-layout.json.gz),
+[constructor variants](footprint-1561-macos-keyword-table-plan-aggregate-variants.json.gz),
+[called routines](footprint-1561-macos-keyword-table-plan-callees.json.gz),
+[DISTINCT selectors for the previous comparison tool](../macos_footprint/keyword-table-distinct.patch).
