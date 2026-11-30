@@ -127,6 +127,7 @@ delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafus
 async-trait = { workspace = true }
 arrow = "=58.4.0"
 bytes = "1"
+datafusion-spark = { workspace = true }
 datasketches = { workspace = true }
 delta_kernel = { version = "=0.25.0", default-features = false, features = ["arrow", "internal-api"] }
 delta_kernel_default_engine = { version = "=0.25.0", default-features = false, features = ["arrow", "rustls"] }
@@ -182,6 +183,7 @@ datafusion-physical-expr = { path = "vendor/dependencies/datafusion-physical-exp
 datafusion-physical-expr-common = { path = "vendor/dependencies/datafusion-physical-expr-common" }
 datafusion-physical-optimizer = { path = "vendor/dependencies/datafusion-physical-optimizer" }
 datafusion-physical-plan = { path = "vendor/dependencies/datafusion-physical-plan" }
+datafusion-spark = { path = "vendor/dependencies/datafusion-spark" }
 datafusion-sql = { path = "vendor/dependencies/datafusion-sql" }
 lexical-parse-float = { path = "vendor/dependencies/lexical-parse-float" }
 xot = { path = "vendor/dependencies/xot" }

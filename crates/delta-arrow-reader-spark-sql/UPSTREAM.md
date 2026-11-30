@@ -71,7 +71,7 @@ failures and avoiding false missing-column reports.
 
 ## Dependency forks
 
-Seventeen dependencies have local source overrides in this crate's Cargo.toml.
+Eighteen dependencies have local source overrides in this crate's Cargo.toml.
 
 | Source | Version | Retained changes |
 | --- | --- | --- |
@@ -79,6 +79,7 @@ Seventeen dependencies have local source overrides in this crate's Cargo.toml.
 | DataFusion expression and execution crates | 54.1.0 | Spark coercion and nullability, subquery preparation, filtering and sorting, and accepted arithmetic execution changes |
 | DataFusion aggregate functions | 54.1.0 | Clear cached sliding MIN/MAX values when no contributing value remains; expose shallow MovingMin queue buffer accounting |
 | DataFusion nested functions | 54.1.0 | Match native MAP_ENTRIES physical entry fields to the declared list type |
+| DataFusion Spark | 54.1.0 | Reuse fixed Float64 WIDTH_BUCKET bounds and count |
 | DataFusion datasource | 54.1.0 | Supply the owned complete table schema width when unprojecting filters, including custom file sources |
 | DataFusion SQL | 54.1.0 | Unparse explicit NULL RANGE bounds as typed expressions and preserve native UNBOUNDED sentinels |
 | Arrow array, arithmetic and cast crates | 58.4.0 | Accepted cast, checked arithmetic, buffer handling and logical List child validation changes |
@@ -3441,3 +3442,13 @@ and fitting literal part, the two-argument evaluator borrows the part
 for each URL. The strict and tolerant error handlers each retain their
 original behavior. Oversized parts, other input types and the query-key
 form go through the original adapter.
+
+### WIDTH_BUCKET literal bounds and count (#1414)
+
+The macOS profile measured argument preparation at about 8% of the
+WIDTH_BUCKET adapter. The Spark workspace selects a local copy of
+datafusion-spark 54.1.0 from its published archive. With a Float64
+array and suitable literal bounds and count, the kernel computes the
+bucket width, direction and upper bucket number once per batch. The
+original array adapter handles other types, degenerate widths and counts
+outside the guarded range.

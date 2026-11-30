@@ -1,0 +1,42 @@
+{
+  "scalar.math.width_bucket/spark-off": {
+    "status": "ok",
+    "before": 4.90625,
+    "after": 3.991041,
+    "delta": -0.9178740000000003,
+    "floor": 0.059541999999999984,
+    "decision": "faster"
+  },
+  "scalar.math.width_bucket/spark-on": {
+    "status": "ok",
+    "before": 4.88875,
+    "after": 3.982583,
+    "delta": -0.9149169999999995,
+    "floor": 0.062124999999999986,
+    "decision": "faster"
+  },
+  "scalar.math.floor/native": {
+    "status": "ok",
+    "before": 1.126667,
+    "after": 1.122417,
+    "delta": -0.003790999999999878,
+    "floor": 0.03935449999999996,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-off": {
+    "status": "ok",
+    "before": 0.920208,
+    "after": 0.922292,
+    "delta": 0.003750000000000031,
+    "floor": 0.017645999999999995,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-on": {
+    "status": "ok",
+    "before": 0.919708,
+    "after": 0.923209,
+    "delta": 0.003916999999999948,
+    "floor": 0.014291999999999971,
+    "decision": "within floor"
+  }
+}
