@@ -88,3 +88,13 @@ decision. Retain these observations separately from the full replay.
 
 [Interrupted scalar observations](footprint-1561-macos-keyword-table-functions-interrupted-samples.jsonl.gz),
 [scalar replay protocol](footprint-1561-macos-keyword-table-scalar-replay-protocol.md).
+
+## Scalar execution on Apple Silicon, native macOS
+
+The session retained 2,916 observations in 324 processes. Across 9 cells, 0 improved beyond the A/A floor, 0 slowed beyond it and 9 fell within it.
+The cell table gives staging, candidate, paired change and floor in ns per input row above projection.
+
+[Cell table](footprint-1561-macos-keyword-table-functions-cells.csv), [all decisions](footprint-1561-macos-keyword-table-functions-comparisons.json),
+[raw samples](footprint-1561-macos-keyword-table-functions-samples.jsonl.gz).
+
+[Full scalar replay preflight](footprint-1561-macos-keyword-table-functions-replay-preflight.json).
