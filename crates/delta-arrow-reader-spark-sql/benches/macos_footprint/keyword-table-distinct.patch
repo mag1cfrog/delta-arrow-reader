@@ -1,9 +1,6 @@
 --- parser_control_comparison.py
 +++ keyword_control_comparison.py
-@@ -152,6 +152,13 @@
-     return hashlib.sha256('\n'.join(lines).encode()).hexdigest()
- 
- pattern = re.compile(r'^__ZN')
+@@ -154,0 +155,7 @@
 +if suite == "plan":
 +    # Both native DISTINCT cells plan an aggregate over a DataSourceExec.
 +    for name in ("hash_join_constructor", "hash_join_marker", "native_projection_constructor",
@@ -11,17 +8,8 @@
 +        patterns.pop(name)
 +    patterns["aggregate_constructor"] = r"aggregates13AggregateExec7try_new17h"
 +    patterns["aggregate_marker"] = r"\.\.AggregateExec.*\$GT\$7execute17h"
- images = [Image(path) for path in (before, after)]
- 
- 
-@@ -364,6 +371,10 @@
-          'ScalarFunctionExpr': ('scalar_expression', 112),
-          'BinaryExpr': ('remainder', 112)}}[suite]
- 
+@@ -366,0 +374,4 @@
 +if suite == "plan":
 +    state_methods = {"AggregateExec": ("aggregate_marker",168), "DataSourceExec": ("source_marker",168)}
 +
 +
- def find_vtable(image, name, method_offset):
-     symbols = {address for address, labels in image.by_address.items() if name in labels}
-     found = []
