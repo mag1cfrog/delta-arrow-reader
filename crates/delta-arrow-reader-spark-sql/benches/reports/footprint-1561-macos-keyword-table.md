@@ -61,3 +61,19 @@ Native DISTINCT crossed the floor in both configurations: +75.374 us
 against 53.249 configured and +61.208 us against 49.980 plain. Native
 plain planning of eight CTEs improved by 386.416 us against a floor
 of 226.750 us.
+
+## Interrupted SF1 session on Apple Silicon, native macOS
+
+The fixture disappeared from the temporary snapshot directory during
+the run. The first 68 successful processes produced 612 observations.
+Another 124 processes failed. The execution driver reported snapshot
+load failures. All six Parquet paths and the Delta transaction log
+were missing from that directory on inspection. The completed SQL
+preflight had checked these same paths against the committed fixture.
+None of the 31 cells completed nine blocks. The raw observations are
+retained separately from the scheduled full replay.
+
+[Interrupted observations](footprint-1561-macos-keyword-table-execution-interrupted-samples.jsonl.gz),
+[cell status](footprint-1561-macos-keyword-table-execution-interrupted-cells.csv),
+[process failures](footprint-1561-macos-keyword-table-execution-interrupted-comparisons.json),
+[replay protocol](footprint-1561-macos-keyword-table-sf1-replay-protocol.md).
