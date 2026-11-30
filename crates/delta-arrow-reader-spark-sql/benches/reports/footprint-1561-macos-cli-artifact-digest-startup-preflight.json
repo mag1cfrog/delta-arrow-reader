@@ -1,0 +1,96 @@
+{
+  "artifact_proof_sha256": "8e29ee6bc0a298a909a16ac7f646467b6d29ec0bbe5475db7ed404b4f3978199",
+  "executable_sha256": [
+    "13d4944e6b8237000af5c2382af8327bd5c07baf2a03c947d94f7f21a4c002b9",
+    "4e0dc112b1fec4414e7b4e70f3438d67b78c607d6a40a6f3e151fad6c3f3656f",
+    "5b4e4a5d4675ba07bfd60a30721114679dbbbe76cb3776b30ba0f7b799dc3582",
+    "77a9065154f51ee98def82e5f3d866f59009f5498fb6ce088490ee6a7d5d7cd0",
+    "948e9ef65c3aaad1d05b8339f8c3fa7845e0a346ff14fad994f8e6653cd658a8",
+    "99e85f848697cc8fb0e11fe25e1d6eea055df9381631bd51c8b4759e5e7360f5",
+    "a140bd6cf258435707da8d7bec888be3974d3d6e4da41fa366437c1d6e79c46c",
+    "abd1d67708d7ee5f6ea1f3eb1413089dc60d7225bfe677b32e43b1c187f27dd5"
+  ],
+  "sources": {
+    "linked": {
+      "candidate": "349ba8f4f4e9dfc683963f0adbdb51ffc9fdeb24",
+      "staging": "ce4cfa0233363e15743084aac654163ae5c82985"
+    },
+    "stock": {
+      "candidate": "4b960e463845b11e1d0bea959ef72e1a2c6b2e0f",
+      "staging": "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9"
+    }
+  },
+  "sql_sha256": "edce689da7364794c048415ea1ae43af1279aec172753481b135ae85ad85bcbc",
+  "startup": {
+    "linked": {
+      "trivial": [
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        },
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        },
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        }
+      ],
+      "version": "dar 0.9.2"
+    },
+    "stock": {
+      "trivial": [
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        },
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        },
+        {
+          "executed_schema": [
+            {
+              "data_type": "Int64",
+              "name": "value"
+            }
+          ],
+          "rows": 1,
+          "status": "equal"
+        }
+      ],
+      "version": "dar 0.9.2"
+    }
+  }
+}

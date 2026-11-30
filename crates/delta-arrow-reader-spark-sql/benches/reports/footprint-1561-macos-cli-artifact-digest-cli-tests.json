@@ -1,0 +1,10 @@
+{
+  "native_cli_clippy": "passed",
+  "native_artifact_tests": {
+    "passed": 12,
+    "failed": 0,
+    "ignored": 0,
+    "measured": 0,
+    "filtered": 186
+  }
+}
