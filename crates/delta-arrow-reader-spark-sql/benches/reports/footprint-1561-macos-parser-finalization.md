@@ -57,3 +57,22 @@ projection improved by 141.792 us against a floor of 124.249 us.
 The native inner join also crossed its floor (+173.667 us against
 172.541 us). The native DISTINCT projection improved by 72.042 us
 against a floor of 51.730 us.
+
+## SF1 execution on Apple Silicon, native macOS
+
+The session retained 8,748 observations in 1,116 processes. Across 31 cells, 0 improved beyond the A/A floor, 12 slowed beyond it and 19 fell within it.
+The cell table gives staging, candidate, paired change and floor in query completion ns.
+
+[Cell table](footprint-1561-macos-parser-finalization-execution-cells.csv), [all decisions](footprint-1561-macos-parser-finalization-execution-comparisons.json),
+[raw samples](footprint-1561-macos-parser-finalization-execution-samples.jsonl.gz).
+
+The native, Spark ANSI-off and Spark ANSI-on cells crossed their floors
+for the same four statements. This metric includes planning and the
+complete query execution.
+
+| SF1 statement | Native change / floor (ms) | Spark ANSI off (ms) | Spark ANSI on (ms) |
+| --- | ---: | ---: | ---: |
+| date_fallback | +5.170 / 1.654 | +5.125 / 2.569 | +5.273 / 2.414 |
+| timestamp_ltz | +4.695 / 1.769 | +3.151 / 1.639 | +3.843 / 1.327 |
+| timestamp_ntz | +3.101 / 1.971 | +3.483 / 1.688 | +3.465 / 2.195 |
+| date_format_string | +4.295 / 4.264 | +11.426 / 2.708 | +12.438 / 3.360 |
