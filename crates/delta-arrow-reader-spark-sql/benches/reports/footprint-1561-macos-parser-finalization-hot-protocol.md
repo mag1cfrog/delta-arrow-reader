@@ -46,3 +46,10 @@ Retain all samples, including those of a held trial.
 [planning](../macos_footprint/parser-finalization-planning.json),
 [SF1 execution](../macos_footprint/parser-finalization-execution.json)
 and [functions](../macos_footprint/parser-finalization-functions.json).
+
+The planning preflight checks each complete build manifest against its
+product revision plus the same benchmark target. The original receipt
+check compared the entire Cargo.toml across releases and stopped at the
+candidate's Chumsky dependency line before running any SQL or timing.
+The [planning receipt check](../macos_footprint/planning_trial.py) keeps
+both complete file hashes and checks that all driver overlays match.
