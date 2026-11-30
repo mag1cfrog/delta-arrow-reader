@@ -4,7 +4,7 @@
 
 use arrow::array::AsArray;
 use arrow::compute::kernels::nullif::nullif;
-use arrow::datatypes::{DataType, TimeUnit};
+use arrow::datatypes::{DataType, Float64Type, TimeUnit};
 use datafusion::functions::core::nullif::NullIfFunc;
 use datafusion::physical_expr_common::datum::apply_cmp;
 use datafusion_common::{Result, ScalarValue, utils::take_function_args};
@@ -76,6 +76,38 @@ impl SparkNullIf {
     }
 }
 
+fn float64_needs_normalization(value: f64) -> bool {
+    value.to_bits() == (-0.0_f64).to_bits() || value.is_nan()
+}
+
+fn float64_comparison_matches_native(operands: [&ColumnarValue; 2]) -> bool {
+    // Equality to a nonzero, non-NaN scalar cannot be altered by normalization.
+    if operands.iter().any(|operand| {
+        matches!(operand, ColumnarValue::Scalar(ScalarValue::Float64(Some(value)))
+            if *value != 0.0 && !value.is_nan())
+    }) {
+        return true;
+    }
+    operands.into_iter().all(|operand| match operand {
+        ColumnarValue::Scalar(ScalarValue::Float64(value)) => {
+            value.is_none_or(|value| !float64_needs_normalization(value))
+        }
+        ColumnarValue::Array(array) => {
+            array
+                .as_primitive_opt::<Float64Type>()
+                .is_some_and(|array| {
+                    // Reduce each block without a per-value branch.
+                    array.values().chunks(64).all(|values| {
+                        values.iter().fold(0_u32, |found, &value| {
+                            found | u32::from(float64_needs_normalization(value))
+                        }) == 0
+                    })
+                })
+        }
+        _ => false,
+    })
+}
+
 impl ScalarUDFImpl for SparkNullIf {
     fn name(&self) -> &str {
         self.native.name()
@@ -140,23 +172,24 @@ impl ScalarUDFImpl for SparkNullIf {
 
     fn invoke_with_args(&self, mut input: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let [left, right] = take_function_args(self.name(), input.args.as_slice())?;
+        let left_type = left.data_type();
+        let right_type = right.data_type();
+        let same_type = left_type == right_type;
+        if same_type
+            && left_type == DataType::Float64
+            && float64_comparison_matches_native([left, right])
+        {
+            return self.native.invoke_with_args(input);
+        }
         let left = left.clone();
-        let same_type = left.data_type() == right.data_type();
-        let exact_timestamp_cast = nanosecond_comparison_cast(
-            &left.data_type(),
-            &right.data_type(),
-            &self.session_timezone,
-        );
-        let uses_spark_temporal_coercion = temporal_comparison_type(
-            &left.data_type(),
-            &right.data_type(),
-            &self.session_timezone,
-        )
-        .is_some();
+        let exact_timestamp_cast =
+            nanosecond_comparison_cast(&left_type, &right_type, &self.session_timezone);
+        let uses_spark_temporal_coercion =
+            temporal_comparison_type(&left_type, &right_type, &self.session_timezone).is_some();
         let comparison_type = if let Some(conversion) = &exact_timestamp_cast {
-            conversion.inner().return_type(&[left.data_type()])?
+            conversion.inner().return_type(&[left_type])?
         } else {
-            self.comparison_type(&left.data_type(), &right.data_type())?
+            self.comparison_type(&left_type, &right_type)?
         };
         if !same_type {
             for (value, field) in input.args.iter_mut().zip(&mut input.arg_fields) {
@@ -620,6 +653,71 @@ mod tests {
                         observed(original_selection(&old, &input), len)?,
                         observed(new.evaluate(&input), len)?
                     );
+                }
+            }
+            Ok(())
+        }
+
+        #[test]
+        fn double_native_comparison_preserves_normalized_nullif_results() -> TestResult {
+            use crate::function::common::normalize_spark_float64;
+            use arrow::compute::kernels::nullif::nullif;
+            use datafusion::physical_expr_common::datum::apply_cmp;
+
+            let corpus = corpus()?;
+            let left = doubles(&corpus["double_left"])?;
+            let right = doubles(&corpus["double_right"])?;
+            let normalize_array = |array: &ArrayRef| -> ArrayRef {
+                Arc::new(
+                    array
+                        .as_primitive::<Float64Type>()
+                        .unary::<_, Float64Type>(normalize_spark_float64),
+                )
+            };
+            let field = Arc::new(Field::new("value", DataType::Float64, true));
+            for ansi in [false, true] {
+                let function = SparkNullIf::new(ansi, "UTC".into());
+                for (offset, len) in [(0, 12), (1, 7), (1, 0)] {
+                    let left = left.slice(offset, len);
+                    let right = right.slice(offset, len);
+                    let right_operands = [
+                        ColumnarValue::Array(right.clone()),
+                        ColumnarValue::Array(normalize_array(&right)),
+                        ColumnarValue::Scalar(ScalarValue::Float64(Some(0.0))),
+                        ColumnarValue::Scalar(ScalarValue::Float64(Some(-0.0))),
+                        ColumnarValue::Scalar(ScalarValue::Float64(Some(1.0))),
+                        ColumnarValue::Scalar(ScalarValue::Float64(Some(f64::NAN))),
+                        ColumnarValue::Scalar(ScalarValue::Float64(None)),
+                    ];
+                    for left in [left.clone(), normalize_array(&left)] {
+                        let normalized_left = ColumnarValue::Array(normalize_array(&left));
+                        for right in &right_operands {
+                            let normalized_right = match right {
+                                ColumnarValue::Array(array) => {
+                                    ColumnarValue::Array(normalize_array(array))
+                                }
+                                ColumnarValue::Scalar(ScalarValue::Float64(value)) => {
+                                    ColumnarValue::Scalar(ScalarValue::Float64(
+                                        value.map(normalize_spark_float64),
+                                    ))
+                                }
+                                _ => unreachable!("test operands are DOUBLE"),
+                            };
+                            let equal =
+                                apply_cmp(Operator::Eq, &normalized_left, &normalized_right)?
+                                    .into_array(len)?;
+                            let expected =
+                                ColumnarValue::Array(nullif(left.as_ref(), equal.as_boolean())?);
+                            let actual = function.invoke_with_args(ScalarFunctionArgs {
+                                args: vec![ColumnarValue::Array(left.clone()), right.clone()],
+                                arg_fields: vec![field.clone(), field.clone()],
+                                number_rows: len,
+                                return_field: field.clone(),
+                                config_options: Arc::new(ConfigOptions::default()),
+                            });
+                            assert_eq!(observed(actual, len)?, observed(Ok(expected), len)?);
+                        }
+                    }
                 }
             }
             Ok(())
