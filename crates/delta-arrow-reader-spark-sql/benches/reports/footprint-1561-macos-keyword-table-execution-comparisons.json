@@ -1,0 +1,250 @@
+{
+  "parsers/date_fallback/native": {
+    "status": "ok",
+    "before": 324458666,
+    "after": 326618292,
+    "delta": 1748125,
+    "floor": 7433500.0,
+    "decision": "within floor"
+  },
+  "parsers/date_fallback/spark-off": {
+    "status": "ok",
+    "before": 343453125,
+    "after": 342295333,
+    "delta": 2339875,
+    "floor": 7436229.0,
+    "decision": "within floor"
+  },
+  "parsers/date_fallback/spark-on": {
+    "status": "ok",
+    "before": 341789625,
+    "after": 346054000,
+    "delta": 2012793,
+    "floor": 6185062.5,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ltz/native": {
+    "status": "ok",
+    "before": 346514500,
+    "after": 347871333,
+    "delta": 1487875,
+    "floor": 8038708.5,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ltz/spark-off": {
+    "status": "ok",
+    "before": 301402500,
+    "after": 298861500,
+    "delta": -236500,
+    "floor": 8260125.0,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ltz/spark-on": {
+    "status": "ok",
+    "before": 301082500,
+    "after": 300713416,
+    "delta": 730458,
+    "floor": 6599083.5,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ntz/native": {
+    "status": "ok",
+    "before": 314502208,
+    "after": 313874042,
+    "delta": 256167,
+    "floor": 6794062.5,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ntz/spark-off": {
+    "status": "ok",
+    "before": 300798917,
+    "after": 302683125,
+    "delta": 435875,
+    "floor": 5691562.0,
+    "decision": "within floor"
+  },
+  "parsers/timestamp_ntz/spark-on": {
+    "status": "ok",
+    "before": 300955750,
+    "after": 301029208,
+    "delta": 250125,
+    "floor": 5093917.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month/native": {
+    "status": "ok",
+    "before": 31943000,
+    "after": 32153500,
+    "delta": 206709,
+    "floor": 1127667.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month/spark-off": {
+    "status": "ok",
+    "before": 33310000,
+    "after": 32680500,
+    "delta": 30458,
+    "floor": 1437520.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month/spark-on": {
+    "status": "ok",
+    "before": 32877000,
+    "after": 33753750,
+    "delta": 463125,
+    "floor": 1809958.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time/spark-off": {
+    "status": "ok",
+    "before": 33286292,
+    "after": 33514250,
+    "delta": -23209,
+    "floor": 1542104.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time/spark-on": {
+    "status": "ok",
+    "before": 32856042,
+    "after": 32755833,
+    "delta": -100209,
+    "floor": 1999041.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/native": {
+    "status": "ok",
+    "before": 31921458,
+    "after": 33199916,
+    "delta": 95167,
+    "floor": 1037916.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/spark-off": {
+    "status": "ok",
+    "before": 32965417,
+    "after": 34069125,
+    "delta": -184208,
+    "floor": 1797333.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_calendar/spark-on": {
+    "status": "ok",
+    "before": 34314292,
+    "after": 34034125,
+    "delta": -113625,
+    "floor": 1414146.0,
+    "decision": "within floor"
+  },
+  "parsers/date_format_string/native": {
+    "status": "ok",
+    "before": 1100182125,
+    "after": 1104735875,
+    "delta": 886541,
+    "floor": 12400250.0,
+    "decision": "within floor"
+  },
+  "parsers/date_format_string/spark-off": {
+    "status": "ok",
+    "before": 606391292,
+    "after": 610194708,
+    "delta": 2650500,
+    "floor": 8937021.0,
+    "decision": "within floor"
+  },
+  "parsers/date_format_string/spark-on": {
+    "status": "ok",
+    "before": 605647875,
+    "after": 610370916,
+    "delta": 4723041,
+    "floor": 7628958.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time_input/spark-off": {
+    "status": "ok",
+    "before": 32632875,
+    "after": 32669625,
+    "delta": -5458,
+    "floor": 1830896.0,
+    "decision": "within floor"
+  },
+  "parsers/interval_day_time_input/spark-on": {
+    "status": "ok",
+    "before": 32554875,
+    "after": 32611084,
+    "delta": 1292,
+    "floor": 1014854.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/native": {
+    "status": "ok",
+    "before": 31826875,
+    "after": 31840667,
+    "delta": 39583,
+    "floor": 1256062.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/spark-off": {
+    "status": "ok",
+    "before": 33452125,
+    "after": 33086708,
+    "delta": 23417,
+    "floor": 1551166.5,
+    "decision": "within floor"
+  },
+  "parsers/interval_year_month_quoted/spark-on": {
+    "status": "ok",
+    "before": 32858833,
+    "after": 32844375,
+    "delta": 30000,
+    "floor": 1611208.5,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/native": {
+    "status": "ok",
+    "before": 213146750,
+    "after": 212583208,
+    "delta": -1137292,
+    "floor": 3158688.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/spark-off": {
+    "status": "ok",
+    "before": 211679000,
+    "after": 211203750,
+    "delta": 108792,
+    "floor": 3054250.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_date/spark-on": {
+    "status": "ok",
+    "before": 212133375,
+    "after": 211652000,
+    "delta": 177416,
+    "floor": 3702416.5,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/native": {
+    "status": "ok",
+    "before": 848864333,
+    "after": 858421208,
+    "delta": -477249,
+    "floor": 12171271.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/spark-off": {
+    "status": "ok",
+    "before": 843041792,
+    "after": 844178250,
+    "delta": -2042999,
+    "floor": 12087146.0,
+    "decision": "within floor"
+  },
+  "casts-date/cast_strings/spark-on": {
+    "status": "ok",
+    "before": 846074916,
+    "after": 842723792,
+    "delta": -3123334,
+    "floor": 11586604.0,
+    "decision": "within floor"
+  }
+}
