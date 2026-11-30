@@ -98,3 +98,16 @@ The cell table gives staging, candidate, paired change and floor in ns per input
 [raw samples](footprint-1561-macos-keyword-table-functions-samples.jsonl.gz).
 
 [Full scalar replay preflight](footprint-1561-macos-keyword-table-functions-replay-preflight.json).
+
+## SF1 fixture recovery on Apple Silicon, native macOS
+
+The frozen generator reproduced both Delta logs byte for byte. All six
+surviving Parquet files match the original #1560 checksums. The restored
+snapshot has 6,001,215 rows and 81 columns. The regenerated macOS
+generator binary and its lockfile also match the original hashes. The
+generation manifest has a different hash, recorded in the new receipt.
+The replay reads the six original files and the verified log from
+persistent storage.
+
+[Regenerated fixture receipt](footprint-1561-macos-keyword-table-execution-regenerated-fixture.json),
+[original fixture receipt](macos-baseline-1560-fixture.json).
