@@ -1,0 +1,53 @@
+{
+  "case": "scalar.json.json_tuple",
+  "input": {
+    "id_range_inclusive": [
+      0,
+      8191
+    ],
+    "json_s": "{}",
+    "batch_rows": 8192
+  },
+  "sql_template": "SELECT id,json_tuple(json_s,'<field>') AS value FROM bench",
+  "field": {
+    "character": "x",
+    "repeat": 262144
+  },
+  "generated_manifest_sha256": "3eb81266e2193abd180b2a537862143e2de794ababb58795d0a50c9aabe1bd40",
+  "spark": {
+    "spark_version": "4.2.0",
+    "input_rows": 8192,
+    "literal_bytes": 262144,
+    "modes": {
+      "false": {
+        "rows": 8192,
+        "null_values": 8192,
+        "types": "struct<id:bigint,value:string>"
+      },
+      "true": {
+        "rows": 8192,
+        "null_values": 8192,
+        "types": "struct<id:bigint,value:string>"
+      }
+    }
+  },
+  "staging": {
+    "product": "a0d2ebdd6241ce9dcc5149c1b889f959ed3c6307",
+    "mode": "spark-off",
+    "result": {
+      "status": "arrow_offset_overflow",
+      "returncode": 101,
+      "panic": true
+    }
+  },
+  "candidate": {
+    "product": "9614820a5a7ba846f267249ca7f1a4caa14f8240",
+    "mode": "spark-off",
+    "result": {
+      "status": "arrow_offset_overflow",
+      "returncode": 101,
+      "panic": true
+    }
+  },
+  "spark_on_release_status": "The preflight process exited during ANSI off before reaching ANSI on."
+}
