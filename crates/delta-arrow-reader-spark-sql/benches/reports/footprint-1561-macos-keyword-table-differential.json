@@ -1,0 +1,43 @@
+{
+  "products": [
+    "2f8e6fd44a9a2ffdcd0669cad0daa3bd716f9fc9",
+    "9948ab930172b9fd6765cb8437f858abf7824fc5"
+  ],
+  "manifests": {
+    "benches/aes_columns_1405/manifest.json": "73c7b3edb43024622d6fa7e26f706f4a7d7e5cef5fd13b4f0bce34c08f975caf",
+    "benches/arithmetic_1412/manifest.json": "890d472f860a879238a8ab45b3df2c43d434b9e926058bba9818de4c6c7b4e2b",
+    "benches/array_functions_1410/manifest.json": "e7957ec6dccaa03433d265eadd65c412a6d71e88aac5f280e80863ed9d2a658e",
+    "benches/canonical_date_1389/manifest.json": "edebf164420647677b276b24680e21da157551faf0026e35b612de6f04925ff0",
+    "benches/casts/date/queries.json": "7b254a1f5b2138cdb5ed4e19a845542baaf3776a45e6c43e16792c98b7201836",
+    "benches/casts/queries.json": "46d310bb37efe03d969e20ff588c583d5c503d6974c8242defdb1af30fa50195",
+    "benches/date_1389/manifest.json": "c4f0355dd6ea0fe7dc7c817296643642d0e2bab5976e0b5cb9ca7cfd883ab8f9",
+    "benches/date_format_1389/manifest.json": "e24857ddde839c55c68ac8b12fbd42bee0206744ab1e415a01bea34ca1794208",
+    "benches/execution/queries.json": "a63405d5da5358e8e4c4600dda74b4404b2b9ec605f32c9bdd2bd1d0b4f950c1",
+    "benches/footprint/queries.json": "534d7e75cc9cd2edd2a850cac11a93fc3430a75e000bc2f5bece4d385bdcafc7",
+    "benches/functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "benches/functions_1406/manifest.json": "13dbf96f7eb2a1d26f440f558243bb26ecb700aa7be2da4ab2555633f1c19524",
+    "benches/functions_1516/manifest.json": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160",
+    "benches/generators_text_conditionals_1411/manifest.json": "af540f65e327fcfaafa3631b68dc8622a94f84af6feabe2c8c4cf5d4e2e35bd3",
+    "benches/interval_1389/manifest.json": "0a49e6f1f9a6ded729b2a7ac34767bb99cc2afedf188b4402607fed178da58ea",
+    "benches/interval_1389_round3/quoted-query.json": "30f4aa70706fcfabd1ed82a8f2a38170e39c99a55652100b1ab23542f55d801e",
+    "benches/nullif_620/manifest.json": "b2b4dbf0b0247603d079934715d3294a6ec2dd427e59ce3d94f5420870732174",
+    "benches/nullif_620_recheck/manifest.json": "dff661616ca19375d83ee02b5b2a137d4dcb1f2bf2494974ce72dfde0d315b4d",
+    "benches/parsers/queries.json": "4f3d9a0a5f7755b1524fcb2ca9641b97c0b3f0b232ab9923141176869c5c2359",
+    "benches/pending_range_1099/manifest.json": "23c05fc1b92f6a36b4cc63bc265a2c0ef48b62d44a6f1b764467f279b01e7fe7",
+    "benches/planning/queries.json": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+    "benches/remaining_functions_1413/manifest.json": "d006b18aec9a7e82f864b705d99e60740da2e5e542da2409578cdcfbae52929e",
+    "benches/strings/concat/queries.json": "ab9df0e6295960f4eeb93babde09c8d951d7aa56bc05a6d67d2b0c464325b977",
+    "benches/strings/queries.json": "82e08edf20e562d54ec2b794ee174611e4d6a6b52aed698d3dd130b8599b8ecd",
+    "benches/strings/substring/queries.json": "18fa0eb633cf2087c5d0e32a190fcb6cd22f56b055b058cda8f34e83c81eea02",
+    "benches/strings_round2_1388/queries.json": "158bc3fcd826c9be405569884874feffb03e13adb7abe4d2335684f6d4a07656",
+    "benches/time_conversions_1409/manifest.json": "f79bbdb2e8920f590a13ccaa153d8dd9244fd5856253130b29cc0db38d4f46f6",
+    "benches/window_aggregates_1408/manifest.json": "61f06b7b519ce0e41c7918a320087f417d77388cd1862c20561206697bd07101",
+    "benches/window_extrema_1408_round3/manifest.json": "0e8cceb14586a1c58318cc001b72598738180918c69578eaaf41910f7c2a4dba",
+    "benches/xpath_1407/manifest.json": "7a9e65d134176632d3a43b041f19bdc81fa9b477232241728373e861f21b3bf6"
+  },
+  "sql_inputs": 1131,
+  "corpus_sha256": "05bd59692e1ad4d653bba40b73ed120bc48ef705cb5141e56f6599a2025ebb30",
+  "keyword_checks": 2195,
+  "lexer_checks": 9048,
+  "observations_sha256": "6f3b5cdd6e55f61b2822cc81896b08eacb1de38582c93fcd6c653f10acf53b1a"
+}
