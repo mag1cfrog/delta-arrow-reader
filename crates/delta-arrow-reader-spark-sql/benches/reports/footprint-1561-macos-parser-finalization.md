@@ -1,0 +1,42 @@
+# Sharing parser error finalization (#1561)
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, macOS 26.7.3 (25G342).
+Rust 1.96.0 release, staging product `2f8e6fd4`, candidate `f3d31498`.
+
+## Apple Silicon, native macOS
+
+Sharing error extraction across parser result types saved 115,408
+stripped bytes in the linked CLI, from 161,352,688 to 161,237,280.
+The two parser builds agreed on outputs, errors and state across 18
+inputs. The full Spark workspace passed 3,352 tests, with three
+ignored, across 252 test binaries. Formatting and Clippy passed.
+[Size receipt](footprint-1561-macos-parser-finalization-size.json).
+
+Both startup commands finished within their session's A/A floor. The
+paired change is the median of nine block differences. The floor is the
+larger of the two builds' A/A floors.
+
+| Command | Staging ms | Candidate ms | Paired change ms | Floor ms |
+| --- | ---: | ---: | ---: | ---: |
+| dar --version | 208.969 | 208.035 | -0.977 | 4.264 |
+| Trivial BIGINT query | 214.659 | 213.510 | -1.322 | 4.239 |
+
+All 324 fresh processes exited successfully. The ordinary and timed
+executables returned the same version and typed query result.
+[Startup decisions](footprint-1561-macos-parser-finalization-startup-decisions.json),
+[raw samples](footprint-1561-macos-parser-finalization-startup-samples.jsonl.gz),
+[startup preflight](footprint-1561-macos-parser-finalization-startup-preflight.json).
+
+Both SQL planners passed 120 result and type checks, and all 678
+planning trace records agreed. The 31 SF1 execution cells matched
+across builds, including 18 comparisons with native results and two
+between ANSI modes. Of the 19 scalar functions, 18 qualified for
+timing in 49 modes. DATE_FORMAT returned the same executed types as
+native, but the formatted strings differed in both Spark modes on
+both builds. The earlier DATE_FORMAT round records the pattern
+difference. The candidate decision is pending the SQL timing sessions.
+[Planning checks](footprint-1561-macos-parser-finalization-plan-preflight.json),
+[SF1 checks](footprint-1561-macos-parser-finalization-execution-preflight.json),
+[function checks](footprint-1561-macos-parser-finalization-functions-preflight.json),
+[DATE_FORMAT](functions-1516-macos-round.md),
+[session protocol](footprint-1561-macos-parser-finalization-hot-protocol.md).
