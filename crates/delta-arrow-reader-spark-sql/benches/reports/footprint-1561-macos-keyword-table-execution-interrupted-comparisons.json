@@ -1,0 +1,281 @@
+{
+  "parsers/date_fallback/native": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/date_fallback/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/date_fallback/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ltz/native": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ltz/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ltz/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ntz/native": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ntz/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/timestamp_ntz/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_year_month/native": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_year_month/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_year_month/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_day_time/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_day_time/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_calendar/native": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_calendar/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/interval_calendar/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 2 b b: exit_1",
+      "block 2 a a: exit_1",
+      "block 2 after after: exit_1",
+      "block 2 before before: exit_1"
+    ]
+  },
+  "parsers/date_format_string/native": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/date_format_string/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/date_format_string/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/interval_day_time_input/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/interval_day_time_input/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/interval_year_month_quoted/native": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/interval_year_month_quoted/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "parsers/interval_year_month_quoted/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_date/native": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_date/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_date/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_strings/native": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_strings/spark-off": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  },
+  "casts-date/cast_strings/spark-on": {
+    "status": "untimable",
+    "reason": [
+      "block 1 before before: exit_1",
+      "block 1 after after: exit_1",
+      "block 1 a a: exit_1",
+      "block 1 b b: exit_1"
+    ]
+  }
+}

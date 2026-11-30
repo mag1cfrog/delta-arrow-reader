@@ -1,0 +1,74 @@
+{
+  "scalar.csv.from_csv/spark-off": {
+    "status": "ok",
+    "before": 563.814916,
+    "after": 567.140292,
+    "delta": 2.4045409999999947,
+    "floor": 3.3086870000000204,
+    "decision": "within floor"
+  },
+  "scalar.csv.from_csv/spark-on": {
+    "status": "ok",
+    "before": 564.998999,
+    "after": 565.687126,
+    "delta": -0.04504100000008293,
+    "floor": 4.395208500000024,
+    "decision": "within floor"
+  },
+  "scalar.json.from_json/spark-off": {
+    "status": "ok",
+    "before": 283.875042,
+    "after": 282.260041,
+    "delta": -1.8793319999999767,
+    "floor": 2.53845849999999,
+    "decision": "within floor"
+  },
+  "scalar.json.from_json/spark-on": {
+    "status": "ok",
+    "before": 282.637791,
+    "after": 280.829333,
+    "delta": -1.8084579999999733,
+    "floor": 3.1994794999999954,
+    "decision": "within floor"
+  },
+  "scalar.json.get_json_object/spark-off": {
+    "status": "ok",
+    "before": 236.934958,
+    "after": 237.680042,
+    "delta": 0.6893749999999841,
+    "floor": 1.797583000000003,
+    "decision": "within floor"
+  },
+  "scalar.json.get_json_object/spark-on": {
+    "status": "ok",
+    "before": 235.720043,
+    "after": 237.169,
+    "delta": 0.37512499999999704,
+    "floor": 2.2641880000000043,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/native": {
+    "status": "ok",
+    "before": 1.125624,
+    "after": 1.122541,
+    "delta": -0.0023729999999999585,
+    "floor": 0.028395999999999977,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-off": {
+    "status": "ok",
+    "before": 0.918833,
+    "after": 0.921167,
+    "delta": 0.004167000000000032,
+    "floor": 0.01010449999999996,
+    "decision": "within floor"
+  },
+  "scalar.math.floor/spark-on": {
+    "status": "ok",
+    "before": 0.919917,
+    "after": 0.91875,
+    "delta": -0.0022920000000000718,
+    "floor": 0.01079150000000001,
+    "decision": "within floor"
+  }
+}
