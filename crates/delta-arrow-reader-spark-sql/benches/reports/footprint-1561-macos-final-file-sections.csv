@@ -1,0 +1,14 @@
+section,forks_bytes,linked_bytes,change
+"__DATA,__data",61648,77296,15648
+"__DATA,__thread_data",272,272,0
+"__DATA,__thread_vars",792,816,24
+"__DATA_CONST,__const",4403096,5561144,1158048
+"__DATA_CONST,__got",2280,2296,16
+"__TEXT,__const",4169108,6182216,2013108
+"__TEXT,__cstring",513859,663393,149534
+"__TEXT,__eh_frame",12395016,17132328,4737312
+"__TEXT,__gcc_except_tab",4943228,7114960,2171732
+"__TEXT,__init_offsets",8,8,0
+"__TEXT,__stubs",3192,3216,24
+"__TEXT,__text",85610512,119038620,33428108
+"__TEXT,__unwind_info",2011048,2788800,777752
