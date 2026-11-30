@@ -1,0 +1,15 @@
+{
+  "original": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+  "blocks": 9,
+  "function_preflight_seconds": 129600,
+  "function_session_seconds": 345600,
+  "statement_preflight_seconds": 43200,
+  "statement_session_seconds": 129600,
+  "statement_manifest_sha256": "edec91c39ef60e9710d6d33b1b407d8b4765522bf7e95e73f73d3ed3b5e05c81",
+  "noise_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "fixture_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "function_manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "function_schedule_sha256": "ce020707e96630b7f6157f8988b895a37ac1b0f30e1cc6a3cb71ead2bf46ebd0",
+  "final": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "clean_release_recipe": "macos_baseline/build.py"
+}
