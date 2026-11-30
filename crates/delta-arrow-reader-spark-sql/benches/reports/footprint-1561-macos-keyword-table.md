@@ -77,3 +77,14 @@ retained separately from the scheduled full replay.
 [cell status](footprint-1561-macos-keyword-table-execution-interrupted-cells.csv),
 [process failures](footprint-1561-macos-keyword-table-execution-interrupted-comparisons.json),
 [replay protocol](footprint-1561-macos-keyword-table-sf1-replay-protocol.md).
+
+## Interrupted scalar session on Apple Silicon, native macOS
+
+The scalar session stopped in block 5 after 146 successful processes
+and 1,314 observations. A Cargo dependency query ran at the time the
+host check stopped the session. Four blocks were complete and the fifth
+contained two invocations. No cell has the nine blocks needed for a
+decision. Retain these observations separately from the full replay.
+
+[Interrupted scalar observations](footprint-1561-macos-keyword-table-functions-interrupted-samples.jsonl.gz),
+[scalar replay protocol](footprint-1561-macos-keyword-table-scalar-replay-protocol.md).
