@@ -3432,3 +3432,11 @@ one million Utf8 slots in 123 calls. The parser reads the first entry.
 For nonempty value arrays, the adapter supplies a single format entry
 when the original broadcast fits its Utf8 offsets. Oversized, NULL and
 nonliteral formats and empty inputs follow the original path.
+
+### FROM_JSON literal schema (#1414)
+
+The macOS profile counted 123 schema broadcasts per million rows.
+The JSON parser reads the first schema entry. For nonempty rows and
+a fitting Utf8 literal the adapter supplies one entry. Options use
+their original padding, including sliced and NULL maps. An oversized
+schema takes the original broadcast route.
