@@ -42,3 +42,22 @@ The floor is the larger of the two builds' A/A floors.
 All 324 fresh processes exited successfully.
 [Startup results](footprint-1561-macos-keyword-table-startup-decisions.json), [preflight](footprint-1561-macos-keyword-table-startup-preflight.json),
 [raw samples](footprint-1561-macos-keyword-table-startup-samples.jsonl.gz).
+
+## SQL planning on Apple Silicon, native macOS
+
+The session retained 38,880 observations in 4,320 processes. Across 120 cells, 1 improved beyond the A/A floor, 4 slowed beyond it and 115 fell within it.
+The cell table gives staging, candidate, paired change and floor in total planning ns.
+
+[Cell table](footprint-1561-macos-keyword-table-plan-cells.csv), [all decisions](footprint-1561-macos-keyword-table-plan-comparisons.json),
+[raw samples](footprint-1561-macos-keyword-table-plan-samples.jsonl.gz).
+
+Two Spark filter statements failed the precommitted gate. With ANSI off,
+filter planning rose from 262.250 to 451.458 us (paired +193.667 us,
+floor 125.855 us). With ANSI on, the null filter rose from 276.541 to
+412.043 us (paired +133.959 us, floor 126.062 us). Both statements use
+the changed SQL keyword map. The candidate stays on its held branch.
+
+Native DISTINCT crossed the floor in both configurations: +75.374 us
+against 53.249 configured and +61.208 us against 49.980 plain. Native
+plain planning of eight CTEs improved by 386.416 us against a floor
+of 226.750 us.
