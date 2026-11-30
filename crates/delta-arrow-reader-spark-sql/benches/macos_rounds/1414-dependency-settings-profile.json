@@ -1,0 +1,22 @@
+{
+  "source": "a0d2ebdd6241ce9dcc5149c1b889f959ed3c6307",
+  "case_ids": [
+    "scalar.json.json_tuple",
+    "scalar.math.width_bucket"
+  ],
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "instrument_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 130,
+  "max_seconds": 5400,
+  "preflight_seconds": 1800,
+  "preflight_process_seconds": 300,
+  "phases": [
+    "invocation",
+    "inner_kernel"
+  ],
+  "reference_binary_sha256": "8f5d7615e78e651f5ae9693111898b7eff9083b61b657ef1d1197b1433e703bc",
+  "registry_archive_sha256": "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e"
+}
