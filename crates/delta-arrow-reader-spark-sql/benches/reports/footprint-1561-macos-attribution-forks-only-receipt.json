@@ -1,0 +1,23 @@
+{
+  "map_binary_sha256": "39be40451a528acb22819f4aa7dfd54ded5019523fb937ee3879b40e6aa8f203",
+  "original_sha256": "9757a429045a263e37ce47103136905c74211e3ae4ad60871c04399bace3036d",
+  "section_sizes_different": {},
+  "sections": {
+    "__DATA,__bss": 12192,
+    "__DATA,__common": 240,
+    "__DATA,__data": 61648,
+    "__DATA,__thread_bss": 888,
+    "__DATA,__thread_data": 272,
+    "__DATA,__thread_vars": 792,
+    "__DATA_CONST,__const": 4402632,
+    "__DATA_CONST,__got": 2280,
+    "__TEXT,__const": 4169108,
+    "__TEXT,__cstring": 514059,
+    "__TEXT,__eh_frame": 12398248,
+    "__TEXT,__gcc_except_tab": 4943976,
+    "__TEXT,__init_offsets": 8,
+    "__TEXT,__stubs": 3192,
+    "__TEXT,__text": 85636920,
+    "__TEXT,__unwind_info": 2010328
+  }
+}

@@ -1,0 +1,1612 @@
+{
+  "duplicate_families": [
+    {
+      "package": "base64",
+      "historical": {
+        "package": "base64",
+        "stock_versions": "0.22.1,0.23.1",
+        "forks_only_versions": "0.22.1,0.23.1",
+        "linked_versions": "0.22.1,0.23.1",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.22.1",
+        "0.23.1"
+      ],
+      "linked": [
+        "0.22.1",
+        "0.23.1"
+      ],
+      "incoming": {
+        "0.22.1": {
+          "arrow-cast 58.4.0": [
+            "^0.22"
+          ],
+          "datafusion-functions 54.1.0": [
+            "^0.22"
+          ],
+          "delta-arrow-reader-cli 0.9.2": [
+            "^0.22.1"
+          ],
+          "object_store 0.13.2": [
+            "^0.22"
+          ],
+          "parquet 58.4.0": [
+            "^0.22"
+          ],
+          "parquet-variant-json 58.4.0": [
+            "^0.22"
+          ],
+          "reqwest 0.12.28": [
+            "^0.22"
+          ],
+          "reqwest 0.13.4": [
+            "^0.22"
+          ],
+          "sail-function 0.7.1": [
+            "^0.22.1"
+          ],
+          "xee-interpreter 0.2.0": [
+            "^0.22.1"
+          ]
+        },
+        "0.23.1": {
+          "hyper-util 0.1.21": [
+            "^0.23"
+          ]
+        }
+      }
+    },
+    {
+      "package": "block-buffer",
+      "historical": {
+        "package": "block-buffer",
+        "stock_versions": "0.10.4",
+        "forks_only_versions": "0.10.4",
+        "linked_versions": "0.10.4,0.12.1",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.10.4"
+      ],
+      "linked": [
+        "0.10.4",
+        "0.12.1"
+      ],
+      "incoming": {
+        "0.10.4": {
+          "digest 0.10.7": [
+            "^0.10"
+          ]
+        },
+        "0.12.1": {
+          "digest 0.11.3": [
+            "^0.12"
+          ]
+        }
+      }
+    },
+    {
+      "package": "chumsky",
+      "historical": {
+        "package": "chumsky",
+        "stock_versions": "",
+        "forks_only_versions": "",
+        "linked_versions": "0.12.0,1.0.0-alpha.8",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [],
+      "linked": [
+        "0.12.0",
+        "1.0.0-alpha.8"
+      ],
+      "incoming": {
+        "0.12.0": {
+          "sail-function 0.7.1": [
+            "^0.12.0"
+          ],
+          "sail-plan 0.7.1": [
+            "^0.12.0"
+          ],
+          "sail-sql-analyzer 0.7.1": [
+            "^0.12.0"
+          ],
+          "sail-sql-parser 0.7.1": [
+            "^0.12.0"
+          ]
+        },
+        "1.0.0-alpha.8": {
+          "xee-interpreter 0.2.0": [
+            "=1.0.0-alpha.8"
+          ],
+          "xee-xpath-ast 0.1.4": [
+            "=1.0.0-alpha.8"
+          ]
+        }
+      }
+    },
+    {
+      "package": "core-foundation",
+      "historical": null,
+      "forks_only": [
+        "0.10.1",
+        "0.9.4"
+      ],
+      "linked": [
+        "0.10.1",
+        "0.9.4"
+      ],
+      "incoming": {
+        "0.10.1": {
+          "rustls-platform-verifier 0.7.0": [
+            "^0.10"
+          ],
+          "security-framework 3.7.0": [
+            "^0.10"
+          ]
+        },
+        "0.9.4": {
+          "system-configuration 0.7.0": [
+            "^0.9"
+          ]
+        }
+      }
+    },
+    {
+      "package": "cpufeatures",
+      "historical": {
+        "package": "cpufeatures",
+        "stock_versions": "0.2.17,0.3.0",
+        "forks_only_versions": "0.2.17,0.3.0",
+        "linked_versions": "0.2.17,0.3.0",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.2.17"
+      ],
+      "linked": [
+        "0.2.17",
+        "0.3.0"
+      ],
+      "incoming": {
+        "0.2.17": {
+          "aes 0.8.4": [
+            "^0.2"
+          ],
+          "polyval 0.6.2": [
+            "^0.2"
+          ],
+          "sha2 0.10.9": [
+            "^0.2"
+          ]
+        },
+        "0.3.0": {
+          "sha1 0.11.0": [
+            "^0.3"
+          ],
+          "sha2 0.11.1": [
+            "^0.3"
+          ]
+        }
+      }
+    },
+    {
+      "package": "crypto-common",
+      "historical": {
+        "package": "crypto-common",
+        "stock_versions": "0.1.7",
+        "forks_only_versions": "0.1.7",
+        "linked_versions": "0.1.7,0.2.2",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.1.7"
+      ],
+      "linked": [
+        "0.1.7",
+        "0.2.2"
+      ],
+      "incoming": {
+        "0.1.7": {
+          "aead 0.5.2": [
+            "^0.1.4"
+          ],
+          "cipher 0.4.4": [
+            "^0.1.6"
+          ],
+          "digest 0.10.7": [
+            "^0.1.3"
+          ],
+          "universal-hash 0.5.1": [
+            "^0.1.6"
+          ]
+        },
+        "0.2.2": {
+          "digest 0.11.3": [
+            "^0.2"
+          ]
+        }
+      }
+    },
+    {
+      "package": "digest",
+      "historical": {
+        "package": "digest",
+        "stock_versions": "0.10.7",
+        "forks_only_versions": "0.10.7",
+        "linked_versions": "0.10.7,0.11.3",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.10.7"
+      ],
+      "linked": [
+        "0.10.7",
+        "0.11.3"
+      ],
+      "incoming": {
+        "0.10.7": {
+          "blake2 0.10.6": [
+            "^0.10.3"
+          ],
+          "md-5 0.10.6": [
+            "^0.10.7"
+          ],
+          "sha2 0.10.9": [
+            "^0.10.7"
+          ]
+        },
+        "0.11.3": {
+          "md-5 0.11.0": [
+            "^0.11"
+          ],
+          "sha1 0.11.0": [
+            "^0.11"
+          ],
+          "sha2 0.11.1": [
+            "^0.11"
+          ]
+        }
+      }
+    },
+    {
+      "package": "foldhash",
+      "historical": {
+        "package": "foldhash",
+        "stock_versions": "0.1.5,0.2.0",
+        "forks_only_versions": "0.1.5,0.2.0",
+        "linked_versions": "0.1.5,0.2.0",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.1.5",
+        "0.2.0"
+      ],
+      "linked": [
+        "0.1.5",
+        "0.2.0"
+      ],
+      "incoming": {
+        "0.1.5": {
+          "hashbrown 0.15.5": [
+            "^0.1.2"
+          ]
+        },
+        "0.2.0": {
+          "datafusion-common 54.1.0": [
+            "^0.2"
+          ],
+          "datafusion-functions-aggregate 54.1.0": [
+            "^0.2"
+          ],
+          "hashbrown 0.17.1": [
+            "^0.2.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "getrandom",
+      "historical": {
+        "package": "getrandom",
+        "stock_versions": "0.2.17,0.3.4,0.4.3",
+        "forks_only_versions": "0.2.17,0.3.4,0.4.3",
+        "linked_versions": "0.2.17,0.3.4,0.4.3",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.2.17",
+        "0.3.4",
+        "0.4.3"
+      ],
+      "linked": [
+        "0.2.17",
+        "0.3.4",
+        "0.4.3"
+      ],
+      "incoming": {
+        "0.2.17": {
+          "rand_core 0.6.4": [
+            "^0.2"
+          ],
+          "ring 0.17.14": [
+            "^0.2.10"
+          ]
+        },
+        "0.3.4": {
+          "ahash 0.8.12": [
+            "^0.3.1"
+          ],
+          "rand_core 0.9.5": [
+            "^0.3.0"
+          ]
+        },
+        "0.4.3": {
+          "rand 0.10.2": [
+            "^0.4.0"
+          ],
+          "tempfile 3.27.0": [
+            ">=0.3.0, <0.5"
+          ],
+          "uuid 1.24.0": [
+            "^0.4"
+          ]
+        }
+      }
+    },
+    {
+      "package": "hashbrown",
+      "historical": {
+        "package": "hashbrown",
+        "stock_versions": "0.14.5,0.15.5,0.17.1",
+        "forks_only_versions": "0.14.5,0.15.5,0.17.1",
+        "linked_versions": "0.14.5,0.15.5,0.17.1",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.14.5",
+        "0.15.5",
+        "0.17.1"
+      ],
+      "linked": [
+        "0.14.5",
+        "0.15.5",
+        "0.17.1"
+      ],
+      "incoming": {
+        "0.14.5": {
+          "dashmap 6.2.1": [
+            "^0.14.5"
+          ]
+        },
+        "0.15.5": {
+          "chumsky 0.12.0": [
+            "^0.15"
+          ],
+          "chumsky 1.0.0-alpha.8": [
+            "^0.15"
+          ],
+          "petgraph 0.8.3": [
+            "^0.15.0"
+          ]
+        },
+        "0.17.1": {
+          "arrow-array 58.4.0": [
+            "^0.17.0"
+          ],
+          "datafusion-common 54.1.0": [
+            "^0.17.1"
+          ],
+          "datafusion-functions-nested 54.1.0": [
+            "^0.17.1"
+          ],
+          "datafusion-physical-expr 54.1.0": [
+            "^0.17.1"
+          ],
+          "datafusion-physical-expr-common 54.1.0": [
+            "^0.17.1"
+          ],
+          "datafusion-physical-plan 54.1.0": [
+            "^0.17.1"
+          ],
+          "indexmap 2.14.0": [
+            "^0.17"
+          ],
+          "parquet 58.4.0": [
+            "^0.17"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_collections",
+      "historical": {
+        "package": "icu_collections",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.0,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.0",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.0": {
+          "icu 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_casemap 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_collator 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_normalizer 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_properties 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_segmenter 1.5.0": [
+            "~1.5.0"
+          ],
+          "regexml 0.2.2": [
+            "^1.5.0"
+          ]
+        },
+        "2.2.0": {
+          "icu_normalizer 2.2.0": [
+            "~2.2.0"
+          ],
+          "icu_properties 2.2.0": [
+            "~2.2.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_normalizer",
+      "historical": {
+        "package": "icu_normalizer",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.0,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.0",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.0": {
+          "icu 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_collator 1.5.0": [
+            "~1.5.0"
+          ]
+        },
+        "2.2.0": {
+          "idna_adapter 1.2.2": [
+            "^2.2"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_normalizer_data",
+      "historical": {
+        "package": "icu_normalizer_data",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.1,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.1",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.1": {
+          "icu_normalizer 1.5.0": [
+            "~1.5.0"
+          ]
+        },
+        "2.2.0": {
+          "icu_normalizer 2.2.0": [
+            "~2.2.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_properties",
+      "historical": {
+        "package": "icu_properties",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.1,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.1",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.1": {
+          "icu 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_casemap 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_collator 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_normalizer 1.5.0": [
+            "~1.5.0"
+          ],
+          "regexml 0.2.2": [
+            "^1.5.1"
+          ]
+        },
+        "2.2.0": {
+          "idna_adapter 1.2.2": [
+            "^2.2"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_properties_data",
+      "historical": {
+        "package": "icu_properties_data",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.1,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.1",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.1": {
+          "icu_properties 1.5.1": [
+            "~1.5.0"
+          ]
+        },
+        "2.2.0": {
+          "icu_properties 2.2.0": [
+            "~2.2.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "icu_provider",
+      "historical": {
+        "package": "icu_provider",
+        "stock_versions": "2.2.0",
+        "forks_only_versions": "2.2.0",
+        "linked_versions": "1.5.0,2.2.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.2.0"
+      ],
+      "linked": [
+        "1.5.0",
+        "2.2.0"
+      ],
+      "incoming": {
+        "1.5.0": {
+          "icu 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_calendar 1.5.2": [
+            "~1.5.0"
+          ],
+          "icu_casemap 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_collator 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_datetime 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_decimal 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_list 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_locid_transform 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_normalizer 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_plurals 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_properties 1.5.1": [
+            "~1.5.0"
+          ],
+          "icu_provider_adapters 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_segmenter 1.5.0": [
+            "~1.5.0"
+          ],
+          "icu_timezone 1.5.0": [
+            "~1.5.0"
+          ]
+        },
+        "2.2.0": {
+          "icu_normalizer 2.2.0": [
+            "^2.2.0"
+          ],
+          "icu_properties 2.2.0": [
+            "^2.2.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "litemap",
+      "historical": {
+        "package": "litemap",
+        "stock_versions": "0.8.2",
+        "forks_only_versions": "0.8.2",
+        "linked_versions": "0.7.5,0.8.2",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.8.2"
+      ],
+      "linked": [
+        "0.7.5",
+        "0.8.2"
+      ],
+      "incoming": {
+        "0.7.5": {
+          "icu_locid 1.5.0": [
+            "^0.7.3"
+          ]
+        },
+        "0.8.2": {
+          "icu_locale_core 2.2.0": [
+            "^0.8.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "md-5",
+      "historical": {
+        "package": "md-5",
+        "stock_versions": "0.10.6",
+        "forks_only_versions": "0.10.6",
+        "linked_versions": "0.10.6,0.11.0",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.10.6"
+      ],
+      "linked": [
+        "0.10.6",
+        "0.11.0"
+      ],
+      "incoming": {
+        "0.10.6": {
+          "object_store 0.13.2": [
+            "^0.10.6"
+          ]
+        },
+        "0.11.0": {
+          "datafusion-functions 54.1.0": [
+            "^0.11.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "ordered-float",
+      "historical": {
+        "package": "ordered-float",
+        "stock_versions": "2.10.1",
+        "forks_only_versions": "2.10.1",
+        "linked_versions": "2.10.1,5.5.1",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "2.10.1"
+      ],
+      "linked": [
+        "2.10.1",
+        "5.5.1"
+      ],
+      "incoming": {
+        "2.10.1": {
+          "serde-value 0.7.0": [
+            "^2.0.0"
+          ],
+          "thrift 0.17.0": [
+            "^2.0"
+          ]
+        },
+        "5.5.1": {
+          "sail-function 0.7.1": [
+            "^5.3.0"
+          ],
+          "xee-interpreter 0.2.0": [
+            "^5.0.0"
+          ],
+          "xee-ir 0.1.5": [
+            "^5.0.0"
+          ],
+          "xee-xpath 0.1.5": [
+            "^5.0.0"
+          ],
+          "xee-xpath-ast 0.1.4": [
+            "^5.0.0"
+          ],
+          "xee-xpath-compiler 0.1.5": [
+            "^5.0.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "phf",
+      "historical": {
+        "package": "phf",
+        "stock_versions": "0.12.1",
+        "forks_only_versions": "0.12.1",
+        "linked_versions": "0.12.1,0.13.1",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.12.1"
+      ],
+      "linked": [
+        "0.12.1",
+        "0.13.1"
+      ],
+      "incoming": {
+        "0.12.1": {
+          "chrono-tz 0.10.4": [
+            "^0.12"
+          ]
+        },
+        "0.13.1": {
+          "sail-sql-parser 0.7.1": [
+            "^0.13.1"
+          ]
+        }
+      }
+    },
+    {
+      "package": "phf_shared",
+      "historical": {
+        "package": "phf_shared",
+        "stock_versions": "0.12.1",
+        "forks_only_versions": "0.12.1",
+        "linked_versions": "0.12.1,0.13.1",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.12.1"
+      ],
+      "linked": [
+        "0.12.1",
+        "0.13.1"
+      ],
+      "incoming": {
+        "0.12.1": {
+          "phf 0.12.1": [
+            "^0.12.0"
+          ]
+        },
+        "0.13.1": {
+          "phf 0.13.1": [
+            "^0.13.1"
+          ],
+          "phf_generator 0.13.1": [
+            "^0.13.1"
+          ],
+          "phf_macros 0.13.1": [
+            "^0.13.1"
+          ]
+        }
+      }
+    },
+    {
+      "package": "rand",
+      "historical": {
+        "package": "rand",
+        "stock_versions": "0.10.2,0.9.5",
+        "forks_only_versions": "0.10.2,0.9.5",
+        "linked_versions": "0.10.2,0.8.8,0.9.5",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.10.2",
+        "0.9.5"
+      ],
+      "linked": [
+        "0.10.2",
+        "0.8.8",
+        "0.9.5"
+      ],
+      "incoming": {
+        "0.10.2": {
+          "delta-arrow-reader 0.9.2": [
+            "^0.10"
+          ],
+          "object_store 0.13.2": [
+            "^0.10"
+          ],
+          "rand_distr 0.6.0": [
+            "^0.10.0"
+          ],
+          "sail-function 0.7.1": [
+            "^0.10.1"
+          ],
+          "sail-plan 0.7.1": [
+            "^0.10.1"
+          ],
+          "twox-hash 2.1.3": [
+            ">=0.9.0, <=0.11.0"
+          ],
+          "uuid 1.24.0": [
+            "^0.10"
+          ]
+        },
+        "0.8.8": {
+          "ibig 0.3.6": [
+            "^0.8.3"
+          ],
+          "xee-interpreter 0.2.0": [
+            "^0.8.5"
+          ]
+        },
+        "0.9.5": {
+          "datafusion-datasource 54.1.0": [
+            "^0.9"
+          ],
+          "datafusion-execution 54.1.0": [
+            "^0.9"
+          ],
+          "datafusion-functions 54.1.0": [
+            "^0.9"
+          ],
+          "datafusion-spark 54.1.0": [
+            "^0.9"
+          ],
+          "delta_kernel 0.25.0": [
+            "^0.9"
+          ]
+        }
+      }
+    },
+    {
+      "package": "rand_core",
+      "historical": {
+        "package": "rand_core",
+        "stock_versions": "0.10.1,0.9.5",
+        "forks_only_versions": "0.10.1,0.9.5",
+        "linked_versions": "0.10.1,0.6.4,0.9.5",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.10.1",
+        "0.9.5"
+      ],
+      "linked": [
+        "0.10.1",
+        "0.6.4",
+        "0.9.5"
+      ],
+      "incoming": {
+        "0.10.1": {
+          "chacha20 0.10.1": [
+            "^0.10"
+          ],
+          "getrandom 0.4.3": [
+            "^0.10.0"
+          ],
+          "rand 0.10.2": [
+            "^0.10.0"
+          ]
+        },
+        "0.6.4": {
+          "crypto-common 0.1.7": [
+            "^0.6"
+          ],
+          "rand 0.8.8": [
+            "^0.6.0"
+          ],
+          "rand_xoshiro 0.6.0": [
+            "^0.6"
+          ]
+        },
+        "0.9.5": {
+          "rand 0.9.5": [
+            "^0.9.0"
+          ],
+          "rand_chacha 0.9.0": [
+            "^0.9.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "regex-automata",
+      "historical": {
+        "package": "regex-automata",
+        "stock_versions": "0.4.18",
+        "forks_only_versions": "0.4.18",
+        "linked_versions": "0.2.0,0.4.18",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.4.18"
+      ],
+      "linked": [
+        "0.2.0",
+        "0.4.18"
+      ],
+      "incoming": {
+        "0.2.0": {
+          "icu_list 1.5.0": [
+            "^0.2.0"
+          ]
+        },
+        "0.4.18": {
+          "regex 1.13.1": [
+            "^0.4.16"
+          ]
+        }
+      }
+    },
+    {
+      "package": "reqwest",
+      "historical": {
+        "package": "reqwest",
+        "stock_versions": "0.12.28,0.13.4",
+        "forks_only_versions": "0.12.28,0.13.4",
+        "linked_versions": "0.12.28,0.13.4",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "0.12.28",
+        "0.13.4"
+      ],
+      "linked": [
+        "0.12.28",
+        "0.13.4"
+      ],
+      "incoming": {
+        "0.12.28": {
+          "object_store 0.13.2": [
+            "^0.12"
+          ]
+        },
+        "0.13.4": {
+          "delta_kernel 0.25.0": [
+            "^0.13"
+          ],
+          "delta_kernel_default_engine 0.25.0": [
+            "^0.13"
+          ]
+        }
+      }
+    },
+    {
+      "package": "sha2",
+      "historical": {
+        "package": "sha2",
+        "stock_versions": "0.10.9",
+        "forks_only_versions": "0.10.9",
+        "linked_versions": "0.10.9,0.11.1",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.10.9"
+      ],
+      "linked": [
+        "0.10.9",
+        "0.11.1"
+      ],
+      "incoming": {
+        "0.10.9": {
+          "delta-arrow-reader-cli 0.9.2": [
+            "^0.10"
+          ]
+        },
+        "0.11.1": {
+          "datafusion-functions 54.1.0": [
+            "^0.11.0"
+          ],
+          "datafusion-spark 54.1.0": [
+            "^0.11.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "syn",
+      "historical": {
+        "package": "syn",
+        "stock_versions": "2.0.119,3.0.3",
+        "forks_only_versions": "2.0.119,3.0.3",
+        "linked_versions": "1.0.109,2.0.119,3.0.3",
+        "new_duplicate_family": "False"
+      },
+      "forks_only": [
+        "2.0.119",
+        "3.0.3"
+      ],
+      "linked": [
+        "1.0.109",
+        "2.0.119",
+        "3.0.3"
+      ],
+      "incoming": {
+        "1.0.109": {
+          "next-gen-proc_macros 0.1.1": [
+            "^1.0.7"
+          ]
+        },
+        "2.0.119": {
+          "blanket 0.4.0": [
+            "^2.0"
+          ],
+          "datafusion-macros 54.1.0": [
+            "^2.0.117"
+          ],
+          "delta_kernel_derive 0.25.0": [
+            "^2.0"
+          ],
+          "educe 0.6.0": [
+            "^2"
+          ],
+          "enum_dispatch 0.3.13": [
+            "^2.0"
+          ],
+          "futures-macro 0.3.33": [
+            "^2.0.52"
+          ],
+          "icu_provider_macros 1.5.0": [
+            "^2.0.21"
+          ],
+          "logos-codegen 0.15.1": [
+            "^2.0.13"
+          ],
+          "num-derive 0.4.2": [
+            "^2.0.5"
+          ],
+          "phf_macros 0.13.1": [
+            "^2"
+          ],
+          "pin-project-internal 1.1.13": [
+            "^2.0.1"
+          ],
+          "prettyplease 0.2.37": [
+            "^2.0.105"
+          ],
+          "recursive-proc-macro-impl 0.1.1": [
+            "^2.0"
+          ],
+          "sail-sql-macro 0.7.1": [
+            "^2.0.117"
+          ],
+          "sail-sql-parser 0.7.1": [
+            "^2.0.117"
+          ],
+          "snafu-derive 0.9.2": [
+            "^2.0"
+          ],
+          "sqlparser_derive 0.5.0": [
+            "^2.0"
+          ],
+          "strum_macros 0.27.2": [
+            "^2.0"
+          ],
+          "synstructure 0.13.2": [
+            "^2"
+          ],
+          "tracing-attributes 0.1.31": [
+            "^2.0"
+          ],
+          "xee-xpath-macros 0.1.4": [
+            "^2"
+          ],
+          "yoke-derive 0.7.5": [
+            "^2.0.21"
+          ],
+          "yoke-derive 0.8.2": [
+            "^2.0.21"
+          ],
+          "zerocopy-derive 0.8.56": [
+            "^2.0.46"
+          ],
+          "zerofrom-derive 0.1.7": [
+            "^2.0.21"
+          ],
+          "zerovec-derive 0.10.4": [
+            "^2.0.21"
+          ],
+          "zerovec-derive 0.11.3": [
+            "^2.0.21"
+          ]
+        },
+        "3.0.3": {
+          "async-recursion 1.2.0": [
+            "^3.0"
+          ],
+          "async-trait 0.1.92": [
+            "^3"
+          ],
+          "clap_derive 4.6.7": [
+            "^3.0.2"
+          ],
+          "displaydoc 0.2.7": [
+            "^3.0"
+          ],
+          "enum-ordinalize-derive 4.4.2": [
+            "^3"
+          ],
+          "indextree-macros 0.1.4": [
+            "^3.0.2"
+          ],
+          "serde_derive 1.0.229": [
+            "^3"
+          ],
+          "thiserror-impl 2.0.20": [
+            "^3"
+          ],
+          "tokio-macros 2.7.2": [
+            "^3.0"
+          ]
+        }
+      }
+    },
+    {
+      "package": "tinystr",
+      "historical": {
+        "package": "tinystr",
+        "stock_versions": "0.8.3",
+        "forks_only_versions": "0.8.3",
+        "linked_versions": "0.7.6,0.8.3",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.8.3"
+      ],
+      "linked": [
+        "0.7.6",
+        "0.8.3"
+      ],
+      "incoming": {
+        "0.7.6": {
+          "icu_calendar 1.5.2": [
+            "^0.7.5"
+          ],
+          "icu_datetime 1.5.1": [
+            "^0.7.5"
+          ],
+          "icu_locid 1.5.0": [
+            "^0.7.5"
+          ],
+          "icu_locid_transform 1.5.0": [
+            "^0.7.5"
+          ],
+          "icu_properties 1.5.1": [
+            "^0.7.5"
+          ],
+          "icu_provider 1.5.0": [
+            "^0.7.5"
+          ],
+          "icu_provider_adapters 1.5.0": [
+            "^0.7.5"
+          ],
+          "icu_timezone 1.5.0": [
+            "^0.7.5"
+          ]
+        },
+        "0.8.3": {
+          "icu_locale_core 2.2.0": [
+            "^0.8.3"
+          ]
+        }
+      }
+    },
+    {
+      "package": "writeable",
+      "historical": {
+        "package": "writeable",
+        "stock_versions": "0.6.3",
+        "forks_only_versions": "0.6.3",
+        "linked_versions": "0.5.5,0.6.3",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.6.3"
+      ],
+      "linked": [
+        "0.5.5",
+        "0.6.3"
+      ],
+      "incoming": {
+        "0.5.5": {
+          "fixed_decimal 0.5.6": [
+            "^0.5.5"
+          ],
+          "icu_calendar 1.5.2": [
+            "^0.5.5"
+          ],
+          "icu_casemap 1.5.1": [
+            "^0.5.5"
+          ],
+          "icu_datetime 1.5.1": [
+            "^0.5.5"
+          ],
+          "icu_decimal 1.5.0": [
+            "^0.5.5"
+          ],
+          "icu_list 1.5.0": [
+            "^0.5.5"
+          ],
+          "icu_locid 1.5.0": [
+            "^0.5.5"
+          ],
+          "icu_provider 1.5.0": [
+            "^0.5.5"
+          ]
+        },
+        "0.6.3": {
+          "icu_locale_core 2.2.0": [
+            "^0.6.1"
+          ],
+          "icu_provider 2.2.0": [
+            "^0.6.1"
+          ]
+        }
+      }
+    },
+    {
+      "package": "yoke",
+      "historical": {
+        "package": "yoke",
+        "stock_versions": "0.8.3",
+        "forks_only_versions": "0.8.3",
+        "linked_versions": "0.7.5,0.8.3",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.8.3"
+      ],
+      "linked": [
+        "0.7.5",
+        "0.8.3"
+      ],
+      "incoming": {
+        "0.7.5": {
+          "icu_collections 1.5.0": [
+            "^0.7.4"
+          ],
+          "icu_provider 1.5.0": [
+            "^0.7.4"
+          ],
+          "zerotrie 0.1.3": [
+            "^0.7.4"
+          ],
+          "zerovec 0.10.4": [
+            ">=0.6.0, <0.8.0"
+          ]
+        },
+        "0.8.3": {
+          "icu_collections 2.2.0": [
+            "^0.8.2"
+          ],
+          "icu_provider 2.2.0": [
+            "^0.8.2"
+          ],
+          "zerotrie 0.2.4": [
+            "^0.8.2"
+          ],
+          "zerovec 0.11.6": [
+            "^0.8.2"
+          ]
+        }
+      }
+    },
+    {
+      "package": "yoke-derive",
+      "historical": {
+        "package": "yoke-derive",
+        "stock_versions": "0.8.2",
+        "forks_only_versions": "0.8.2",
+        "linked_versions": "0.7.5,0.8.2",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.8.2"
+      ],
+      "linked": [
+        "0.7.5",
+        "0.8.2"
+      ],
+      "incoming": {
+        "0.7.5": {
+          "yoke 0.7.5": [
+            "^0.7.5"
+          ]
+        },
+        "0.8.2": {
+          "yoke 0.8.3": [
+            "^0.8.2"
+          ]
+        }
+      }
+    },
+    {
+      "package": "zerotrie",
+      "historical": {
+        "package": "zerotrie",
+        "stock_versions": "0.2.4",
+        "forks_only_versions": "0.2.4",
+        "linked_versions": "0.1.3,0.2.4",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.2.4"
+      ],
+      "linked": [
+        "0.1.3",
+        "0.2.4"
+      ],
+      "incoming": {
+        "0.1.3": {
+          "icu_timezone 1.5.0": [
+            "^0.1.3"
+          ]
+        },
+        "0.2.4": {
+          "icu_properties 2.2.0": [
+            "^0.2.4"
+          ],
+          "icu_provider 2.2.0": [
+            "^0.2.4"
+          ]
+        }
+      }
+    },
+    {
+      "package": "zerovec",
+      "historical": {
+        "package": "zerovec",
+        "stock_versions": "0.11.6",
+        "forks_only_versions": "0.11.6",
+        "linked_versions": "0.10.4,0.11.6",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.11.6"
+      ],
+      "linked": [
+        "0.10.4",
+        "0.11.6"
+      ],
+      "incoming": {
+        "0.10.4": {
+          "icu_calendar 1.5.2": [
+            "^0.10.2"
+          ],
+          "icu_casemap 1.5.1": [
+            "^0.10.2"
+          ],
+          "icu_collator 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_collections 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_datetime 1.5.1": [
+            "^0.10.2"
+          ],
+          "icu_locid 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_locid_transform 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_normalizer 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_plurals 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_properties 1.5.1": [
+            "^0.10.2"
+          ],
+          "icu_provider 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_provider_adapters 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_segmenter 1.5.0": [
+            "^0.10.2"
+          ],
+          "icu_timezone 1.5.0": [
+            "^0.10.2"
+          ],
+          "tinystr 0.7.6": [
+            "^0.10.2"
+          ]
+        },
+        "0.11.6": {
+          "icu_collections 2.2.0": [
+            "^0.11.6"
+          ],
+          "icu_locale_core 2.2.0": [
+            "^0.11.6"
+          ],
+          "icu_normalizer 2.2.0": [
+            "^0.11.6"
+          ],
+          "icu_properties 2.2.0": [
+            "^0.11.6"
+          ],
+          "icu_provider 2.2.0": [
+            "^0.11.6"
+          ],
+          "potential_utf 0.1.5": [
+            "^0.11.6"
+          ],
+          "tinystr 0.8.3": [
+            "^0.11.6"
+          ]
+        }
+      }
+    },
+    {
+      "package": "zerovec-derive",
+      "historical": {
+        "package": "zerovec-derive",
+        "stock_versions": "0.11.3",
+        "forks_only_versions": "0.11.3",
+        "linked_versions": "0.10.4,0.11.3",
+        "new_duplicate_family": "True"
+      },
+      "forks_only": [
+        "0.11.3"
+      ],
+      "linked": [
+        "0.10.4",
+        "0.11.3"
+      ],
+      "incoming": {
+        "0.10.4": {
+          "zerovec 0.10.4": [
+            "^0.10.2"
+          ]
+        },
+        "0.11.3": {
+          "zerovec 0.11.6": [
+            "^0.11.3"
+          ]
+        }
+      }
+    }
+  ],
+  "additional_features": [
+    {
+      "package": "datafusion",
+      "version": "54.1.0",
+      "added": [
+        "crypto_expressions",
+        "datafusion-functions-nested",
+        "datetime_expressions",
+        "encoding_expressions",
+        "nested_expressions",
+        "recursive_protection",
+        "regex_expressions",
+        "string_expressions",
+        "unicode_expressions"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-common",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-expr",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-functions",
+      "version": "54.1.0",
+      "added": [
+        "blake2",
+        "blake3",
+        "crypto_expressions",
+        "md-5",
+        "sha2"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-optimizer",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-physical-expr",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-physical-optimizer",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    },
+    {
+      "package": "datafusion-spark",
+      "version": "54.1.0",
+      "added": [
+        "core",
+        "datafusion",
+        "default"
+      ],
+      "added_package": true
+    },
+    {
+      "package": "datafusion-sql",
+      "version": "54.1.0",
+      "added": [
+        "recursive_protection"
+      ],
+      "added_package": false
+    }
+  ]
+}
