@@ -42,6 +42,12 @@ def selected_graph(source, toolchain, target):
                 key=lambda item: (item[0][0], item[0][1], item[0][2] or ""))]
 
 
+def release_settings():
+    settings = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
+    settings["MACOSX_DEPLOYMENT_TARGET"] = "12.0"
+    return settings
+
+
 def clean(source, work, name, config, graph):
     target = work / "target"
     assert not target.exists()
@@ -49,10 +55,8 @@ def clean(source, work, name, config, graph):
     cargo = ["cargo", "+" + config["toolchain"], "build", "--offline", "--locked",
              "--release", "-p", "delta-arrow-reader-cli", "--bin", "dar",
              "--target", config["target"], "--target-dir", str(target), "-j", str(config["jobs"])]
-    settings = {key: os.environ[key] for key in ("PATH", "HOME") if key in os.environ}
-    settings["MACOSX_DEPLOYMENT_TARGET"] = "12.0"
     start = monotonic_ns()
-    result = subprocess.run(cargo, cwd=source, env=settings, capture_output=True,
+    result = subprocess.run(cargo, cwd=source, env=release_settings(), capture_output=True,
                             timeout=config["build_seconds"])
     elapsed = monotonic_ns() - start
     if result.returncode:
