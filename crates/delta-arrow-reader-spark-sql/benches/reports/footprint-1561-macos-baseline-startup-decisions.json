@@ -1,0 +1,74 @@
+[
+  {
+    "case": "version",
+    "floor_ns": 5648812.5,
+    "paired_change_ns": 774916,
+    "reference": "stock",
+    "reference_floor_ns": 5156812.5,
+    "reference_ns": 143168125,
+    "status": "within floor",
+    "trial": "forks-only",
+    "trial_floor_ns": 5648812.5,
+    "trial_ns": 143761583
+  },
+  {
+    "case": "version",
+    "floor_ns": 7961833.5,
+    "paired_change_ns": 65296458,
+    "reference": "stock",
+    "reference_floor_ns": 5156812.5,
+    "reference_ns": 143168125,
+    "status": "slower",
+    "trial": "linked",
+    "trial_floor_ns": 7961833.5,
+    "trial_ns": 208785250
+  },
+  {
+    "case": "version",
+    "floor_ns": 7961833.5,
+    "paired_change_ns": 65390208,
+    "reference": "forks-only",
+    "reference_floor_ns": 5648812.5,
+    "reference_ns": 143761583,
+    "status": "slower",
+    "trial": "linked",
+    "trial_floor_ns": 7961833.5,
+    "trial_ns": 208785250
+  },
+  {
+    "case": "trivial",
+    "floor_ns": 5571625.0,
+    "paired_change_ns": -202042,
+    "reference": "stock",
+    "reference_floor_ns": 5571625.0,
+    "reference_ns": 148783750,
+    "status": "within floor",
+    "trial": "forks-only",
+    "trial_floor_ns": 5316958.5,
+    "trial_ns": 149605166
+  },
+  {
+    "case": "trivial",
+    "floor_ns": 8921417.0,
+    "paired_change_ns": 66284334,
+    "reference": "stock",
+    "reference_floor_ns": 5571625.0,
+    "reference_ns": 148783750,
+    "status": "slower",
+    "trial": "linked",
+    "trial_floor_ns": 8921417.0,
+    "trial_ns": 214169084
+  },
+  {
+    "case": "trivial",
+    "floor_ns": 8921417.0,
+    "paired_change_ns": 64938625,
+    "reference": "forks-only",
+    "reference_floor_ns": 5316958.5,
+    "reference_ns": 149605166,
+    "status": "slower",
+    "trial": "linked",
+    "trial_floor_ns": 8921417.0,
+    "trial_ns": 214169084
+  }
+]
