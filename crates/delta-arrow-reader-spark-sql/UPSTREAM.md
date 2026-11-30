@@ -3432,3 +3432,12 @@ one million Utf8 slots in 123 calls. The parser reads the first entry.
 For nonempty value arrays, the adapter supplies a single format entry
 when the original broadcast fits its Utf8 offsets. Oversized, NULL and
 nonliteral formats and empty inputs follow the original path.
+
+### PARSE_URL and TRY_PARSE_URL literal parts (#1414)
+
+In the macOS profile, both URL functions broadcast one literal part to
+one million Utf8 entries in 123 calls. For a nonempty Utf8 URL array
+and fitting literal part, the two-argument evaluator borrows the part
+for each URL. The strict and tolerant error handlers each retain their
+original behavior. Oversized parts, other input types and the query-key
+form go through the original adapter.
