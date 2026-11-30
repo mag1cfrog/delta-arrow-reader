@@ -1,0 +1,142 @@
+[
+  {
+    "definition": "generic Rust drop glue",
+    "family": "core::ptr::drop_in_place<...>",
+    "forks_only": {
+      "bodies": 53993,
+      "bytes": 15561636,
+      "unique_symbols": 24611
+    },
+    "linked": {
+      "bodies": 70593,
+      "bytes": 20335308,
+      "unique_symbols": 33445
+    }
+  },
+  {
+    "definition": "blanket Debug implementation for a reference to T",
+    "family": "<&T as core::fmt::Debug>::fmt",
+    "forks_only": {
+      "bodies": 10185,
+      "bytes": 1472748,
+      "unique_symbols": 10185
+    },
+    "linked": {
+      "bodies": 13537,
+      "bytes": 1931348,
+      "unique_symbols": 13537
+    }
+  },
+  {
+    "definition": "Parser trait parameterized by input, output, extra and parser type",
+    "family": "chumsky::Parser::parse_with_state",
+    "forks_only": {
+      "bodies": 0,
+      "bytes": 0,
+      "unique_symbols": 0
+    },
+    "linked": {
+      "bodies": 731,
+      "bytes": 1513000,
+      "unique_symbols": 731
+    }
+  },
+  {
+    "definition": "derived Hash::hash<H: Hasher>",
+    "family": "<sqlparser::ast::Statement as core::hash::Hash>::hash",
+    "forks_only": {
+      "bodies": 72,
+      "bytes": 1325172,
+      "unique_symbols": 16
+    },
+    "linked": {
+      "bodies": 80,
+      "bytes": 1415064,
+      "unique_symbols": 20
+    }
+  },
+  {
+    "definition": "generic Vec iterator specialization",
+    "family": "<alloc::vec::Vec<...> as alloc::vec::spec_from_iter::SpecFromIter<...>>::from_iter",
+    "forks_only": {
+      "bodies": 1939,
+      "bytes": 1010272,
+      "unique_symbols": 1939
+    },
+    "linked": {
+      "bodies": 2613,
+      "bytes": 1392124,
+      "unique_symbols": 2613
+    }
+  },
+  {
+    "definition": "generic element, accumulator, operation and result",
+    "family": "<alloc::vec::into_iter::IntoIter<...> as core::iter::traits::iterator::Iterator>::try_fold",
+    "forks_only": {
+      "bodies": 946,
+      "bytes": 523516,
+      "unique_symbols": 946
+    },
+    "linked": {
+      "bodies": 2041,
+      "bytes": 1167020,
+      "unique_symbols": 2041
+    }
+  },
+  {
+    "definition": "generic transformed node and callback",
+    "family": "datafusion_common::tree_node::Transformed<...>::transform_sibling",
+    "forks_only": {
+      "bodies": 754,
+      "bytes": 373724,
+      "unique_symbols": 754
+    },
+    "linked": {
+      "bodies": 2322,
+      "bytes": 1152384,
+      "unique_symbols": 2322
+    }
+  },
+  {
+    "definition": "derived Hash::hash<H: Hasher>",
+    "family": "<sqlparser::ast::ddl::CreateTable as core::hash::Hash>::hash",
+    "forks_only": {
+      "bodies": 72,
+      "bytes": 898808,
+      "unique_symbols": 8
+    },
+    "linked": {
+      "bodies": 80,
+      "bytes": 937660,
+      "unique_symbols": 10
+    }
+  },
+  {
+    "definition": "generic iterator, residual and processing callback",
+    "family": "core::iter::adapters::try_process",
+    "forks_only": {
+      "bodies": 1605,
+      "bytes": 487112,
+      "unique_symbols": 1605
+    },
+    "linked": {
+      "bodies": 3034,
+      "bytes": 930760,
+      "unique_symbols": 3034
+    }
+  },
+  {
+    "definition": "generic array and item-formatting callback",
+    "family": "arrow_array::array::print_long_array",
+    "forks_only": {
+      "bodies": 793,
+      "bytes": 733632,
+      "unique_symbols": 793
+    },
+    "linked": {
+      "bodies": 910,
+      "bytes": 846628,
+      "unique_symbols": 910
+    }
+  }
+]

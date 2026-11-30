@@ -1,0 +1,55 @@
+{
+  "trivial": [
+    {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    },
+    {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    },
+    {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    },
+    {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    },
+    {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    }
+  ],
+  "version": "dar 0.9.2"
+}

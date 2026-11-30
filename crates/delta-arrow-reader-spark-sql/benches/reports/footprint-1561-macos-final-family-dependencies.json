@@ -1,0 +1,452 @@
+{
+  "JSON and VARIANT": {
+    "packages": [
+      {
+        "package": "bitvec",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.1.1"
+      },
+      {
+        "package": "funty",
+        "readonly": 0,
+        "text": 0,
+        "version": "2.0.0"
+      },
+      {
+        "package": "jiter",
+        "readonly": 5226,
+        "text": 50564,
+        "version": "0.16.0"
+      },
+      {
+        "package": "radium",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.7.0"
+      },
+      {
+        "package": "tap",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.0.1"
+      },
+      {
+        "package": "wyz",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.5.1"
+      }
+    ],
+    "readonly": 5226,
+    "text": 50564
+  },
+  "XML and XPath": {
+    "packages": [
+      {
+        "package": "beef",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.5.2"
+      },
+      {
+        "package": "blanket",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.4.0"
+      },
+      {
+        "package": "calendrical_calculations",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.3"
+      },
+      {
+        "package": "chumsky",
+        "readonly": 81,
+        "text": 532,
+        "version": "1.0.0-alpha.8"
+      },
+      {
+        "package": "core_maths",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.1"
+      },
+      {
+        "package": "enum_dispatch",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.3.13"
+      },
+      {
+        "package": "fixed_decimal",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.5.6"
+      },
+      {
+        "package": "ibig",
+        "readonly": 9660,
+        "text": 42504,
+        "version": "0.3.6"
+      },
+      {
+        "package": "icu",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_calendar",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.2"
+      },
+      {
+        "package": "icu_calendar_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_collator",
+        "readonly": 1115714,
+        "text": 63004,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_collator_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_datetime",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_datetime_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_decimal",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_decimal_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_list",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_list_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_normalizer",
+        "readonly": 1043,
+        "text": 22816,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_normalizer_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_plurals",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_plurals_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_provider_adapters",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_segmenter",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_segmenter_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "icu_timezone",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.0"
+      },
+      {
+        "package": "icu_timezone_data",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.5.1"
+      },
+      {
+        "package": "indextree",
+        "readonly": 429,
+        "text": 40,
+        "version": "4.9.2"
+      },
+      {
+        "package": "indextree-macros",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.4"
+      },
+      {
+        "package": "iri-string",
+        "readonly": 2080,
+        "text": 10316,
+        "version": "0.7.15"
+      },
+      {
+        "package": "json",
+        "readonly": 3264,
+        "text": 25460,
+        "version": "0.12.4"
+      },
+      {
+        "package": "lexical",
+        "readonly": 0,
+        "text": 0,
+        "version": "7.0.5"
+      },
+      {
+        "package": "logos",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.15.1"
+      },
+      {
+        "package": "logos-codegen",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.15.1"
+      },
+      {
+        "package": "logos-derive",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.15.1"
+      },
+      {
+        "package": "next-gen",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.1"
+      },
+      {
+        "package": "next-gen-proc_macros",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.1"
+      },
+      {
+        "package": "num-derive",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.4.2"
+      },
+      {
+        "package": "rand",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.8.8"
+      },
+      {
+        "package": "rand_xoshiro",
+        "readonly": 0,
+        "text": 4,
+        "version": "0.6.0"
+      },
+      {
+        "package": "regex-automata",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.2.0"
+      },
+      {
+        "package": "regexml",
+        "readonly": 109538,
+        "text": 106960,
+        "version": "0.2.2"
+      },
+      {
+        "package": "rust_decimal",
+        "readonly": 2768,
+        "text": 29960,
+        "version": "1.43.0"
+      },
+      {
+        "package": "static_assertions",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.1.0"
+      },
+      {
+        "package": "syn",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.0.109"
+      },
+      {
+        "package": "unwind_safe",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.0"
+      },
+      {
+        "package": "utf16_iter",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.1.0"
+      },
+      {
+        "package": "utf_types",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.0.0"
+      },
+      {
+        "package": "v_jsonescape",
+        "readonly": 1096,
+        "text": 280,
+        "version": "0.7.8"
+      },
+      {
+        "package": "write16",
+        "readonly": 0,
+        "text": 0,
+        "version": "1.0.0"
+      },
+      {
+        "package": "xee-interpreter",
+        "readonly": 199130,
+        "text": 1523560,
+        "version": "0.2.0"
+      },
+      {
+        "package": "xee-ir",
+        "readonly": 2366,
+        "text": 85004,
+        "version": "0.1.5"
+      },
+      {
+        "package": "xee-name",
+        "readonly": 613,
+        "text": 4284,
+        "version": "0.1.5"
+      },
+      {
+        "package": "xee-schema-type",
+        "readonly": 136,
+        "text": 2608,
+        "version": "0.1.4"
+      },
+      {
+        "package": "xee-xpath",
+        "readonly": 333,
+        "text": 10396,
+        "version": "0.1.5"
+      },
+      {
+        "package": "xee-xpath-ast",
+        "readonly": 11839,
+        "text": 626208,
+        "version": "0.1.4"
+      },
+      {
+        "package": "xee-xpath-compiler",
+        "readonly": 455,
+        "text": 81396,
+        "version": "0.1.5"
+      },
+      {
+        "package": "xee-xpath-lexer",
+        "readonly": 26127,
+        "text": 101496,
+        "version": "0.1.4"
+      },
+      {
+        "package": "xee-xpath-macros",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.4"
+      },
+      {
+        "package": "xee-xpath-type",
+        "readonly": 192,
+        "text": 10828,
+        "version": "0.1.4"
+      },
+      {
+        "package": "xhtmlchardet",
+        "readonly": 0,
+        "text": 0,
+        "version": "2.2.0"
+      },
+      {
+        "package": "xmlparser",
+        "readonly": 1943,
+        "text": 23420,
+        "version": "0.13.6"
+      },
+      {
+        "package": "xot",
+        "readonly": 13329,
+        "text": 156548,
+        "version": "0.31.2"
+      },
+      {
+        "package": "zerotrie",
+        "readonly": 0,
+        "text": 0,
+        "version": "0.1.3"
+      }
+    ],
+    "readonly": 1502136,
+    "text": 2927624
+  },
+  "sketches": {
+    "packages": [
+      {
+        "package": "datasketches",
+        "readonly": 143419,
+        "text": 222560,
+        "version": "0.3.0"
+      }
+    ],
+    "readonly": 143419,
+    "text": 222560
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "forks-only": {
+    "build": "forks-only",
+    "ordinary_sha256": "96f3a3c600272046cda9b90b4de57615b643630ad62a246edc3b3362371e15c9",
+    "overlays": {
+      "crates/delta-arrow-reader-cli/src/main.rs": "573c689c62c063ea743dd6042d662857e3277e251b7cfcc116633b854a510a64",
+      "crates/delta-arrow-reader-cli/src/output.rs": "3745499a8181f7ed17f24c952dad751231547dc537ae9eeaa58edbe9a099abda",
+      "crates/delta-arrow-reader-cli/src/runtime/discovery.rs": "9c8c167127fe048f13434d067893437e309aafcb29957a0f3890e275ecc0596a",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command.rs": "9122f2d0c341f3876d9f23a62db1576cbf76ced97c6655e0cd8efc046b53ab0b",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command/worker.rs": "def12c49a528ae93844b1c914d96dd8ba549861df9b91d93f3bf379e848ac209"
+    },
+    "source": "3b5307c799deb7ef9c9b9baa4231fe84c627c1fd",
+    "startup_sha256": "83bd824b34734ccd9c55ad5ee690933ea31e3d041db04b138a359bb9ef1b42bd"
+  },
+  "linked": {
+    "build": "linked",
+    "ordinary_sha256": "5a96f9c9bbae3acb877c7598227c0981aa39c4e611945fe767fbedef9a11878f",
+    "overlays": {
+      "crates/delta-arrow-reader-cli/src/main.rs": "7d14917af4abc1b374004a04e2fbdd7627dc236f233c54b13eadb0e213fdbd34",
+      "crates/delta-arrow-reader-cli/src/output.rs": "3745499a8181f7ed17f24c952dad751231547dc537ae9eeaa58edbe9a099abda",
+      "crates/delta-arrow-reader-cli/src/runtime/discovery.rs": "9c8c167127fe048f13434d067893437e309aafcb29957a0f3890e275ecc0596a",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command.rs": "9122f2d0c341f3876d9f23a62db1576cbf76ced97c6655e0cd8efc046b53ab0b",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command/worker.rs": "def12c49a528ae93844b1c914d96dd8ba549861df9b91d93f3bf379e848ac209"
+    },
+    "source": "fce20deceed79256ec1cf46c23b8611adcbf9463",
+    "startup_sha256": "7f19e76048729867a29668fa5a8227feb20e506ada452f0de2b99a9ac3627a2e"
+  },
+  "stock": {
+    "build": "stock",
+    "ordinary_sha256": "956d51034df76c386224476c79255141374d27e49ec49ab5eb9fb7c5244d48f6",
+    "overlays": {
+      "crates/delta-arrow-reader-cli/src/main.rs": "573c689c62c063ea743dd6042d662857e3277e251b7cfcc116633b854a510a64",
+      "crates/delta-arrow-reader-cli/src/output.rs": "3745499a8181f7ed17f24c952dad751231547dc537ae9eeaa58edbe9a099abda",
+      "crates/delta-arrow-reader-cli/src/runtime/discovery.rs": "9c8c167127fe048f13434d067893437e309aafcb29957a0f3890e275ecc0596a",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command.rs": "9122f2d0c341f3876d9f23a62db1576cbf76ced97c6655e0cd8efc046b53ab0b",
+      "crates/delta-arrow-reader-cli/src/runtime/table_command/worker.rs": "def12c49a528ae93844b1c914d96dd8ba549861df9b91d93f3bf379e848ac209"
+    },
+    "source": "6d3ae7a3f1d7bf14a85b5a08005d385a6ac2c2a0",
+    "startup_sha256": "8a19436d952ceb61c576aea79f25dafd73af542caba3de4aeba5bb1ab238031f"
+  }
+}
