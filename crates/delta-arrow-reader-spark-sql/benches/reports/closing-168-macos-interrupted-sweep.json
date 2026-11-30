@@ -1,0 +1,57 @@
+{
+  "machine": "Apple Silicon, native macOS",
+  "protocol_commit": "3c300094d95ab01704dc66f7b30e6fed2c6d2d4b",
+  "builds": {
+    "final": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+    "original": "70a77d2df0ab6a475211a361c6e5048f01c73df3"
+  },
+  "required_blocks": 9,
+  "processes_by_block": {
+    "1": 360,
+    "2": 308
+  },
+  "retained": 31346,
+  "complete_case_measurements": 10448,
+  "archive_sha256": "a5e480b893f6740532dd0dc97eb15e33baaefd8bea8d6a91eeff58c643f8b844",
+  "interrupted_at_utc": "2026-11-30T16:28:39Z",
+  "power_events": [
+    {
+      "utc": "2026-11-30T16:28:34Z",
+      "event": "clamshell sleep on AC"
+    },
+    {
+      "utc": "2026-11-30T16:28:35Z",
+      "event": "battery power recorded"
+    },
+    {
+      "utc": "2026-11-30T16:28:39Z",
+      "event": "clamshell sleep on battery"
+    }
+  ],
+  "last_record": {
+    "block": 2,
+    "shard": 26,
+    "configuration": "spark-on",
+    "arm": "before"
+  },
+  "case_failures": {
+    "window.window.approx_count_distinct": {
+      "status": "case_timeout",
+      "configuration": "native",
+      "block": 1,
+      "arm": "before",
+      "retained": 2
+    }
+  },
+  "baseline_rows": {
+    "incomplete sweep": 940,
+    "preflight exclusion": 324,
+    "case timeout": 2,
+    "not started": 456
+  },
+  "verified_against_all_child_stdout": true,
+  "all_child_stderr_empty": true,
+  "decision_eligible_cells": 0,
+  "repeat_started": false,
+  "statements_started": false
+}

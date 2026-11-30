@@ -29,3 +29,7 @@ Carry the restricted inputs and boundaries from the issue closeouts into the x86
 | #1388 | [SF1 string statements, including isolated CONCAT](strings-1388-macos-round.md) |
 | #620 | [NULLIF sweep and all 72 dedicated cells](nullif-620-macos-round.md) |
 | #1414 | [113 Spark-only functions, including the seven held trials](functions-1414-macos-round.md) |
+
+## Closing evidence
+
+[#1685](https://github.com/mag1cfrog/delta-arrow-reader/pull/1685) adds the closing adapter and evidence. It changes no measured product routine. On x86, retain all 633 function entries, the six extra timezone cases, and all 274 statement selections with their controls. Record platform-local preflight and paired results, the 25-statement planning median and matched projection differences. Check unseeded SHUFFLE for exact-output eligibility and retain any case reaching its time bound. The Mac power interruption left every original-to-final closing comparison undecided. The [1,722-row coverage table](closing-168-macos-before-after.csv) and [closing report](closing-168-macos.md) identify the outstanding work.
