@@ -1,0 +1,85 @@
+{
+  "protocol_sha256": "8dd462b2127f188fd3d7c827e19b882e2e8171d99eaddde9434e1a267e698dce",
+  "releases": {
+    "staging": {
+      "source": "a0d2ebdd6241ce9dcc5149c1b889f959ed3c6307",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "8f5d7615e78e651f5ae9693111898b7eff9083b61b657ef1d1197b1433e703bc"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    },
+    "candidate": {
+      "source": "8232cabe230dad6dc1ec1ee96f04959afc1a1307",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "functions": "17d4b63a63113b8843fe9035201386f29b9b84bebda8f1b75e6bad4130ede50a"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/functions.rs": "9dc8e5b50c45c7373a40077bf276cee8d82621a933c835bdfe1a0f4b644db051",
+        "tests/support/spark_results.rs": "379a0466303bd64c5dc1a40d5baaeb5a5913f15fafec5bc813553168868cd633"
+      },
+      "adapter_sha256": "a135e44e1152e924aa8196dbbcba2c5304871ba18f2dcce17418cb46dac498f3",
+      "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160"
+    }
+  },
+  "observations": {
+    "scalar.json.from_json": {
+      "staging": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          }
+        }
+      },
+      "candidate": {
+        "input_rows": 1000000,
+        "output_rows": 1000000,
+        "modes": {
+          "spark-off": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          },
+          "spark-on": {
+            "types": [
+              "Int64",
+              "Struct([Field { name: \"x\", data_type: Int64, nullable: true }, Field { name: \"a\", data_type: List(Field { data_type: Int32, nullable: true }), nullable: true }])"
+            ],
+            "rows_sha256": "d46e5ee4b1cd81f166bb2ce222aa85b2c6e541f04c7be6135f4a16acbcdf2eff",
+            "plan_sha256": "8ffab2d3ef87b67a5f7fa3dad19ccf32dd91b90c8b9961542186a9fb3de569c6"
+          }
+        }
+      }
+    }
+  },
+  "validation": {},
+  "excluded": {}
+}
