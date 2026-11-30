@@ -1,0 +1,34 @@
+{
+  "scalar.string.try_to_number/spark-off": {
+    "status": "ok",
+    "before": 551.873292,
+    "after": 539.827042,
+    "delta": -13.398832999999968,
+    "floor": 12.297167000000002,
+    "decision": "faster"
+  },
+  "scalar.string.try_to_number/spark-on": {
+    "status": "ok",
+    "before": 549.071583,
+    "after": 545.993375,
+    "delta": -1.9821259999999938,
+    "floor": 6.760562499999992,
+    "decision": "within floor"
+  },
+  "scalar.string.to_number/spark-off": {
+    "status": "ok",
+    "before": 547.684834,
+    "after": 538.687667,
+    "delta": -10.574957999999924,
+    "floor": 8.995728999999983,
+    "decision": "faster"
+  },
+  "scalar.string.to_number/spark-on": {
+    "status": "ok",
+    "before": 545.521124,
+    "after": 539.75825,
+    "delta": -7.350541000000021,
+    "floor": 6.454728999999986,
+    "decision": "faster"
+  }
+}
