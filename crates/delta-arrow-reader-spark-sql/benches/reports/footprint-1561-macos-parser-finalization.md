@@ -40,3 +40,20 @@ difference. The candidate decision is pending the SQL timing sessions.
 [function checks](footprint-1561-macos-parser-finalization-functions-preflight.json),
 [DATE_FORMAT](functions-1516-macos-round.md),
 [session protocol](footprint-1561-macos-parser-finalization-hot-protocol.md).
+
+## SQL planning on Apple Silicon, native macOS
+
+The session retained 38,880 observations in 4,320 processes. Across 120 cells, 2 improved beyond the A/A floor, 2 slowed beyond it and 116 fell within it.
+The cell table gives staging, candidate, paired change and floor in total planning ns.
+
+[Cell table](footprint-1561-macos-parser-finalization-plan-cells.csv), [all decisions](footprint-1561-macos-parser-finalization-plan-comparisons.json),
+[raw samples](footprint-1561-macos-parser-finalization-plan-samples.jsonl.gz).
+
+With ANSI off, the Spark EXISTS statement took 493.834 us on staging
+and 778.126 us on the candidate. Its paired increase of 270.417 us
+exceeded the 235.416 us floor. This statement runs the changed Spark
+parser, so the candidate fails the planning gate. The Spark array
+projection improved by 141.792 us against a floor of 124.249 us.
+The native inner join also crossed its floor (+173.667 us against
+172.541 us). The native DISTINCT projection improved by 72.042 us
+against a floor of 51.730 us.
