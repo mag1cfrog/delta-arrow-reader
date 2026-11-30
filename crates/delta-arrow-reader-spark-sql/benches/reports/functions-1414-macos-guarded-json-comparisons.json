@@ -1,0 +1,18 @@
+{
+  "scalar.json.from_json/spark-off": {
+    "status": "ok",
+    "before": 283.20175,
+    "after": 283.352833,
+    "delta": 0.3426249999999982,
+    "floor": 4.619541499999997,
+    "decision": "within floor"
+  },
+  "scalar.json.from_json/spark-on": {
+    "status": "ok",
+    "before": 282.735542,
+    "after": 281.207084,
+    "delta": -1.5585829999999987,
+    "floor": 1.581875000000025,
+    "decision": "within floor"
+  }
+}
