@@ -3452,3 +3452,12 @@ array and suitable literal bounds and count, the kernel computes the
 bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
 outside the guarded range.
+
+### SQL keyword map dependency (#1561)
+
+The Spark workspace selects phf 0.12.1 for Sail's generated SQL keyword
+map. Chrono-tz 0.10.4 already uses this version in the linked CLI.
+The generator still reads Sail's committed keyword list and emits the
+same Keyword variants through phf_map. The workspace lock now selects
+one version each of phf and phf_shared. The phf_macros and phf_generator
+build dependencies follow the map version.
