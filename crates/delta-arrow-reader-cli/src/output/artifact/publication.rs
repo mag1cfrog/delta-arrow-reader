@@ -6,8 +6,8 @@ use std::{
 };
 
 use futures_util::future::AbortHandle;
+use manifest_sha2::Digest;
 use serde_json::{Value, json};
-use sha2::Digest;
 use snafu::ResultExt;
 use tempfile::NamedTempFile;
 
@@ -48,7 +48,7 @@ impl StagedResult {
                 "bindings": completion["bindings"], "rows": completion["rows"],
                 "batches": completion["batches"], "output_bytes": completion["output_bytes"],
                 "result": {"path": self.result_path, "format": self.format,
-                    "sha256": format!("{:x}", manifest.hasher.finalize())},
+                    "sha256": hex::encode(manifest.hasher.finalize())},
                 "build": {"cli": env!("CARGO_PKG_VERSION"), "core": delta_arrow_reader::VERSION, "datafusion": datafusion::DATAFUSION_VERSION},
                 "replay": manifest.replay,
             });

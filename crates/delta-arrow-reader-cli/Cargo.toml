@@ -24,6 +24,8 @@ clap = { version = "4", default-features = false, features = ["derive", "std", "
 datafusion = { version = "54.1.0", default-features = false, features = ["sql"] }
 delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafusion"] }
 futures-util = "0.3"
+hex = "0.4"
+manifest-sha2 = { package = "sha2", version = "0.11" }
 num-traits = "0.2"
 object_store = { version = "0.13.2", features = ["aws", "azure", "gcp"] }
 regex = "1"
@@ -31,7 +33,6 @@ serde = { version = "1", features = ["derive"] }
 serde-value = "0.7.0"
 serde_json = { version = "1", features = ["float_roundtrip", "raw_value"] }
 serde_path_to_error = "0.1"
-sha2 = "0.10"
 snafu = "0.9"
 strum = { version = "0.27", features = ["derive"] }
 tempfile = "3"
@@ -49,4 +50,6 @@ windows-sys = { version = "0.61", features = ["Wdk_Storage_FileSystem", "Win32_S
 [dev-dependencies]
 jsonschema = { version = "0.59", default-features = false }
 parquet = { version = "58.3.0", default-features = false, features = ["arrow"] }
+# Keep the original independent digest reference in CLI artifact tests.
+sha2 = "0.10"
 tokio = { version = "1", features = ["test-util"] }

@@ -1,0 +1,7 @@
+{
+  "queries": [
+    {"rows": 0, "sql": "SELECT CAST(7 AS BIGINT) AS n FROM t WHERE file_bucket = 0 LIMIT 0"},
+    {"rows": 3, "sql": "SELECT CAST(7 AS BIGINT) AS n FROM t WHERE file_bucket = 0 LIMIT 3"},
+    {"rows": 65536, "sql": "SELECT CAST(7 AS BIGINT) AS n FROM t WHERE file_bucket = 0 LIMIT 65536"}
+  ]
+}

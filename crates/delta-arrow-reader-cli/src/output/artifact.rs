@@ -17,8 +17,8 @@ use std::{
 use arrow::array::RecordBatch;
 use arrow_schema::SchemaRef;
 use futures_util::{Stream, future::AbortHandle};
+use manifest_sha2::{Digest, Sha256};
 use serde_json::{Value, json};
-use sha2::{Digest, Sha256};
 use snafu::ResultExt;
 use tempfile::NamedTempFile;
 
@@ -145,7 +145,7 @@ impl StagedResult {
         if let Some(manifest) = &mut self.manifest {
             manifest.inputs.push(json!({
                 "argument": argument, "path": path,
-                "sha256": format!("{:x}", Sha256::digest(bytes)),
+                "sha256": hex::encode(Sha256::digest(bytes)),
             }));
         }
     }

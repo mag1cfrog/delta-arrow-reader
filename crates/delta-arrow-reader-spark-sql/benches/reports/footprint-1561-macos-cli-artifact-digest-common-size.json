@@ -1,0 +1,32 @@
+{
+  "candidate": {
+    "original_sha256": "77a9065154f51ee98def82e5f3d866f59009f5498fb6ce088490ee6a7d5d7cd0",
+    "source": "349ba8f4f4e9dfc683963f0adbdb51ffc9fdeb24",
+    "stripped_bytes": 161352624,
+    "stripped_sha256": "7e3dae0917e251a00f6c7c83ed0017cf96e83e4badc68074fef8cc1061b07621"
+  },
+  "delta_bytes": -64,
+  "historical_ordinary_hash_match": false,
+  "historical_size_match": true,
+  "historical_stripped_hash_match": false,
+  "ordinary_result": {
+    "linked_plan": "both passed",
+    "native_query": {
+      "executed_schema": [
+        {
+          "data_type": "Int64",
+          "name": "value"
+        }
+      ],
+      "rows": 1,
+      "status": "equal"
+    },
+    "version": "dar 0.9.2"
+  },
+  "staging": {
+    "original_sha256": "13d4944e6b8237000af5c2382af8327bd5c07baf2a03c947d94f7f21a4c002b9",
+    "source": "ce4cfa0233363e15743084aac654163ae5c82985",
+    "stripped_bytes": 161352688,
+    "stripped_sha256": "bd938b8602ae205f0905e39d80ba0c3b654dae57e40ef59b001a1da589fa1fcd"
+  }
+}
