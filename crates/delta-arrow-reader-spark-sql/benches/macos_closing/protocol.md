@@ -5,7 +5,7 @@ All tables of timing results are labelled **Apple Silicon, native macOS**.
 
 ## Inputs and builds
 
-Compare the original #1560 product source at `70a77d2df0ab6a475211a361c6e5048f01c73df3` with the staging merge that contains the final #1561 report. The machine-readable protocol pins both commits before the first timing process. Rebuild both sets of ten release drivers with Rust 1.96.0 in the same detached checkout and target directory using the [original adapter](../macos_baseline/build.py). Bind the release receipts, inputs, schedules and preflight results to the session. Use the same checked SF1 snapshot as #1560. Verify all six Parquet hashes and both Delta log hashes against its fixture receipt. Use the original stock CLI recipe for the footprint harness checks.
+Compare the original #1560 product source at `70a77d2df0ab6a475211a361c6e5048f01c73df3` with the staging merge that contains the final #1561 report. The machine-readable protocol pins both commits before the first timing process. Rebuild both sets of ten release drivers with Rust 1.96.0 in the same detached checkout and target directory using the [original adapter](../macos_baseline/build.py). Bind the release receipts, inputs, schedules and preflight results to the session. Use the same checked SF1 snapshot as #1560. Verify all six Parquet hashes and both Delta log hashes against its fixture receipt. Use the original stock CLI recipe for the footprint harness checks. Verify identical measurement driver sources and bench declarations in both releases. Each release retains its own pinned product manifest, including the datafusion-spark dependency patch added in #1675.
 
 ## Eligibility
 

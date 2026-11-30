@@ -1,6 +1,7 @@
 """Bind the original fixture and replay the twelve untimed #1560 adapter checks."""
 
 import argparse
+import hashlib
 from pathlib import Path
 import subprocess
 import sys
@@ -8,10 +9,33 @@ import sys
 sys.dont_write_bytecode = True
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "macos_baseline"))
-from build import digest
+from build import REPO, WORKSPACE, digest
 import cells
 from native import BENCHES
 from run import source_receipt
+
+
+def verify_overlays(builds):
+    # Each build keeps its product manifest, including the #1675 dependency patch.
+    # The measurement adapter appends the same three bench entries to both.
+    entries = (
+        ("pending_range_isolated", "benches/pending_range_1099_isolated/entry.rs"),
+        ("planning_attribution", "benches/planning_attribution_entry.rs"),
+        ("functions_1406_driver", "benches/functions_1406_driver.rs"),
+    )
+    suffix = "".join(
+        f'\n[[bench]]\nname = "{name}"\npath = "{path}"\nharness = false\n' for name, path in entries
+    ).encode()
+    drivers = []
+    for receipt in builds.values():
+        overlays = dict(receipt["overlays"])
+        manifest = subprocess.check_output(
+            ["git", "show", f"{receipt['source']}:{WORKSPACE}/Cargo.toml"], cwd=REPO
+        )
+        assert hashlib.sha256(manifest + suffix).hexdigest() == overlays.pop("Cargo.toml")
+        drivers.append(overlays)
+    assert len(drivers) == 2 and drivers[0] == drivers[1]
+    return {"driver_files": len(drivers[0]), "bench_entries_sha256": hashlib.sha256(suffix).hexdigest()}
 
 
 def verify(args):
@@ -37,9 +61,11 @@ def verify(args):
         assert checksum == checks["macos"] == checks["linux_reference"]
         files[name + "_delta_log"] = checksum
     args.output.mkdir()
+    builds = {role: source_receipt(getattr(args, role)) for role in ("original", "final")}
+    overlays = verify_overlays(builds)
     for role in ("original", "final"):
         build, cli = getattr(args, role), getattr(args, role + "_cli")
-        assert source_receipt(build)["source"] == cells.read(cli / "receipt.json")["source"] == cfg[role]
+        assert builds[role]["source"] == cells.read(cli / "receipt.json")["source"] == cfg[role]
         subprocess.run(
             [
                 sys.executable,
@@ -60,6 +86,7 @@ def verify(args):
         {
             "protocol_sha256": digest(args.protocol),
             "files": files,
+            "measurement_overlays": overlays,
             "self_checks": {
                 role: digest(args.output / role / "self-check.json") for role in ("original", "final")
             },

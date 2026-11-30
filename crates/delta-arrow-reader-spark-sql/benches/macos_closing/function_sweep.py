@@ -14,6 +14,7 @@ import cells
 from build import digest
 from native import BENCHES, archive, check_host, emit, legacy_runner, paired, session
 from run import source_receipt
+from check_inputs import verify_overlays
 
 ARMS = ("before", "after", "a", "b")
 
@@ -46,7 +47,7 @@ def run(args):
     cfg = cells.read(args.protocol)
     builds = {role: source_receipt(getattr(args, role)) for role in ("original", "final")}
     assert all(proof["source"] == cfg[role] for role, proof in builds.items())
-    assert builds["original"]["overlays"] == builds["final"]["overlays"]
+    verify_overlays(builds)
     gate = cells.read(args.proof / "receipt.json")
     assert gate["protocol_sha256"] == digest(args.protocol)
     assert all(proof["source"] == cfg[role] for role, proof in gate["releases"].items())
