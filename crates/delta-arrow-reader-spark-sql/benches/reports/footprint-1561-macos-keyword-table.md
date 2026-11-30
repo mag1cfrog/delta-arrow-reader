@@ -111,3 +111,19 @@ persistent storage.
 
 [Regenerated fixture receipt](footprint-1561-macos-keyword-table-execution-regenerated-fixture.json),
 [original fixture receipt](macos-baseline-1560-fixture.json).
+
+## SF1 execution on Apple Silicon, native macOS
+
+The session retained 8,748 observations in 1,116 processes. Across 31 cells, 0 improved beyond the A/A floor, 0 slowed beyond it and 31 fell within it.
+The cell table gives staging, candidate, paired change and floor in query completion ns.
+
+[Cell table](footprint-1561-macos-keyword-table-execution-cells.csv), [all decisions](footprint-1561-macos-keyword-table-execution-comparisons.json),
+[raw samples](footprint-1561-macos-keyword-table-execution-samples.jsonl.gz).
+
+The replay used the original six Parquet files. The regenerated base and derived
+Delta logs matched the original SHA-256 values. All eight hashes matched again
+after the ninth block. The frozen #1560 fixture receipt supplied the expected
+hashes. The restoration receipt records the new generator and manifest hashes.
+
+[Restoration receipt](footprint-1561-macos-keyword-table-execution-restoration.json),
+[replay preflight](footprint-1561-macos-keyword-table-execution-replay-preflight.json).
