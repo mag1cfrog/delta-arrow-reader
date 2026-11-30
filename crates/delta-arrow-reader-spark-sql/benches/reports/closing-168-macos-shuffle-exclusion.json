@@ -1,0 +1,64 @@
+{
+  "id": "scalar.array.shuffle",
+  "sql": "SELECT id,shuffle(arr) AS value FROM bench",
+  "final_source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "outcomes": {
+    "original": {
+      "spark-off": {
+        "status": "ok",
+        "rows": 1000000,
+        "types": [
+          "Int64",
+          "List(Field { data_type: Int64, nullable: true })"
+        ],
+        "input_rows": 1000000,
+        "rows_sha256": "4884ff2d08415c43c791fbb1a5a0b90c870b83f20468cd7efb22d494f2e1f54a"
+      },
+      "spark-on": {
+        "status": "ok",
+        "rows": 1000000,
+        "types": [
+          "Int64",
+          "List(Field { data_type: Int64, nullable: true })"
+        ],
+        "input_rows": 1000000,
+        "rows_sha256": "a9809c4a10d6bd52c4ad3ae7e5a5601c669c901e4d400d9c5a589b4e48a65385"
+      }
+    },
+    "final": {
+      "spark-off": {
+        "status": "ok",
+        "rows": 1000000,
+        "types": [
+          "Int64",
+          "List(Field { data_type: Int64, nullable: true })"
+        ],
+        "input_rows": 1000000,
+        "rows_sha256": "8d8e308897e3e4cb2dd263df5115110f5a70477ac01cbaee71377e70fc690390"
+      },
+      "spark-on": {
+        "status": "ok",
+        "rows": 1000000,
+        "types": [
+          "Int64",
+          "List(Field { data_type: Int64, nullable: true })"
+        ],
+        "input_rows": 1000000,
+        "rows_sha256": "e65af3e93a46ee6d57916df8e155d07ccd01624f6d5e313f384ae4a156dab281"
+      }
+    }
+  },
+  "first_differences": {
+    "spark-off": {
+      "sorted_rank": 1,
+      "original": "[\"1\",[\"4\",\"3\",null]]",
+      "final": "[\"1\",[null,\"4\",\"3\"]]"
+    },
+    "spark-on": {
+      "sorted_rank": 1,
+      "original": "[\"1\",[\"3\",null,\"4\"]]",
+      "final": "[\"1\",[\"4\",null,\"3\"]]"
+    }
+  },
+  "decision": "Exclude from timing in both ANSI modes. The unseeded function produces different permutations."
+}

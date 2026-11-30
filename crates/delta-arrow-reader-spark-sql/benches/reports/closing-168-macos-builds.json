@@ -1,0 +1,154 @@
+{
+  "machine": "Apple Silicon, native macOS",
+  "model": "Mac14,6",
+  "chip": "Apple M2 Max",
+  "macos": "26.7.3 (25G342)",
+  "sources": {
+    "original": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+    "final": "ced1c29dbd34b939aca7456ec2a6a432b7507357"
+  },
+  "releases": {
+    "original": {
+      "timing": {
+        "source": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+        "profile": "release",
+        "rustc": "1.96.0",
+        "binaries": {
+          "nullif_620": "808adcb8ab97362ba0c01debbc469b549f706389938c6df4f502c9db6986a098",
+          "planning": "ef16326307cc8e1bd97e0672057aab00a0fe26ef20790008a9acecf96cb91b62",
+          "execution": "19a4aa1c380108a2347c1c47e7f6a2b407c1544fbc146d6adbce488a5b5b1655",
+          "array_contains": "8a243898790914c27b556889ef0cad402fafd5f2f86d0a3fe67f4c21d9b590a9",
+          "bounded_windows": "72360367e657e7417b2fc66aa79c630988aa8496bd1e137311ccd3711ef78ab0",
+          "functions": "b09c7620b2e861c3d8b9298c7929b62a01aec1c94599f45b9d73cf9e17326a9f",
+          "nullif": "b251ff620ff4e353176b706753430f7122cf296a0fcde6b8e09f8565832dec81",
+          "pending_range_isolated": "d5c317249551cc0ff47fd3a70bdd67070596debef327bb06b851d44e55ccaae8",
+          "functions_1406_driver": "fec460c4cc16c76b33b21d735310ef1fac3093ffe8e12245a28505ebb0fd981a",
+          "planning_attribution": "f209354a0482bc2264ee340988e50ffabd9a48028208f6ce5c2b577f41eb6e9a"
+        },
+        "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+        "overlays": {
+          "benches/functions.rs": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6",
+          "benches/macos_1560_parsers.json": "e1dad860654f5ca67ea020efa2e0e7f88ec2f3e4cf30119eadafa69e3854b573",
+          "benches/execution.rs": "848d88eee299b81b7620dbe64abe0e340180aad1dec5fe049d604d2c69e708cd",
+          "benches/planning.rs": "3943375027b4923aab4645aec54432644ba8df2eed942b8998fbcd9d0b5f89bd",
+          "benches/nullif_620.rs": "9f51c63ef98246d6509edae9fd806c20facbfe7502c901cdf611db2788338092",
+          "benches/nullif.rs": "1122970c984e9f63b2095b2f115c07509ecec8bf12230a93bf281638c639b311",
+          "benches/array_contains.rs": "2a41f42c19b82f356b1c471ee20572be6d960cc219e370c4625a2454b14a2bc2",
+          "benches/bounded_windows.rs": "7c567b3d2b0988e600fe447f91dc4a22341dcddff72746498a90e4cb0b5d44df",
+          "benches/pending_range_1099/driver.rs": "37cd150e4e8d9c38fdd63bf96319488769d735f4d9aedd4517006e84a252af02",
+          "benches/pending_range_1099_isolated/entry.rs": "6ffb41e08a8869423ffc123fa9210811fdeb20e43e5f99e40fe92f3db6421cd2",
+          "benches/planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+          "benches/planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+          "benches/planning_attribution_entry.rs": "1beb885c8c2e141bed74b4a418e4783e1412bcf13e71225a8a101c355f6715df",
+          "benches/functions_1406_driver.rs": "ed152a85506f918e87ec745b907cf1eeb7e2673e00caffed73c8049f227fc16b",
+          "Cargo.toml": "ced54245e715e4cd60982e7ac02a7df799a111ef258f3e19e5ae61da4ad60e88"
+        }
+      },
+      "untimed_full_rows": {
+        "source": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+        "profile": "release",
+        "rustc": "1.96.0",
+        "binaries": {
+          "functions": "789d39f9212e2049315228bf77c8a37fa67d14d869b05f76b1b761bbc11c748b"
+        },
+        "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+        "overlays": {
+          "benches/functions.rs": "61a7660ea2a175db82a509e63d91df621d7639fa5c5b228d6057646b6c6e0d9f"
+        },
+        "proof_adapter_sha256": "8660498909c5a3fab9685032c8a37f753d8543ed12b2a5ea822231ae432f3af5",
+        "row_export_adapter_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b"
+      },
+      "stock_cli": {
+        "source": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+        "build": "stock CLI, no Spark dependency",
+        "binary_sha256": "225457e0b8b92e053842237fc299c2f90da4b67daccda44800bdfa74ce9899c2",
+        "overlays": {
+          "crates/delta-arrow-reader-cli/src/main.rs": "573c689c62c063ea743dd6042d662857e3277e251b7cfcc116633b854a510a64",
+          "crates/delta-arrow-reader-cli/src/runtime/discovery.rs": "9c8c167127fe048f13434d067893437e309aafcb29957a0f3890e275ecc0596a",
+          "crates/delta-arrow-reader-cli/src/runtime/table_command.rs": "9122f2d0c341f3876d9f23a62db1576cbf76ced97c6655e0cd8efc046b53ab0b",
+          "crates/delta-arrow-reader-cli/src/runtime/table_command/worker.rs": "def12c49a528ae93844b1c914d96dd8ba549861df9b91d93f3bf379e848ac209",
+          "crates/delta-arrow-reader-cli/src/output.rs": "3745499a8181f7ed17f24c952dad751231547dc537ae9eeaa58edbe9a099abda"
+        }
+      }
+    },
+    "final": {
+      "timing": {
+        "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+        "profile": "release",
+        "rustc": "1.96.0",
+        "binaries": {
+          "nullif": "50fa3c1b037053ac857ddad1472c2538554e38cc66df893521485813bdbc4636",
+          "functions": "edbb6a018a946c7b1d5baaedeb4b6a9bdec5909b05e89456c1c70e7154315b55",
+          "pending_range_isolated": "81db5cf803692fc8353bed23eff56308180f5bd85497b2ef24d9d6520239aee8",
+          "array_contains": "9ecc53786335c0f7f56e37e804041731a0822b99b7c4c8d63598e199d069c8b5",
+          "planning_attribution": "1a2be8c65ac14ef9a914111c9d6573bdd379663413a9ebdf1496243d4810db43",
+          "planning": "996472c52a0fb3c22b359bb0d033ceb35b39fb993f59c5c4d196a18619129b2e",
+          "nullif_620": "0f41f06b611984514f5fc98329a6111bc7eed093d5bfa19dace9ee920c3606c9",
+          "execution": "8af259e89def5b8a4a039edbbc513689c2e6fc367f4b604ff09e7c53b2d9c5f0",
+          "functions_1406_driver": "54cec847506e4cb69486cd871e048e3d17beb6f9cfe72927404ac7335ea66231",
+          "bounded_windows": "142303e0c880d8f14447395c8d352a6f0b40e4f8c674768149bde136e5ba0630"
+        },
+        "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+        "overlays": {
+          "benches/functions.rs": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6",
+          "benches/macos_1560_parsers.json": "e1dad860654f5ca67ea020efa2e0e7f88ec2f3e4cf30119eadafa69e3854b573",
+          "benches/execution.rs": "848d88eee299b81b7620dbe64abe0e340180aad1dec5fe049d604d2c69e708cd",
+          "benches/planning.rs": "3943375027b4923aab4645aec54432644ba8df2eed942b8998fbcd9d0b5f89bd",
+          "benches/nullif_620.rs": "9f51c63ef98246d6509edae9fd806c20facbfe7502c901cdf611db2788338092",
+          "benches/nullif.rs": "1122970c984e9f63b2095b2f115c07509ecec8bf12230a93bf281638c639b311",
+          "benches/array_contains.rs": "2a41f42c19b82f356b1c471ee20572be6d960cc219e370c4625a2454b14a2bc2",
+          "benches/bounded_windows.rs": "7c567b3d2b0988e600fe447f91dc4a22341dcddff72746498a90e4cb0b5d44df",
+          "benches/pending_range_1099/driver.rs": "37cd150e4e8d9c38fdd63bf96319488769d735f4d9aedd4517006e84a252af02",
+          "benches/pending_range_1099_isolated/entry.rs": "6ffb41e08a8869423ffc123fa9210811fdeb20e43e5f99e40fe92f3db6421cd2",
+          "benches/planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+          "benches/planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+          "benches/planning_attribution_entry.rs": "1beb885c8c2e141bed74b4a418e4783e1412bcf13e71225a8a101c355f6715df",
+          "benches/functions_1406_driver.rs": "ed152a85506f918e87ec745b907cf1eeb7e2673e00caffed73c8049f227fc16b",
+          "Cargo.toml": "9f2ff0765f116e87d503befd8576bb42cd2bf84efce298a5dfb68ea0144bd5ae"
+        }
+      },
+      "untimed_full_rows": {
+        "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+        "profile": "release",
+        "rustc": "1.96.0",
+        "binaries": {
+          "functions": "afb4271620d0cb2d45fc896c6bb484f299704d799cecba55ab03fa2888fee5f4"
+        },
+        "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+        "overlays": {
+          "benches/functions.rs": "61a7660ea2a175db82a509e63d91df621d7639fa5c5b228d6057646b6c6e0d9f"
+        },
+        "proof_adapter_sha256": "8660498909c5a3fab9685032c8a37f753d8543ed12b2a5ea822231ae432f3af5",
+        "row_export_adapter_sha256": "38215f9a009c3507c1f39e24552d11f7de499e858c206ca747fa68b03727634b"
+      },
+      "stock_cli": {
+        "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+        "build": "stock CLI, no Spark dependency",
+        "binary_sha256": "6ef009c3b20cae38e65f53e6e4e7dc520505869bfef6dbf57748a73dff3e6c8b",
+        "overlays": {
+          "crates/delta-arrow-reader-cli/src/main.rs": "573c689c62c063ea743dd6042d662857e3277e251b7cfcc116633b854a510a64",
+          "crates/delta-arrow-reader-cli/src/runtime/discovery.rs": "9c8c167127fe048f13434d067893437e309aafcb29957a0f3890e275ecc0596a",
+          "crates/delta-arrow-reader-cli/src/runtime/table_command.rs": "9122f2d0c341f3876d9f23a62db1576cbf76ced97c6655e0cd8efc046b53ab0b",
+          "crates/delta-arrow-reader-cli/src/runtime/table_command/worker.rs": "def12c49a528ae93844b1c914d96dd8ba549861df9b91d93f3bf379e848ac209",
+          "crates/delta-arrow-reader-cli/src/output.rs": "3745499a8181f7ed17f24c952dad751231547dc537ae9eeaa58edbe9a099abda"
+        }
+      }
+    }
+  },
+  "measurement_overlays": {
+    "driver_files": 14,
+    "bench_entries_sha256": "231e73ad37fef824123b648317147705d7ac83e40d9ef3bd61f8b29bdedc32f4"
+  },
+  "historical_original_sha256_matches": {
+    "nullif_620": false,
+    "pending_range_isolated": false,
+    "planning_attribution": false,
+    "array_contains": false,
+    "bounded_windows": false,
+    "functions": false,
+    "nullif": false,
+    "planning": false,
+    "functions_1406_driver": false,
+    "execution": false
+  }
+}

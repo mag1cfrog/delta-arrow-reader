@@ -1,0 +1,34 @@
+{
+  "function_manifest": 633,
+  "time_variants": 6,
+  "full_sweep_admitted": 471,
+  "variant_admitted": 6,
+  "final_eligibility": {
+    "eligible": 472,
+    "semantic_mismatch": 35,
+    "excluded": 98,
+    "same_verified": 26,
+    "setup_failure": 2
+  },
+  "committed_original_modes_checked": 1467,
+  "original_reference_changes": [],
+  "cross_build_differences": [
+    {
+      "id": "scalar.array.shuffle",
+      "manifest": "functions/manifest.json"
+    }
+  ],
+  "excluded_statement_modes": {},
+  "sf1_compared_modes": 40,
+  "planning_comparisons": 120,
+  "nullif_formula_cases_per_build": {
+    "original": 72,
+    "final": 72
+  },
+  "files": [
+    "closing-168-macos-function-proof.jsonl.gz",
+    "closing-168-macos-function-proof-receipt.json.gz",
+    "closing-168-macos-statement-proof.json.gz",
+    "closing-168-macos-sf1-proof.json.gz"
+  ]
+}
