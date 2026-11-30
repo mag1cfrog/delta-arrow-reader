@@ -22,7 +22,9 @@ def overlay(workspace, targets, package):
     lib = workspace / "vendor/sail/crates/sail-function/src/lib.rs"
     replace = frozen.mac_build.replace
     paths = {driver: replace(old[driver], "use sail_function::dar_aggregate_probe;",
-                             "use datafusion_spark::dar_aggregate_probe;"), support: old[support]}
+                             "use sail_plan::dar_aggregate_probe;"), support: old[support]}
+    plan = workspace / "vendor/sail/crates/sail-plan/src/lib.rs"
+    paths[plan] = plan.read_text() + "\npub use datafusion_spark::dar_aggregate_probe;\n"
     clocks = old[lib].removeprefix(lib.read_text()).replace("ScalarExpansion", "Invocation")
     package_lib = package / "src/lib.rs"
     package_lib.write_text(package_lib.read_text() + clocks)
