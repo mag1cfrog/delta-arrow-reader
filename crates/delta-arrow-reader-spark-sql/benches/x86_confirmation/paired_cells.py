@@ -82,13 +82,19 @@ def main(args):
     assert sha256(manifest) == spec["manifest_sha256"]
     cells = read_json(manifest)[spec["selection"]]
     assert len({c["label"] for c in cells}) == len(cells)
-    verify(args.base, args.snapshot)
+    fixture = verify(args.base, args.snapshot)
+    nullif = [c["id"] for c in cells if c["suite"].startswith("nullif_620")]
+    if nullif:
+        eligibility = read_json(args.nullif_eligible)
+        verified = eligibility.get("verified_ids") or [r["id"] for r in eligibility["sets"]]
+        assert set(nullif) <= set(verified) and not set(nullif).intersection(eligibility["excluded"])
     deadline = time.monotonic() + spec["max_seconds"]
     with session(args.protocol) as host, gzip.open(args.output / "samples.jsonl.gz", "xt") as archive:
         assert receipts["before"]["rustc"] == host["rustc"]
         archive.write(json.dumps({"host": host, "sources": {s: r["source"] for s, r in receipts.items()},
                                   "binaries": {s: r["binaries"] for s, r in receipts.items()},
-                                  "protocol_sha256": sha256(args.protocol)}) + "\n")
+                                  "protocol_sha256": sha256(args.protocol), "fixture": fixture,
+                                  "nullif_eligibility_sha256": sha256(args.nullif_eligible) if nullif else None}) + "\n")
         with tempfile.TemporaryDirectory(dir=args.output) as temp:
             work = Path(temp)
             resources = {"snapshot": args.snapshot, "planning_delta": work / "delta",
