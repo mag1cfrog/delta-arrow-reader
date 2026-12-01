@@ -30,6 +30,11 @@ def check_inputs(args, protocol):
     builds = {role: check_receipt(path, protocol[role]) for role, path in releases.items()}
     after_proof = check_receipt(args.after_proof_build, protocol["after"])
     assert all(build["rustc"] == protocol["compiler"] for build in (*builds.values(), after_proof))
+    driver_sources = {}
+    for name, comparison in (("functions", builds["after"]), ("functions_proof", after_proof)):
+        source = f"benches/{name}.rs"
+        driver_sources[name] = builds["before"]["adapters"][source]
+        assert comparison["adapters"][source] == driver_sources[name]
     registry = json.loads((BENCHES / "functions/native-registry.json").read_bytes())
     fixtures = {}
     with session(args.protocol) as host:
@@ -55,6 +60,7 @@ def check_inputs(args, protocol):
             "proof_drivers": {"before": builds["before"]["binaries"]["functions_proof"],
                               "after": after_proof["binaries"]["functions_proof"]},
             "registry_sha256": sha256(BENCHES / "functions/native-registry.json"),
+            "driver_sources_sha256": driver_sources,
             "fixture_sha256": hashlib.sha256(json.dumps(fixtures["before"], sort_keys=True).encode()).hexdigest()}
 
 
