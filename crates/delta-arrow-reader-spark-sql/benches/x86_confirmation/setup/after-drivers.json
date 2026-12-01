@@ -1,0 +1,45 @@
+{
+  "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "drivers": [
+    "functions",
+    "execution",
+    "planning",
+    "planning_attribution",
+    "nullif_620",
+    "pending_range_isolated",
+    "functions_1406_driver",
+    "nullif",
+    "array_contains",
+    "bounded_windows"
+  ],
+  "adapters": {
+    "functions.rs": "a6f5a5ba955f1b37b45040355fda61642b8948364559d1cbc4908702a86cc29b",
+    "macos_1560_parsers.json": "e1dad860654f5ca67ea020efa2e0e7f88ec2f3e4cf30119eadafa69e3854b573",
+    "execution.rs": "60eaf4391aba19e69584710a0c8eaeb40def4b6079a14b38cd98af5addc950b1",
+    "planning.rs": "fd6db89484d0fe2fb67ce86b7faf3db78f630e181e51a81f43fe24e03d67486f",
+    "planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+    "planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+    "planning_attribution_entry.rs": "50997468b5cd3d7d1f8c98a52aeb59bd4c662c1b4e7e8c0b2defacaf8b128d9e",
+    "nullif_620.rs": "4851615b883d24ad87172e1a13f2e5e76c31c04d70923967ef199b4990f9a648",
+    "pending_range_1099/driver.rs": "37cd150e4e8d9c38fdd63bf96319488769d735f4d9aedd4517006e84a252af02",
+    "pending_range_1099_isolated/entry.rs": "a4a1393f306a1e7c977598365a7755e454424e96b8d9c1e20b9529abe893d36e",
+    "functions_1406_driver.rs": "ef457b386d694fd1d445709ac66e369272c012c559a086fa319f0e207100d5bb",
+    "nullif.rs": "114424f5714597921c56e7adce28d27e0212efa892a3a2ae6cf167bf1c1f9f6f",
+    "array_contains.rs": "57d34308158bf0b8cecd0d69e0d2a382dbb9038ef42a47b887124d729583cf62",
+    "bounded_windows.rs": "330b64d51a27a92f238cfc1c2d341fc5779f529a1527c31c0b39deb9aab91d16"
+  },
+  "profile": "release",
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "binaries": {
+    "functions": "6d91322e500f11b53c0851f6d11ee47871551d7d09a32949a3710980575a6d49",
+    "execution": "73835b1b063044423d5e59228c9e44527dbf1a1c9571adbc0edef4c8685d9681",
+    "planning": "938b4c317d936c8bd97e7c1806729c88e9aea5343fd0af4fd608e53b003e3bc0",
+    "planning_attribution": "f3872a9fd7a9cf5d279f5bb7112f0b59089f02d4912b44ff536d3c50d21343ad",
+    "nullif_620": "676ecb29eedbbb6b981c8e44d9c3e57247645425d758a30226e34fa9ef9af12a",
+    "pending_range_isolated": "54df00aeec624052c78a45115c1bb0724f29a9a2971a8740eca8747817adf3bb",
+    "functions_1406_driver": "0ccd5c4ba7a0d0746078e0fa75847f8065a81e7f669ff9b33a1f7cac7f3c964a",
+    "nullif": "3bbfbc6a5915b7a42984d354e10da0598e7789991edb9ffb6b0774df053a9eb8",
+    "array_contains": "88638da6a85145d10450d037372fc2ebed0f9990d47f22ad28e70b321a2a647c",
+    "bounded_windows": "ae9a410a2f4193d07e54ab6797e2f51bcaa35efb940d3f9aabf461621f143446"
+  }
+}
