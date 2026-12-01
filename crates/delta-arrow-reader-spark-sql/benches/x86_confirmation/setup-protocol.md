@@ -42,3 +42,11 @@ checks to succeed. An incomplete session supplies no decision. Keep its
 samples in a separate compressed archive and restart the checks at the first
 cell. Preserve a reproducible product mismatch for the issue rather than
 changing the frozen answer.
+
+Run the two scheduler self-checks after the entry-point checks. Feed one
+full-input LEFT function through the shard controller in all three modes.
+Feed the checked sparse NULLIF case through the statement controller. Use
+After for both builds, nine alternating blocks and three retained samples.
+The schedules and pass rules are in `setup-shard.json` and `setup-pair.json`.
+Keep the raw samples. The objective is to exercise both controllers through
+their result tables.

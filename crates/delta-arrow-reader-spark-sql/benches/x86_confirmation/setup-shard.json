@@ -1,0 +1,19 @@
+{
+  "before": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "after": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "blocks": 9,
+  "pass_rule": "All scheduled records must have the checked rows and executed types, three retained samples, both A/A arms, nine blocks and a finite floor. The measured difference between identical binaries has no product interpretation.",
+  "function_manifests": [
+    {
+      "path": "functions/manifest.json",
+      "sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+      "count": 1,
+      "ids": [
+        "scalar.string.left"
+      ]
+    }
+  ],
+  "retained_samples": 3,
+  "preflight_seconds": 900,
+  "timing_seconds": 3600
+}

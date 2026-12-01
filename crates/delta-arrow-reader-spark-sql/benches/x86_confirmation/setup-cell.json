@@ -1,0 +1,10 @@
+{
+  "cells": [
+    {
+      "label": "nullif-columns",
+      "suite": "nullif_620",
+      "id": "nullif-columns-sparse-8192",
+      "configuration": "spark-off"
+    }
+  ]
+}
