@@ -9,6 +9,7 @@ import runpy
 import tempfile
 
 from cells_linux import frozen, prepare_delta, read_json, run_cell
+from function_results import proof_self_check
 from linux_session import BENCHES, capture_interrupted_samples, invoke, session
 from verify_sf1 import sha256, verify
 
@@ -121,6 +122,9 @@ def run(args):
     proof = read_json(args.release / "receipt.json")
     assert proof["source"] == AFTER
     assert all(sha256(args.release / n) == h for n, h in proof["binaries"].items())
+    proof_receipt = read_json(args.proof / "receipt.json")
+    proof_binary = args.proof / "functions_proof"
+    assert proof_receipt["source"] == AFTER and proof_receipt["binaries"]["functions_proof"] == sha256(proof_binary)
     fixture = verify(args.base, args.snapshot)
     args.output.mkdir(parents=True, exist_ok=False)
     protocol = Path(__file__).with_name("setup-protocol.md")
@@ -139,6 +143,8 @@ def run(args):
                 record(binary=binary, status="interrupted", process_peak_rss_bytes=peak,
                        records=safe_record(records, ((work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))))
             stack.enter_context(capture_interrupted_samples(preserve_partial))
+            record(label="typed-function-export", result=proof_self_check(proof_binary, work))
+            print("typed-function-export passed", flush=True)
             delta = work / "planning"
             prepare_delta(args.release / "planning", delta)
             eligible = work / "nullif.json"
@@ -173,6 +179,6 @@ def run(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    for name in ("release", "base", "snapshot", "cli", "output"):
+    for name in ("release", "proof", "base", "snapshot", "cli", "output"):
         parser.add_argument(name, type=lambda p: Path(p).resolve())
     run(parser.parse_args())

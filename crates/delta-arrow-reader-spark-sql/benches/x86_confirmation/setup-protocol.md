@@ -19,7 +19,7 @@ Record hashes of the drivers used for the checks.
 
 ## Self-check
 
-Run `setup_check.py RELEASE BASE_SF1 SNAPSHOT STOCK_CLI OUTPUT` in an idle
+Run `setup_check.py RELEASE PROOF BASE_SF1 SNAPSHOT STOCK_CLI OUTPUT` in an idle
 session. The child and its threads run on CPUs 2-5 under the 12 GiB address
 space limit. Record peak RSS per process. Check the complete data source
 before running any SF1 cell. Each preflight or measured child has a 300-second
@@ -31,7 +31,8 @@ points. Check successful function modes and native equality where applicable.
 For SF1 compare the decoded Arrow output across applicable modes, including
 schema and exact row count. For planning require four matching configurations
 and no extra Delta I/O. For NULLIF require the formula and matching IPC values
-in all three modes. Run three retained samples through each of these entry
+in all three modes. Verify one complete typed function export twice with the separate proof executable.
+Run three retained samples through each of these entry
 points and keep all of them. Exercise the dedicated pending RANGE and ordinary
 RANGE controls, the reduced input function driver and the stock CLI trivial
 query. These checks validate the harness. They yield no performance decisions.
