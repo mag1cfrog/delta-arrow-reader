@@ -1,0 +1,50 @@
+# Before and After on Linux x86
+
+AMD Ryzen 7 8845HS, GMKtec NucBox K8 Plus on mains power. Before is
+`e2e4afda` and After is `ced1c29d`. Both releases used rustc 1.98.1
+on Linux 7.2.14-100.fc43.x86_64. The runs used CPUs 2 through 5 with the
+powersave governor and a 12 GiB address-space limit per child.
+[Protocol and pass rule](../x86_confirmation/before_after/protocol.json)
+
+## Function eligibility
+
+The full-output check admitted 500 of 639 entries to paired timing. It
+covered all 633 entries in the function inventory and six additional
+time-zone cases. For a function without a native SQL equivalent, the
+native arm runs its matched projection. The proof file records the outcome
+for each build and configuration.
+[Compressed preflight records](../x86_confirmation/before_after/function-preflight.jsonl.gz)
+
+| Linux x86 preflight outcome | Entries |
+| --- | ---: |
+| Admitted | 500 |
+| Excluded in the input manifest | 98 |
+| Spark frontend and native reference differed on values or executed types at After | 35 |
+| Preflight failed at After | 5 |
+| Unseeded SHUFFLE changed output order on repetition | 1 |
+
+Two entries had different observations across releases. For unseeded
+`SHUFFLE`, repeating the same build also changed the order. For
+`MAP_ENTRIES`, Before exited 101 without a terminal result record. After
+returned a million rows on all three paths with the same row-value digest.
+Native named the entry fields `key` and `value`, as Spark 4.2.0 does.
+The Spark frontend kept the default Arrow input field names `keys` and
+`values` in both ANSI modes. PR #1566 fixed the native panic. Its Spark
+test registers a map with singular input field names.
+[Linux finding and SQL](https://github.com/mag1cfrog/delta-arrow-reader/issues/1687#issuecomment-7326947954),
+[PR #1566](https://github.com/mag1cfrog/delta-arrow-reader/pull/1566)
+
+For 33 of the 35 Spark/native differences, the current Spark frontend
+output types in both ANSI modes matched the executed types previously
+checked against the independent Spark 4.2.0 reference slice. This check
+covers types only. The slice provides no successful Spark result for
+`array_contains_all`. The separate four-row Spark capture supplies the
+type reference for `MAP_ENTRIES`.
+[Spark reference slices](functions-1406-comparisons.jsonl.gz),
+[MAP_ENTRIES capture](../../tests/fixtures/map-entries-native/spark-reference.json)
+
+Three window bitmap cases, `bitmap_and_agg`, `bitmap_construct_agg`
+and `bitmap_or_agg`, exited 134 on both builds. Their records establish
+the exit status only. The other two failed preflights were the window
+forms of `grouping` and `theta_intersection_agg`. The independent Spark
+slice returned errors for those two statements in both ANSI modes.
