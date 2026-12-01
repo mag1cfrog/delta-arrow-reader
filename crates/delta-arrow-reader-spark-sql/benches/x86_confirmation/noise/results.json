@@ -1,0 +1,160 @@
+{
+  "protocol": "crates/delta-arrow-reader-spark-sql/benches/x86_confirmation/noise/protocol.json",
+  "host": {
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "kernel": "7.2.14-100.fc43.x86_64",
+    "governors": {
+      "2": "powersave",
+      "3": "powersave",
+      "4": "powersave",
+      "5": "powersave"
+    },
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "first": {
+    "function-near-20": {
+      "status": "ok",
+      "before": 20.700996,
+      "after": 20.711447,
+      "delta": -0.023094000000000392,
+      "floor": 0.28949800000000003,
+      "decision": "within floor",
+      "floor_fraction": 0.013981208498131833
+    },
+    "function-near-100": {
+      "status": "ok",
+      "before": 0.747839,
+      "after": 0.729164,
+      "delta": -0.011121000000000048,
+      "floor": 0.05959049999999999,
+      "decision": "within floor",
+      "floor_fraction": 0.08069110218462655
+    },
+    "function-near-700": {
+      "status": "ok",
+      "before": 443.132774,
+      "after": 441.078891,
+      "delta": -2.0672079999999937,
+      "floor": 10.145949000000002,
+      "decision": "within floor",
+      "floor_fraction": 0.022949140803293973
+    },
+    "wide-400-planning": {
+      "status": "ok",
+      "before": 8378481,
+      "after": 8369485,
+      "delta": 18384,
+      "floor": 328259.5,
+      "decision": "within floor",
+      "floor_fraction": 0.039199924337080694
+    },
+    "interval-day-time": {
+      "status": "ok",
+      "before": 40061836,
+      "after": 40218818,
+      "delta": 575338,
+      "floor": 1327229.5,
+      "decision": "within floor",
+      "floor_fraction": 0.03306474060363285
+    },
+    "sf1-substring": {
+      "status": "ok",
+      "before": 161692846,
+      "after": 164307072,
+      "delta": 3807191,
+      "floor": 16308179.0,
+      "decision": "within floor",
+      "floor_fraction": 0.10005020308011243
+    },
+    "nullif-columns": {
+      "status": "ok",
+      "before": 354428,
+      "after": 354619,
+      "delta": -10420,
+      "floor": 69774.5,
+      "decision": "within floor",
+      "floor_fraction": 0.19681205900314083
+    }
+  },
+  "repeat": {
+    "function-near-20": {
+      "status": "ok",
+      "before": 20.693884,
+      "after": 20.727767,
+      "delta": 0.02362399999999809,
+      "floor": 0.1881149999999998,
+      "decision": "within floor",
+      "floor_fraction": 0.009082931049754623
+    },
+    "function-near-100": {
+      "status": "ok",
+      "before": 0.732901,
+      "after": 0.736959,
+      "delta": -0.0004410000000000247,
+      "floor": 0.013435499999999989,
+      "decision": "within floor",
+      "floor_fraction": 0.018281332916060017
+    },
+    "function-near-700": {
+      "status": "ok",
+      "before": 441.254505,
+      "after": 440.425847,
+      "delta": -0.9742500000000405,
+      "floor": 6.976957500000026,
+      "decision": "within floor",
+      "floor_fraction": 0.01582650103106761
+    },
+    "wide-400-planning": {
+      "status": "ok",
+      "before": 8380725,
+      "after": 8382629,
+      "delta": 8586,
+      "floor": 98237.0,
+      "decision": "within floor",
+      "floor_fraction": 0.011720446874772196
+    },
+    "interval-day-time": {
+      "status": "ok",
+      "before": 39559863,
+      "after": 39215574,
+      "delta": -126615,
+      "floor": 1007947.0,
+      "decision": "within floor",
+      "floor_fraction": 0.025590388029202556
+    },
+    "sf1-substring": {
+      "status": "ok",
+      "before": 157163914,
+      "after": 154892556,
+      "delta": 1488985,
+      "floor": 11534262.0,
+      "decision": "within floor",
+      "floor_fraction": 0.07392419711727176
+    },
+    "nullif-columns": {
+      "status": "ok",
+      "before": 324282,
+      "after": 321187,
+      "delta": -5271,
+      "floor": 48369.5,
+      "decision": "within floor",
+      "floor_fraction": 0.14987396761114785
+    }
+  },
+  "retained_samples": {
+    "functions": 9,
+    "execution": 3,
+    "planning": 3,
+    "planning_attribution": 9,
+    "parsers": 9,
+    "casts-date": 3,
+    "strings": 9,
+    "nullif_620": 9,
+    "nullif_620_recheck": 3,
+    "functions_1406": 3,
+    "regression_windows_1512": 3,
+    "pending_range_1099": 7,
+    "pending_range_1099_isolated": 7,
+    "footprint": 1
+  }
+}
