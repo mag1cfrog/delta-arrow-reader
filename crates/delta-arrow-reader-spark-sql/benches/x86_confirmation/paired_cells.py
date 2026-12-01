@@ -9,7 +9,7 @@ import tempfile
 import time
 
 from cells_linux import prepare_delta, read_json, run_cell
-from linux_session import BENCHES, REPO, capture_interrupted_samples, session
+from linux_session import BENCHES, REPO, capture_samples, session
 from native import paired, safe_record
 from verify_sf1 import sha256, verify
 
@@ -43,19 +43,14 @@ def trial(cases, releases, counts, work, resources, archive, block_count, deadli
                     path = Path(temp)
                     bounds = ((path, "CELL"), (work, "WORK"), (resources["snapshot"], "SNAPSHOT"),
                               (BENCHES, "BENCHES"))
-                    def preserve_partial(binary, records, peak):
+                    def retain(binary, status, records, peak):
                         archive.write(json.dumps({"block": i + 1, "label": label, "arm": arm,
-                                                  "binary": binary, "status": "interrupted",
+                                                  "binary": binary, "status": status, "source": side, "cell": picked,
                                                   "retained": count, "process_peak_rss_bytes": peak,
                                                   "records": safe_record(records, bounds)}) + "\n")
                         archive.flush()
-                    with capture_interrupted_samples(preserve_partial):
+                    with capture_samples(retain):
                         record, cost = run_cell(releases[side], picked, count, path / "run", resources, i + 1)
-                    raw = safe_record(record, bounds)
-                    evidence = {"block": i + 1, "label": label, "arm": arm, "source": side, "cell": picked,
-                                "retained": count, "process": raw}
-                    archive.write(json.dumps(evidence, separators=(",", ":")) + "\n")
-                    archive.flush()
                 if cost is None:
                     failures[label] = {"status": record["status"], "block": i + 1, "arm": arm}
                     break

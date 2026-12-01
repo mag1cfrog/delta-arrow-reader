@@ -10,7 +10,7 @@ import tempfile
 
 from cells_linux import frozen, prepare_delta, read_json, run_cell
 from function_results import proof_self_check
-from linux_session import BENCHES, capture_interrupted_samples, invoke, session
+from linux_session import BENCHES, capture_samples, invoke, session
 from verify_sf1 import sha256, verify
 
 NULLIF_CELL = "nullif-columns-sparse-8192"
@@ -140,10 +140,13 @@ def run(args):
         with tempfile.TemporaryDirectory(dir=args.output) as temp:
             work = Path(temp)
             from native import safe_record
-            def preserve_partial(binary, records, peak):
-                record(binary=binary, status="interrupted", process_peak_rss_bytes=peak,
-                       records=safe_record(records, ((work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))))
-            stack.enter_context(capture_interrupted_samples(preserve_partial))
+            current = {"label": "preflight"}
+            def retain_samples(binary, status, records, peak):
+                timed = any(any(k in row for k in ("sample", "samples", "total_ns", "samples_ns")) for row in records)
+                if timed or status != "ok":
+                    record(**current, binary=binary, status=status, process_peak_rss_bytes=peak,
+                           records=safe_record(records, ((work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))))
+            stack.enter_context(capture_samples(retain_samples))
             record(label="typed-function-export", result=proof_self_check(proof_binary, work))
             print("typed-function-export passed", flush=True)
             delta = work / "planning"
@@ -152,6 +155,7 @@ def run(args):
             resources = {"snapshot": args.snapshot, "planning_delta": delta, "nullif_eligible": eligible}
             for spec in cases():
                 suite, name, label = (spec[k] for k in ("suite", "id", "label"))
+                current["label"] = label
                 with tempfile.TemporaryDirectory(dir=work) as scratch:
                     path = Path(scratch)
                     expected = None
@@ -171,13 +175,12 @@ def run(args):
                         observed, samples = frozen.function_samples(suite, receipt["records"], spec, 3)
                         assert expected["types"] == observed["types"]
                         assert all(r["output_rows"] == expected["rows"] for r in samples)
-                    # Persist only sample records, with all scratch paths made portable.
-                    bounds = ((path, "CELL"), (work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))
-                    record(label=label, cell=spec, process=safe_record(receipt, bounds))
+                    record(label=label, cell=spec, passed=True)
                     print(label, "passed", flush=True)
             for label, check in (("range", lambda: check_range(args.release, work)),
                                  ("reduced", lambda: check_reduced(args.release, work)),
                                  ("cli", lambda: check_cli(args.cli, work, args.snapshot))):
+                current["label"] = label
                 check()
                 record(label=label, passed=True)
                 print(label, "passed", flush=True)

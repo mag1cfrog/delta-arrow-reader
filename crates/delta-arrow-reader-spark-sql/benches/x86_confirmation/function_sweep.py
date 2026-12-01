@@ -10,7 +10,7 @@ import time
 
 from cells_linux import frozen, read_json
 from function_results import original, proof_for_case
-from linux_session import BENCHES, SCHEDULE, capture_interrupted_samples, invoke, session
+from linux_session import BENCHES, SCHEDULE, capture_samples, invoke, session
 from native import paired, safe_record
 from paired_cells import check_receipt
 from verify_sf1 import sha256
@@ -76,18 +76,16 @@ def measure(args, spec):
                                 raise TimeoutError("function session bound reached")
                             label = {"manifest": manifest, "block": block + 1, "configuration": mode,
                                      "arm": arm, "ids": ids}
-                            def partial(binary, rows, peak):
-                                emit(raw, {**label, "status": "interrupted", "records": rows,
+                            def retain(binary, status, rows, peak):
+                                emit(raw, {**label, "status": status, "records": safe_record(rows, ((BENCHES, "BENCHES"), (Path.home(), "HOME_ROOT"))),
                                            "process_peak_rss_bytes": peak})
                             with tempfile.TemporaryDirectory(dir=args.output) as temp:
                                 selection = Path(temp) / "ids.json"
                                 selection.write_text(json.dumps(ids))
-                                with capture_interrupted_samples(partial):
+                                with capture_samples(retain):
                                     status, rows, peak, _ = invoke(roles[arm] / "functions",
                                         ["--macos-samples", samples, "measure-set", path, selection, mode],
                                         min(SCHEDULE["process_timeout_seconds"], deadline - time.monotonic()))
-                            emit(raw, {**label, "status": status, "records": safe_record(rows, ((BENCHES, "BENCHES"),
-                                       (Path.home(), "HOME_ROOT"))), "process_peak_rss_bytes": peak})
                             for name in ids:
                                 cell = {"suite": "functions", "id": name, "configuration": mode}
                                 try:

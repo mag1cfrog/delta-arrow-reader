@@ -26,16 +26,16 @@ COMPETING = {"cargo", "rustc", "cc1", "cc1plus", "clang", "clang++", "lld", "ld"
              "array_contains", "bounded_windows", "dar", "selective-read-fixtures"}
 
 
-PARTIAL = ContextVar("partial_samples", default=None)
+SAMPLE_SINK = ContextVar("sample_sink", default=None)
 
 
 @contextmanager
-def capture_interrupted_samples(handler):
-    previous = PARTIAL.set(handler)
+def capture_samples(handler):
+    previous = SAMPLE_SINK.set(handler)
     try:
         yield
     finally:
-        PARTIAL.reset(previous)
+        SAMPLE_SINK.reset(previous)
 
 
 class SessionInterrupted(Exception):
@@ -143,10 +143,10 @@ def invoke(binary, args, timeout, *, settings=None):
         rss.seek(0)
         value = rss.read().strip()
         peak = int(value) * 1024 if value.isdigit() else None
+        handler = SAMPLE_SINK.get()
+        if handler:
+            handler(binary.name, status, records, peak)
         if interrupted is not None:
-            handler = PARTIAL.get()
-            if handler:
-                handler(binary.name, records, peak)
             raise interrupted
         if status == "ok" and not peak:
             raise RuntimeError("process peak RSS unavailable")
