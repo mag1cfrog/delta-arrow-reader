@@ -1,0 +1,16 @@
+{
+  "archive_sha256": "af581306a3676130365ce2a11d8f86d6a63874faff68075a5c6eb3cbffe12fa7",
+  "processes": 3240,
+  "samples": 9720,
+  "decisions": 324,
+  "excluded": {
+    "functions/scalar.datetime.date_format/native": "Full-output, type or eligibility preflight failed.",
+    "functions/scalar.datetime.date_format/spark-off": "Full-output, type or eligibility preflight failed.",
+    "functions/scalar.datetime.date_format/spark-on": "Full-output, type or eligibility preflight failed."
+  },
+  "power": {
+    "start": "2026-12-01T20:43:28.295806+00:00",
+    "end": "2026-12-01T21:59:13.981498+00:00",
+    "events": []
+  }
+}
