@@ -14,12 +14,12 @@ matched. [Test receipt](../x86_confirmation/setup/workspace-tests.json) and
 
 | Linux x86 runner check | Result |
 | --- | --- |
-| Typed function export | Two complete LEFT exports agreed across builds of the same source on the same one million inputs, including the executed types. |
+| Typed function export | Two runs of the After proof binary returned identical LEFT values on the same one million inputs, including the executed types. |
 | Function, planning, Delta execution and NULLIF | All 12 selections passed preflight and three retained iterations. The set includes parser and string workloads, a DATE cast, the regression window and NULLIF recheck. |
 | RANGE, reduced inputs and CLI | The pending and ordinary RANGE controls, reduced-input function and stock CLI trivial query passed. |
 | Function shard scheduler | Nine blocks, 108 processes, three configurations, 324 retained samples. |
 | Statement scheduler | Nine blocks, 36 processes, 108 retained samples for the sparse NULLIF statement. |
-| Restricted function | REGEXP_REPLACE returned equal values and executed types on one million six-character inputs, with nine retained samples across native and both ANSI modes. |
+| Restricted function | REGEXP_REPLACE returned equal values and executed types on one million rows with the input string truncated to six characters, with nine retained samples across native and both ANSI modes. |
 
 The entry checks verified decoded Delta results, source consumption, row counts
 and executed types where applicable. Every timing process in both scheduler
