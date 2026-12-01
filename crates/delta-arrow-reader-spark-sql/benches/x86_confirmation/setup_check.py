@@ -13,6 +13,7 @@ from function_results import proof_self_check
 from linux_session import BENCHES, capture_interrupted_samples, invoke, session
 from verify_sf1 import sha256, verify
 
+NULLIF_CELL = "nullif-columns-sparse-8192"
 AFTER = "ced1c29dbd34b939aca7456ec2a6a432b7507357"
 
 
@@ -35,7 +36,7 @@ def check_functions(release, spec, out):
         assert result["source_guard_rows"] == 1_000_000
         if result["configuration"] != "native" and "native" in required:
             assert result["comparison"]["equal"]
-    return required
+    return next(r for r in row["results"] if r["configuration"] == spec["configuration"])
 
 
 def check_sf1(release, spec, scratch, snapshot):
@@ -149,12 +150,13 @@ def run(args):
             prepare_delta(args.release / "planning", delta)
             eligible = work / "nullif.json"
             resources = {"snapshot": args.snapshot, "planning_delta": delta, "nullif_eligible": eligible}
-            for i, spec in enumerate(cases()):
+            for spec in cases():
                 suite, name, label = (spec[k] for k in ("suite", "id", "label"))
                 with tempfile.TemporaryDirectory(dir=work) as scratch:
                     path = Path(scratch)
+                    expected = None
                     if suite in ("functions", "regression_windows_1512"):
-                        check_functions(args.release, spec, path / "proof")
+                        expected = check_functions(args.release, spec, path / "proof")
                     elif suite in frozen.PREFIX:
                         check_sf1(args.release, spec, path, args.snapshot)
                     elif suite.startswith("planning"):
@@ -165,6 +167,10 @@ def run(args):
                         eligible.write_text('{"excluded":[]}\n')
                     receipt, cost = run_cell(args.release, spec, 3, path / "timed", resources, 1)
                     assert receipt["status"] == "ok" and cost is not None
+                    if expected is not None:
+                        observed, samples = frozen.function_samples(suite, receipt["records"], spec, 3)
+                        assert expected["types"] == observed["types"]
+                        assert all(r["output_rows"] == expected["rows"] for r in samples)
                     # Persist only sample records, with all scratch paths made portable.
                     bounds = ((path, "CELL"), (work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))
                     record(label=label, cell=spec, process=safe_record(receipt, bounds))
@@ -175,6 +181,7 @@ def run(args):
                 check()
                 record(label=label, passed=True)
                 print(label, "passed", flush=True)
+        (args.output / "nullif-eligible.json").write_text(json.dumps({"excluded": [], "verified_ids": [NULLIF_CELL]}) + "\n")
 
 
 if __name__ == "__main__":
