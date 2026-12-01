@@ -31,10 +31,10 @@ def check_inputs(args, protocol):
     after_proof = check_receipt(args.after_proof_build, protocol["after"])
     assert all(build["rustc"] == protocol["compiler"] for build in (*builds.values(), after_proof))
     driver_sources = {}
-    for name, comparison in (("functions", builds["after"]), ("functions_proof", after_proof)):
-        source = f"benches/{name}.rs"
-        driver_sources[name] = builds["before"]["adapters"][source]
-        assert comparison["adapters"][source] == driver_sources[name]
+    for name, other in (("functions", args.after), ("functions_proof", args.after_proof_build)):
+        source = Path("sources/benches") / (name + ".rs")
+        driver_sources[name] = sha256(args.before / source)
+        assert sha256(other / source) == driver_sources[name]
     registry = json.loads((BENCHES / "functions/native-registry.json").read_bytes())
     fixtures = {}
     with session(args.protocol) as host:
