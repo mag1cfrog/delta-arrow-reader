@@ -1,6 +1,7 @@
 """Gate each function on full typed outputs before admitting it to paired timing."""
 
 import importlib.util
+from itertools import zip_longest
 from pathlib import Path
 import runpy
 import sys
@@ -44,9 +45,19 @@ def proof_for_case(before, after, case, manifest, scratch):
                 second = observe(binary, case, manifest, root / (name + "-repeat"))
                 repeatable &= initial["outcomes"] == second["outcomes"]
         equal = left["outcomes"] == right["outcomes"] and left.get("projections") == right.get("projections")
+        examples = {}
+        for mode in left["outcomes"].keys() & right["outcomes"].keys():
+            old, new = left["outcomes"][mode], right["outcomes"][mode]
+            if old.get("rows_sha256") == new.get("rows_sha256") or "rows_sha256" not in old or "rows_sha256" not in new:
+                continue
+            arrays = [frozen.read(root / side / "plans" / f"{mode}.rows.json") for side in ("before", "after")]
+            for index, (a, b) in enumerate(zip_longest(*arrays)):
+                if a != b:
+                    examples[mode] = {"sorted_rank": index, "before": a, "after": b}
+                    break
         eligible = {"eligible", "same_verified"}
         return {"id": case["id"], "manifest": str(manifest.relative_to(BENCHES)), "equal": equal,
-                "repeatable": repeatable, "before": left, "after": right,
+                "repeatable": repeatable, "before": left, "after": right, "first_differences": examples,
                 "time": repeatable and equal and all(r["eligibility"]["status"] in eligible for r in (left, right))}
 
 
