@@ -1,0 +1,97 @@
+{
+  "versions": {
+    "baseline": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+    "middle": "51359dac2001cce0e3f2b7126337fc7d7186eb2a",
+    "parent": "c436d1c5db86d3e25a638587ccdd33de61404047",
+    "final": "ced1c29dbd34b939aca7456ec2a6a432b7507357"
+  },
+  "order": [
+    "baseline",
+    "middle",
+    "parent",
+    "final"
+  ],
+  "pairs": [
+    [
+      "baseline",
+      "middle"
+    ],
+    [
+      "middle",
+      "parent"
+    ],
+    [
+      "parent",
+      "final"
+    ],
+    [
+      "baseline",
+      "parent"
+    ],
+    [
+      "baseline",
+      "final"
+    ]
+  ],
+  "blocks": 9,
+  "preflight_seconds": 14400,
+  "session_seconds": 43200,
+  "groups": [
+    {
+      "suite": "functions",
+      "function_manifest": "functions/manifest.json",
+      "ids": [
+        "scalar.array.array_intersect",
+        "scalar.datetime.from_unixtime",
+        "scalar.datetime.make_interval",
+        "scalar.datetime.try_make_interval",
+        "scalar.string.find_in_set",
+        "scalar.string.levenshtein",
+        "scalar.string.space",
+        "scalar.xml.xpath",
+        "window.window.hll_union_agg"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 3,
+      "process_timeout_seconds": 120
+    },
+    {
+      "suite": "functions",
+      "function_manifest": "functions/manifest.json",
+      "ids": [
+        "scalar.math.width_bucket",
+        "scalar.math.floor"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    },
+    {
+      "suite": "planning_attribution",
+      "ids": [
+        "stress/in_1000"
+      ],
+      "modes": [
+        "native-configured",
+        "spark-off",
+        "spark-on",
+        "native-plain"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    }
+  ],
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "macos_baseline/baseline-cells.json": "edec91c39ef60e9710d6d33b1b407d8b4765522bf7e95e73f73d3ed3b5e05c81",
+    "planning/queries.json": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712"
+  }
+}

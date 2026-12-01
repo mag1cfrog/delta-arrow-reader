@@ -1,0 +1,13 @@
+# Closing timing across four source revisions
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
+
+The [historical #1620 pair](../reports/closing-168-macos-isolate-1620.md) produced zero slower comparisons. Seventeen closing flags remain after the three [native projection judgments](../reports/closing-168-macos-native-timezone-projections.md). The next source boundary is #1675. It changed the Spark workspace from the registry datafusion-spark package to the local WIDTH_BUCKET patch and added a direct dependency. After that change the only product edits through final staging were to the separate stock CLI and its lockfile. The measured Spark workspace inputs match the post-#1675 sources.
+
+Compare four release revisions in one session. The baseline is `70a77d2d`, the middle point is the accepted #1620 code at `51359dac`, the parent is the pre-#1675 staging merge `c436d1c5`, and final is `ced1c29d`. Check all the measured driver overlay hashes and compare complete typed results for every release before timing. Exclude cases with different rows, executed types or failure outcomes.
+
+Run the [37 configurations](timeline-1675.json) under the closing Mac host controls. They cover the nine flagged functions in native and both ANSI modes, IN-1000 in four planning modes, and WIDTH_BUCKET and FLOOR with all controls. Use three samples for the original sweep functions and nine for planning and the WIDTH_BUCKET and FLOOR controls. Keep all three planning phases. Each session has nine blocks, a 12-hour ceiling and the per-process limits in the manifest. The first arm is the baseline. Follow it with the measured, A and B arms of each later release. Reverse both cell and arm order on even blocks.
+
+For each predeclared pair, the change is the median of its nine paired differences. Use the later release's own A and B measurements of that cell. The floor is the largest of the absolute difference between their medians and half of either series' range. Above the floor is slower, below its negative is faster, and endpoints are within the floor. Missing observations make the comparison untimable.
+
+The parent-to-final comparison tests #1675 directly. The baseline-to-middle and middle-to-parent comparisons locate earlier shifts. Baseline-to-parent and baseline-to-final quantify their cumulative effect in the same session. A slower result on an adjacent product change supports causal attribution. A slower result spanning several product changes narrows the interval for further isolation. A focused replay within its floor does not erase an earlier closing flag. The original results, all controls and the compressed process samples stay with this report.
