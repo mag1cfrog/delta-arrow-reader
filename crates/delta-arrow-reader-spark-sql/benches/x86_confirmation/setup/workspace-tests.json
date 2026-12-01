@@ -1,0 +1,9 @@
+{
+  "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "command": "cargo test --locked --workspace --manifest-path crates/delta-arrow-reader-spark-sql/Cargo.toml -j 6",
+  "suites": 252,
+  "passed": 3352,
+  "failed": 0,
+  "ignored": 3,
+  "exit_code": 0
+}
