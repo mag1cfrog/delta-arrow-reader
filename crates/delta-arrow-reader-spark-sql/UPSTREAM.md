@@ -3452,3 +3452,19 @@ array and suitable literal bounds and count, the kernel computes the
 bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
 outside the guarded range.
+
+
+### Closing comparison of the general UNNEST path (#168)
+
+This comparison branch restores the release implementation of
+`datafusion-physical-plan/src/unnest.rs` from the parent of #1620. The
+DataFusion package version and all other fork files keep their staging
+revisions. The #1620 differential test still compares its aligned BIGINT
+implementation with the general expansion. The aligned implementation
+is compiled only for that test.
+
+The closing runs found different generated instructions in the shared
+projection and physical filter constructors after #1620. The original
+#1620 pair had no slower controls. Comparing the general implementation
+on the final dependency graph tests whether those later product changes
+alter the result. The timing and merge rules are recorded under #168.

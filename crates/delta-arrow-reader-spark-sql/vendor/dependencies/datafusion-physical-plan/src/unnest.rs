@@ -33,14 +33,13 @@ use crate::{
 };
 
 use arrow::array::{
-    Array, ArrayRef, AsArray, BooleanArray, BooleanBufferBuilder, FixedSizeListArray, Int64Array,
-    LargeListArray, LargeListViewArray, ListArray, ListViewArray, PrimitiveArray, Scalar, StructArray,
-    new_null_array,
+    Array, ArrayRef, AsArray, BooleanBufferBuilder, FixedSizeListArray, Int64Array,
+    LargeListArray, LargeListViewArray, ListArray, ListViewArray, PrimitiveArray, Scalar,
+    StructArray, new_null_array,
 };
-use arrow::buffer::NullBuffer;
 use arrow::compute::kernels::length::length;
 use arrow::compute::kernels::zip::zip;
-use arrow::compute::{FilterBuilder, cast, is_not_null, kernels, sum};
+use arrow::compute::{cast, is_not_null, kernels, sum};
 use arrow::datatypes::{DataType, Int64Type, Schema, SchemaRef};
 use arrow::record_batch::RecordBatch;
 use arrow_ord::cmp::lt;
@@ -636,89 +635,6 @@ fn build_batch(
     struct_column_indices: &HashSet<usize>,
     options: &UnnestOptions,
 ) -> Result<Option<RecordBatch>> {
-    if let Some(batch) = aligned_bigint_unnest(
-        batch,
-        schema,
-        list_type_columns,
-        struct_column_indices,
-        options,
-    )? {
-        return Ok(Some(batch));
-    }
-    build_batch_general(
-        batch,
-        schema,
-        list_type_columns,
-        struct_column_indices,
-        options,
-    )
-}
-
-/// Expand a single aligned BIGINT list without building length and take arrays.
-fn aligned_bigint_unnest(
-    batch: &RecordBatch,
-    schema: &SchemaRef,
-    list_type_columns: &[ListUnnest],
-    struct_column_indices: &HashSet<usize>,
-    options: &UnnestOptions,
-) -> Result<Option<RecordBatch>> {
-    let [
-        ListUnnest {
-            index_in_input_schema: index,
-            depth: 1,
-        },
-    ] = list_type_columns
-    else {
-        return Ok(None);
-    };
-    let index = *index;
-    let Some(list) = batch.column(index).as_any().downcast_ref::<ListArray>() else {
-        return Ok(None);
-    };
-    let Some(values) = list.values().as_any().downcast_ref::<Int64Array>() else {
-        return Ok(None);
-    };
-    if !struct_column_indices.is_empty()
-        || list.is_empty()
-        || (!options.preserve_nulls && list.null_count() == list.len())
-        || batch
-            .columns()
-            .iter()
-            .enumerate()
-            .any(|(i, col)| i != index && col.data_type() != &DataType::Int64)
-    {
-        return Ok(None);
-    }
-    let offsets = list.value_offsets();
-    if !offsets.windows(2).all(|pair| pair[1] - pair[0] == 1) {
-        return Ok(None);
-    }
-
-    let child = values.slice(offsets[0] as usize, list.len());
-    let mut columns = batch.columns().to_vec();
-    if options.preserve_nulls {
-        let nulls = NullBuffer::union(list.nulls(), child.nulls());
-        columns[index] = Arc::new(Int64Array::new(child.values().clone(), nulls));
-    } else {
-        columns[index] = Arc::new(child);
-        if let Some(validity) = list.nulls().filter(|nulls| nulls.null_count() > 0) {
-            let keep = BooleanArray::new(validity.inner().clone(), None);
-            let filter = FilterBuilder::new(&keep).optimize().build();
-            for column in &mut columns {
-                *column = filter.filter(column.as_ref())?;
-            }
-        }
-    }
-    Ok(Some(RecordBatch::try_new(Arc::clone(schema), columns)?))
-}
-
-fn build_batch_general(
-    batch: &RecordBatch,
-    schema: &SchemaRef,
-    list_type_columns: &[ListUnnest],
-    struct_column_indices: &HashSet<usize>,
-    options: &UnnestOptions,
-) -> Result<Option<RecordBatch>> {
     let transformed = match list_type_columns.len() {
         0 => flatten_struct_cols(batch.columns(), schema, struct_column_indices),
         _ => {
@@ -1134,6 +1050,71 @@ fn repeat_arrs_from_indices(
             }
         })
         .collect()
+}
+
+// Keep the #1620 differential test against the general expansion.
+#[cfg(test)]
+use self::build_batch as build_batch_general;
+#[cfg(test)]
+use arrow::{array::BooleanArray, buffer::NullBuffer, compute::FilterBuilder};
+
+#[cfg(test)]
+/// Expand a single aligned BIGINT list without building length and take arrays.
+fn aligned_bigint_unnest(
+    batch: &RecordBatch,
+    schema: &SchemaRef,
+    list_type_columns: &[ListUnnest],
+    struct_column_indices: &HashSet<usize>,
+    options: &UnnestOptions,
+) -> Result<Option<RecordBatch>> {
+    let [
+        ListUnnest {
+            index_in_input_schema: index,
+            depth: 1,
+        },
+    ] = list_type_columns
+    else {
+        return Ok(None);
+    };
+    let index = *index;
+    let Some(list) = batch.column(index).as_any().downcast_ref::<ListArray>() else {
+        return Ok(None);
+    };
+    let Some(values) = list.values().as_any().downcast_ref::<Int64Array>() else {
+        return Ok(None);
+    };
+    if !struct_column_indices.is_empty()
+        || list.is_empty()
+        || (!options.preserve_nulls && list.null_count() == list.len())
+        || batch
+            .columns()
+            .iter()
+            .enumerate()
+            .any(|(i, col)| i != index && col.data_type() != &DataType::Int64)
+    {
+        return Ok(None);
+    }
+    let offsets = list.value_offsets();
+    if !offsets.windows(2).all(|pair| pair[1] - pair[0] == 1) {
+        return Ok(None);
+    }
+
+    let child = values.slice(offsets[0] as usize, list.len());
+    let mut columns = batch.columns().to_vec();
+    if options.preserve_nulls {
+        let nulls = NullBuffer::union(list.nulls(), child.nulls());
+        columns[index] = Arc::new(Int64Array::new(child.values().clone(), nulls));
+    } else {
+        columns[index] = Arc::new(child);
+        if let Some(validity) = list.nulls().filter(|nulls| nulls.null_count() > 0) {
+            let keep = BooleanArray::new(validity.inner().clone(), None);
+            let filter = FilterBuilder::new(&keep).optimize().build();
+            for column in &mut columns {
+                *column = filter.filter(column.as_ref())?;
+            }
+        }
+    }
+    Ok(Some(RecordBatch::try_new(Arc::clone(schema), columns)?))
 }
 
 #[cfg(test)]
