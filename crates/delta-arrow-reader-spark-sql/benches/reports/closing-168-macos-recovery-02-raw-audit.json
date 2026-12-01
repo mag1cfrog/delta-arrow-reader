@@ -1,0 +1,48 @@
+[
+  {
+    "session": "sweep",
+    "totals": {
+      "processes": 3240,
+      "samples": 152280,
+      "partial_samples": 2,
+      "verified_decisions": 1410,
+      "within floor": 1312,
+      "faster": 83,
+      "slower": 15,
+      "untimable_rows": 3
+    },
+    "incomplete_process_cells": [
+      {
+        "cell": "window.window.approx_count_distinct/native",
+        "block": 1,
+        "arm": "before",
+        "process": "ok",
+        "case_status": "case_timeout",
+        "retained": 2
+      }
+    ]
+  },
+  {
+    "session": "repeat",
+    "totals": {
+      "processes": 432,
+      "samples": 48600,
+      "verified_decisions": 150,
+      "within floor": 113,
+      "faster": 37
+    },
+    "incomplete_process_cells": []
+  },
+  {
+    "session": "statements",
+    "totals": {
+      "processes": 14184,
+      "samples": 127008,
+      "verified_decisions": 634,
+      "within floor": 590,
+      "faster": 39,
+      "slower": 5
+    },
+    "incomplete_process_cells": []
+  }
+]
