@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+from contextvars import ContextVar
 import re
 import resource
 import signal
@@ -23,6 +24,18 @@ COMPETING = {"cargo", "rustc", "cc1", "cc1plus", "clang", "clang++", "lld", "ld"
              "rust-lld", "functions", "functions_1406_driver", "execution", "planning",
              "planning_attribution", "nullif", "nullif_620", "pending_range_isolated",
              "array_contains", "bounded_windows", "dar", "selective-read-fixtures"}
+
+
+PARTIAL = ContextVar("partial_samples", default=None)
+
+
+@contextmanager
+def capture_interrupted_samples(handler):
+    previous = PARTIAL.set(handler)
+    try:
+        yield
+    finally:
+        PARTIAL.reset(previous)
 
 
 class SessionInterrupted(Exception):
@@ -58,8 +71,11 @@ def check_quiet(allowed_group=None):
             continue
         try:
             # Linux comm truncates at 15 bytes; read only the executable basename.
-            name = (entry / "exe").readlink().name
-            if name in COMPETING and os.getpgid(int(entry.name)) != allowed_group:
+            try:
+                name = (entry / "exe").readlink().name
+            except PermissionError:
+                name = (entry / "comm").read_text().strip()
+            if (name in COMPETING or name in {"ld.lld", "ccache", "clang++", "x86_64-linux-gnu-ld"}) and os.getpgid(int(entry.name)) != allowed_group:
                 raise SessionInterrupted(f"another build or benchmark is active ({name})")
         except (FileNotFoundError, PermissionError, ProcessLookupError):
             continue
@@ -99,6 +115,7 @@ def invoke(binary, args, timeout, *, settings=None):
                               start_new_session=True, preexec_fn=child_limits,
                               env={"PATH": os.defpath, "TZ": "UTC", **(settings or {})}) as process:
             status = "ok"
+            interrupted = None
             try:
                 while True:
                     remaining = timeout - (time.monotonic() - start)
@@ -113,6 +130,9 @@ def invoke(binary, args, timeout, *, settings=None):
                     if code:
                         status = f"exit_{code}"
                     break
+            except (SessionInterrupted, KeyboardInterrupt) as exc:
+                interrupted = exc
+                status = "interrupted"
             finally:
                 if process.poll() is None:
                     os.killpg(process.pid, signal.SIGKILL)
@@ -123,6 +143,11 @@ def invoke(binary, args, timeout, *, settings=None):
         rss.seek(0)
         value = rss.read().strip()
         peak = int(value) * 1024 if value.isdigit() else None
+        if interrupted is not None:
+            handler = PARTIAL.get()
+            if handler:
+                handler(binary.name, records, peak)
+            raise interrupted
         if status == "ok" and not peak:
             raise RuntimeError("process peak RSS unavailable")
         return status, records, peak, elapsed

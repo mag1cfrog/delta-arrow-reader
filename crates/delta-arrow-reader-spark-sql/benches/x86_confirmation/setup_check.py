@@ -9,7 +9,7 @@ import runpy
 import tempfile
 
 from cells_linux import frozen, prepare_delta, read_json, run_cell
-from linux_session import BENCHES, invoke, session
+from linux_session import BENCHES, capture_interrupted_samples, invoke, session
 from verify_sf1 import sha256, verify
 
 AFTER = "ced1c29dbd34b939aca7456ec2a6a432b7507357"
@@ -134,6 +134,11 @@ def run(args):
         record(host=host, fixture=fixture, source=AFTER, drivers=proof["binaries"])
         with tempfile.TemporaryDirectory(dir=args.output) as temp:
             work = Path(temp)
+            from native import safe_record
+            def preserve_partial(binary, records, peak):
+                record(binary=binary, status="interrupted", process_peak_rss_bytes=peak,
+                       records=safe_record(records, ((work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))))
+            stack.enter_context(capture_interrupted_samples(preserve_partial))
             delta = work / "planning"
             prepare_delta(args.release / "planning", delta)
             eligible = work / "nullif.json"
@@ -156,7 +161,6 @@ def run(args):
                     assert receipt["status"] == "ok" and cost is not None
                     # Persist only sample records, with all scratch paths made portable.
                     bounds = ((path, "CELL"), (work, "WORK"), (args.snapshot, "SNAPSHOT"), (BENCHES, "BENCHES"))
-                    from native import safe_record
                     record(label=label, cell=spec, process=safe_record(receipt, bounds))
                     print(label, "passed", flush=True)
             for label, check in (("range", lambda: check_range(args.release, work)),
