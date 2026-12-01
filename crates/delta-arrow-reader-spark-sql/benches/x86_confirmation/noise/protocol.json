@@ -1,0 +1,37 @@
+{
+  "machine": "Linux x86, AMD Ryzen 7 8845HS, mains-powered GMKtec NucBox K8 Plus",
+  "kernel": "7.2.14-100.fc43.x86_64",
+  "governors": {
+    "2": "powersave",
+    "3": "powersave",
+    "4": "powersave",
+    "5": "powersave"
+  },
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "runner_commit": "7811de9acafa0cd603ab69a463bffc6e1f31057a",
+  "before": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "after": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "blocks": 9,
+  "noise": true,
+  "manifest": "macos_baseline/protocol.json",
+  "manifest_sha256": "c48be8506988a782eb2a7c27d3ab16bc7bce3966caa8cc22539535b890be64a9",
+  "selection": "noise_cells",
+  "samples": {
+    "functions": 3,
+    "execution": 3,
+    "planning": 3,
+    "planning_attribution": 3,
+    "parsers": 3,
+    "casts-date": 3,
+    "strings": 3,
+    "nullif_620": 3,
+    "nullif_620_recheck": 3,
+    "functions_1406": 3,
+    "regression_windows_1512": 3,
+    "pending_range_1099": 7,
+    "pending_range_1099_isolated": 7,
+    "footprint": 1
+  },
+  "max_seconds": 86400,
+  "pass_rule": "For each cell alternate cell and A/A process order, with three retained samples per process. Use the maximum of the absolute difference of A/A medians and each arm half-range as the floor. Divide it by the absolute mean of the arm medians. If any cell in a harness is above 3%, or its mean is zero, repeat the cells in that harness for nine blocks with nine retained samples per process. Freeze those counts even when the second floor remains above 3%. Untimed or interrupted cells supply no floor."
+}
