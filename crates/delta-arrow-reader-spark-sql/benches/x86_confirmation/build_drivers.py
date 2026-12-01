@@ -44,7 +44,15 @@ def prepare(source, dest, names):
     # sched affinity, and both function drivers retain their original VmHWM read.
     recipe.async_main = recipe.sync_main = recipe.worker_callback = lambda body: body
     targets = list(dict.fromkeys("functions" if name == "functions_proof" else name for name in names))
-    edits = recipe.overlay(source, targets)
+    support_edits = {}
+    if names == ["functions_restricted"]:
+        overlay = runpy.run_path(str(BENCHES / "macos_rounds/restricted_1516.py"))["restricted_overlay"]
+        edits = overlay(source, ("functions",))
+        support = Path("support/spark_results.rs")
+        support_edits[support] = edits.pop(source / "tests" / support)
+        assert set(edits) == {source / "benches/functions.rs"}
+    else:
+        edits = recipe.overlay(source, targets)
     edits.pop(source / "Cargo.toml", None)
     original = (source / "benches/functions.rs").read_text()
     rss = re.search(r'    let status = fs::read_to_string\("/proc/self/status"\)\?;.*?(?=    Ok\()', original, re.S)[0]
@@ -56,10 +64,17 @@ def prepare(source, dest, names):
     if "functions_proof" in names:
         proof = runpy.run_path(str(BENCHES / "window_aggregates_1408/instrument.py"))["driver"]
         overlays[Path("functions_proof.rs")] = proof(overlays[Path("functions.rs")], False)
+    if support_edits:
+        overlays[Path("functions_restricted.rs")] = overlays.pop(Path("functions.rs"))
     dest.mkdir(parents=True)
-    (dest / "tests").symlink_to(source / "tests")
+    if support_edits:
+        mirror(source / "tests", dest / "tests", support_edits)
+    else:
+        (dest / "tests").symlink_to(source / "tests")
     mirror(source / "benches", dest / "benches", overlays)
-    return {str(p): hashlib.sha256(s.encode()).hexdigest() for p, s in overlays.items()}
+    adapted = {Path("benches") / p: s for p, s in overlays.items()}
+    adapted.update({Path("tests") / p: s for p, s in support_edits.items()})
+    return {str(p): hashlib.sha256(s.encode()).hexdigest() for p, s in adapted.items()}
 
 
 def compile_drivers(compiler, args):
@@ -106,7 +121,9 @@ def main():
     assert not recipe.git(repo, "branch", "--show-current") and not recipe.git(repo, "status", "--porcelain")
     assert not dest.is_relative_to(repo) and not dest.exists()
     names = args.drivers or recipe.TARGETS
-    if set(names) - {*recipe.TARGETS, "functions_proof"}:
+    if "functions_restricted" in names and names != ["functions_restricted"]:
+        cli.error("the restricted fixture uses its own test support and needs a separate build")
+    if set(names) - {*recipe.TARGETS, "functions_proof", "functions_restricted"}:
         cli.error("unknown benchmark driver")
     workspace = repo / WORKSPACE
     overlays = prepare(workspace, dest / "sources", names)
