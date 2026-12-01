@@ -3,6 +3,7 @@
 import importlib.util
 from pathlib import Path
 import runpy
+import sys
 import tempfile
 import time
 
@@ -12,7 +13,11 @@ from linux_session import BENCHES, invoke
 spec = importlib.util.spec_from_file_location("closing_proof", BENCHES / "macos_closing/function_proof.py")
 closing = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(closing)
-original = runpy.run_path(str(BENCHES / "functions/run.py"))
+sys.path.insert(0, str(BENCHES / "functions"))
+try:
+    original = runpy.run_path(str(BENCHES / "functions/run.py"))
+finally:
+    sys.path.pop(0)
 
 
 def linux_call(binary, args, work, timeout):
