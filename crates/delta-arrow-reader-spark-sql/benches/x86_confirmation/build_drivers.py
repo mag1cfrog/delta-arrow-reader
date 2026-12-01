@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import runpy
 import shutil
 import subprocess
 import sys
@@ -42,7 +43,8 @@ def prepare(source, dest, names):
     # Keep the frozen selection and sample-count adapters. Linux threads inherit
     # sched affinity, and both function drivers retain their original VmHWM read.
     recipe.async_main = recipe.sync_main = recipe.worker_callback = lambda body: body
-    edits = recipe.overlay(source, names)
+    targets = list(dict.fromkeys("functions" if name == "functions_proof" else name for name in names))
+    edits = recipe.overlay(source, targets)
     edits.pop(source / "Cargo.toml", None)
     original = (source / "benches/functions.rs").read_text()
     rss = re.search(r'    let status = fs::read_to_string\("/proc/self/status"\)\?;.*?(?=    Ok\()', original, re.S)[0]
@@ -51,6 +53,9 @@ def prepare(source, dest, names):
         if path.name in ("functions.rs", "functions_1406_driver.rs"):
             code = recipe.replace(code, "    let peak_rss: Option<u64> = None;\n", rss)
         overlays[path.relative_to(source / "benches")] = code
+    if "functions_proof" in names:
+        proof = runpy.run_path(str(BENCHES / "window_aggregates_1408/instrument.py"))["driver"]
+        overlays[Path("functions_proof.rs")] = proof(overlays[Path("functions.rs")], False)
     dest.mkdir(parents=True)
     (dest / "tests").symlink_to(source / "tests")
     mirror(source / "benches", dest / "benches", overlays)
@@ -95,12 +100,14 @@ def main():
     cli.add_argument("checkout", type=Path)
     cli.add_argument("destination", type=Path)
     cli.add_argument("target_dir", type=Path)
-    cli.add_argument("drivers", nargs="*", choices=recipe.TARGETS)
+    cli.add_argument("drivers", nargs="*", metavar="DRIVER")
     args = cli.parse_args()
     repo, dest, target = [p.resolve() for p in (args.checkout, args.destination, args.target_dir)]
     assert not recipe.git(repo, "branch", "--show-current") and not recipe.git(repo, "status", "--porcelain")
     assert not dest.is_relative_to(repo) and not dest.exists()
     names = args.drivers or recipe.TARGETS
+    if set(names) - {*recipe.TARGETS, "functions_proof"}:
+        cli.error("unknown benchmark driver")
     workspace = repo / WORKSPACE
     overlays = prepare(workspace, dest / "sources", names)
     record = {"source": recipe.git(repo, "rev-parse", "HEAD"), "drivers": names, "adapters": overlays}
