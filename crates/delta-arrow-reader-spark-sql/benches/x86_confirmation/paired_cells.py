@@ -9,7 +9,7 @@ import tempfile
 import time
 
 from cells_linux import prepare_delta, read_json, run_cell
-from linux_session import BENCHES, REPO, capture_samples, session
+from linux_session import BENCHES, capture_samples, protocol_root, session
 from native import paired, safe_record
 from verify_sf1 import sha256, verify
 
@@ -111,7 +111,7 @@ def main(args):
                 repeat = [c for c in cells if c["suite"] in raised and first[c["label"]]["status"] == "ok"]
                 if repeat:
                     second = trial(repeat, refs, counts, work, resources, archive, spec["blocks"], deadline, True)
-    report = {"protocol": str(args.protocol.relative_to(REPO)), "host": host, "first": first,
+    report = {"protocol": str(args.protocol.relative_to(protocol_root(args.protocol))), "host": host, "first": first,
               "repeat": second, "retained_samples": counts}
     (args.output / "results.json").write_text(json.dumps(report, indent=2) + "\n")
 

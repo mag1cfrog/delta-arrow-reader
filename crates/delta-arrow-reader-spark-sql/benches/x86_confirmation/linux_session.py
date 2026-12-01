@@ -81,12 +81,18 @@ def check_quiet(allowed_group=None):
             continue
 
 
+def protocol_root(protocol):
+    return Path(subprocess.check_output(["git", "-C", protocol.parent, "rev-parse", "--show-toplevel"],
+                                        text=True).strip())
+
+
 @contextmanager
 def session(protocol):
     if not __debug__:
         raise RuntimeError("assertion checks are required")
-    rel = protocol.resolve().relative_to(REPO)
-    committed = subprocess.check_output(["git", "-C", REPO, "show", f"HEAD:{rel}"])
+    root = protocol_root(protocol)
+    rel = protocol.resolve().relative_to(root)
+    committed = subprocess.check_output(["git", "-C", root, "show", f"HEAD:{rel}"])
     if protocol.read_bytes() != committed:
         raise ValueError("session protocol differs from committed protocol")
     with (Path(tempfile.gettempdir()) / "dar-x86-1687-session.lock").open("a") as lock:
