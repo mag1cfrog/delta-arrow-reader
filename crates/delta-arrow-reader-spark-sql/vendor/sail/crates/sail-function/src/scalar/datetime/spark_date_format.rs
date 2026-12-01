@@ -883,6 +883,16 @@ fn format_timestamp_array_second(
     Ok(StringArray::from(result))
 }
 
+// Formatting has already written the row's bytes. The zero-sized suffix lets
+// Arrow specialize append_value to record just the validity bit and end offset.
+struct EmptyTimestampSuffix;
+
+impl AsRef<str> for EmptyTimestampSuffix {
+    fn as_ref(&self) -> &str {
+        ""
+    }
+}
+
 fn format_default_second_array(array: &TimestampSecondArray, zone: Tz) -> Result<StringArray> {
     let value_capacity = (array.len() - array.null_count()) * 19;
     let mut output = StringBuilder::with_capacity(array.len(), value_capacity);
@@ -905,7 +915,7 @@ fn format_default_second_array(array: &TimestampSecondArray, zone: Tz) -> Result
             datetime.second(),
         )
         .map_err(|_| exec_datafusion_err!("spark_date_format: failed to write a timestamp"))?;
-        output.append_value("");
+        output.append_value(EmptyTimestampSuffix);
     }
     Ok(output.finish())
 }
