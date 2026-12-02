@@ -8,7 +8,7 @@ use chumsky::{IterParser, Parser};
 
 use crate::ast::data_type::DataType;
 use crate::ast::expression::{AtomExpr, Expr, IntervalLiteral};
-use crate::ast::identifier::ObjectName;
+use crate::ast::identifier::{Ident, ObjectName};
 use crate::ast::literal::NumberLiteral;
 use crate::ast::operator::Semicolon;
 use crate::ast::query::{Query, TableRelation};
@@ -201,6 +201,19 @@ where
     let expression = recursive(|expression| {
         terminated_integer().or(expression_with_weak_backedges(expression, options))
     });
+    statement_list(statement_with_weak_backedges(expression, options), options)
+}
+
+/// Parse a statement whose lexed shape admits only bare column identifiers as expressions.
+pub fn create_identifier_projection_parser<'a, I>(
+    options: &'a ParserOptions,
+) -> impl Parser<'a, I, Vec<Statement>, Err<EmptyErr>> + Clone
+where
+    I: Input<'a, Token = Token<'a>> + ValueInput<'a>,
+    I::Span: Into<TokenSpan> + Clone,
+{
+    let expression =
+        Ident::parser((), options).map(|ident| Expr::Atom(AtomExpr::Identifier(ident)));
     statement_list(statement_with_weak_backedges(expression, options), options)
 }
 

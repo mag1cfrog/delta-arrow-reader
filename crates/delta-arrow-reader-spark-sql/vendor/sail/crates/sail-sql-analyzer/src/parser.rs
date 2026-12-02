@@ -13,11 +13,11 @@ use sail_sql_parser::ast::statement::Statement;
 use sail_sql_parser::lexer::create_lexer;
 use sail_sql_parser::options::ParserOptions;
 use sail_sql_parser::parser::{
-    create_data_type_parser, create_interval_literal_parser,
+    create_data_type_parser, create_identifier_projection_parser, create_interval_literal_parser,
     create_numeric_interval_literal_parser, create_object_name_parser, create_parser,
     create_scoped_statement_parser_without_diagnostics,
 };
-use sail_sql_parser::token::{Punctuation, Token};
+use sail_sql_parser::token::{Keyword, Punctuation, Token};
 
 use crate::error::{SqlError, SqlResult};
 use crate::literal::datetime::{
@@ -79,13 +79,54 @@ pub fn parse_statements(s: &str) -> SqlResult<Vec<Statement>> {
     parse!(s, create_parser)
 }
 
+// The lexer has already handled comments, quoting, literals and keyword recognition.
+fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
+    let mut tokens = tokens
+        .iter()
+        .map(|(token, _)| token)
+        .filter(|t| !t.is_whitespace());
+    let bare = |token: Option<&Token<'_>>| matches!(token, Some(Token::Word { keyword: None, .. }));
+    if !matches!(
+        tokens.next(),
+        Some(Token::Word {
+            keyword: Some(Keyword::Select),
+            ..
+        })
+    ) {
+        return false;
+    }
+    loop {
+        if !bare(tokens.next()) {
+            return false;
+        }
+        match tokens.next() {
+            Some(Token::Punctuation(Punctuation::Comma)) => continue,
+            Some(Token::Word {
+                keyword: Some(Keyword::From),
+                ..
+            }) => {
+                return bare(tokens.next()) && tokens.next().is_none();
+            }
+            _ => return false,
+        }
+    }
+}
+
 fn parse_statements_without_diagnostics(s: &str) -> Option<Vec<Statement>> {
     let options = ParserOptions::default();
     let lexer = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options);
     let tokens = lexer.parse(s).into_result().ok()?;
+    let identifier_projection = is_identifier_projection(&tokens);
     let tokens = tokens
         .as_slice()
         .map((s.len()..s.len()).into(), map_parser_input);
+    if identifier_projection
+        && let Ok(statements) = create_identifier_projection_parser(&options)
+            .parse(tokens.clone())
+            .into_result()
+    {
+        return Some(statements);
+    }
     let parser = create_scoped_statement_parser_without_diagnostics(&options);
     // Only complete, error-free parses bypass the original Rich diagnostic path.
     parser.parse(tokens).into_result().ok()
@@ -375,6 +416,38 @@ mod tests {
             );
             assert_eq!(actual.to_string(), expected.to_string(), "{label}");
             assert_eq!(error_chain(actual), error_chain(expected), "{label}");
+        }
+    }
+
+    #[test]
+    fn bare_projection_uses_the_original_identifier_ast_and_spans() {
+        for (sql, admitted) in [
+            ("SELECT k,n,label FROM left_inputs", true),
+            (
+                " SeLeCt left_col, /* source */ right_col FrOm left_inputs ",
+                true,
+            ),
+            ("SELECT K FROM SomeTable", true),
+            ("SELECT k AS n FROM left_inputs", false),
+            ("SELECT * FROM left_inputs", false),
+            ("SELECT k FROM left_inputs WHERE k IS NULL", false),
+            ("SELECT 1 FROM left_inputs", false),
+            ("SELECT `k` FROM left_inputs", false),
+            ("SELECT NULL FROM left_inputs", false),
+            ("SELECT EXISTS (SELECT 1)", false),
+            ("SELECT k, FROM left_inputs", false),
+            (
+                "SELECT k FROM left_inputs; SELECT n FROM left_inputs",
+                false,
+            ),
+        ] {
+            let options = ParserOptions::default();
+            let tokens = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options)
+                .parse(sql)
+                .into_result()
+                .expect("lexed fixture");
+            assert_eq!(super::is_identifier_projection(&tokens), admitted, "{sql}");
+            assert_result(&parse_statements(sql), &original_statements(sql), sql);
         }
     }
 
