@@ -3480,3 +3480,11 @@ In `vendor/sail/crates/sail-function/src/scalar/xml/from_xml.rs`,
 nonempty batch. The existing XML kernel reads only element zero of the schema
 array. The XML input and optional map retain their existing expansion rules.
 The source is Sail v0.7.1. No dependency version changed.
+
+### Map generator entry projection (#1692)
+
+In Sail v0.7.1's `sail-plan/src/resolver/tree/explode.rs`, map EXPLODE and
+POSEXPLODE resolve the projected struct fields from the MAP_ENTRIES expression
+that supplies the list. This keeps the projection valid when the expression
+renames the Arrow map's children. The list and INLINE planners keep their
+existing return types.

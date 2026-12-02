@@ -90,9 +90,15 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
             && matches!(arg_type, DataType::List(_) | DataType::LargeList(_));
         let return_type = func.return_type(&[arg_type])?;
         let data_type = ExplodeDataType::try_from_expr(&arg, self.plan.schema())?;
-        let arg = match data_type {
-            ExplodeDataType::List => arg,
-            ExplodeDataType::Map => ScalarUDF::from(SparkMapEntries::new()).call(vec![arg]),
+        let (arg, return_type) = match data_type {
+            ExplodeDataType::List => (arg, return_type),
+            ExplodeDataType::Map => {
+                let entries = ScalarUDF::from(SparkMapEntries::new()).call(vec![arg]);
+                let DataType::List(field) = entries.get_type(self.plan.schema())? else {
+                    return plan_err!("map_entries must return a list");
+                };
+                (entries, field.data_type().clone())
+            }
         };
         let mut projections = self
             .plan
