@@ -160,6 +160,23 @@ impl ScalarUDFImpl for SparkSubstring {
                 .push(Arc::new(Field::new("length", DataType::Int64, false)));
         }
         if let [
+            ColumnarValue::Array(source),
+            ColumnarValue::Scalar(ScalarValue::Int64(Some(position))),
+            ColumnarValue::Scalar(ScalarValue::Int64(Some(length))),
+        ] = args.args.as_slice()
+            && source.data_type() == &DataType::Utf8
+            && *position > 0
+            && *length >= 0
+        {
+            // Positive positions use the same character bounds on both paths.
+            // Native substr returns views; Spark preserves the input's Utf8 type.
+            let rows = source.len();
+            let views = datafusion_functions::unicode::substr()
+                .invoke_with_args(args)?
+                .into_array(rows)?;
+            return Ok(ColumnarValue::Array(cast(views.as_ref(), &DataType::Utf8)?));
+        }
+        if let [
             value,
             ColumnarValue::Scalar(ScalarValue::Int64(Some(position))),
             ColumnarValue::Scalar(ScalarValue::Int64(Some(length))),
@@ -537,6 +554,36 @@ mod tests {
                 ScalarUDFImpl::invoke_with_args(&wrapper, arguments(values.clone(), 1)?),
                 original.invoke_with_args(arguments(values, 1)?),
             )?;
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn positive_utf8_slice_matches_spark_for_mixed_rows() -> TestResult {
+        let source: ArrayRef = Arc::new(arrow::array::StringArray::from(vec![
+            Some("ignored leading row"),
+            Some(""),
+            None,
+            Some("abc"),
+            Some("é猫abc"),
+            Some("a long string with external bytes"),
+        ]));
+        for data in [source.slice(1, 5), source.slice(2, 0)] {
+            for position in [1, 2, 3, i64::MAX] {
+                for length in [0, 1, 3, 15, i64::MAX] {
+                    let values = vec![
+                        ColumnarValue::Array(Arc::clone(&data)),
+                        ColumnarValue::Scalar(ScalarValue::Int64(Some(position))),
+                        ColumnarValue::Scalar(ScalarValue::Int64(Some(length))),
+                    ];
+                    let args = || arguments(values.clone(), data.len());
+                    let wrapper = SparkSubstring::new();
+                    assert_same(
+                        ScalarUDFImpl::invoke_with_args(&wrapper, args()?),
+                        wrapper.inner.invoke_with_args(args()?),
+                    )?;
+                }
+            }
         }
         Ok(())
     }
