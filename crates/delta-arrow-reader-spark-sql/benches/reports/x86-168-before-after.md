@@ -19,9 +19,11 @@ decisions. Statement timing has not run.
 
 The full-output check admitted 500 of 639 entries to paired timing. It
 covered all 633 entries in the function inventory and six additional
-time-zone cases. For a function without a native SQL equivalent, the
-native arm runs its matched projection. The proof file records the outcome
-for each build and configuration.
+time-zone cases. For 361 admitted entries, native SQL and both Spark ANSI
+modes returned the same row-value digest, row count and executed types on
+each build. The other 139 entries use a matched projection for the native
+arm. For these entries the comparison measures the cost above projection.
+The proof file records both kinds of reference.
 [Compressed preflight records](../x86_confirmation/before_after/function-preflight.jsonl.gz)
 
 | Linux x86 preflight outcome | Entries |
