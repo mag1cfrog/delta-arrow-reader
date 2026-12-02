@@ -3,7 +3,7 @@ use std::cmp::Ordering;
 use std::sync::Arc;
 
 use crate::scalar::string::spark_substring::SparkSubstring;
-use datafusion::arrow::array::{AsArray, BooleanArray, StringArray};
+use datafusion::arrow::array::{AsArray, BooleanArray, MAX_INLINE_VIEW_LEN, StringArray};
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::compute::kernels::boolean::{is_null, or};
 use datafusion::arrow::compute::kernels::concat_elements::concat_elements_dyn;
@@ -261,6 +261,50 @@ impl ScalarUDFImpl for SparkConcat {
 }
 
 fn can_concat_views_with_utf8_limits(values: &[ColumnarValue]) -> bool {
+    concat_view_batch_fits(values, i32::MAX as usize) || exact_concat_view_capacity(values)
+}
+
+// For two non-null view arrays every string is inline or fits in one backing
+// buffer. Repeated or sliced views still satisfy that per-row upper bound.
+fn concat_view_batch_fits(values: &[ColumnarValue], limit: usize) -> bool {
+    let [
+        ColumnarValue::Array(left),
+        ColumnarValue::Scalar(
+            ScalarValue::Utf8(Some(separator)) | ScalarValue::Utf8View(Some(separator)),
+        ),
+        ColumnarValue::Array(right),
+    ] = values
+    else {
+        return false;
+    };
+    let rows = left.len();
+    if rows == 0 || rows != right.len() || separator.len() > limit {
+        return false;
+    }
+    let Some(mut remaining) = (limit / rows).checked_sub(separator.len()) else {
+        return false;
+    };
+    for column in [left, right] {
+        if column.data_type() != &DataType::Utf8View || column.null_count() != 0 {
+            return false;
+        }
+        let bound = column
+            .as_string_view()
+            .data_buffers()
+            .iter()
+            .map(|buffer| buffer.len())
+            .max()
+            .unwrap_or_default()
+            .max(MAX_INLINE_VIEW_LEN as usize);
+        let Some(budget) = remaining.checked_sub(bound) else {
+            return false;
+        };
+        remaining = budget;
+    }
+    true
+}
+
+fn exact_concat_view_capacity(values: &[ColumnarValue]) -> bool {
     if !values
         .iter()
         .all(|value| matches!(value.data_type(), DataType::Utf8 | DataType::Utf8View))
@@ -776,6 +820,47 @@ mod tests {
                 }
             }
         }
+        Ok(())
+    }
+
+    #[test]
+    fn capacity_shortcut_agrees_with_encoded_lengths() -> Result<()> {
+        let short = Arc::new(StringViewArray::from(vec!["a", "b", "c"])) as ArrayRef;
+        let external = Arc::new(StringViewArray::from(vec![
+            "one external value",
+            "a substantially longer external value",
+            "",
+        ])) as ArrayRef;
+        let nullable =
+            Arc::new(StringViewArray::from(vec![None, Some("b"), Some("c")])) as ArrayRef;
+        let utf8 = Arc::new(StringArray::from(vec!["a", "b", "c"])) as ArrayRef;
+        for left in [&short, &external, &nullable, &utf8] {
+            for right in [&short, &external, &nullable, &utf8] {
+                for separator in [
+                    ScalarValue::Utf8(Some(":".into())),
+                    ScalarValue::Utf8View(Some(String::new())),
+                    ScalarValue::Utf8(None),
+                ] {
+                    let args = [
+                        ColumnarValue::Array(Arc::clone(left)),
+                        ColumnarValue::Scalar(separator),
+                        ColumnarValue::Array(Arc::clone(right)),
+                    ];
+                    assert_original_concat(args.to_vec(), 3)?;
+                    assert_eq!(
+                        can_concat_views_with_utf8_limits(&args),
+                        exact_concat_view_capacity(&args)
+                    );
+                }
+            }
+        }
+        let args = [
+            ColumnarValue::Array(Arc::clone(&short)),
+            ColumnarValue::Scalar(ScalarValue::Utf8(Some(":".into()))),
+            ColumnarValue::Array(short),
+        ];
+        assert!(concat_view_batch_fits(&args, 75));
+        assert!(!concat_view_batch_fits(&args, 74));
         Ok(())
     }
 
