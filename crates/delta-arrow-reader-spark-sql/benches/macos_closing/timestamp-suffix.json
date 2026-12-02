@@ -1,0 +1,69 @@
+{
+  "versions": {
+    "baseline": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+    "staging": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+    "candidate": "56bff03250d732b1f025b0794253c4a98dd75622"
+  },
+  "order": [
+    "baseline",
+    "staging",
+    "candidate"
+  ],
+  "pairs": [
+    [
+      "baseline",
+      "staging"
+    ],
+    [
+      "staging",
+      "candidate"
+    ],
+    [
+      "baseline",
+      "candidate"
+    ]
+  ],
+  "blocks": 9,
+  "preflight_seconds": 14400,
+  "session_seconds": 21600,
+  "groups": [
+    {
+      "suite": "functions",
+      "function_manifest": "functions/manifest.json",
+      "ids": [
+        "scalar.datetime.from_unixtime",
+        "scalar.datetime.date_format",
+        "scalar.datetime.timestamp_seconds",
+        "scalar.datetime.to_unix_timestamp",
+        "scalar.datetime.unix_timestamp"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    },
+    {
+      "suite": "functions",
+      "function_manifest": "macos_closing/timestamp-suffix-statements.json",
+      "ids": [
+        "scalar.datetime.from_unixtime.explicit_default",
+        "scalar.datetime.from_unixtime.date_only"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    }
+  ],
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "macos_closing/timestamp-suffix-statements.json": "6c630e66763d3ff39c55c80b4c04d889e36b66ae07e21c8b4eb32559bbe22d8f"
+  },
+  "functions_overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6"
+}

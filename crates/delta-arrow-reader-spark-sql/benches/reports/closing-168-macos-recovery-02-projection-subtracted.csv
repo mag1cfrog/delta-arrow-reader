@@ -1,0 +1,3 @@
+machine,label,configuration,metric,original,final,paired_change,floor,decision
+"Apple Silicon, native macOS",parsers/interval_day_time/spark-off,spark-off,query minus projection (ns/statement),5438292,36125,-5428708,1034770.5,faster
+"Apple Silicon, native macOS",parsers/interval_day_time/spark-on,spark-on,query minus projection (ns/statement),5361667,183832,-5188416,375708.0,faster

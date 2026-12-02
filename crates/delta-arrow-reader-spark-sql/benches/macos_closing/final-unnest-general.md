@@ -1,0 +1,15 @@
+# Test #1620 on the final dependency graph
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
+
+The full closing comparison found different generated instructions in the shared projection and physical filter constructors. Both changes first appear at #1620. The [original #1620 pair](../reports/closing-168-macos-isolate-1620.md) showed no slower cell. That pair predates later changes to Sail and the dependency override in #1675. This trial asks whether restoring general UNNEST on the final dependency graph removes any remaining closing regression.
+
+The [comparison branch](https://github.com/mag1cfrog/delta-arrow-reader/tree/perf/168-closing-unnest-general) restores the release contents of unnest.rs from the parent of #1620. The aligned helper remains available to its original differential test. The test module and every other fork file match staging. The branch records the source substitution in UPSTREAM.md. The staging arm uses the sealed closing release. Its measured product sources match the branch parent.
+
+Run the existing aligned-versus-general differential test on the branch. Build its release timing and row-export executables. Check the shared projection and filter instructions in the three measured releases. Preflight full rows and executed types against the baseline before timing. Retain established exclusions in their own right. Report any newly unequal result, type or failure and hold the trial.
+
+Run the [70 configurations](final-unnest-general.json) under the closing host controls. They include the original closing flags, native and both ANSI configurations of the corresponding functions, both native modes of IN-1000, the #1620 generator cases and the six remaining generator statements. Use the sample counts and per-process bounds in the manifest. The nine blocks have a 12-hour limit. In each cell run baseline, measured staging and its A/A arms, then measured general and its A/A arms. Reverse both orders on alternate blocks.
+
+For each of the three pairs, take the median of the nine paired differences. Use the later build's same-cell A/A floor, the largest of the absolute difference of the A/A medians and half the range of either A/A arm. Above the floor is slower, below minus the floor is faster and both endpoints are within. Incomplete comparisons are untimable. Keep every raw sample.
+
+A closing slowdown is attributable to #1620 in this dependency graph only when returning to general expansion improves the affected cell beyond the floor against staging. Compare the candidate with baseline to determine whether that closes the original difference. Apply the #1560 merge rule to the trial. It must improve an intended remaining cell beyond the floor, preserve results and introduce no slower measured cell after the instruction and state check for untouched controls. The directly changed UNNEST cases retain their measured decisions. Hold the branch if the rule fails. A difference that this trial cannot assign to #1620 stays open with its original numbers.

@@ -1,0 +1,13 @@
+# Locate the FROM_UNIXTIME change by source revision
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
+
+FROM_UNIXTIME was slower in both Spark modes between #1620 and the parent of #1675 in the [four-release comparison](../reports/closing-168-macos-timeline-1675.md). This session includes each of the eleven product changes in that interval. The question is which individual change raised the cost of formatting the timestamp. DATE_FORMAT exercises the same dispatcher with its own committed input. MAKE_INTERVAL and TRY_MAKE_INTERVAL track the interval implementation whose generated code changed at #1633 and whose closing delays reappeared across #1675.
+
+Use the [14 pinned revisions and 12 configurations](datetime-history.json). They are the historical baseline, #1620, each subsequent product change through #1674, and final. The retained #1649 and #1655 candidate sources have identical Spark product trees to their staging merges. Reuse a release only when its source, Rust version, release recipe and measured function driver agree with the manifest and its binary checksum verifies. At each revision compare complete outputs and executed types to the original reference in the separate row-export build. Exclude an unequal function in every arm.
+
+Run nine blocks on native macOS, connected to mains power in High Power mode with the lid open. Use the closing runner's verified user-interactive QoS on benchmark threads. Keep the Mac awake with caffeinate and reserve the machine for this session. Use all 12 cells in manifest order, with the baseline followed by the measured and two A/A arms of each later release. Reverse both orders in even blocks. Retain three samples per process, with a 120-second process limit and a 12-hour session limit. With complete observations the archive contains 4,320 processes and 12,960 samples.
+
+For each listed pair take the median of its nine paired differences of process medians. Use the later revision's A/A arms for that same cell. The floor is the maximum of the absolute difference of the two A/A medians and half the range of each arm. A change above the floor is slower, a change below minus the floor is faster, and endpoints are within the floor. An incomplete metric is untimable. Commit all observations and judgments.
+
+Report each adjacent change alongside the comparisons to baseline and #1620. An adjacent slowdown that persists to the last revision identifies a source change for instruction and state comparison. Report any later recovery, isolated spike or difference that cannot be assigned to one revision. The original closing decision stays in the record. These measurements locate causes and do not themselves authorize a product merge.

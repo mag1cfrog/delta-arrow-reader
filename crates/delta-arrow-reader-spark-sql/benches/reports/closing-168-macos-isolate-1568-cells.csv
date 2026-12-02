@@ -1,0 +1,52 @@
+machine,comparison,cell,unit,before,after,paired_change,floor,decision
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/native/primary,ns/input row,30.105958,35.403207,6.057791999999999,3.1362925000000015,slower
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/spark-off/primary,ns/input row,30.456416,35.289083,5.357709999999997,3.066062500000001,slower
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/spark-on/primary,ns/input row,29.557501,35.503041,6.332999999999995,3.4974799999999995,slower
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/native/primary,ns/input row,72.863416,72.319125,-1.03720899999999,2.8022704999999988,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/spark-off/primary,ns/input row,70.130333,72.386959,2.005625000000009,3.6974585000000033,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/spark-on/primary,ns/input row,69.830124,72.454999,2.5588750000000005,9.6848545,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/native/primary,ns/input row,23.683708,24.277042,0.4540840000000017,0.8989584999999991,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/spark-off/primary,ns/input row,23.772292,24.546918,0.843831999999999,0.9840835000000006,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/spark-on/primary,ns/input row,23.434209,24.337041,0.5899580000000029,1.1247495,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/native/primary,ns/input row,-0.000374,-0.000583,0.0003749999999999999,0.001604,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/spark-off/primary,ns/input row,4509.720167,4539.236832,13.125626000000011,327.74358299999994,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/spark-on/primary,ns/input row,4474.249459,4494.808791,25.006124000000455,115.8594579999999,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/native/primary,ns/input row,-0.000667,-0.000875,-3.9999999999999996e-05,0.0041665,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/spark-off/primary,ns/input row,1119.987458,1107.568791,-13.444126000000097,50.65437499999996,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/spark-on/primary,ns/input row,1122.249375,1113.407124,-11.695500000000038,33.00593749999996,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/logical_ns,ns/statement,794125,784958,-11875,157541.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/physical_ns,ns/statement,3141583,3068166,16875,590792.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/total_ns,ns/statement,3935708,3854958,2083,746625.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/logical_ns,ns/statement,1643000,1563042,-50500,267479.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/physical_ns,ns/statement,3728500,3712417,-37792,524208.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/total_ns,ns/statement,5371500,5340583,-85750,795750.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/logical_ns,ns/statement,1774833,1648208,-19042,225062.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/physical_ns,ns/statement,4009292,3873250,-136958,402916.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/total_ns,ns/statement,5785041,5524792,-122459,612083.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/logical_ns,ns/statement,986750,860500,12209,140249.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/physical_ns,ns/statement,3195208,3074417,77166,509125.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/total_ns,ns/statement,4116833,3955750,98083,648520.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-configured/logical_ns,ns/statement,2010416,1949500,-60916,303229.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-configured/physical_ns,ns/statement,3352792,3179750,-59542,459125.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-configured/total_ns,ns/statement,5276541,5131000,-114792,739666.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-off/logical_ns,ns/statement,2281541,2242208,-54833,154896.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-off/physical_ns,ns/statement,11616459,10314250,-1302209,396437.5,faster
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-off/total_ns,ns/statement,13958668,12626875,-1326501,539562.5,faster
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-on/logical_ns,ns/statement,2259292,2283417,-10833,143374.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-on/physical_ns,ns/statement,11574375,10511875,-1165374,406854.0,faster
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/spark-on/total_ns,ns/statement,13858791,12836458,-1215791,491895.5,faster
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-plain/logical_ns,ns/statement,2012166,2041042,26542,187646.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-plain/physical_ns,ns/statement,3185625,3240250,67667,281000,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/wide_400/native-plain/total_ns,ns/statement,5293500,5223000,119750,564333,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-configured/logical_ns,ns/statement,85792,82042,-2834,37166,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-configured/physical_ns,ns/statement,87916,87292,-5875,38666.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-configured/total_ns,ns/statement,173416,171208,-10876,71770.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-off/logical_ns,ns/statement,103084,58042,-959,72750,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-off/physical_ns,ns/statement,207958,121042,-1668,131749,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-off/total_ns,ns/statement,313291,178334,-3294,204624,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-on/logical_ns,ns/statement,131083,63291,-3708,61604.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-on/physical_ns,ns/statement,245375,118833,-5084,108354.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/spark-on/total_ns,ns/statement,376083,184833,-5749,167271.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-plain/logical_ns,ns/statement,83750,35833,-542,44625,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-plain/physical_ns,ns/statement,75000,36042,-667,41500,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/paired/projection/native-plain/total_ns,ns/statement,157834,72792,2332,83500,within floor

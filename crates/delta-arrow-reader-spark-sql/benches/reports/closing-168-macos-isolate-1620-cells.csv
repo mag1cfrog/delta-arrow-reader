@@ -1,0 +1,61 @@
+machine,comparison,cell,unit,before,after,paired_change,floor,decision
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/native/primary,ns/input row,68.748042,69.051418,-0.007958999999999605,0.7218124999999986,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/spark-off/primary,ns/input row,67.269584,67.180167,-0.17604200000000958,0.8421875000000014,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.array.array_intersect/spark-on/primary,ns/input row,67.502417,67.309042,-0.12512499999999704,0.7017914999999988,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_unixtime/native/primary,ns/input row,200.743,197.074833,-4.298541999999998,0.9628340000000009,faster
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_unixtime/spark-off/primary,ns/input row,122.248042,122.056375,-0.0911260000000027,1.7329784999999944,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_unixtime/spark-on/primary,ns/input row,122.161251,121.887375,-0.28158399999999517,1.6537080000000017,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.make_interval/native/primary,ns/input row,-0.0005,-0.000709,-0.00025100000000000003,0.000479,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.make_interval/spark-off/primary,ns/input row,9.123791,9.421125,0.08704299999999954,0.9498750000000005,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.make_interval/spark-on/primary,ns/input row,8.892583,8.850584,-0.07491699999999923,0.9104999999999999,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.try_make_interval/native/primary,ns/input row,-0.000583,-0.000917,-0.00020899999999999998,0.0007080000000000001,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.try_make_interval/spark-off/primary,ns/input row,9.276376,9.298875,0.2512919999999994,1.0285000000000002,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.try_make_interval/spark-on/primary,ns/input row,9.237666,9.2055,-0.09208200000000133,0.6735625000000001,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/native/primary,ns/input row,33.564168,33.144042,-0.2500830000000036,2.2159584999999993,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/spark-off/primary,ns/input row,31.741583,34.445917,1.282083,2.2815215,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.find_in_set/spark-on/primary,ns/input row,30.950291,32.003334,1.1969169999999991,2.555417000000002,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.levenshtein/native/primary,ns/input row,40.791792,36.966584,-3.855291000000001,0.1696869999999997,faster
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.levenshtein/spark-off/primary,ns/input row,41.012542,37.022667,-4.008124000000002,0.20974999999999966,faster
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.levenshtein/spark-on/primary,ns/input row,41.011834,37.049292,-3.9658329999999964,1.095791000000002,faster
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/native/primary,ns/input row,23.038625,22.505333,-0.308250000000001,2.0015420000000006,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/spark-off/primary,ns/input row,23.013584,22.576499,-0.3851690000000012,0.6040215,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.string.space/spark-on/primary,ns/input row,22.924708,22.537999,-0.3734169999999999,0.3708960000000001,faster
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/native/primary,ns/input row,-0.000625,-0.000626,-4.199999999999999e-05,0.000895,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/spark-off/primary,ns/input row,4293.571583,4281.015875,-15.848957999999584,38.48393750000014,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.xml.xpath/spark-on/primary,ns/input row,4306.722083,4277.914041,-17.570416000000478,105.40693800000008,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/native/primary,ns/input row,-0.000874,-0.000959,0.0005829999999999998,0.0019375,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/spark-off/primary,ns/input row,1056.582916,1056.27625,-1.2314170000001923,29.337395499999957,within floor
+"Apple Silicon, native macOS",isolated change,functions/window.window.hll_union_agg/spark-on/primary,ns/input row,1056.073708,1055.332457,-0.3588349999999991,25.99129199999993,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.los_angeles/native/primary,ns/input row,-8.3e-05,-0.000209,-0.000126,0.000375,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.los_angeles/spark-off/primary,ns/input row,22.005625,21.952167,-0.04375100000000032,0.7018744999999988,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.los_angeles/spark-on/primary,ns/input row,22.010416,21.984125,-0.042833000000001675,0.9201249999999987,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.offset/native/primary,ns/input row,-0.000208,-0.000249,4.199999999999999e-05,0.0005205,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.offset/spark-off/primary,ns/input row,21.579667,21.585209,0.006748999999999228,0.9427289999999999,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.convert_timezone.offset/spark-on/primary,ns/input row,21.555792,21.58,0.0282909999999994,0.7141455000000008,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_utc_timestamp.los_angeles/native/primary,ns/input row,-0.000125,-0.000251,-0.000251,0.0006039999999999999,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_utc_timestamp.los_angeles/spark-off/primary,ns/input row,1.433375,1.427917,0.0025839999999999197,0.08283399999999996,within floor
+"Apple Silicon, native macOS",isolated change,functions/scalar.datetime.from_utc_timestamp.los_angeles/spark-on/primary,ns/input row,1.43025,1.433084,-0.0029159999999999187,0.032313000000000036,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline/native/primary,ns/input row,1.682459,1.691874,0.007708000000000048,0.098167,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline/spark-off/primary,ns/input row,9.4045,2.084875,-7.292624999999999,0.08491650000000006,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline/spark-on/primary,ns/input row,9.4165,2.090625,-7.332000999999999,0.060541999999999874,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline_outer/native/primary,ns/input row,0.046749,0.047541,0.0004170000000000007,0.0027285000000000018,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline_outer/spark-off/primary,ns/input row,12.725208,2.750708,-9.985666,0.06627099999999997,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.inline_outer/spark-on/primary,ns/input row,12.704834,2.756625,-9.957084,0.05468649999999986,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.stack/native/primary,ns/input row,43.052541,42.883626,-0.10637499999999989,0.6178539999999977,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.stack/spark-off/primary,ns/input row,42.823417,43.03375,0.166249999999998,0.8833960000000012,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.stack/spark-on/primary,ns/input row,42.766166,42.767875,0.0011650000000003047,1.9292080000000027,within floor
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.unnest_aligned_bigint/native/primary,ns/input row,23.132666,16.022791,-7.114749999999997,0.6007914999999997,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.unnest_aligned_bigint/spark-off/primary,ns/input row,22.958959,15.8215,-7.128500000000001,0.38327050000000007,faster
+"Apple Silicon, native macOS",isolated change,functions/generator.generator.unnest_aligned_bigint/spark-on/primary,ns/input row,22.943375,15.83675,-7.137250000000002,0.26116700000000037,faster
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/logical_ns,ns/statement,941375,924834,-9875,105937.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/physical_ns,ns/statement,3746834,3727583,-8124,357250.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-configured/total_ns,ns/statement,4674083,4661124,-9666,472082.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/logical_ns,ns/statement,742750,746959,7293,69208.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/physical_ns,ns/statement,4162292,4149292,35166,337125.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-off/total_ns,ns/statement,4913125,4901042,57166,398312.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/logical_ns,ns/statement,746000,746916,8417,88270.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/physical_ns,ns/statement,4143000,4172917,-5417,464666.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/spark-on/total_ns,ns/statement,4889792,4911000,-10250,548021.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/logical_ns,ns/statement,995542,991000,-16541,92020.5,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/physical_ns,ns/statement,3445083,3543542,39042,316375.0,within floor
+"Apple Silicon, native macOS",isolated change,planning_attribution/stress/in_1000/native-plain/total_ns,ns/statement,4435708,4546458,19251,402333.0,within floor

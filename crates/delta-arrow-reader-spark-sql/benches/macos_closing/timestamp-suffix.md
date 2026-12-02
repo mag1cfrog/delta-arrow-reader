@@ -1,0 +1,13 @@
+# Test the empty suffix in the default timestamp formatter
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
+
+The [date history](../reports/closing-168-macos-datetime-history.md) located a change to the final append for each non-NULL timestamp. The [candidate](https://github.com/mag1cfrog/delta-arrow-reader/commit/56bff03250d732b1f025b0794253c4a98dd75622) gives Arrow a statically empty suffix. Test whether this restores the specialized append and recovers the FROM_UNIXTIME closing difference. The formatter, its year handling and Arrow's validity and offset updates use their existing implementations.
+
+Compare the historical baseline, the sealed staging release and the candidate in one session. The [manifest](timestamp-suffix.json) pins the three product revisions and the frozen driver. Inspect the candidate's compiled append call, and run the existing year-boundary, NULL and error checks before timing. Compare full rows and executed types in all three releases. The historical DATE_FORMAT sweep row already differs from its native reference. Record any preflight exclusions and omit those cells. Report any new value or type mismatch and hold the change.
+
+The seven function statements run in native and both ANSI modes where eligible. Include default FROM_UNIXTIME and the existing date and Unix timestamp controls. The [separate manifest](timestamp-suffix-statements.json) also exercises the explicit default pattern and a nondefault date-only pattern. Each eligible configuration gets nine blocks and nine retained samples per process, under the closing Mac host controls. Use baseline, measured staging, staging A, staging B, measured candidate, candidate A and candidate B. Reverse cell and arm order on even blocks. Each process has five minutes and the session has six hours.
+
+Use the later build's A/A arms for each declared pair. Compare the median of the nine paired differences with the maximum of the absolute difference of the A/A medians and half the range of each arm. Above the floor is slower, below minus the floor is faster, and both endpoints are within the floor. An incomplete metric is untimable. Commit the raw records for all arms with the report.
+
+Under #1560, the change passes when the existing FROM_UNIXTIME statement improves beyond the floor against staging in either ANSI mode, results agree, and no other admitted cell is slower after applying rule 6 to untouched controls. An incomplete target or newly unequal outcome holds the candidate. Record the candidate-to-baseline result separately in both ANSI modes. A remaining closing difference stays open even if the candidate satisfies the merge rule.

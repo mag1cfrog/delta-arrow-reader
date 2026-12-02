@@ -1,0 +1,126 @@
+{
+  "machine": "Apple Silicon, native macOS",
+  "protocol_commit": "d55c23bc3b4d53e1fa2aabf9a8b45e3d7ef74518",
+  "builds": {
+    "final": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+    "original": "70a77d2df0ab6a475211a361c6e5048f01c73df3"
+  },
+  "required_blocks": 9,
+  "processes_by_block": {
+    "1": 360,
+    "2": 360,
+    "3": 360,
+    "4": 360,
+    "5": 360,
+    "6": 360,
+    "7": 360,
+    "8": 153
+  },
+  "retained": 125462,
+  "complete_case_measurements": 41820,
+  "archive_sha256": "eab83d2eac1e0dedcb483c52a44162f900d56143d28f4bb945cb39635db2c968",
+  "first_battery_event_utc": "2026-12-01T01:10:53Z",
+  "last_record": {
+    "block": 8,
+    "shard": 13,
+    "configuration": "spark-off",
+    "arm": "b"
+  },
+  "session_events": [
+    {
+      "stage": "sweep",
+      "status": "starting",
+      "utc": "2026-11-30T17:29:11.485009+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 1/9, 1 incomplete cases",
+      "utc": "2026-11-30T18:33:46.897356+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 2/9, 1 incomplete cases",
+      "utc": "2026-11-30T19:36:59.199615+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 3/9, 1 incomplete cases",
+      "utc": "2026-11-30T20:39:23.296343+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 4/9, 1 incomplete cases",
+      "utc": "2026-11-30T21:43:56.070839+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 5/9, 1 incomplete cases",
+      "utc": "2026-11-30T22:47:07.164873+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 6/9, 1 incomplete cases",
+      "utc": "2026-11-30T23:50:22.052745+00:00"
+    },
+    {
+      "stage": "sweep",
+      "progress": "Function block 7/9, 1 incomplete cases",
+      "utc": "2026-12-01T00:52:59.721273+00:00"
+    },
+    {
+      "stage": "sweep",
+      "exit_code": 1,
+      "power_events": [
+        [
+          "2026-12-01T01:10:53+00:00",
+          "battery"
+        ],
+        [
+          "2026-12-01T01:10:54+00:00",
+          "battery"
+        ]
+      ],
+      "diagnostic_locations": [
+        [
+          "function_sweep.py",
+          159
+        ],
+        [
+          "function_sweep.py",
+          109
+        ],
+        [
+          "native.py",
+          45
+        ]
+      ],
+      "utc": "2026-12-01T01:10:58.803771+00:00"
+    }
+  ],
+  "host_after_stop": {
+    "checked_utc": "2026-12-01T01:11:09Z",
+    "mains": false,
+    "lid_closed": true,
+    "powermode": 0
+  },
+  "case_failures": {
+    "window.window.approx_count_distinct": {
+      "status": "case_timeout",
+      "configuration": "native",
+      "block": 1,
+      "arm": "before",
+      "retained": 2
+    }
+  },
+  "baseline_rows": {
+    "incomplete sweep": 940,
+    "preflight exclusion": 324,
+    "case timeout": 2,
+    "not started": 456
+  },
+  "verified_against_all_child_stdout": true,
+  "all_child_stderr_empty": true,
+  "decision_eligible_cells": 0,
+  "repeat_started": false,
+  "statements_started": false
+}
