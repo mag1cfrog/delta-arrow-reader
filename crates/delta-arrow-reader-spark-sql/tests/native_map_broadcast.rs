@@ -58,3 +58,52 @@ async fn list_arguments_match_the_column_controls() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn scalar_list_broadcasts_across_arrow_offset_types() -> TestResult {
+    use std::sync::Arc;
+
+    use arrow::{
+        array::{ArrayRef, FixedSizeListArray, LargeListArray},
+        datatypes::Int32Type,
+        record_batch::RecordBatch,
+    };
+
+    let session = SessionContext::new();
+    let rows = vec![Some(vec![Some(10)]), Some(vec![Some(20)])];
+    let wide: ArrayRef = Arc::new(LargeListArray::from_iter_primitive::<Int32Type, _, _>(
+        rows.clone(),
+    ));
+    let fixed: ArrayRef = Arc::new(FixedSizeListArray::from_iter_primitive::<Int32Type, _, _>(
+        rows, 1,
+    ));
+    session.register_batch(
+        "lists",
+        RecordBatch::try_from_iter([("wide", wide), ("fixed", fixed)])?,
+    )?;
+    for col in ["wide", "fixed"] {
+        let sql = format!(
+            "SELECT \"map\"(make_array('a'), {col}), \"map\"({col}, make_array('a')) FROM lists"
+        );
+        let batches = session.sql(&sql).await?.collect().await?;
+        let actual = batches
+            .iter()
+            .flat_map(|b| (0..b.num_rows()).map(move |row| (b, row)))
+            .map(|(b, row)| {
+                Ok((
+                    array_value_to_string(b.column(0), row)?,
+                    array_value_to_string(b.column(1), row)?,
+                ))
+            })
+            .collect::<TestResult<Vec<_>>>()?;
+        assert_eq!(
+            actual,
+            [
+                ("{a: 10}".into(), "{10: a}".into()),
+                ("{a: 20}".into(), "{20: a}".into())
+            ],
+            "{col}"
+        );
+    }
+    Ok(())
+}
