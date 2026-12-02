@@ -3452,3 +3452,13 @@ array and suitable literal bounds and count, the kernel computes the
 bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
 outside the guarded range.
+
+### Finishing a default second-precision timestamp string (#168)
+
+The vendored Sail formatter in `sail-function/src/scalar/datetime/spark_date_format.rs`
+writes each default-format timestamp directly into the Arrow string builder.
+At #1649 the compiler selected a variable-length append to finish those rows.
+The formatter now passes a zero-sized suffix whose string is always empty.
+This gives Arrow a dedicated instance of the same append operation for the
+bytes already written. The #168 closing comparison covers FROM_UNIXTIME in
+both ANSI modes, its native reference and the other timestamp controls.
