@@ -1,0 +1,10 @@
+{
+  "source": "13303eaa52e2dda2cd881b01e675105da5973d61",
+  "case": "scalar.map.map_entries",
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 300,
+  "session_seconds": 7200,
+  "overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6",
+  "manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06"
+}
