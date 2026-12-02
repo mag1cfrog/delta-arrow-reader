@@ -3524,3 +3524,12 @@ kernel. Both use the same character bounds for these arguments. It casts the
 view result back to the declared Utf8 representation. Other string storage
 types, negative positions or lengths, and row-dependent bounds retain their
 existing paths.
+
+### Identifier-only projection expressions (#1390)
+
+Sail 0.7.1 uses the existing statement and query productions for a single
+SELECT of bare column identifiers from one unqualified table. The lexer
+distinguishes reserved words, strings and punctuation before this check.
+For this shape the expression parser builds the same identifier AST
+without constructing the general recursive expression grammar. A missed
+shape or parse retains the full statement grammar and diagnostics.
