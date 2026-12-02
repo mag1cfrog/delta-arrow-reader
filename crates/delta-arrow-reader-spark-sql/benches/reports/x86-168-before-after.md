@@ -8,12 +8,19 @@ powersave governor and a 12 GiB address-space limit per child.
 
 ## Coverage
 
-The tables identify all 1,917 function/configuration pairs and 639 statement
-metrics in the protocol. Each row gives its preflight exclusion or the reason
-timing is unavailable. The two interrupted sessions contribute no performance
-decisions. Statement timing has not run.
+The coverage tables record eligibility after the second interrupted session.
+They include all 1,722 case, configuration and metric combinations from the
+original closing inventory. With native controls, the separate six-case
+time-zone sweep and two derived interval costs, the Linux tables have
+1,917 function/configuration rows and 639 statement metrics.
 [Function coverage](../x86_confirmation/before_after/function-coverage.csv.gz),
-[statement coverage](../x86_confirmation/before_after/statement-coverage.csv.gz)
+[statement coverage](../x86_confirmation/before_after/statement-coverage.csv.gz),
+[original closing inventory](closing-168-macos-before-after.csv)
+
+The replacement session retains one compressed file per completed function
+block. Read the files in block order to reconstruct the original sample
+stream. Performance decisions require nine matched blocks from one session.
+[Replacement session raw samples](../x86_confirmation/before_after/function-raw-03/)
 
 ## Function eligibility
 
@@ -21,9 +28,10 @@ The full-output check admitted 500 of 639 entries to paired timing. It
 covered all 633 entries in the function inventory and six additional
 time-zone cases. For 361 admitted entries, native SQL and both Spark ANSI
 modes returned the same row-value digest, row count and executed types on
-each build. The other 139 entries use a matched projection for the native
-arm. For these entries the comparison measures the cost above projection.
-The proof file records both kinds of reference.
+each build. The other 139 entries have only an input projection on the
+native path. Each function sample measures query execution time minus
+projection execution time, divided by the input row count. For those 139
+native controls, both executions run the same projection.
 [Compressed preflight records](../x86_confirmation/before_after/function-preflight.jsonl.gz)
 
 | Linux x86 preflight outcome | Entries |
