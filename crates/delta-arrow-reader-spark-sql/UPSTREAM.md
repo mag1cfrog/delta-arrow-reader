@@ -3524,3 +3524,11 @@ kernel. Both use the same character bounds for these arguments. It casts the
 view result back to the declared Utf8 representation. Other string storage
 types, negative positions or lengths, and row-dependent bounds retain their
 existing paths.
+
+### Subquery-free Spark analyzer inputs (#1390)
+
+In Sail 0.7.1, the local correlated-subquery analyzer can return a plan of
+projections, filters, aggregates, relation aliases and table scans after one
+borrowed traversal. DataFusion visits expression subqueries as separate
+logical nodes. Encountering one, another node kind or a traversal error
+selects the existing rewrites for EXISTS bindings and scalar subqueries.

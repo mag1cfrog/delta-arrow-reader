@@ -507,6 +507,48 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn ordinary_plans_agree_with_the_full_subquery_rule() -> Result<()> {
+        use crate::correlated_subquery::{
+            LowerSparkCorrelatedSubqueries, analyze_subqueries, ordinary_plan_without_subqueries,
+        };
+        use datafusion::optimizer::AnalyzerRule;
+        use datafusion_common::config::ConfigOptions;
+
+        let mut config = ConfigOptions::default();
+        config
+            .extensions
+            .insert(crate::expression_errors::SparkSqlExpressionSemantics::default());
+        for (sql, admitted) in [
+            ("SELECT k FROM left_inputs", true),
+            ("SELECT k FROM left_inputs WHERE k IN (1, 2, 3)", true),
+            ("SELECT k, count(*) FROM left_inputs GROUP BY k", true),
+            (
+                "SELECT k, (SELECT max(k) FROM left_inputs) FROM left_inputs",
+                false,
+            ),
+            (
+                "SELECT k FROM left_inputs WHERE EXISTS (SELECT k FROM left_inputs)",
+                false,
+            ),
+            (
+                "SELECT k FROM left_inputs WHERE k IN (SELECT k FROM left_inputs)",
+                false,
+            ),
+            (
+                "SELECT k FROM left_inputs UNION ALL SELECT k FROM left_inputs",
+                false,
+            ),
+        ] {
+            let plan = resolve(sql).await?;
+            assert_eq!(ordinary_plan_without_subqueries(&plan), admitted, "{sql}");
+            let original = analyze_subqueries(plan.clone())?;
+            let candidate = LowerSparkCorrelatedSubqueries.analyze(plan, &config)?;
+            assert_eq!(candidate, original, "{sql}");
+        }
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn materialized_chains_keep_one_producer_per_stage() -> Result<()> {
         // Each stage keeps w+i-1 columns and one producer; their sum is quadratic, not exponential.
         for depth in [4, 8] {
