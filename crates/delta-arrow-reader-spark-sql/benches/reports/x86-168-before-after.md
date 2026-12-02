@@ -34,6 +34,12 @@ test registers a map with singular input field names.
 [Linux finding and SQL](https://github.com/mag1cfrog/delta-arrow-reader/issues/1687#issuecomment-7326947954),
 [PR #1566](https://github.com/mag1cfrog/delta-arrow-reader/pull/1566)
 
+All 35 Spark/native mismatches at After had matching row counts.
+For 31 entries, the row-value digest differed in both ANSI modes and the
+executed types matched. For `cardinality` and `size`, only the ANSI-off
+value digest differed. For `arrays_zip` and `map_entries`, the row-value
+digests matched and the executed types differed in both modes.
+
 For 33 of the 35 Spark/native differences, the current Spark frontend
 output types in both ANSI modes matched the executed types previously
 checked against the independent Spark 4.2.0 reference slice. This check
