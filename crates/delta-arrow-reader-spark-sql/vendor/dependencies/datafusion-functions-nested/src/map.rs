@@ -66,6 +66,44 @@ fn can_evaluate_to_const(args: &[ColumnarValue]) -> bool {
 fn make_map_batch(args: &[ColumnarValue]) -> Result<ColumnarValue> {
     let [keys_arg, values_arg] = take_function_args("make_map", args)?;
 
+    // A scalar list represents one entire list per row, including its
+    // validity. Unwrapping its child array is only correct on the all-scalar
+    // path below.
+    match (keys_arg, values_arg) {
+        (ColumnarValue::Scalar(key), ColumnarValue::Scalar(_)) if key.is_null() => {
+            let ty = map_udf().return_type(&[keys_arg.data_type(), values_arg.data_type()])?;
+            return Ok(ColumnarValue::Scalar(ScalarValue::try_from(&ty)?));
+        }
+        (ColumnarValue::Scalar(_), ColumnarValue::Array(rows))
+        | (ColumnarValue::Array(rows), ColumnarValue::Scalar(_)) => {
+            let mut arrays = [
+                keys_arg.to_array(rows.len())?,
+                values_arg.to_array(rows.len())?,
+            ];
+            // The existing batch kernel selects one offset representation
+            // for both lists. Preserve their element types when these differ.
+            if std::mem::discriminant(arrays[0].data_type())
+                != std::mem::discriminant(arrays[1].data_type())
+            {
+                for array in &mut arrays {
+                    let field = match array.data_type() {
+                        DataType::List(field)
+                        | DataType::LargeList(field)
+                        | DataType::FixedSizeList(field, _) => Arc::clone(field),
+                        ty => {
+                            return exec_err!(
+                                "Expected list, large_list or fixed_size_list, got {ty:?}"
+                            );
+                        }
+                    };
+                    *array = arrow::compute::cast(array, &DataType::LargeList(field))?;
+                }
+            }
+            return make_map_batch(&arrays.map(ColumnarValue::Array));
+        }
+        _ => {}
+    }
+
     let can_evaluate_to_const = can_evaluate_to_const(args);
 
     let keys = get_first_array_ref(keys_arg)?;
