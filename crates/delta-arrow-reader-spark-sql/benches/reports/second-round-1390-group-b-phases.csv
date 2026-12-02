@@ -1,0 +1,169 @@
+case,configuration,build,metric,span,spark_ns,native_ns,paired_gap_ns,combined_floor_ns,native_aa_floor_ns,decision
+paired/intersect,spark-off,profile,logical_ns,parse,85187.5,25916.5,64791.5,51583.0,16520.5,slower
+paired/intersect,spark-off,profile,logical_ns,lexing,8416.5,0.0,8416.5,3979.5,0,slower
+paired/intersect,spark-off,profile,logical_ns,parser_construction,32771.0,0.0,32771.0,12895.5,0,slower
+paired/intersect,spark-off,profile,logical_ns,grammar,15458.5,0.0,15458.5,7187.5,0,slower
+paired/intersect,spark-off,profile,logical_ns,ast_conversion,4500.0,0.0,4500.0,2708.5,0,slower
+paired/intersect,spark-off,profile,logical_ns,resolver_preparation,146.0,0.0,146.0,104.0,0,slower
+paired/intersect,spark-off,profile,logical_ns,resolution,239833.5,51208.0,192979.0,114792.0,29583.5,slower
+paired/intersect,spark-off,profile,logical_ns,substitution,83.0,0.0,83.0,83.0,0,within floor
+paired/intersect,spark-off,profile,logical_ns,timezone,354.0,0.0,354.0,187.5,0,slower
+paired/intersect,spark-off,profile,physical_ns,preparation,16541.5,0.0,16541.5,6479.0,0,slower
+paired/intersect,spark-off,profile,physical_ns,analyzer,186812.5,79958.0,111333.5,106312.0,37062.0,slower
+paired/intersect,spark-off,profile,physical_ns,logical_optimizer,287916.5,324604.0,-33479.5,212250.0,116417.0,within floor
+paired/intersect,spark-off,profile,physical_ns,projection_rule,35896.0,35729.5,2313.0,25646.0,13250.0,within floor
+paired/intersect,spark-off,profile,physical_ns,logical_invariants,10981.0,13243.0,-2244.5,8628.0,4813.5,within floor
+paired/intersect,spark-off,profile,physical_ns,metadata_alignment,17375.0,42.0,17333.0,5666.5,42.0,slower
+paired/intersect,spark-off,profile,physical_ns,initial_physical_plan,41125.5,39125.0,-1896.0,35166.5,20937.5,within floor
+paired/intersect,spark-off,profile,physical_ns,alias_conversion,3604.5,1292.0,2332.5,2333.0,1000.0,within floor
+paired/intersect,spark-off,profile,physical_ns,physical_projection_constructor,12270.5,10562.5,959.0,10353.5,6228.5,within floor
+paired/intersect,spark-off,profile,physical_ns,physical_optimizer,142916.5,147791.5,-3333.5,108916.5,61333.5,within floor
+paired/intersect,spark-off,profile,physical_ns,physical_invariants,6560.5,6313.5,167.0,5038.5,2748.5,within floor
+paired/intersect,spark-off,profile,physical_ns,output_rename,4479.0,0.0,4479.0,1604.0,0,slower
+paired/intersect,spark-on,profile,logical_ns,parse,101146.0,25916.5,71333.5,38291.5,16520.5,slower
+paired/intersect,spark-on,profile,logical_ns,lexing,9875.0,0.0,9875.0,2354.0,0,slower
+paired/intersect,spark-on,profile,logical_ns,parser_construction,38667.0,0.0,38667.0,7104.0,0,slower
+paired/intersect,spark-on,profile,logical_ns,grammar,18354.0,0.0,18354.0,4687.5,0,slower
+paired/intersect,spark-on,profile,logical_ns,ast_conversion,4999.5,0.0,4999.5,1250.0,0,slower
+paired/intersect,spark-on,profile,logical_ns,resolver_preparation,187.5,0.0,187.5,104.0,0,slower
+paired/intersect,spark-on,profile,logical_ns,resolution,273708.0,51208.0,217438.0,91354.0,29583.5,slower
+paired/intersect,spark-on,profile,logical_ns,substitution,104.5,0.0,104.5,62.5,0,slower
+paired/intersect,spark-on,profile,logical_ns,timezone,458.0,0.0,458.0,125.0,0,slower
+paired/intersect,spark-on,profile,physical_ns,preparation,18937.5,0.0,18937.5,3833.5,0,slower
+paired/intersect,spark-on,profile,physical_ns,analyzer,209729.0,79958.0,128375.5,86707.5,37062.0,slower
+paired/intersect,spark-on,profile,physical_ns,logical_optimizer,318354.0,324604.0,-10375.0,151333.5,116417.0,within floor
+paired/intersect,spark-on,profile,physical_ns,projection_rule,39854.0,35729.5,4083.0,17375.5,13250.0,within floor
+paired/intersect,spark-on,profile,physical_ns,logical_invariants,12186.5,13243.0,-542.5,6190.5,4813.5,within floor
+paired/intersect,spark-on,profile,physical_ns,metadata_alignment,19166.5,42.0,19124.5,2375.0,42.0,slower
+paired/intersect,spark-on,profile,physical_ns,initial_physical_plan,45812.5,39125.0,7708.0,28062.5,20937.5,within floor
+paired/intersect,spark-on,profile,physical_ns,alias_conversion,4083.0,1292.0,2604.0,1709.0,1000.0,slower
+paired/intersect,spark-on,profile,physical_ns,physical_projection_constructor,14125.5,10562.5,3354.0,8020.5,6228.5,within floor
+paired/intersect,spark-on,profile,physical_ns,physical_optimizer,159917.0,147791.5,12125.5,79354.5,61333.5,within floor
+paired/intersect,spark-on,profile,physical_ns,physical_invariants,7229.0,6313.5,855.5,3662.5,2748.5,within floor
+paired/intersect,spark-on,profile,physical_ns,output_rename,5187.5,0.0,5187.5,708.5,0,slower
+stress/in_1000,spark-off,profile,logical_ns,parse,252812.0,480521.5,-221729.0,60187.5,35146.0,faster
+stress/in_1000,spark-off,profile,logical_ns,lexing,152833.5,0.0,152833.5,18292.0,0,slower
+stress/in_1000,spark-off,profile,logical_ns,parser_construction,20791.5,0.0,20791.5,2312.5,0,slower
+stress/in_1000,spark-off,profile,logical_ns,grammar,62042.0,0.0,62042.0,6437.5,0,slower
+stress/in_1000,spark-off,profile,logical_ns,ast_conversion,76833.5,0.0,76833.5,6541.5,0,slower
+stress/in_1000,spark-off,profile,logical_ns,resolver_preparation,84.0,0.0,84.0,42.0,0,slower
+stress/in_1000,spark-off,profile,logical_ns,resolution,405604.0,416916.5,-19250.5,56291.5,22375.0,within floor
+stress/in_1000,spark-off,profile,logical_ns,substitution,229.0,0.0,229.0,62.5,0,slower
+stress/in_1000,spark-off,profile,logical_ns,timezone,229.0,0.0,229.0,62.5,0,slower
+stress/in_1000,spark-off,profile,physical_ns,preparation,10437.0,0.0,10437.0,1417.0,0,slower
+stress/in_1000,spark-off,profile,physical_ns,analyzer,857542.0,621666.5,235875.5,93042.0,39541.5,slower
+stress/in_1000,spark-off,profile,physical_ns,logical_optimizer,2623812.5,2706229.5,-70000.5,335854.5,195979.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,projection_rule,134666.5,136916.5,-1624.0,16228.5,9541.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,logical_invariants,159917.0,174039.5,-13292.0,31678.5,13037.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,metadata_alignment,87770.5,41.0,87750.0,4792.0,21.0,slower
+stress/in_1000,spark-off,profile,physical_ns,initial_physical_plan,156979.5,162395.5,-2458.5,26021.0,12312.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,alias_conversion,354.0,0.0,354.0,41.5,0,slower
+stress/in_1000,spark-off,profile,physical_ns,physical_projection_constructor,3270.5,0.0,3270.5,437.5,0,slower
+stress/in_1000,spark-off,profile,physical_ns,physical_optimizer,260479.0,227521.0,32208.0,33166.5,17041.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,physical_invariants,2376.0,1915.5,480.0,580.5,332.5,within floor
+stress/in_1000,spark-off,profile,physical_ns,output_rename,3145.5,0.0,3145.5,271.0,0,slower
+stress/in_1000,spark-on,profile,logical_ns,parse,255729.0,480521.5,-221062.5,69208.5,35146.0,faster
+stress/in_1000,spark-on,profile,logical_ns,lexing,155000.5,0.0,155000.5,20104.0,0,slower
+stress/in_1000,spark-on,profile,logical_ns,parser_construction,20604.0,0.0,20604.0,3833.0,0,slower
+stress/in_1000,spark-on,profile,logical_ns,grammar,61896.5,0.0,61896.5,8145.5,0,slower
+stress/in_1000,spark-on,profile,logical_ns,ast_conversion,77541.5,0.0,77541.5,8521.0,0,slower
+stress/in_1000,spark-on,profile,logical_ns,resolver_preparation,104.0,0.0,104.0,41.5,0,slower
+stress/in_1000,spark-on,profile,logical_ns,resolution,406979.0,416916.5,-7042.0,61625.0,22375.0,within floor
+stress/in_1000,spark-on,profile,logical_ns,substitution,229.0,0.0,229.0,42.0,0,slower
+stress/in_1000,spark-on,profile,logical_ns,timezone,250.0,0.0,250.0,62.5,0,slower
+stress/in_1000,spark-on,profile,physical_ns,preparation,10937.5,0.0,10937.5,2208.5,0,slower
+stress/in_1000,spark-on,profile,physical_ns,analyzer,866125.0,621666.5,231125.0,124687.0,39541.5,slower
+stress/in_1000,spark-on,profile,physical_ns,logical_optimizer,2635833.5,2706229.5,-42729.0,463771.5,195979.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,projection_rule,136354.5,136916.5,1104.5,23187.5,9541.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,logical_invariants,163624.5,174039.5,-9858.0,29951.0,13037.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,metadata_alignment,87646.0,41.0,87625.5,7146.0,21.0,slower
+stress/in_1000,spark-on,profile,physical_ns,initial_physical_plan,156125.0,162395.5,-5854.0,26812.5,12312.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,alias_conversion,354.0,0.0,354.0,83.0,0,slower
+stress/in_1000,spark-on,profile,physical_ns,physical_projection_constructor,3250.0,0.0,3250.0,604.0,0,slower
+stress/in_1000,spark-on,profile,physical_ns,physical_optimizer,261792.0,227521.0,29270.5,39979.0,17041.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,physical_invariants,2436.5,1915.5,540.5,603.0,332.5,within floor
+stress/in_1000,spark-on,profile,physical_ns,output_rename,3167.0,0.0,3167.0,250.0,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,parse,120167.0,49063.0,73520.5,81833.5,19271.0,within floor
+paired/grouped_aggregates,spark-off,profile,logical_ns,lexing,13062.5,0.0,13062.5,6396.0,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,parser_construction,35833.5,0.0,35833.5,21666.5,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,grammar,39021.0,0.0,39021.0,21270.5,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,ast_conversion,7333.0,0.0,7333.0,4874.5,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,resolver_preparation,167.0,0.0,167.0,166.5,0,slower
+paired/grouped_aggregates,spark-off,profile,logical_ns,resolution,200166.5,184875.0,31542.0,174000.0,59874.5,within floor
+paired/grouped_aggregates,spark-off,profile,logical_ns,substitution,104.0,0.0,104.0,125.5,0,within floor
+paired/grouped_aggregates,spark-off,profile,logical_ns,timezone,395.5,0.0,395.5,604.5,0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,preparation,21458.5,0.0,21458.5,9708.0,0,slower
+paired/grouped_aggregates,spark-off,profile,physical_ns,analyzer,288979.0,183125.0,126833.0,215083.0,57416.5,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,logical_optimizer,278770.5,258208.0,44875.5,202563.0,89125.0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,projection_rule,44312.5,37542.0,7000.5,27250.5,12167.0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,logical_invariants,19980.0,17125.5,3415.5,11813.5,5105.5,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,metadata_alignment,39729.0,42.0,39687.0,16354.5,21.0,slower
+paired/grouped_aggregates,spark-off,profile,physical_ns,initial_physical_plan,67833.0,64437.0,5833.5,67875.5,23125.5,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,alias_conversion,2479.0,2062.5,458.5,1979.0,708.0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,physical_projection_constructor,17728.5,14479.0,4209.0,18707.5,5208.0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,physical_optimizer,115271.0,103687.5,13958.5,97667.0,37687.5,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,physical_invariants,6273.0,6168.5,272.0,5462.0,2127.0,within floor
+paired/grouped_aggregates,spark-off,profile,physical_ns,output_rename,13250.0,0.0,13250.0,5271.0,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,parse,110187.5,49063.0,77771.0,58542.0,19271.0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,lexing,12104.5,0.0,12104.5,3938.0,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,parser_construction,32874.5,0.0,32874.5,11374.5,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,grammar,35500.5,0.0,35500.5,11312.5,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,ast_conversion,6812.0,0.0,6812.0,2041.5,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,resolver_preparation,145.5,0.0,145.5,83.0,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,resolution,198896.0,184875.0,35250.5,126187.0,59874.5,within floor
+paired/grouped_aggregates,spark-on,profile,logical_ns,substitution,84.0,0.0,84.0,41.5,0,slower
+paired/grouped_aggregates,spark-on,profile,logical_ns,timezone,375.0,0.0,375.0,124.5,0,slower
+paired/grouped_aggregates,spark-on,profile,physical_ns,preparation,19854.5,0.0,19854.5,6333.5,0,slower
+paired/grouped_aggregates,spark-on,profile,physical_ns,analyzer,292270.5,183125.0,138457.5,151354.0,57416.5,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,logical_optimizer,276916.0,258208.0,43437.0,176041.5,89125.0,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,projection_rule,41813.0,37542.0,8187.0,25521.5,12167.0,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,logical_invariants,19875.0,17125.5,3749.5,11106.5,5105.5,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,metadata_alignment,39187.5,42.0,39146.0,12437.5,21.0,slower
+paired/grouped_aggregates,spark-on,profile,physical_ns,initial_physical_plan,65771.0,64437.0,9250.0,45021.5,23125.5,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,alias_conversion,2313.0,2062.5,645.5,1520.0,708.0,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,physical_projection_constructor,17375.5,14479.0,4416.5,11166.5,5208.0,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,physical_optimizer,112854.5,103687.5,23166.5,76312.0,37687.5,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,physical_invariants,6124.5,6168.5,624.5,4085.0,2127.0,within floor
+paired/grouped_aggregates,spark-on,profile,physical_ns,output_rename,12853.5,0.0,12853.5,4291.5,0,slower
+paired/projection,spark-off,profile,logical_ns,parse,89541.5,13312.0,73646.0,35750.0,4541.5,slower
+paired/projection,spark-off,profile,logical_ns,lexing,3813.0,0.0,3813.0,1374.5,0,slower
+paired/projection,spark-off,profile,logical_ns,parser_construction,38041.5,0.0,38041.5,13812.5,0,slower
+paired/projection,spark-off,profile,logical_ns,grammar,14521.0,0.0,14521.0,5062.5,0,slower
+paired/projection,spark-off,profile,logical_ns,ast_conversion,2916.5,0.0,2916.5,1312.5,0,slower
+paired/projection,spark-off,profile,logical_ns,resolver_preparation,146.0,0.0,146.0,83.0,0,slower
+paired/projection,spark-off,profile,logical_ns,resolution,37688.0,26583.5,9353.5,21188.0,8729.5,within floor
+paired/projection,spark-off,profile,logical_ns,substitution,83.0,0.0,83.0,42.0,0,slower
+paired/projection,spark-off,profile,logical_ns,timezone,396.0,0.0,396.0,187.0,0,slower
+paired/projection,spark-off,profile,physical_ns,preparation,21979.5,0.0,21979.5,7625.0,0,slower
+paired/projection,spark-off,profile,physical_ns,analyzer,37333.5,16416.5,19375.0,18480.0,5917.0,slower
+paired/projection,spark-off,profile,physical_ns,logical_optimizer,160458.0,115896.0,43771.0,82958.5,32562.5,within floor
+paired/projection,spark-off,profile,physical_ns,projection_rule,11458.5,3500.0,7937.5,4917.0,1000.5,slower
+paired/projection,spark-off,profile,physical_ns,logical_invariants,9691.0,10061.5,-127.0,6141.5,3143.0,within floor
+paired/projection,spark-off,profile,physical_ns,metadata_alignment,4937.0,42.0,4895.0,1563.0,0.5,slower
+paired/projection,spark-off,profile,physical_ns,initial_physical_plan,15854.0,3833.5,11458.5,6708.5,1083.0,slower
+paired/projection,spark-off,profile,physical_ns,alias_conversion,979.0,0.0,979.0,292.0,0,slower
+paired/projection,spark-off,profile,physical_ns,physical_projection_constructor,8458.0,0.0,8458.0,2896.0,0,slower
+paired/projection,spark-off,profile,physical_ns,physical_optimizer,59978.5,27770.5,31041.0,28062.5,7562.5,slower
+paired/projection,spark-off,profile,physical_ns,physical_invariants,3540.0,2189.5,1228.5,1812.0,625.0,within floor
+paired/projection,spark-off,profile,physical_ns,output_rename,8521.5,0.0,8521.5,2999.5,0,slower
+paired/projection,spark-on,profile,logical_ns,parse,83458.5,13312.0,71917.0,36937.5,4541.5,slower
+paired/projection,spark-on,profile,logical_ns,lexing,3729.0,0.0,3729.0,1437.5,0,slower
+paired/projection,spark-on,profile,logical_ns,parser_construction,36458.5,0.0,36458.5,14104.5,0,slower
+paired/projection,spark-on,profile,logical_ns,grammar,13438.0,0.0,13438.0,5625.0,0,slower
+paired/projection,spark-on,profile,logical_ns,ast_conversion,2666.5,0.0,2666.5,1374.5,0,slower
+paired/projection,spark-on,profile,logical_ns,resolver_preparation,167.0,0.0,167.0,62.5,0,slower
+paired/projection,spark-on,profile,logical_ns,resolution,35062.5,26583.5,9229.5,21188.0,8729.5,within floor
+paired/projection,spark-on,profile,logical_ns,substitution,62.0,0.0,62.0,21.0,0,slower
+paired/projection,spark-on,profile,logical_ns,timezone,396.0,0.0,396.0,166.5,0,slower
+paired/projection,spark-on,profile,physical_ns,preparation,22228.5,0.0,22228.5,7687.5,0,slower
+paired/projection,spark-on,profile,physical_ns,analyzer,36958.5,16416.5,20896.0,18979.5,5917.0,slower
+paired/projection,spark-on,profile,physical_ns,logical_optimizer,160916.5,115896.0,44999.5,92979.0,32562.5,within floor
+paired/projection,spark-on,profile,physical_ns,projection_rule,11458.0,3500.0,8104.5,5146.0,1000.5,slower
+paired/projection,spark-on,profile,physical_ns,logical_invariants,10019.5,10061.5,-187.0,6829.0,3143.0,within floor
+paired/projection,spark-on,profile,physical_ns,metadata_alignment,4917.0,42.0,4875.0,1813.0,0.5,slower
+paired/projection,spark-on,profile,physical_ns,initial_physical_plan,14958.5,3833.5,11707.5,7125.0,1083.0,slower
+paired/projection,spark-on,profile,physical_ns,alias_conversion,979.0,0.0,979.0,354.0,0,slower
+paired/projection,spark-on,profile,physical_ns,physical_projection_constructor,7958.0,0.0,7958.0,3125.0,0,slower
+paired/projection,spark-on,profile,physical_ns,physical_optimizer,58208.5,27770.5,31875.5,29041.5,7562.5,slower
+paired/projection,spark-on,profile,physical_ns,physical_invariants,3437.5,2189.5,1271.0,1790.5,625.0,within floor
+paired/projection,spark-on,profile,physical_ns,output_rename,8146.0,0.0,8146.0,3020.5,0,slower
