@@ -1,0 +1,30 @@
+{
+  "source": "3977787d444923a5c4b63b4d984f56289d926b76",
+  "strings": [
+    "concat_only",
+    "string_functions"
+  ],
+  "functions": [
+    "scalar.collection.concat",
+    "scalar.string.find_in_set"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 7200,
+  "session_seconds": 14400,
+  "process_seconds": 300,
+  "fixture_proof_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "strings/queries.json": "82e08edf20e562d54ec2b794ee174611e4d6a6b52aed698d3dd130b8599b8ecd",
+    "strings/schedule.json": "8086a8932ff51dd2c7390fdeadf214a95083b3c84eea758cc8b261947af16dfa",
+    "reports/macos-baseline-1560-noise.json": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+    "reports/closing-168-macos-function-proof.jsonl.gz": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+    "reports/closing-168-macos-sf1-proof.json.gz": "5c6ad2e056005bb0ec2d52eb3965d41cd605e27c05bbb2b08d79f9968252f483",
+    "second_round_168/string_profile.py": "1d87ea0cdf63ce39292af6ae7c0c5277cceba43fddd5eec662ec3d88e7e4c50a",
+    "second_round_168/string_session.py": "53e401696dc2c8c2157a673e8eb85999c11127ebffd3bf4904504aba6e7ae1a6",
+    "second_round_168/string_candidate.py": "17bb5786c8cb8ee680addc3db208101bf015ba9a6f9fabc93a1e275cb8078c67"
+  },
+  "candidate": "d72e3c666307ef9d469c4f27444bf1a992b26c7a",
+  "target": "concat_only"
+}
