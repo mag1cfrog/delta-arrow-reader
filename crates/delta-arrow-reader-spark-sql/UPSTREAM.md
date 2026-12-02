@@ -3735,3 +3735,10 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+### Literal IN-list alias metadata (#1390)
+
+Sail 0.7.1 skips the alias metadata traversal for a top-level IN-list
+expression with one column and only literal members. Neither leaf kind
+can contain an alias. The physical planner keeps its existing schema
+recomputation and walks all other expressions.
