@@ -1,0 +1,1437 @@
+{
+  "spark_version": "4.2.0",
+  "inputs": [
+    [
+      0,
+      null
+    ],
+    [
+      1,
+      [
+        [
+          "a",
+          4
+        ],
+        [
+          "b",
+          null
+        ]
+      ]
+    ],
+    [
+      2,
+      []
+    ],
+    [
+      3,
+      [
+        [
+          "c",
+          9
+        ]
+      ]
+    ]
+  ],
+  "cases": [
+    {
+      "name": "map_entries",
+      "sql": "SELECT id, map_entries(m) AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": {
+                    "type": "struct",
+                    "fields": [
+                      {
+                        "name": "key",
+                        "type": "string",
+                        "nullable": false,
+                        "metadata": {}
+                      },
+                      {
+                        "name": "value",
+                        "type": "long",
+                        "nullable": true,
+                        "metadata": {}
+                      }
+                    ]
+                  },
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "a",
+                  "4"
+                ],
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                [
+                  "c",
+                  "9"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": {
+                    "type": "struct",
+                    "fields": [
+                      {
+                        "name": "key",
+                        "type": "string",
+                        "nullable": false,
+                        "metadata": {}
+                      },
+                      {
+                        "name": "value",
+                        "type": "long",
+                        "nullable": true,
+                        "metadata": {}
+                      }
+                    ]
+                  },
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "a",
+                  "4"
+                ],
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                [
+                  "c",
+                  "9"
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "map_from_entries",
+      "sql": "SELECT id, map_from_entries(map_entries(m)) AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "map",
+                  "keyType": "string",
+                  "valueType": "long",
+                  "valueContainsNull": true
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "a",
+                  "4"
+                ],
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                [
+                  "c",
+                  "9"
+                ]
+              ]
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "map",
+                  "keyType": "string",
+                  "valueType": "long",
+                  "valueContainsNull": true
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "a",
+                  "4"
+                ],
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                [
+                  "c",
+                  "9"
+                ]
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explode",
+      "sql": "SELECT id, explode(m) AS (k,v) FROM bench ORDER BY id,k",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "explode_outer",
+      "sql": "SELECT id, explode_outer(m) AS (k,v) FROM bench ORDER BY id,k",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null
+            ],
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null
+            ],
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "posexplode",
+      "sql": "SELECT id, posexplode(m) AS (pos,k,v) FROM bench ORDER BY id,pos",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "pos",
+                "type": "integer",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "0",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "0",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "pos",
+                "type": "integer",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "0",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "0",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "posexplode_outer",
+      "sql": "SELECT id, posexplode_outer(m) AS (pos,k,v) FROM bench ORDER BY id,pos",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "pos",
+                "type": "integer",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null,
+              null
+            ],
+            [
+              "1",
+              "0",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null,
+              null
+            ],
+            [
+              "3",
+              "0",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "pos",
+                "type": "integer",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "k",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null,
+              null
+            ],
+            [
+              "1",
+              "0",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null,
+              null
+            ],
+            [
+              "3",
+              "0",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inline",
+      "sql": "SELECT id, inline(map_entries(m)) FROM bench ORDER BY id,key",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "key",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "value",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "key",
+                "type": "string",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "value",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "inline_outer",
+      "sql": "SELECT id, inline_outer(map_entries(m)) FROM bench ORDER BY id,key",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "key",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "value",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null
+            ],
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "key",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              },
+              {
+                "name": "value",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null,
+              null
+            ],
+            [
+              "1",
+              "a",
+              "4"
+            ],
+            [
+              "1",
+              "b",
+              null
+            ],
+            [
+              "2",
+              null,
+              null
+            ],
+            [
+              "3",
+              "c",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "transform",
+      "sql": "SELECT id, transform(map_entries(m), e -> e.key) AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": "string",
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                "a",
+                "b"
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                "c"
+              ]
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": "string",
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                "a",
+                "b"
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              [
+                "c"
+              ]
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "filter",
+      "sql": "SELECT id, filter(map_entries(m), e -> e.value IS NULL) AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": {
+                    "type": "struct",
+                    "fields": [
+                      {
+                        "name": "key",
+                        "type": "string",
+                        "nullable": false,
+                        "metadata": {}
+                      },
+                      {
+                        "name": "value",
+                        "type": "long",
+                        "nullable": true,
+                        "metadata": {}
+                      }
+                    ]
+                  },
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              []
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": {
+                  "type": "array",
+                  "elementType": {
+                    "type": "struct",
+                    "fields": [
+                      {
+                        "name": "key",
+                        "type": "string",
+                        "nullable": false,
+                        "metadata": {}
+                      },
+                      {
+                        "name": "value",
+                        "type": "long",
+                        "nullable": true,
+                        "metadata": {}
+                      }
+                    ]
+                  },
+                  "containsNull": false
+                },
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              [
+                [
+                  "b",
+                  null
+                ]
+              ]
+            ],
+            [
+              "2",
+              []
+            ],
+            [
+              "3",
+              []
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry_key",
+      "sql": "SELECT id, get(map_entries(m),0).key AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "a"
+            ],
+            [
+              "2",
+              null
+            ],
+            [
+              "3",
+              "c"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "a"
+            ],
+            [
+              "2",
+              null
+            ],
+            [
+              "3",
+              "c"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "entry_value",
+      "sql": "SELECT id, get(map_entries(m),0).value AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              null
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              null
+            ],
+            [
+              "3",
+              "9"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "name": "cast",
+      "sql": "SELECT id, CAST(m AS STRING) AS v FROM bench ORDER BY id",
+      "modes": [
+        {
+          "ansi": false,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "{a -> 4, b -> null}"
+            ],
+            [
+              "2",
+              "{}"
+            ],
+            [
+              "3",
+              "{c -> 9}"
+            ]
+          ]
+        },
+        {
+          "ansi": true,
+          "schema": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "id",
+                "type": "long",
+                "nullable": false,
+                "metadata": {}
+              },
+              {
+                "name": "v",
+                "type": "string",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "rows": [
+            [
+              "0",
+              null
+            ],
+            [
+              "1",
+              "{a -> 4, b -> null}"
+            ],
+            [
+              "2",
+              "{}"
+            ],
+            [
+              "3",
+              "{c -> 9}"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}
