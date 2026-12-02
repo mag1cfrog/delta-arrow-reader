@@ -1,0 +1,48 @@
+{
+  "source": "af92f807f48b8c5ef3c65fe5dfb30404f08911eb",
+  "statements": [
+    "nullif-computed_right-none-1024",
+    "nullif-scalar_column-all-1024",
+    "nullif-scalar_column-none-1024",
+    "nullif-column_nonzero-none-8192",
+    "nullif-column_nonzero-half-8192"
+  ],
+  "targets": [
+    {
+      "case": "nullif-computed_right-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-all-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    }
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "max_seconds": 5400,
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
+  "nullif_eligibility_sha256": "402de844f7dbbf177b9d2783bf2348f1e369f9d7a9061fdbfa5c8737fdfe42d5"
+}
