@@ -127,11 +127,7 @@ fn align_result_metadata_for_execution(mut plan: LogicalPlan) -> Result<LogicalP
     // Annotate after logical optimization so logical field pruning sees the original expressions.
     Ok(plan
         .transform_up_with_subqueries(|node| {
-            let node = node
-                .map_expressions(|expression| {
-                    expression.transform_up(remove_alias_result_metadata)
-                })?
-                .data;
+            let node = node.map_expressions(remove_expression_alias_metadata)?.data;
             let node = if let LogicalPlan::Union(union) = node {
                 let union = Union::try_new(union.inputs)?;
                 let union_schema = Arc::clone(&union.schema);
@@ -191,6 +187,20 @@ fn rebuild_ordered_scan_rename_schema(projection: &Projection) -> Result<Option<
     }
     let schema = DFSchema::new_with_metadata(fields, input.metadata().clone())?;
     Ok(Some(Arc::new(schema)))
+}
+
+fn remove_expression_alias_metadata(expression: Expr) -> Result<Transformed<Expr>> {
+    if let Expr::InList(list) = &expression
+        && matches!(list.expr.as_ref(), Expr::Column(_))
+        && list
+            .list
+            .iter()
+            .all(|item| matches!(item, Expr::Literal(_, _)))
+    {
+        // The column and literal leaves have no alias metadata to remove.
+        return Ok(Transformed::no(expression));
+    }
+    expression.transform_up(remove_alias_result_metadata)
 }
 
 fn remove_alias_result_metadata(mut expression: Expr) -> Result<Transformed<Expr>> {
@@ -388,6 +398,37 @@ mod tests {
     use datafusion_expr::{EmptyRelation, lit, logical_plan::table_scan};
 
     use super::*;
+
+    #[test]
+    fn literal_list_metadata_matches_the_expression_walk() -> Result<()> {
+        let mut annotated = lit(7i32).alias("item");
+        let Expr::Alias(alias) = &mut annotated else {
+            unreachable!()
+        };
+        alias.metadata = Some(HashMap::from([("owner".to_string(), "fixture".to_string())]).into());
+        for negated in [false, true] {
+            for expression in [
+                datafusion_expr::col("n").in_list(vec![], negated),
+                datafusion_expr::col("n").in_list((0..1000).map(lit).collect(), negated),
+                datafusion_expr::col("n").in_list(
+                    vec![lit(1i64), lit(datafusion_common::ScalarValue::Int64(None))],
+                    negated,
+                ),
+                datafusion_expr::col("n").in_list(vec![annotated.clone()], negated),
+                annotated.clone().in_list(vec![lit(7i32)], negated),
+                datafusion_expr::col("n").in_list(vec![datafusion_expr::col("m")], negated),
+                annotated.clone(),
+            ] {
+                let expected = expression
+                    .clone()
+                    .transform_up(remove_alias_result_metadata)?;
+                let actual = remove_expression_alias_metadata(expression)?;
+                assert_eq!(actual.data, expected.data);
+                assert_eq!(actual.transformed, expected.transformed);
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn ordered_scan_rename_metadata_matches_standard_projection() -> Result<()> {

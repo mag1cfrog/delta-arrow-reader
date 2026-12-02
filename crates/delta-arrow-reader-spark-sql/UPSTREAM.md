@@ -3743,3 +3743,10 @@ projections, filters, aggregates, relation aliases and table scans after one
 borrowed traversal. DataFusion visits expression subqueries as separate
 logical nodes. Encountering one, another node kind or a traversal error
 selects the existing rewrites for EXISTS bindings and scalar subqueries.
+
+### Literal IN-list alias metadata (#1390)
+
+Sail 0.7.1 skips the alias metadata traversal for a top-level IN-list
+expression with one column and only literal members. Neither leaf kind
+can contain an alias. The physical planner keeps its existing schema
+recomputation and walks all other expressions.
