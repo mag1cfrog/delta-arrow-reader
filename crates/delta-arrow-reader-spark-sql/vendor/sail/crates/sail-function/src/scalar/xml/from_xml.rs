@@ -6,6 +6,7 @@ use datafusion::arrow::array::*;
 use datafusion::arrow::buffer::{NullBuffer, OffsetBuffer, ScalarBuffer};
 use datafusion::arrow::datatypes::*;
 use datafusion_common::{DataFusionError, Result, ScalarValue, exec_err, internal_err, plan_err};
+use datafusion_expr::function::Hint;
 use datafusion_expr::{
     ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
 };
@@ -220,10 +221,17 @@ impl ScalarUDFImpl for SparkFromXml {
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let session_timezone = self.session_timezone.to_string();
+        // The parser reads the schema once per nonempty batch. Preserve the
+        // existing empty-batch handling for the data and optional arguments.
+        let hints = if args.number_rows == 0 {
+            vec![]
+        } else {
+            vec![Hint::Pad, Hint::AcceptsSingular]
+        };
         let ScalarFunctionArgs { args, .. } = args;
         make_scalar_function(
             move |inner_args| spark_from_xml_inner(inner_args, session_timezone.as_str()),
-            vec![],
+            hints,
         )(&args)
     }
 }
