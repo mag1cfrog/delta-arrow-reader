@@ -6,6 +6,15 @@ on Linux 7.2.14-100.fc43.x86_64. The runs used CPUs 2 through 5 with the
 powersave governor and a 12 GiB address-space limit per child.
 [Protocol and pass rule](../x86_confirmation/before_after/protocol.json)
 
+## Coverage
+
+The tables identify all 1,917 function/configuration pairs and 639 statement
+metrics in the protocol. Each row gives its preflight exclusion or the reason
+timing is unavailable. The two interrupted sessions contribute no performance
+decisions. Statement timing has not run.
+[Function coverage](../x86_confirmation/before_after/function-coverage.csv.gz),
+[statement coverage](../x86_confirmation/before_after/statement-coverage.csv.gz)
+
 ## Function eligibility
 
 The full-output check admitted 500 of 639 entries to paired timing. It
