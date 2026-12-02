@@ -3515,3 +3515,12 @@ one non-null literal separator, the largest possible row length times the
 row count gives a conservative bound on total Utf8 bytes. If that bound
 does not prove the existing limit, the adapter checks every encoded view
 length as before, including the encoded lengths of NULL slots.
+
+### Positive literal SUBSTR and SUBSTRING on Utf8 arrays (#1388)
+
+Sail's Spark substring adapter delegates an offset Utf8 array with a positive
+literal start and nonnegative literal count to the existing native substring
+kernel. Both use the same character bounds for these arguments. It casts the
+view result back to the declared Utf8 representation. Other string storage
+types, negative positions or lengths, and row-dependent bounds retain their
+existing paths.
