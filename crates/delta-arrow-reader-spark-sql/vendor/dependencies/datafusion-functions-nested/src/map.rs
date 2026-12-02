@@ -74,9 +74,12 @@ fn make_map_batch(args: &[ColumnarValue]) -> Result<ColumnarValue> {
             let ty = map_udf().return_type(&[keys_arg.data_type(), values_arg.data_type()])?;
             return Ok(ColumnarValue::Scalar(ScalarValue::try_from(&ty)?));
         }
-        (ColumnarValue::Scalar(_), ColumnarValue::Array(_))
-        | (ColumnarValue::Array(_), ColumnarValue::Scalar(_)) => {
-            let mut arrays = ColumnarValue::values_to_arrays(args)?;
+        (ColumnarValue::Scalar(_), ColumnarValue::Array(rows))
+        | (ColumnarValue::Array(rows), ColumnarValue::Scalar(_)) => {
+            let mut arrays = [
+                keys_arg.to_array(rows.len())?,
+                values_arg.to_array(rows.len())?,
+            ];
             // The existing batch kernel selects one offset representation
             // for both lists. Preserve their element types when these differ.
             if std::mem::discriminant(arrays[0].data_type())
@@ -84,14 +87,19 @@ fn make_map_batch(args: &[ColumnarValue]) -> Result<ColumnarValue> {
             {
                 for array in &mut arrays {
                     let field = match array.data_type() {
-                        DataType::List(field) | DataType::LargeList(field)
+                        DataType::List(field)
+                        | DataType::LargeList(field)
                         | DataType::FixedSizeList(field, _) => Arc::clone(field),
-                        ty => return exec_err!("Expected list, large_list or fixed_size_list, got {ty:?}"),
+                        ty => {
+                            return exec_err!(
+                                "Expected list, large_list or fixed_size_list, got {ty:?}"
+                            );
+                        }
                     };
                     *array = arrow::compute::cast(array, &DataType::LargeList(field))?;
                 }
             }
-            return make_map_batch(&arrays.into_iter().map(ColumnarValue::Array).collect::<Vec<_>>());
+            return make_map_batch(&arrays.map(ColumnarValue::Array));
         }
         _ => {}
     }
