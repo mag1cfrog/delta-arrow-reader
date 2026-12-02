@@ -3743,3 +3743,12 @@ projections, filters, aggregates, relation aliases and table scans after one
 borrowed traversal. DataFusion visits expression subqueries as separate
 logical nodes. Encountering one, another node kind or a traversal error
 selects the existing rewrites for EXISTS bindings and scalar subqueries.
+
+### Identifier-only projection expressions (#1390)
+
+Sail 0.7.1 uses the existing statement and query productions for a single
+SELECT of bare column identifiers from one unqualified table. The lexer
+distinguishes reserved words, strings and punctuation before this check.
+For this shape the expression parser builds the same identifier AST
+without constructing the general recursive expression grammar. A missed
+shape or parse retains the full statement grammar and diagnostics.
