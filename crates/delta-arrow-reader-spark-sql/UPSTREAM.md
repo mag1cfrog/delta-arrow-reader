@@ -734,6 +734,11 @@ The Sail NULLIF kernel can process NULL-left rows for this type pair.
 DataFusion's existing proof for a column or literal still guards the
 unfiltered path, so computed arguments retain selection and error order.
 
+For #620, Sail's floating NULLIF comparison can normalize a temporary DOUBLE
+array in its own buffer when it has a unique array reference and no validity
+bitmap. Arrow checks buffer ownership. Shared buffers fall back to the existing
+comparison normalizer. The original left result keeps its own reference.
+
 IFNULL and NVL use the existing COALESCE planning path for Spark numeric inputs
 or when either argument is temporal, retaining their two-argument arity. Other
 inputs keep the native NVL path. CASE, IF and fallback functions share mixed DATE/LTZ/NTZ promotion with

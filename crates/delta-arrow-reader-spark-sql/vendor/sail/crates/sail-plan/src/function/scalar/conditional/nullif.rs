@@ -4,7 +4,7 @@
 
 use arrow::array::AsArray;
 use arrow::compute::kernels::nullif::nullif;
-use arrow::datatypes::{DataType, TimeUnit};
+use arrow::datatypes::{DataType, Float64Type, TimeUnit};
 use datafusion::functions::core::nullif::NullIfFunc;
 use datafusion::physical_expr_common::datum::apply_cmp;
 use datafusion_common::{Result, ScalarValue, utils::take_function_args};
@@ -16,7 +16,9 @@ use datafusion_expr::{
 };
 use std::sync::Arc;
 
-use crate::function::common::{SparkComparisonFloat, spark_comparison_widens_to_double};
+use crate::function::common::{
+    SparkComparisonFloat, normalize_spark_float64, spark_comparison_widens_to_double,
+};
 use crate::function::comparison::{
     comparison_string_type, nanosecond_comparison_cast, string_comparison_cast,
     string_comparison_type, temporal_comparison_type,
@@ -238,6 +240,23 @@ impl ScalarUDFImpl for SparkNullIf {
         if normalize_floats {
             let comparison_float = SparkComparisonFloat { widen: false };
             for (value, field) in input.args.iter_mut().zip(&input.arg_fields) {
+                // Computed operands may own their DOUBLE buffer. The original
+                // left result and direct input columns keep a separate reference.
+                if let ColumnarValue::Array(array) = value
+                    && Arc::strong_count(array) == 1
+                    && array.nulls().is_none()
+                    && let Some(doubles) = array.as_primitive_opt::<Float64Type>()
+                {
+                    let doubles = doubles.clone();
+                    *value = ColumnarValue::Scalar(ScalarValue::Null);
+                    match doubles.unary_mut(normalize_spark_float64) {
+                        Ok(normalized) => {
+                            *value = ColumnarValue::Array(Arc::new(normalized));
+                            continue;
+                        }
+                        Err(shared) => *value = ColumnarValue::Array(Arc::new(shared)),
+                    }
+                }
                 *value = comparison_float.invoke_with_args(ScalarFunctionArgs {
                     args: vec![value.clone()],
                     arg_fields: vec![field.clone()],
@@ -586,6 +605,47 @@ mod tests {
                 observed(original_selection(function, batch), batch.num_rows())?,
                 observed(function.evaluate(batch), batch.num_rows())?
             );
+            Ok(())
+        }
+
+        #[test]
+        fn owned_double_normalization_matches_shared_operands() -> TestResult {
+            let data = corpus()?;
+            let left = doubles(&data["double_left"])?;
+            let right = doubles(&data["double_right"])?;
+            for ansi in [false, true] {
+                for (offset, len) in [(0, left.len()), (1, left.len() - 1), (0, 0)] {
+                    let left = left.slice(offset, len);
+                    let right = right.slice(offset, len);
+                    // A computed non-null array can own its backing storage. Also
+                    // exercise unique wrappers over shared and sliced buffers.
+                    let values = right.as_primitive::<Float64Type>().values().to_vec();
+                    let shared: ArrayRef = Arc::new(Float64Array::from(values.clone()));
+                    let invoke = |rhs: ArrayRef| {
+                        let field = Arc::new(Field::new("v", DataType::Float64, true));
+                        observed(
+                            SparkNullIf::new(ansi, "UTC".into()).invoke_with_args(
+                                ScalarFunctionArgs {
+                                    args: vec![
+                                        ColumnarValue::Array(left.clone()),
+                                        ColumnarValue::Array(rhs),
+                                    ],
+                                    arg_fields: vec![field.clone(), field.clone()],
+                                    number_rows: len,
+                                    return_field: field,
+                                    config_options: Arc::new(ConfigOptions::default()),
+                                },
+                            ),
+                            len,
+                        )
+                    };
+                    let reference = invoke(shared.clone())?;
+                    assert_eq!(invoke(Arc::new(Float64Array::from(values)))?, reference);
+                    assert_eq!(invoke(shared.slice(0, len))?, reference);
+                    let nullable_reference = invoke(right.clone())?;
+                    assert_eq!(invoke(right.slice(0, len))?, nullable_reference);
+                }
+            }
             Ok(())
         }
 
