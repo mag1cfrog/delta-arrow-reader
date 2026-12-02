@@ -1,0 +1,28 @@
+{
+  "protocol": "crates/delta-arrow-reader-spark-sql/benches/x86_confirmation/setup-pair.json",
+  "host": {
+    "cpu": "AMD Ryzen 7 8845HS w/ Radeon 780M Graphics",
+    "kernel": "7.2.14-100.fc43.x86_64",
+    "governors": {
+      "2": "powersave",
+      "3": "powersave",
+      "4": "powersave",
+      "5": "powersave"
+    },
+    "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)"
+  },
+  "first": {
+    "nullif-columns": {
+      "status": "ok",
+      "before": 380476,
+      "after": 378012,
+      "delta": -851,
+      "floor": 57412.0,
+      "decision": "within floor"
+    }
+  },
+  "repeat": {},
+  "retained_samples": {
+    "nullif_620": 3
+  }
+}

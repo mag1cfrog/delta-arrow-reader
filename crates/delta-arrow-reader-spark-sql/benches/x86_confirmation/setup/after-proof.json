@@ -1,0 +1,15 @@
+{
+  "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "drivers": [
+    "functions_proof"
+  ],
+  "adapters": {
+    "functions.rs": "a6f5a5ba955f1b37b45040355fda61642b8948364559d1cbc4908702a86cc29b",
+    "functions_proof.rs": "fe5c01a090f2175af88735207a2f040abd35aea47c1e723b687ef1b405e164a6"
+  },
+  "profile": "release",
+  "rustc": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "binaries": {
+    "functions_proof": "fb951be738534a389d9dd6b97f58c2354b9cc9618ce9efbe7faa8f9beb555cce"
+  }
+}

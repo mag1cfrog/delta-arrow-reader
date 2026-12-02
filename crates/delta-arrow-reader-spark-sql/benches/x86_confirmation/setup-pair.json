@@ -1,0 +1,14 @@
+{
+  "before": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "after": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "blocks": 9,
+  "pass_rule": "All scheduled records must have the checked rows and executed types, three retained samples, both A/A arms, nine blocks and a finite floor. The measured difference between identical binaries has no product interpretation.",
+  "manifest": "x86_confirmation/setup-cell.json",
+  "manifest_sha256": "775ea0cca18c62bd0054c5c985c7f5d16f9424952cd5ae5f4062a2ac928322a7",
+  "selection": "cells",
+  "samples": {
+    "nullif_620": 3
+  },
+  "max_seconds": 1800,
+  "noise": false
+}

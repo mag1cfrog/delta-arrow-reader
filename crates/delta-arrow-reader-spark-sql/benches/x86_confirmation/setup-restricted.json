@@ -1,0 +1,10 @@
+{
+  "source": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "manifest": "functions_1516/manifest.json",
+  "manifest_sha256": "f9116c6ce9385847ef368ca41125fc85d1e0f2fbbca976e7b461a86ebbbcf160",
+  "id": "scalar.string.regexp_replace",
+  "input_rows": 1000000,
+  "output_rows": 1000000,
+  "samples": 3,
+  "pass_rule": "Compare all one million rows and executed types across native and both ANSI modes on the restricted six-character input. Require three retained iterations per mode with complete input consumption. No timing decision."
+}
