@@ -79,13 +79,17 @@ pub fn parse_statements(s: &str) -> SqlResult<Vec<Statement>> {
     parse!(s, create_parser)
 }
 
-// The lexer has already handled comments, quoting, literals and keyword recognition.
+// The lexer also represents numeric literals as words. Require an identifier start.
 fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
     let mut tokens = tokens
         .iter()
         .map(|(token, _)| token)
         .filter(|t| !t.is_whitespace());
-    let bare = |token: Option<&Token<'_>>| matches!(token, Some(Token::Word { keyword: None, .. }));
+    let bare = |token: Option<&Token<'_>>| {
+        matches!(token, Some(Token::Word { raw, keyword: None })
+            if raw.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+                && raw.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
+    };
     if !matches!(
         tokens.next(),
         Some(Token::Word {
@@ -432,6 +436,9 @@ mod tests {
             ("SELECT * FROM left_inputs", false),
             ("SELECT k FROM left_inputs WHERE k IS NULL", false),
             ("SELECT 1 FROM left_inputs", false),
+            ("SELECT 1e3 FROM left_inputs", false),
+            ("SELECT 12L FROM left_inputs", false),
+            ("SELECT _x2 FROM left_inputs", true),
             ("SELECT `k` FROM left_inputs", false),
             ("SELECT NULL FROM left_inputs", false),
             ("SELECT EXISTS (SELECT 1)", false),
