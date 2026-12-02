@@ -51,11 +51,8 @@ async fn padded_schema_matches_spark_in_both_ansi_modes() -> TestResult {
         )?);
     }
     session.register_table("bench", Arc::new(MemTable::try_new(schema, vec![batches])?))?;
-    let sql = format!(
-        "SELECT id, from_xml(xml_s, '{:width$}') AS value FROM bench",
-        "x BIGINT",
-        width = 262_144
-    );
+    let padding = " ".repeat(262_144 - "x BIGINT".len());
+    let sql = format!("SELECT id, from_xml(xml_s, 'x BIGINT{padding}') AS value FROM bench");
     for bytes in [
         include_bytes!("fixtures/from-xml-schema/from-xml-false.json.gz").as_slice(),
         include_bytes!("fixtures/from-xml-schema/from-xml-true.json.gz").as_slice(),
