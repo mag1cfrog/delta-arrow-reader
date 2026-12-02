@@ -49,12 +49,20 @@ the exit status only. The other two failed preflights were the window
 forms of `grouping` and `theta_intersection_agg`. The independent Spark
 slice returned errors for those two statements in both ANSI modes.
 
+## Interrupted function timing session
+
+A concurrent Cargo build triggered the session guard during block 5.
+The archive retains 1,640 process records and 230,967 samples, including
+the interrupted process. All four complete blocks and the partial fifth
+block are excluded from performance decisions. The repeat starts at block 1.
+[Session receipt](../x86_confirmation/before_after/function-timing-01/status.json)
+
 ## Reading the function samples
 
 The first JSON line identifies the host and the binaries. Each subsequent
 line records one process, including its block, arm, SQL configuration,
 function IDs, retained samples, exit status and peak RSS. Arms `a` and
-`b` both run After. Each gzip file holds one block from the same session.
+`b` both run After. Each gzip file holds one full or partial block from the same session.
 [Linux x86 raw samples](../x86_confirmation/before_after/function-timing-01/)
 
 Run this from the repository root to read the blocks in acquisition order.
