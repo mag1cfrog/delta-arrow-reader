@@ -49,11 +49,25 @@ type reference for `MAP_ENTRIES`.
 [Spark reference slices](functions-1406-comparisons.jsonl.gz),
 [MAP_ENTRIES capture](../../tests/fixtures/map-entries-native/spark-reference.json)
 
-Three window bitmap cases, `bitmap_and_agg`, `bitmap_construct_agg`
-and `bitmap_or_agg`, exited 134 on both builds. Their records establish
-the exit status only. The other two failed preflights were the window
-forms of `grouping` and `theta_intersection_agg`. The independent Spark
-slice returned errors for those two statements in both ANSI modes.
+The window forms of `grouping` and `theta_intersection_agg` failed
+preflight. The independent Spark slice also returned errors for those
+statements in both ANSI modes.
+
+### Window bitmap allocation failures
+
+`bitmap_and_agg`, `bitmap_construct_agg` and `bitmap_or_agg` exited 134
+at Before and After. Six untimed runs isolated the role of the address-space
+limit on After. At 12 GiB all three aborted after writing the ANSI-off plan,
+with the same allocator message: `memory allocation of 16406 bytes failed`.
+With the limit removed each query consumed and returned 1,000,000 rows
+of `(Int64, Binary)` in each ANSI mode. Peak resident memory on those runs
+was 21.7 to 22.0 GiB. The cgroup OOM counters stayed unchanged in all six runs.
+
+These are full-result proof processes. The verifier encodes and retains every
+row for sorting. The failure message identifies the failed allocation, but
+there is no stack trace to attribute that allocation to the verifier or the
+SQL engine. The three cases remain outside the 12 GiB timing schedule.
+[Six Linux x86 diagnostic records](../x86_confirmation/before_after/bitmap-window-diagnostics.jsonl.gz)
 
 ## Interrupted function timing sessions
 
