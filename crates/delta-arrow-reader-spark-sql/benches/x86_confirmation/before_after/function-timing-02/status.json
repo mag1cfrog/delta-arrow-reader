@@ -1,0 +1,13 @@
+{
+  "session": "function-timing-02",
+  "status": "interrupted",
+  "decisions": 0,
+  "block": 1,
+  "process_records": 320,
+  "successful_processes": 319,
+  "interrupted_processes": 1,
+  "retained_samples": 46035,
+  "uncompressed_samples_sha256": "5f2ca10bc71d4b5f5e773cf94bfdfe6d41ff9e49aa4488e83deeb871d67b2c80",
+  "compressed_samples_sha256": "7970aabf321f88bdf93cd730fa4a4daad7ecfdd811997bda277a8b8a525f5141",
+  "inputs_sha256": "3a7a0b834e435b140ad84a5444b164d32e3b5983459639db5f3ff2298ab076b3"
+}
