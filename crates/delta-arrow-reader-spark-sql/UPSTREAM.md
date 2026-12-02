@@ -3453,6 +3453,16 @@ bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
 outside the guarded range.
 
+### JSON_TUPLE literal field names (#1691)
+
+The JSON_TUPLE implementation in
+`vendor/dependencies/datafusion-spark/src/function/json/json_tuple.rs`
+comes from the published datafusion-spark 54.1.0 crate. For a JSON column
+with literal field names it now keeps one string per field for the batch.
+The existing conversion still validates the lengths of array arguments.
+Parsing, result field names, nullability and string conversion use the
+original kernel.
+
 ### Finishing a default second-precision timestamp string (#168)
 
 The vendored Sail formatter in `sail-function/src/scalar/datetime/spark_date_format.rs`

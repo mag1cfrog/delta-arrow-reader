@@ -22,8 +22,7 @@ use arrow::datatypes::{DataType, Field, FieldRef, Fields};
 use datafusion_common::cast::as_string_array;
 use datafusion_common::{Result, exec_err, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
 };
 
 /// Spark-compatible `json_tuple` expression
@@ -101,7 +100,20 @@ impl ScalarUDFImpl for JsonTuple {
             return_field,
             ..
         } = args;
-        let arrays = ColumnarValue::values_to_arrays(&arg_values)?;
+        // Spark SQL supplies literal field names. Keep one value for each
+        // literal while the JSON array supplies the output row count.
+        let arrays = if matches!(arg_values.first(), Some(ColumnarValue::Array(_)))
+            && arg_values[1..]
+                .iter()
+                .all(|v| matches!(v, ColumnarValue::Scalar(_)))
+        {
+            arg_values
+                .iter()
+                .map(|v| v.to_array(1))
+                .collect::<Result<Vec<_>>>()?
+        } else {
+            ColumnarValue::values_to_arrays(&arg_values)?
+        };
         let result = json_tuple_inner(&arrays, return_field.data_type())?;
 
         Ok(ColumnarValue::Array(result))
@@ -119,8 +131,7 @@ fn json_tuple_inner(args: &[ArrayRef], return_type: &DataType) -> Result<ArrayRe
         .map(|arg| as_string_array(arg))
         .collect::<Result<Vec<_>>>()?;
 
-    let mut builders: Vec<StringBuilder> =
-        (0..num_fields).map(|_| StringBuilder::new()).collect();
+    let mut builders: Vec<StringBuilder> = (0..num_fields).map(|_| StringBuilder::new()).collect();
 
     let mut null_buffer = NullBufferBuilder::new(num_rows);
 
@@ -138,11 +149,13 @@ fn json_tuple_inner(args: &[ArrayRef], return_type: &DataType) -> Result<ArrayRe
             Ok(serde_json::Value::Object(map)) => {
                 null_buffer.append_non_null();
                 for (field_idx, builder) in builders.iter_mut().enumerate() {
-                    if field_arrays[field_idx].is_null(row_idx) {
+                    let fields = field_arrays[field_idx];
+                    let field_row = if fields.len() == 1 { 0 } else { row_idx };
+                    if fields.is_null(field_row) {
                         builder.append_null();
                         continue;
                     }
-                    let field_name = field_arrays[field_idx].value(row_idx);
+                    let field_name = fields.value(field_row);
                     match map.get(field_name) {
                         Some(serde_json::Value::Null) => {
                             builder.append_null();
