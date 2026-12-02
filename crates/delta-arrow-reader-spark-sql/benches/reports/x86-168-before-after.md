@@ -34,6 +34,13 @@ The proof file records both kinds of reference.
 | Preflight failed at After | 5 |
 | Unseeded SHUFFLE changed output order on repetition | 1 |
 
+Of the 98 entries excluded by the inventory, 69 are registry placeholders
+and 16 have no data-column form. Six random functions and two schema-inference
+functions require a constant where the sweep would supply a column.
+Three entries lack a deterministic
+reference on the in-memory table, and two deliberately raise an error for
+the fixture input. Every entry had the same exclusion reason on both builds.
+
 Two entries had different observations across releases. For unseeded
 `SHUFFLE`, repeating the same build also changed the order. For
 `MAP_ENTRIES`, Before exited 101 without a terminal result record. After
