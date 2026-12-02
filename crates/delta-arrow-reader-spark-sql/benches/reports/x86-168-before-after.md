@@ -48,3 +48,17 @@ and `bitmap_or_agg`, exited 134 on both builds. Their records establish
 the exit status only. The other two failed preflights were the window
 forms of `grouping` and `theta_intersection_agg`. The independent Spark
 slice returned errors for those two statements in both ANSI modes.
+
+## Reading the function samples
+
+The first JSON line identifies the host and the binaries. Each subsequent
+line records one process, including its block, arm, SQL configuration,
+function IDs, retained samples, exit status and peak RSS. Arms `a` and
+`b` both run After. Each gzip file holds one block from the same session.
+[Linux x86 raw samples](../x86_confirmation/before_after/function-timing-01/)
+
+Run this from the repository root to read the blocks in acquisition order.
+
+```sh
+gzip -cd crates/delta-arrow-reader-spark-sql/benches/x86_confirmation/before_after/function-timing-01/block-*.jsonl.gz
+```
