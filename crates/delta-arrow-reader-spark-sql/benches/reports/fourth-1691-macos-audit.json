@@ -1,0 +1,36 @@
+{
+  "power": {
+    "start": "2026-12-02T07:52:56.070943+00:00",
+    "end": "2026-12-02T08:37:54.584368+00:00",
+    "first": {
+      "on_mains": true,
+      "lid_open": true
+    },
+    "last": {
+      "on_mains": true,
+      "lid_open": true
+    },
+    "transitions": [],
+    "exit": 0
+  },
+  "processes": 378,
+  "samples": 3402,
+  "decisions": 18,
+  "archive_sha256": "1829ad57680de3f9366116854a29ff21e9bc4e84db22c08a4c66c189c44c9c82",
+  "excluded": {},
+  "fixed_batch": {
+    "product": "560a672b829277c0f998fa174cb0445bb5b149e3",
+    "cases": {
+      "from_xml_schema": {
+        "batch_rows": 8192,
+        "ansi_off": "matches capture",
+        "ansi_on": "matches capture"
+      },
+      "json_tuple_fields": {
+        "batch_rows": 8192,
+        "ansi_off": "matches capture",
+        "ansi_on": "matches capture"
+      }
+    }
+  }
+}

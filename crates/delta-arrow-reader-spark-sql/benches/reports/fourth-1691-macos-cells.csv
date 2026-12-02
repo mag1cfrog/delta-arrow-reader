@@ -1,0 +1,19 @@
+machine,pair,cell,before,after,paired_change,floor,decision
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.xml.from_xml/native/primary,-0.000208,-8.4e-05,-9.999999999999972e-07,0.000416,within floor
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.xml.from_xml/spark-off/primary,1457.23575,1467.199541,10.626708000000008,16.262375500000076,within floor
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.xml.from_xml/spark-on/primary,1456.615417,1468.966541,13.289665999999897,115.60174999999992,within floor
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.json.json_tuple/native/primary,-0.000249,-8.4e-05,0.00016600000000000002,0.0005205,within floor
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.json.json_tuple/spark-off/primary,304.680041,304.951375,1.7212499999999977,3.908561999999989,within floor
+"Apple Silicon, native macOS",before-to-xml,functions/scalar.json.json_tuple/spark-on/primary,303.359833,304.252458,1.528250000000014,5.320270999999991,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.xml.from_xml/native/primary,-8.4e-05,-0.00025,-9.999999999999972e-07,0.0003955,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.xml.from_xml/spark-off/primary,1467.199541,1460.958875,-2.2272080000000187,128.1879590000001,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.xml.from_xml/spark-on/primary,1468.966541,1462.747583,-9.118793000000096,13.55491649999999,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.json.json_tuple/native/primary,-8.4e-05,-8.4e-05,4.1e-05,0.0006255,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.json.json_tuple/spark-off/primary,304.951375,310.718749,3.9417080000000055,4.53539600000002,within floor
+"Apple Silicon, native macOS",xml-to-both,functions/scalar.json.json_tuple/spark-on/primary,304.252458,309.715458,4.224874999999997,2.941291499999977,slower
+"Apple Silicon, native macOS",before-to-both,functions/scalar.xml.from_xml/native/primary,-0.000208,-0.00025,-0.000167,0.0003955,within floor
+"Apple Silicon, native macOS",before-to-both,functions/scalar.xml.from_xml/spark-off/primary,1457.23575,1460.958875,10.304082999999991,128.1879590000001,within floor
+"Apple Silicon, native macOS",before-to-both,functions/scalar.xml.from_xml/spark-on/primary,1456.615417,1462.747583,7.483749999999873,13.55491649999999,within floor
+"Apple Silicon, native macOS",before-to-both,functions/scalar.json.json_tuple/native/primary,-0.000249,-8.4e-05,0.00016600000000000002,0.0006255,within floor
+"Apple Silicon, native macOS",before-to-both,functions/scalar.json.json_tuple/spark-off/primary,304.680041,310.718749,5.2671249999999645,4.53539600000002,slower
+"Apple Silicon, native macOS",before-to-both,functions/scalar.json.json_tuple/spark-on/primary,303.359833,309.715458,5.427291000000025,2.941291499999977,slower
