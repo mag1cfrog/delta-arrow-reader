@@ -7,21 +7,21 @@ concat_only,spark-off,ConcatCapacity,4217015.0,42275.0,4217015.0,42275.0,slower
 concat_only,spark-off,ConcatRestore,490900.5,24747.5,490900.5,24747.5,slower
 concat_only,spark-off,NativeConcat,225926759.0,1370080.0,993918.0,1370080.0,within floor
 concat_only,spark-off,PhysicalCast,0.0,0.0,-4021.0,854.5,faster
-concat_only,spark-off,Spark concat outside measured children,199918.0,52263.5,224765126.5,886610.0,slower
+concat_only,spark-off,Spark concat outside measured children,199918.0,52263.5,199918.0,52263.5,slower
 concat_only,spark-on,SparkConcat,230808841.0,857183.5,230808841.0,857183.5,slower
 concat_only,spark-on,ConcatMask,235977.5,13724.0,235977.5,13724.0,slower
 concat_only,spark-on,ConcatCapacity,4220863.5,77050.5,4220863.5,77050.5,slower
 concat_only,spark-on,ConcatRestore,494276.0,17391.0,494276.0,17391.0,slower
 concat_only,spark-on,NativeConcat,225676016.0,833992.0,1005502.0,886610.0,slower
 concat_only,spark-on,PhysicalCast,0.0,0.0,-4021.0,854.5,faster
-concat_only,spark-on,Spark concat outside measured children,200990.0,78878.0,224750339.5,886610.0,slower
+concat_only,spark-on,Spark concat outside measured children,200990.0,78878.0,200990.0,78878.0,slower
 upper_only,native,NativeUpper,200951145.0,5321040.5,0.0,5321040.5,within floor
 upper_only,spark-off,SparkCase,200970107.5,2737757.5,200970107.5,2737757.5,slower
 upper_only,spark-off,NativeUpper,200888222.5,2744017.0,550192.0,5321040.5,within floor
-upper_only,spark-off,Spark uppercase outside native kernel,65069.5,17141.5,201015324.0,5321040.5,slower
+upper_only,spark-off,Spark uppercase outside native kernel,65069.5,17141.5,65069.5,17141.5,slower
 upper_only,spark-on,SparkCase,200864563.5,1617991.0,200864563.5,1617991.0,slower
 upper_only,spark-on,NativeUpper,200801254.0,1629530.0,-149891.0,5321040.5,within floor
-upper_only,spark-on,Spark uppercase outside native kernel,67355.5,19943.0,201014454.5,5321040.5,slower
+upper_only,spark-on,Spark uppercase outside native kernel,67355.5,19943.0,67355.5,19943.0,slower
 scalar.string.substr,native,NativeSubstring,9.427143000000001,0.2450429999999999,0.0,0.2450429999999999,within floor
 scalar.string.substr,native,PhysicalCast,14.411047,0.36893949999999975,0.0,0.36893949999999975,within floor
 scalar.string.substr,spark-off,SparkSubstring,15.458605,0.2822900000000006,15.458605,0.2822900000000006,slower
