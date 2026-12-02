@@ -58,7 +58,7 @@ statements in both ANSI modes.
 `bitmap_and_agg`, `bitmap_construct_agg` and `bitmap_or_agg` exited 134
 at Before and After. Six untimed runs isolated the role of the address-space
 limit on After. At 12 GiB all three aborted after writing the ANSI-off plan,
-with the same allocator message: `memory allocation of 16406 bytes failed`.
+with the allocator message `memory allocation of 16406 bytes failed`.
 With the limit removed each query consumed and returned 1,000,000 rows
 of `(Int64, Binary)` in each ANSI mode. Peak resident memory on those runs
 was 21.7 to 22.0 GiB. The cgroup OOM counters stayed unchanged in all six runs.
@@ -68,6 +68,15 @@ row for sorting. The failure message identifies the failed allocation, but
 there is no stack trace to attribute that allocation to the verifier or the
 SQL engine. The three cases remain outside the 12 GiB timing schedule.
 [Six Linux x86 diagnostic records](../x86_confirmation/before_after/bitmap-window-diagnostics.jsonl.gz)
+
+## Statement eligibility
+
+All 274 selections and their controls passed the untimed preflight on the
+two fixed x86 builds. The frozen schedule expands to 394 distinct
+statement/configuration pairs. All 394 have Before and After outcome
+records and passed the checks for their suite. The schedule includes
+216 NULLIF pairs and all 25 statements in the planning median.
+[Statement preflight records](../x86_confirmation/before_after/statement-preflight.json.gz)
 
 ## Interrupted function timing sessions
 
