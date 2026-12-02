@@ -3496,3 +3496,13 @@ entries as a list of structs. The local adapter names those struct fields
 `key` and `value` in its declared and executed types. Noncanonical field
 names require a new struct wrapper around the existing child arrays. Map
 offsets, validity, child types and field nullability are preserved.
+
+### Native MAP list broadcast (#1693)
+
+The local `datafusion-functions-nested` 54.1.0 fork changes
+`src/map.rs::make_map_batch`. The published crate archive has SHA-256
+`75f0bdfeef16d96417b9632ef855645376b242e9006a126dfd0bedfc54a93f5f`.
+Before this correction the local map.rs was byte-identical to the published
+source. Mixed scalar and array calls now broadcast the complete scalar list,
+including its validity. A constant NULL key list produces a typed NULL map.
+The existing batch code still validates keys and constructs entries.
