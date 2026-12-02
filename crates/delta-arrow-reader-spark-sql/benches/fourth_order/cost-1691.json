@@ -1,0 +1,50 @@
+{
+  "versions": {
+    "before": "56bff03250d732b1f025b0794253c4a98dd75622",
+    "xml": "2ce4d679afafb8da3accba0e64aea567cbab8f54",
+    "both": "560a672b829277c0f998fa174cb0445bb5b149e3"
+  },
+  "order": [
+    "before",
+    "xml",
+    "both"
+  ],
+  "pairs": [
+    [
+      "before",
+      "xml"
+    ],
+    [
+      "xml",
+      "both"
+    ],
+    [
+      "before",
+      "both"
+    ]
+  ],
+  "blocks": 9,
+  "preflight_seconds": 14400,
+  "session_seconds": 21600,
+  "groups": [
+    {
+      "suite": "functions",
+      "function_manifest": "functions/manifest.json",
+      "ids": [
+        "scalar.xml.from_xml",
+        "scalar.json.json_tuple"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    }
+  ],
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06"
+  },
+  "functions_overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6"
+}
