@@ -1,0 +1,10 @@
+case,configuration,unit,before,after,delta,floor,decision,before_minus_native,after_minus_native,native_floor,after_native_status
+concat_only,native,ns/statement,149668792,147260458,-2676416,1939812.5,faster,0,0,1939812.5,within floor
+concat_only,spark-off,ns/statement,152748417,148587084,-4154751,3252770.5,faster,3126792,1416209,3252770.5,within floor
+concat_only,spark-on,ns/statement,153102375,148638000,-4197542,868646.0,faster,3389584,1321625,1939812.5,within floor
+string_functions,native,ns/statement,368102333,371204291,1842834,3160021.0,within floor,0,0,3160021.0,within floor
+string_functions,spark-off,ns/statement,359720083,355100625,-4437001,3405896.0,faster,-9110958,-16354458,3405896.0,faster
+string_functions,spark-on,ns/statement,360090708,355658875,-4666375,2997499.5,faster,-8418000,-16303959,3160021.0,faster
+scalar.string.find_in_set,native,ns/input row,28.781167,27.842292,-1.0172090000000011,0.5807915000000001,faster,0.0,0.0,0.5807915000000001,within floor
+scalar.string.find_in_set,spark-off,ns/input row,28.950041,27.558791,-1.4665009999999974,0.9862500000000001,faster,0.2193329999999989,-0.13916799999999796,0.9862500000000001,within floor
+scalar.string.find_in_set,spark-on,ns/input row,28.467875,27.669457,-0.8969160000000009,1.026311999999999,within floor,-0.154084000000001,-0.1950429999999983,1.026311999999999,within floor
