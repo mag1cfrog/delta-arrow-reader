@@ -1,0 +1,12 @@
+{
+  "archive_sha256": "5974617170741c9bc369cd55af4c0f3def10d2b821dab2bde008504400a14492",
+  "processes": 4410,
+  "samples": 29484,
+  "decisions": 234,
+  "excluded": {},
+  "power": {
+    "start": "2026-12-01T22:19:23.959577+00:00",
+    "end": "2026-12-02T01:23:30.646672+00:00",
+    "events": []
+  }
+}
