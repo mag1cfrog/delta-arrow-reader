@@ -3506,3 +3506,12 @@ Before this correction the local map.rs was byte-identical to the published
 source. Mixed scalar and array calls now broadcast the complete scalar list,
 including its validity. A constant NULL key list produces a typed NULL map.
 The existing batch code still validates keys and constructs entries.
+
+### SF1 CONCAT view capacity (#1388, second Mac round)
+
+In Sail 0.7.1's local Spark CONCAT adapter, a non-null view fits inline or
+in a single backing buffer. For two equally sized non-null view arrays and
+one non-null literal separator, the largest possible row length times the
+row count gives a conservative bound on total Utf8 bytes. If that bound
+does not prove the existing limit, the adapter checks every encoded view
+length as before, including the encoded lengths of NULL slots.
