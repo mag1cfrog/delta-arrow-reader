@@ -1,3 +1,4 @@
+//! Compare entry expressions to the captured Spark rows and fields.
 #[path = "support/map_entry_layouts.rs"]
 mod layouts;
 
