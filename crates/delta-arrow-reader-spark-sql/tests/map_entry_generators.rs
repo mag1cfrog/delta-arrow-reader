@@ -1,3 +1,4 @@
+//! Compare map generators across Arrow entry layouts.
 #[path = "support/map_entry_layouts.rs"]
 mod layouts;
 
