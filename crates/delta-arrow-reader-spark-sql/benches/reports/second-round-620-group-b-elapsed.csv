@@ -1,0 +1,21 @@
+case,configuration,release,metric,spark_ns,native_ns,paired_gap_ns,native_floor_ns,spark_floor_ns,decision_floor_ns,decision
+nullif-column_nonzero-half-8192,spark-off,observed,execution,128249.5,113312.5,16334.0,24020.5,30812.0,24020.5,within floor
+nullif-column_nonzero-half-8192,spark-off,ordinary,execution,115770.5,106666.0,7624.5,28833.0,32250.0,28833.0,within floor
+nullif-column_nonzero-half-8192,spark-on,observed,execution,130958.0,113312.5,23542.0,24020.5,19083.0,24020.5,within floor
+nullif-column_nonzero-half-8192,spark-on,ordinary,execution,121499.5,106666.0,15666.0,28833.0,32229.0,28833.0,within floor
+nullif-column_nonzero-none-8192,spark-off,observed,execution,115541.5,109583.0,12521.0,23687.5,23250.0,23687.5,within floor
+nullif-column_nonzero-none-8192,spark-off,ordinary,execution,109687.5,98458.5,11937.5,20979.0,19083.0,20979.0,within floor
+nullif-column_nonzero-none-8192,spark-on,observed,execution,124333.0,109583.0,15771.5,23687.5,30354.0,23687.5,within floor
+nullif-column_nonzero-none-8192,spark-on,ordinary,execution,116021.0,98458.5,17562.5,20979.0,23437.0,20979.0,within floor
+nullif-computed_right-none-1024,spark-off,observed,execution,1019271.0,694000.0,316166.5,70625.0,89541.5,70625.0,slower
+nullif-computed_right-none-1024,spark-off,ordinary,execution,901292.0,631312.0,274396.0,55646.0,126646.0,55646.0,slower
+nullif-computed_right-none-1024,spark-on,observed,execution,1011312.5,694000.0,322270.0,70625.0,82354.5,70625.0,slower
+nullif-computed_right-none-1024,spark-on,ordinary,execution,906458.5,631312.0,285875.0,55646.0,135520.5,55646.0,slower
+nullif-scalar_column-all-1024,spark-off,observed,execution,626500.0,522645.5,100646.5,88979.0,116604.5,88979.0,slower
+nullif-scalar_column-all-1024,spark-off,ordinary,execution,537291.5,471958.5,93396.0,74937.5,97521.0,74937.5,slower
+nullif-scalar_column-all-1024,spark-on,observed,execution,633770.5,522645.5,92792.0,88979.0,95708.5,88979.0,slower
+nullif-scalar_column-all-1024,spark-on,ordinary,execution,517354.5,471958.5,38229.5,74937.5,79021.0,74937.5,within floor
+nullif-scalar_column-none-1024,spark-off,observed,execution,627895.5,505958.5,120458.0,91687.0,77021.0,91687.0,slower
+nullif-scalar_column-none-1024,spark-off,ordinary,execution,507124.5,431708.0,77167.0,59333.0,122479.0,59333.0,slower
+nullif-scalar_column-none-1024,spark-on,observed,execution,594770.5,505958.5,105354.0,91687.0,124749.5,91687.0,slower
+nullif-scalar_column-none-1024,spark-on,ordinary,execution,513875.0,431708.0,82333.5,59333.0,92562.0,59333.0,slower

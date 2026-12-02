@@ -1,0 +1,141 @@
+case,configuration,release,metric,spark_ns,native_ns,paired_gap_ns,native_floor_ns,spark_floor_ns,decision_floor_ns,decision,spark_calls,native_calls
+nullif-column_nonzero-half-8192,spark-off,observed,arg_fields,1166.5,1126.0,40.0,229.5,127.5,357.0,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-off,observed,dispatch,83853.0,76940.0,6872.0,15439.0,24021.5,39460.5,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-off,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,first_value,916.5,854.5,38.0,106.5,102.5,209.0,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-off,observed,kernel,76357.0,69564.0,7124.0,15146.5,23396.0,38542.5,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-off,observed,native_delegate,68604.5,0.0,68604.5,0,20145.5,20145.5,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,remaining_values,0.0,749.0,-749.0,103.0,0,103.0,faster,0.0,32.0
+nullif-column_nonzero-half-8192,spark-off,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,spark_kernel,74729.0,0.0,74729.0,0,23313.5,23313.5,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,type_setup,3104.0,0.0,3104.0,0,521.0,521.0,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-off,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,arg_fields,1144.0,1126.0,83.0,229.5,125.0,354.5,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-on,observed,dispatch,87833.5,76940.0,11686.0,15439.0,15188.5,30627.5,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-on,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,first_value,918.5,854.5,43.0,106.5,102.5,209.0,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-on,observed,kernel,80354.0,69564.0,11936.0,15146.5,14480.5,29627.0,within floor,32.0,32.0
+nullif-column_nonzero-half-8192,spark-on,observed,native_delegate,72834.5,0.0,72834.5,0,14043.0,14043.0,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,remaining_values,0.0,749.0,-749.0,103.0,0,103.0,faster,0.0,32.0
+nullif-column_nonzero-half-8192,spark-on,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,spark_kernel,78832.0,0.0,78832.0,0,14396.0,14396.0,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,type_setup,3229.5,0.0,3229.5,0,460.0,460.0,slower,32.0,0.0
+nullif-column_nonzero-half-8192,spark-on,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,arg_fields,1039.0,1149.0,-104.5,170.0,100.5,270.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-off,observed,dispatch,73999.5,75538.5,3669.0,18248.5,15083.0,33331.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-off,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,first_value,855.0,873.5,-0.5,84.5,126.0,210.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-off,observed,kernel,66500.5,67541.0,3770.0,17520.5,15081.5,32602.0,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-off,observed,native_delegate,59041.0,0.0,59041.0,0,13105.0,13105.0,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,remaining_values,687.0,749.0,-44.0,164.5,84.0,248.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-off,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,spark_kernel,64853.0,0.0,64853.0,0,14729.0,14729.0,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,type_setup,3083.0,0.0,3083.0,0,457.5,457.5,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-off,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,arg_fields,1041.0,1149.0,-104.5,170.0,124.5,294.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-on,observed,dispatch,79165.5,75538.5,4335.5,18248.5,19916.5,38165.0,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-on,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,first_value,812.5,873.5,-62.0,84.5,84.5,169.0,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-on,observed,kernel,71626.0,67541.0,4438.0,17520.5,19146.0,36666.5,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-on,observed,native_delegate,64022.5,0.0,64022.5,0,18189.0,18189.0,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,remaining_values,666.5,749.0,-82.0,164.5,186.5,351.0,within floor,32.0,32.0
+nullif-column_nonzero-none-8192,spark-on,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,spark_kernel,69999.0,0.0,69999.0,0,18980.5,18980.5,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,type_setup,3086.5,0.0,3086.5,0,666.5,666.5,slower,32.0,0.0
+nullif-column_nonzero-none-8192,spark-on,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,arg_fields,183727.5,184000.0,2665.5,12351.0,9413.5,21764.5,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-off,observed,dispatch,803246.5,552843.5,247923.5,53039.5,86239.0,139278.5,slower,256.0,256.0
+nullif-computed_right-none-1024,spark-off,observed,equality,67441.5,0.0,67441.5,0,3668.5,3668.5,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,first_value,6315.0,6357.0,-42.0,398.0,446.5,844.5,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-off,observed,kernel,420431.0,189707.5,237042.5,29915.0,37002.5,66917.5,slower,256.0,256.0
+nullif-computed_right-none-1024,spark-off,observed,native_delegate,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,normalization,189938.5,0.0,189938.5,0,29764.5,29764.5,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,remaining_values,138247.0,130170.0,12999.0,25396.0,24473.0,49869.0,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-off,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,spark_kernel,407247.0,0.0,407247.0,0,37295.5,37295.5,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,type_setup,23400.5,0.0,23400.5,0,2229.0,2229.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-off,observed,validity,51519.5,0.0,51519.5,0,4468.0,4468.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,arg_fields,185252.0,184000.0,3464.5,12351.0,9405.0,21756.0,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-on,observed,dispatch,801267.0,552843.5,257441.5,53039.5,71173.5,124213.0,slower,256.0,256.0
+nullif-computed_right-none-1024,spark-on,observed,equality,66248.0,0.0,66248.0,0,3374.0,3374.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,first_value,6311.0,6357.0,60.5,398.0,411.0,809.0,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-on,observed,kernel,424294.5,189707.5,245338.5,29915.0,40940.0,70855.0,slower,256.0,256.0
+nullif-computed_right-none-1024,spark-on,observed,native_delegate,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,normalization,191069.0,0.0,191069.0,0,27584.0,27584.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,remaining_values,133716.0,130170.0,13812.0,25396.0,44621.5,70017.5,within floor,256.0,256.0
+nullif-computed_right-none-1024,spark-on,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,spark_kernel,411421.0,0.0,411421.0,0,41271.0,41271.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,type_setup,24086.0,0.0,24086.0,0,1483.0,1483.0,slower,256.0,0.0
+nullif-computed_right-none-1024,spark-on,observed,validity,50189.5,0.0,50189.5,0,2960.0,2960.0,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,arg_fields,7416.5,7639.5,-206.0,545.5,503.5,1049.0,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-off,observed,dispatch,426085.0,383420.5,45640.0,80214.0,99189.0,179403.0,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-off,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,first_value,4830.5,4837.5,-152.0,456.0,291.5,747.5,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-off,observed,kernel,364021.0,324368.5,46125.0,80494.0,99188.0,179682.0,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-off,observed,native_delegate,309144.0,0.0,309144.0,0,95788.0,95788.0,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,remaining_values,7145.5,7172.5,-2.5,350.5,415.5,766.0,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-off,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,spark_kernel,350567.5,0.0,350567.5,0,99187.0,99187.0,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,type_setup,21107.5,0.0,21107.5,0,2267.5,2267.5,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-off,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,arg_fields,7684.5,7639.5,-46.0,545.5,462.5,1008.0,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-on,observed,dispatch,432252.0,383420.5,31290.5,80214.0,77058.5,157272.5,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-on,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,first_value,4899.5,4837.5,45.0,456.0,667.5,1123.5,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-on,observed,kernel,375521.0,324368.5,31006.5,80494.0,75247.5,155741.5,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-on,observed,native_delegate,320709.0,0.0,320709.0,0,72948.5,72948.5,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,remaining_values,7131.0,7172.5,77.5,350.5,355.0,705.5,within floor,256.0,256.0
+nullif-scalar_column-all-1024,spark-on,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,spark_kernel,362435.0,0.0,362435.0,0,74901.0,74901.0,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,type_setup,21475.0,0.0,21475.0,0,1557.5,1557.5,slower,256.0,0.0
+nullif-scalar_column-all-1024,spark-on,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,arg_fields,7630.0,7870.5,-143.0,424.0,482.5,906.5,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-off,observed,dispatch,425811.0,362147.0,47113.0,75337.5,69082.5,144420.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-off,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,first_value,4880.5,4955.5,-17.0,393.5,311.5,705.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-off,observed,kernel,364184.5,307099.0,47137.5,78561.0,68920.0,147481.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-off,observed,native_delegate,301696.5,0.0,301696.5,0,69669.0,69669.0,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,remaining_values,7186.0,7166.0,20.5,416.5,458.5,875.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-off,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,spark_kernel,344210.5,0.0,344210.5,0,69178.5,69178.5,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,type_setup,21542.5,0.0,21542.5,0,3205.5,3205.5,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-off,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,arg_fields,7479.0,7870.5,-220.0,424.0,561.0,985.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-on,observed,dispatch,383542.5,362147.0,37418.0,75337.5,106935.5,182273.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-on,observed,equality,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,filter_batch,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,filter_left,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,first_value,4837.0,4955.5,-117.5,393.5,373.5,767.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-on,observed,kernel,327021.0,307099.0,39979.5,78561.0,95210.0,173771.0,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-on,observed,native_delegate,272851.5,0.0,272851.5,0,94679.0,94679.0,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,normalization,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,remaining_values,7061.5,7166.0,-73.5,416.5,379.0,795.5,within floor,256.0,256.0
+nullif-scalar_column-none-1024,spark-on,observed,scatter,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,spark_kernel,314146.5,0.0,314146.5,0,93560.0,93560.0,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,type_setup,21477.5,0.0,21477.5,0,1773.5,1773.5,slower,256.0,0.0
+nullif-scalar_column-none-1024,spark-on,observed,validity,0.0,0.0,0.0,0,0,0,within floor,0.0,0.0
