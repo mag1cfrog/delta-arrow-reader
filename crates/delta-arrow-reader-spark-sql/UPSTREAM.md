@@ -3735,3 +3735,11 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+### Subquery-free Spark analyzer inputs (#1390)
+
+In Sail 0.7.1, the local correlated-subquery analyzer can return a plan of
+projections, filters, aggregates, relation aliases and table scans after one
+borrowed traversal. DataFusion visits expression subqueries as separate
+logical nodes. Encountering one, another node kind or a traversal error
+selects the existing rewrites for EXISTS bindings and scalar subqueries.
