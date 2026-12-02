@@ -3488,3 +3488,11 @@ POSEXPLODE resolve the projected struct fields from the MAP_ENTRIES expression
 that supplies the list. This keeps the projection valid when the expression
 renames the Arrow map's children. The list and INLINE planners keep their
 existing return types.
+
+### Spark MAP_ENTRIES field names (#1692)
+
+Sail v0.7.1's `sail-function/src/scalar/map/map_entries.rs` exposes map
+entries as a list of structs. The local adapter names those struct fields
+`key` and `value` in its declared and executed types. Noncanonical field
+names require a new struct wrapper around the existing child arrays. Map
+offsets, validity, child types and field nullability are preserved.
