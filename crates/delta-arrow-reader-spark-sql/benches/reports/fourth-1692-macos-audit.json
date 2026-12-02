@@ -1,0 +1,19 @@
+{
+  "power": {
+    "start": "2026-12-02T09:43:04.858187+00:00",
+    "end": "2026-12-02T09:44:09.560796+00:00",
+    "first": {
+      "on_mains": true,
+      "lid_open": true
+    },
+    "last": {
+      "on_mains": true,
+      "lid_open": true
+    },
+    "transitions": [],
+    "exit": 0
+  },
+  "samples": 405,
+  "processes": 45,
+  "raw_sha256": "6e556d861eb6c766e5b0659828b6a8ebbfac28aacd08764c719089480fa0dc5f"
+}
