@@ -25,7 +25,7 @@
     "second_round_168/string_session.py": "53e401696dc2c8c2157a673e8eb85999c11127ebffd3bf4904504aba6e7ae1a6",
     "second_round_168/string_candidate.py": "17bb5786c8cb8ee680addc3db208101bf015ba9a6f9fabc93a1e275cb8078c67"
   },
-  "candidate": "fc4f3d9714fcd343bd5593fd265efa3316528880",
+  "candidate": "8f28464680cd7020025afcbf55d6185e8300c15e",
   "target": [
     "scalar.string.substr",
     "scalar.string.substring"
