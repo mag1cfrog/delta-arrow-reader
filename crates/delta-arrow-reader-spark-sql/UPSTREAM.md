@@ -3462,3 +3462,11 @@ The formatter now passes a zero-sized suffix whose string is always empty.
 This gives Arrow a dedicated instance of the same append operation for the
 bytes already written. The #168 closing comparison covers FROM_UNIXTIME in
 both ANSI modes, its native reference and the other timestamp controls.
+
+### FROM_XML schema literal (#1691)
+
+In `vendor/sail/crates/sail-function/src/scalar/xml/from_xml.rs`,
+`SparkFromXml::invoke_with_args` supplies the literal schema once for a
+nonempty batch. The existing XML kernel reads only element zero of the schema
+array. The XML input and optional map retain their existing expansion rules.
+The source is Sail v0.7.1. No dependency version changed.
