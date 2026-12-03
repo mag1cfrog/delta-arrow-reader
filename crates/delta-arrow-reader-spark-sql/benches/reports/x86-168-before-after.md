@@ -17,10 +17,9 @@ time-zone sweep and two derived interval costs, the Linux tables have
 [statement coverage](../x86_confirmation/before_after/statement-coverage.csv.gz),
 [original closing inventory](closing-168-macos-before-after.csv)
 
-The replacement session retains one compressed file per completed function
-block. Read the files in block order to reconstruct the original sample
-stream. Performance decisions require nine matched blocks from one session.
-[Replacement session raw samples](../x86_confirmation/before_after/function-raw-03/)
+Each function session retains compressed raw samples. The status files give
+the acquisition order and the digest of the decompressed records.
+Performance decisions require nine matched blocks from one session.
 
 ## Function eligibility
 
@@ -118,6 +117,15 @@ process. Its 46,035 retained samples are archived separately. Neither
 session supplies a Before/After performance decision.
 [Second session receipt](../x86_confirmation/before_after/function-timing-02/status.json),
 [second raw sample stream](../x86_confirmation/before_after/function-timing-02/samples.jsonl.gz)
+
+The third session ended during block 6 before the runner wrote the gzip
+trailer or comparison table. The cause was not captured. The archive
+contains all 2,219 complete process records and 312,840 samples that
+reached the stream. Five blocks are complete. Block 6 contains 299 of
+384 scheduled process records. The fourth session starts at block 1
+with the same builds, inputs and schedule.
+[Third session receipt](../x86_confirmation/before_after/function-raw-03/status.json),
+[third raw sample archive](../x86_confirmation/before_after/function-raw-03/)
 
 ## Reading the first session
 
