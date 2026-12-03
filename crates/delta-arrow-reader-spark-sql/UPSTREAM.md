@@ -3564,3 +3564,10 @@ reaches it and skips later updates once every current group is present.
 A synthesized empty group stays absent. Partial states merge by positive
 count, including after partial emission. Other queries keep the existing
 hidden count and the post-aggregate filter.
+
+### Literal SPLIT child capacity (#1413)
+
+Sail's literal ASCII delimiter path starts its child string builder with
+space estimated from the visible input offsets and the non-NULL row count.
+The initial reservation is capped at 64 Ki entries and 1 MiB of data.
+The existing splitter fills the list and handles per-row limits.

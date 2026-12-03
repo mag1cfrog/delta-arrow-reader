@@ -134,7 +134,19 @@ where
             let is_format_null = format.len() == 1 && format.is_null(0);
             let is_limit_null = limit.len() == 1 && limit.is_null(0);
 
-            let mut builder = ListBuilder::new(StringBuilder::new());
+            let child = if delimiter.is_some() && !is_limit_null {
+                // Reserve from this slice only. Bound eager allocation for large or mostly NULL inputs.
+                let offsets = values.value_offsets();
+                let bytes = offsets[values.len()].as_usize() - offsets[0].as_usize();
+                let rows = values.len() - values.null_count();
+                StringBuilder::with_capacity(
+                    rows.saturating_mul(2).min(64 * 1024),
+                    bytes.min(1024 * 1024),
+                )
+            } else {
+                StringBuilder::new()
+            };
+            let mut builder = ListBuilder::new(child);
             // Compile each distinct column pattern once per batch, not per row.
             let mut regex_memo = StrMemo::new();
             for i in 0..args[0].len() {
@@ -206,6 +218,31 @@ mod tests {
     use datafusion::arrow::array::{Int32Array, ListArray, StringArray};
 
     use super::*;
+
+    #[test]
+    fn literal_split_matches_regex_on_sliced_inputs_and_limits() -> Result<()> {
+        let values = StringArray::from(vec![
+            Some("outside"),
+            Some("a--b-"),
+            None,
+            Some(""),
+            Some("é-水"),
+            Some("-"),
+            Some("outside"),
+        ]);
+        let values: ArrayRef = Arc::new(values.slice(1, 5));
+        for limit in [None, Some(-1), Some(0), Some(1), Some(2), Some(10)] {
+            let limit: ArrayRef = Arc::new(Int32Array::from(vec![limit]));
+            let evaluate = |pattern| {
+                let pattern: ArrayRef = Arc::new(StringArray::from(vec![pattern]));
+                spark_split_inner(&[Arc::clone(&values), pattern, Arc::clone(&limit)])
+            };
+            let literal = evaluate("-")?;
+            let regex = evaluate("[-]")?;
+            assert_eq!(literal.to_data(), regex.to_data());
+        }
+        Ok(())
+    }
 
     #[test]
     fn view_storage_keeps_the_existing_downcast_error() {
