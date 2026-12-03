@@ -1,0 +1,5 @@
+case,configuration,build,spark,native,paired_difference,native_floor,decision
+shape.decimal_division_round,spark-off,observed,22.341833,20.4953955,1.8700425000000003,0.48068699999999964,slower
+shape.decimal_division_round,spark-off,ordinary,22.316708,20.3004795,1.8668954999999983,0.40491650000000057,slower
+shape.decimal_division_round,spark-on,observed,22.334562,20.4953955,1.8119789999999973,0.48068699999999964,slower
+shape.decimal_division_round,spark-on,ordinary,22.3034375,20.3004795,2.0801455000000004,0.40491650000000057,slower
