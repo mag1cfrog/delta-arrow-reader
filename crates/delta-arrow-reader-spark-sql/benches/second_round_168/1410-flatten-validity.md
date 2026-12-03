@@ -1,0 +1,13 @@
+# Visible inner validity in FLATTEN
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB. Apple Silicon, native macOS 26.7.3 (25G342).
+
+The complete inner-validity check measured 0.601 / 0.597 ns per input row in ANSI off / on, with phase floors of 0.033 / 0.029. The original code creates a child validity slice for each examined range. This paired comparison measures what changing that operation saves. The candidate counts the bits in the same range of the existing bitmap, including the offset of a sliced child. Parent visibility and fallback evaluation use the existing rules.
+
+Use the five [array statements](1410-sequence-controls.json) and their [frozen full-row digests and types](1410-sequence-control-references.json). Run the same [paired driver](array_pair.py) for all statements and all three configurations. The Spark targets are `scalar.array.flatten`. All remaining configurations are controls. Compare ordinary releases `f6cc71c997b6ef69c4f60fd0fa37ba021175ceca` and `ae8af0f4867ce19b093ddf13c37f50a5539d39a1`. The baseline's product files match staging `7d81c5d138b900dff44cc5223b76a00074fd4b24`. The native and Spark plans are recorded with the full-row checks on each binary. Exclude and report a function shape if any row, NULL, executed type or input count differs from the reference.
+
+## Apple Silicon, native macOS
+
+Use the [committed settings](1410-flatten-validity.json) for nine alternating blocks. Each block runs both releases and two A/A arms of staging. Warm up once and retain nine repetitions per process. A complete session with all controls has 540 processes and 4,860 samples. Bound each process to four minutes and the session to three hours. The Mac stays on mains in High Power mode with the lid open, sleep prevented and no other build or benchmark running. The benchmark verifies user-interactive QoS on the main thread and workers. macOS schedules the cores. Omit Linux affinity, address-space limits and peak RSS. Check power and lid at both ends, monitor transitions and archive an interrupted session separately before restarting from block one.
+
+For each cell take the median of nine paired changes in ns per input row above projection. The floor is the greatest of the absolute difference of the A/A arm medians and the half-range of either arm. A tie is within the floor. Each target must improve beyond its floor in at least one ANSI mode, and neither ANSI mode may regress. No other admitted cell may be slower after the instruction and state comparison in #1560. A missing target or incomplete admitted comparison cannot pass. Keep a held candidate with its results.

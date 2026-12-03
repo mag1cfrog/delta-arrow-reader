@@ -1,0 +1,23 @@
+{
+  "before": "f6cc71c997b6ef69c4f60fd0fa37ba021175ceca",
+  "after": "ae8af0f4867ce19b093ddf13c37f50a5539d39a1",
+  "staging": "7d81c5d138b900dff44cc5223b76a00074fd4b24",
+  "manifest": "second_round_168/1410-sequence-controls.json",
+  "manifest_sha256": "38a029c2c70e0a369c980ce0ca099ee7591eac679d407b3e90fa813b1747c7e4",
+  "references": "second_round_168/1410-sequence-control-references.json",
+  "references_sha256": "dad1332cdd91c460df75de7f8f8669b0eb948d9dd444aeb9492e6ee77fd86968",
+  "cases": [
+    "scalar.array.sequence",
+    "scalar.array.flatten",
+    "scalar.array.sequence.descending",
+    "scalar.array.sequence.nonnull",
+    "scalar.array.sequence.bigint"
+  ],
+  "targets": [
+    "scalar.array.flatten"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 10800
+}
