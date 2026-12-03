@@ -1,0 +1,64 @@
+{
+  "functions": [
+    {
+      "id": "scalar.math.log2",
+      "spark_sql": "SELECT id,log2(d) AS value FROM bench",
+      "native_sql": "SELECT id,log2(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.ln",
+      "spark_sql": "SELECT id,ln(d) AS value FROM bench",
+      "native_sql": "SELECT id,ln(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log",
+      "spark_sql": "SELECT id,log(10.0,d) AS value FROM bench",
+      "native_sql": "SELECT id,log(10.0,d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log10",
+      "spark_sql": "SELECT id,log10(d) AS value FROM bench",
+      "native_sql": "SELECT id,log10(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log1p",
+      "spark_sql": "SELECT id,log1p(d) AS value FROM bench",
+      "native_sql": "SELECT id,ln(d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log2.mixed_domain",
+      "spark_sql": "SELECT id,log2(x) AS value FROM (SELECT id,coalesce(d, CAST(-1 AS DOUBLE)) AS x FROM bench) AS mixed_inputs",
+      "native_sql": "SELECT id,log2(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.ln.mixed_domain",
+      "spark_sql": "SELECT id,ln(x) AS value FROM (SELECT id,coalesce(d, CAST(-1 AS DOUBLE)) AS x FROM bench) AS mixed_inputs",
+      "native_sql": "SELECT id,ln(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log.mixed_domain",
+      "spark_sql": "SELECT id,log(10.0,x) AS value FROM (SELECT id,coalesce(d, CAST(-1 AS DOUBLE)) AS x FROM bench) AS mixed_inputs",
+      "native_sql": "SELECT id,log(10.0,d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log10.mixed_domain",
+      "spark_sql": "SELECT id,log10(x) AS value FROM (SELECT id,coalesce(d, CAST(-1 AS DOUBLE)) AS x FROM bench) AS mixed_inputs",
+      "native_sql": "SELECT id,log10(d) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    },
+    {
+      "id": "scalar.math.log1p.mixed_domain",
+      "spark_sql": "SELECT id,log1p(x) AS value FROM (SELECT id,coalesce(d, CAST(-1 AS DOUBLE)) AS x FROM bench) AS mixed_inputs",
+      "native_sql": "SELECT id,ln(d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench"
+    }
+  ]
+}

@@ -1,0 +1,72 @@
+{
+  "before": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "after": "6e7f40b2e9594dafdfb9d6a51ab24af9520615d8",
+  "staging": "a9f5ab854b228fa75a2f5911af3b9dedfb2360da",
+  "manifest": "second_round_168/1413-log-batch-domain-statements.json",
+  "manifest_sha256": "59dc20c12a1850cf3d2c5d23d6a314c7e17425ab326e98697abe7f8c8d138854",
+  "references": "second_round_168/1413-log-batch-domain-references.json",
+  "references_sha256": "4a31568847ca2f0ed3acf80083e6226ff6c501cd4f7d36447253380638c18897",
+  "modes": {
+    "scalar.math.log2": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.ln": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log10": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log1p": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log2.mixed_domain": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.ln.mixed_domain": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log.mixed_domain": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log10.mixed_domain": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.log1p.mixed_domain": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.log2",
+    "scalar.math.ln",
+    "scalar.math.log",
+    "scalar.math.log10",
+    "scalar.math.log1p"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
