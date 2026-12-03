@@ -3571,3 +3571,11 @@ TIME, TO_TIME and TRY_TO_TIME decode an eight-byte HH:MM:SS value directly
 when all fields are ASCII digits in the ordinary clock ranges. Other input
 uses the existing Arrow and Chrono parsers, including leap seconds, fractions,
 alternate clock formats and invalid values.
+
+## Decimal ROUND with a scalar scale (#1412)
+
+In `vendor/sail/crates/sail-function/src/scalar/math/spark_decimal_round.rs`,
+the Sail wrapper computes the power of ten and HALF_UP threshold once per
+Decimal128 array when the nonnegative scalar target equals the output scale
+and is below the input scale. It preserves the existing result precision,
+scale and validity. The generic round kernel handles the other shapes.

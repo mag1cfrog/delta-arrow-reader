@@ -70,6 +70,36 @@ impl ScalarUDFImpl for SparkDecimalRound {
                 return exec_err!("Underflow");
             }
         }
+        if let [
+            ColumnarValue::Array(input),
+            ColumnarValue::Scalar(ScalarValue::Int32(Some(dp))),
+        ] = args.args.as_slice()
+            && args
+                .arg_fields
+                .iter()
+                .all(|field| !field.data_type().is_null())
+            && input.len() == args.number_rows
+            && let DataType::Decimal128(_, input_scale) = input.data_type()
+            && let DataType::Decimal128(precision, output_scale) = args.return_type()
+            && *dp >= 0
+            && *dp == i32::from(*output_scale)
+            && input_scale > output_scale
+            && let Some(factor) = 10_i128.checked_pow((i32::from(*input_scale) - *dp) as u32)
+        {
+            // Positive factor >= 10. Every quotient, including the rounded result,
+            // fits in i128. Multiplying the truncated quotient back also fits.
+            let half = factor / 2;
+            let rounded = input
+                .as_primitive::<Decimal128Type>()
+                .unary::<_, Decimal128Type>(|value| {
+                    let quotient = value / factor;
+                    let remainder = value - quotient * factor;
+                    quotient + i128::from(remainder >= half) - i128::from(remainder <= -half)
+                });
+            return Ok(ColumnarValue::Array(std::sync::Arc::new(
+                rounded.with_precision_and_scale(*precision, *output_scale)?,
+            )));
+        }
         self.inner.invoke_with_args(args)
     }
 
@@ -81,6 +111,89 @@ impl ScalarUDFImpl for SparkDecimalRound {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scalar_scale_array_matches_original_round_kernel() -> Result<()> {
+        use datafusion::arrow::array::{Array, Decimal128Array};
+        use datafusion::arrow::datatypes::Field;
+        use datafusion_common::config::ConfigOptions;
+        use std::sync::Arc;
+
+        let limit = 10_i128.pow(38) - 1;
+        for (scale, target) in [
+            (20_i8, 2_i32),
+            (38, 0),
+            (3, 2),
+            (3, 1),
+            (2, 2),
+            (2, -1),
+            (2, 5),
+        ] {
+            let factor = 10_i128.pow((i32::from(scale) - target).clamp(1, 38) as u32);
+            let half = factor / 2;
+            let input = Decimal128Array::new(
+                vec![
+                    i128::MAX,
+                    -limit,
+                    -half - 1,
+                    -half,
+                    -half + 1,
+                    0,
+                    i128::MIN,
+                    half - 1,
+                    half,
+                    half + 1,
+                    limit,
+                    i128::MAX,
+                ]
+                .into(),
+                Some(datafusion::arrow::buffer::NullBuffer::from(vec![
+                    false, true, true, true, true, true, false, true, true, true, true, false,
+                ])),
+            )
+            .with_precision_and_scale(38, scale)?;
+            let udf = SparkDecimalRound::new(38, scale, target);
+            for (offset, len) in [(0, input.len()), (1, 8), (6, 1), (6, 0)] {
+                let values = input.slice(offset, len);
+                for ansi in [false, true] {
+                    let make_args = || {
+                        let mut config = ConfigOptions::default();
+                        config.execution.enable_ansi_mode = ansi;
+                        ScalarFunctionArgs {
+                            args: vec![
+                                ColumnarValue::Array(Arc::new(values.clone())),
+                                ColumnarValue::Scalar(ScalarValue::Int32(Some(target))),
+                            ],
+                            arg_fields: vec![
+                                Arc::new(Field::new("x", values.data_type().clone(), true)),
+                                Arc::new(Field::new("places", DataType::Int32, false)),
+                            ],
+                            number_rows: len,
+                            return_field: Arc::new(Field::new(
+                                "value",
+                                udf.data_type.clone(),
+                                true,
+                            )),
+                            config_options: Arc::new(config),
+                        }
+                    };
+                    let expected = udf.inner.invoke_with_args(make_args());
+                    let actual = udf.invoke_with_args(make_args());
+                    match (expected, actual) {
+                        (Ok(old), Ok(new)) => assert_eq!(
+                            old.into_array(len)?.to_data(),
+                            new.into_array(len)?.to_data()
+                        ),
+                        (Err(old), Err(new)) => assert_eq!(old.to_string(), new.to_string()),
+                        _ => {
+                            panic!("ROUND outcome differs for input scale {scale}, target {target}")
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn extreme_scale_underflow_respects_live_values_and_nulls() -> Result<()> {
