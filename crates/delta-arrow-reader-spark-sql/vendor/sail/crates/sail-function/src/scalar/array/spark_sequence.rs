@@ -188,7 +188,7 @@ impl HigherOrderUDFImpl for SparkSequenceLazy {
                 )?
                 .into_array(active_count)?;
                 let value = match active_rows {
-                    Some(rows) => scatter_active_rows(value, &rows, args.number_rows)?,
+                    Some(rows) => scatter_sequence_rows(value, &rows, args.number_rows)?,
                     None => value,
                 };
                 return Ok(ColumnarValue::Array(value));
@@ -234,6 +234,50 @@ impl HigherOrderUDFImpl for SparkSequenceLazy {
 
         Err(batch_error)
     }
+}
+
+/// Scatter compact INT lists without taking their already ordered child values.
+fn scatter_sequence_rows(
+    value: ArrayRef,
+    active_rows: &[u64],
+    number_rows: usize,
+) -> Result<ArrayRef> {
+    let DataType::List(field) = value.data_type() else {
+        return scatter_active_rows(value, active_rows, number_rows);
+    };
+    if field.data_type() != &DataType::Int32
+        || value.null_count() != 0
+        || value.len() != active_rows.len()
+        || active_rows.len() >= number_rows
+    {
+        return scatter_active_rows(value, active_rows, number_rows);
+    }
+    let list = value.as_list::<i32>();
+    let compact = list.value_offsets();
+    let mut offsets = Vec::with_capacity(number_rows + 1);
+    offsets.push(compact[0]);
+    let mut valid = NullBufferBuilder::new(number_rows);
+    for (&position, bounds) in active_rows.iter().zip(compact.windows(2)) {
+        let next = offsets.len() - 1;
+        let Ok(row) = usize::try_from(position) else {
+            return scatter_active_rows(value, active_rows, number_rows);
+        };
+        if row < next || row >= number_rows {
+            return scatter_active_rows(value, active_rows, number_rows);
+        }
+        valid.append_n_nulls(row - next);
+        offsets.resize(row + 1, bounds[0]);
+        valid.append_non_null();
+        offsets.push(bounds[1]);
+    }
+    valid.append_n_nulls(number_rows - (offsets.len() - 1));
+    offsets.resize(number_rows + 1, compact[compact.len() - 1]);
+    Ok(Arc::new(ListArray::try_new(
+        Arc::clone(field),
+        OffsetBuffer::new(offsets.into()),
+        Arc::clone(list.values()),
+        valid.finish(),
+    )?))
 }
 
 fn check_lazy_sequence_args<V, L>(args: &[ValueOrLambda<V, L>]) -> Result<()> {
@@ -1350,6 +1394,54 @@ fn gen_sequence_timestamp(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn int_sequence_scatter_matches_take_and_shares_sliced_values() -> Result<()> {
+        let full = ListArray::from_iter_primitive::<Int32Type, _, _>([
+            Some(vec![Some(-1)]),
+            Some(vec![Some(3), None]),
+            Some(vec![]),
+            Some(vec![Some(i32::MIN), Some(i32::MAX)]),
+            None,
+        ]);
+        let value: ArrayRef = Arc::new(full.slice(1, 3));
+        for (rows, len) in [
+            (vec![1, 3, 6], 8),
+            (vec![0, 1, 2], 3),
+            (vec![4, 1, 2], 6),
+            (vec![2, 2, 3], 6),
+        ] {
+            let expected = scatter_active_rows(Arc::clone(&value), &rows, len)?;
+            let actual = scatter_sequence_rows(Arc::clone(&value), &rows, len)?;
+            assert_eq!(actual.as_ref(), expected.as_ref());
+            if rows == [1, 3, 6] {
+                assert!(Arc::ptr_eq(
+                    value.as_list::<i32>().values(),
+                    actual.as_list::<i32>().values()
+                ));
+            }
+        }
+        for (part, rows, len) in [
+            (full.slice(4, 1), vec![2], 4),
+            (full.slice(3, 0), vec![], 3),
+        ] {
+            let part: ArrayRef = Arc::new(part);
+            let expected = scatter_active_rows(Arc::clone(&part), &rows, len)?;
+            assert_eq!(
+                scatter_sequence_rows(part, &rows, len)?.as_ref(),
+                expected.as_ref()
+            );
+        }
+        assert_eq!(
+            scatter_sequence_rows(Arc::clone(&value), &[0, 1, 9], 5)
+                .unwrap_err()
+                .to_string(),
+            scatter_active_rows(value, &[0, 1, 9], 5)
+                .unwrap_err()
+                .to_string()
+        );
+        Ok(())
+    }
 
     #[test]
     fn fixed_zero_offset_timezone_matches_arrow_supported_aliases() {

@@ -3533,3 +3533,11 @@ The evaluator reads the entering value and key directly from the input arrays.
 It uses the same candidate queue and tie order as the sliding accumulator.
 The length of the current frame determines which queue positions have expired.
 The aggregate planner handles the other shapes.
+
+### Restoring INT sequence rows after NULL endpoints (#1410)
+
+Sail's lazy SEQUENCE adapter restores an ordered, compact List(Int32) result
+by inserting empty offset ranges and NULL bits at the missing positions.
+It shares the sequence's element array, including a sliced child's starting
+offset. Other result types, nullable compact lists and irregular row selections
+use the existing Arrow take.
