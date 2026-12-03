@@ -1,0 +1,40 @@
+{
+  "before": "ae8af0f4867ce19b093ddf13c37f50a5539d39a1",
+  "after": "5ac37b0def2eaade3451084c78f397f7d86033d0",
+  "staging": "1c88fe7a91b8b9f7c23d08079d9b3ba12a84320a",
+  "manifest": "second_round_168/1413-direct-base64-statements.json",
+  "manifest_sha256": "72028ff8e3c3af21e8e4dd46a87cb6a9d7e7b22d3a0ed68df664d2ed0fa426a9",
+  "references": "second_round_168/1413-direct-base64-references.json",
+  "references_sha256": "481a0233c1c555431fda62083153b3984ae8e31a633dc0ad8dbb7fdc261b44e4",
+  "modes": {
+    "scalar.string.unbase64": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.try_to_binary": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.to_binary.base64_valid": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.try_to_binary.base64_valid": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.string.unbase64",
+    "scalar.string.to_binary.base64_valid",
+    "scalar.string.try_to_binary.base64_valid"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}

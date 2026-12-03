@@ -1,0 +1,28 @@
+{
+  "functions": [
+    {
+      "id": "scalar.string.unbase64",
+      "spark_sql": "SELECT id,unbase64(b) AS value FROM bench",
+      "native_sql": "SELECT id,decode(CAST(b AS VARCHAR),'base64') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    },
+    {
+      "id": "scalar.string.try_to_binary",
+      "spark_sql": "SELECT id,try_to_binary(hex_s,'hex') AS value FROM bench",
+      "native_sql": "SELECT id,decode(hex_s,'hex') AS value FROM bench",
+      "projection_sql": "SELECT id,hex_s FROM bench"
+    },
+    {
+      "id": "scalar.string.to_binary.base64_valid",
+      "spark_sql": "SELECT id,to_binary(CAST(b AS STRING),'base64') AS value FROM bench",
+      "native_sql": "SELECT id,decode(CAST(b AS VARCHAR),'base64') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    },
+    {
+      "id": "scalar.string.try_to_binary.base64_valid",
+      "spark_sql": "SELECT id,try_to_binary(CAST(b AS STRING),'base64') AS value FROM bench",
+      "native_sql": "SELECT id,decode(CAST(b AS VARCHAR),'base64') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    }
+  ]
+}
