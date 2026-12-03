@@ -1,0 +1,22 @@
+{
+  "functions": [
+    {
+      "id": "scalar.bitwise.op_7e",
+      "spark_sql": "SELECT id,~i AS value FROM bench",
+      "native_sql": "SELECT id,-1-i AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    },
+    {
+      "id": "scalar.math.negative",
+      "spark_sql": "SELECT id,negative(i) AS value FROM bench",
+      "native_sql": "SELECT id,-i AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    },
+    {
+      "id": "scalar.bitwise.op_7e.computed",
+      "spark_sql": "SELECT id,~(coalesce(i,i)) AS value FROM bench",
+      "native_sql": "SELECT id,-1-coalesce(i,i) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    }
+  ]
+}
