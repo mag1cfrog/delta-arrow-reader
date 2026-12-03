@@ -1014,6 +1014,7 @@ fn is_zero_literal(expr: &Expr) -> bool {
 /// This wraps the divisor itself (not the entire division expression) to avoid
 /// duplicating complex divisor expressions (e.g., window functions) in the plan.
 fn make_safe_divisor(
+    schema: &DFSchemaRef,
     divisor: Expr,
     divisor_type: &DataType,
     ansi_mode: bool,
@@ -1035,7 +1036,24 @@ fn make_safe_divisor(
             when_then_expr: vec![(Box::new(zero_check), Box::new(raise))],
             else_expr: Some(Box::new(divisor)),
         })
-    } else if divisor_type.is_floating() {
+    } else if divisor_type.is_floating()
+        || (matches!(divisor_type, DataType::Int32 | DataType::Int64)
+            && match without_inherited_column_metadata(&divisor) {
+                Expr::Column(_) => true,
+                Expr::Cast(cast) => {
+                    divisor_type == &DataType::Int64
+                        && matches!(
+                            without_inherited_column_metadata(&cast.expr),
+                            Expr::Column(_)
+                        )
+                        && cast
+                            .expr
+                            .get_type(schema)
+                            .is_ok_and(|ty| ty == DataType::Int32)
+                }
+                _ => false,
+            })
+    {
         ScalarUDF::from(SparkNullIfZero::default()).call(vec![divisor])
     } else {
         let zero = match divisor_type {
@@ -1904,6 +1922,7 @@ fn spark_divide(input: ScalarFunctionInput, try_mode: bool) -> PlanResult<Expr> 
         divisor
     } else {
         make_safe_divisor(
+            function_context.schema,
             divisor,
             &effective_divisor_type,
             fail_on_error,
@@ -2312,6 +2331,7 @@ fn spark_div(input: ScalarFunctionInput) -> PlanResult<Expr> {
         divisor
     } else {
         make_safe_divisor(
+            function_context.schema,
             divisor,
             &effective_divisor_type,
             ansi_mode,
@@ -2814,7 +2834,13 @@ fn spark_modulo(input: ScalarFunctionInput, try_mode: bool) -> PlanResult<Expr> 
         return Ok(modulo(dividend, divisor));
     }
     let divisor_type = divisor.get_type(function_context.schema)?;
-    let divisor = make_safe_divisor(divisor, &divisor_type, false, "Remainder by zero");
+    let divisor = make_safe_divisor(
+        function_context.schema,
+        divisor,
+        &divisor_type,
+        false,
+        "Remainder by zero",
+    );
     Ok(modulo(dividend, divisor))
 }
 

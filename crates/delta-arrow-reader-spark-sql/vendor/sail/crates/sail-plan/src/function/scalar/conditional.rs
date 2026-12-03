@@ -376,6 +376,24 @@ fn create_zero_literal(data_type: &DataType) -> ScalarValue {
 #[derive(Debug, Default, PartialEq, Eq, Hash)]
 pub(crate) struct SparkNullIfZero(IsZeroFunc);
 
+fn mask_integer_zeros<T: arrow::datatypes::ArrowPrimitiveType>(
+    values: &arrow::array::PrimitiveArray<T>,
+) -> arrow::array::ArrayRef {
+    use arrow::array::{Array, PrimitiveArray};
+    use arrow::buffer::{BooleanBuffer, NullBuffer};
+
+    let nonzero =
+        BooleanBuffer::collect_bool(values.len(), |i| values.value(i) != T::Native::default());
+    let valid = match values.nulls() {
+        Some(input) => input.inner() & &nonzero,
+        None => nonzero,
+    };
+    Arc::new(PrimitiveArray::<T>::new(
+        values.values().clone(),
+        Some(NullBuffer::new(valid)),
+    ))
+}
+
 impl ScalarUDFImpl for SparkNullIfZero {
     fn name(&self) -> &str {
         "spark_nullifzero"
@@ -398,6 +416,23 @@ impl ScalarUDFImpl for SparkNullIfZero {
         use datafusion_expr::ColumnarValue;
         let [value] =
             datafusion_common::utils::take_function_args(self.name(), input.args.as_slice())?;
+        if let ColumnarValue::Array(array) = value {
+            use arrow::datatypes::{Int32Type, Int64Type};
+
+            match array.data_type() {
+                DataType::Int32 => {
+                    return Ok(ColumnarValue::Array(mask_integer_zeros(
+                        array.as_primitive::<Int32Type>(),
+                    )));
+                }
+                DataType::Int64 => {
+                    return Ok(ColumnarValue::Array(mask_integer_zeros(
+                        array.as_primitive::<Int64Type>(),
+                    )));
+                }
+                _ => {}
+            }
+        }
         let value = value.clone();
         let zero = self
             .0
@@ -427,6 +462,104 @@ impl ScalarUDFImpl for SparkNullIfZero {
             _ => datafusion_common::internal_err!("iszero returned an unexpected value shape"),
         }
     }
+}
+
+#[test]
+fn integer_divisor_mask_matches_nullif_zero_on_sliced_inputs() -> datafusion_common::Result<()> {
+    use arrow::array::{Array, ArrayRef, Int32Array, Int64Array};
+    use arrow::buffer::NullBuffer;
+    use arrow::datatypes::Field;
+    use datafusion::functions::core::nullif::NullIfFunc;
+    use datafusion_expr::{ColumnarValue, ScalarFunctionArgs};
+
+    let mask = NullBuffer::from(vec![
+        false, true, false, true, true, false, true, false, true,
+    ]);
+    let arrays: [ArrayRef; 4] = [
+        Arc::new(Int32Array::from(vec![
+            0,
+            1,
+            -1,
+            0,
+            i32::MAX,
+            i32::MIN,
+            0,
+            4,
+            5,
+        ])),
+        Arc::new(Int64Array::from(vec![
+            1,
+            -1,
+            2,
+            i64::MAX,
+            i64::MIN,
+            3,
+            4,
+            5,
+            6,
+        ])),
+        Arc::new(Int32Array::new(
+            vec![0, i32::MIN, 0, 0, -1, i32::MAX, 12, -6, 0].into(),
+            Some(mask.clone()),
+        )),
+        Arc::new(Int64Array::new(
+            vec![0, i64::MIN, 0, 0, -1, i64::MAX, 12, -6, 0].into(),
+            Some(mask),
+        )),
+    ];
+    for input in arrays {
+        for (offset, len) in [(0, 9), (1, 7), (1, 1), (2, 1), (3, 1), (3, 0)] {
+            let array = input.slice(offset, len);
+            let f = Arc::new(Field::new("x", array.data_type().clone(), true));
+            let v = ColumnarValue::Array(array.clone());
+            let z = ColumnarValue::Scalar(ScalarValue::new_zero(array.data_type())?);
+            let args = |values: Vec<ColumnarValue>| ScalarFunctionArgs {
+                arg_fields: vec![f.clone(); values.len()],
+                args: values,
+                number_rows: len,
+                return_field: f.clone(),
+                config_options: Arc::new(Default::default()),
+            };
+            let original = NullIfFunc::new()
+                .invoke_with_args(args(vec![v.clone(), z]))?
+                .into_array(len)?;
+            let candidate = SparkNullIfZero::default()
+                .invoke_with_args(args(vec![v]))?
+                .into_array(len)?;
+            assert_eq!(original.to_data(), candidate.to_data());
+            assert_eq!(
+                array.to_data().buffers()[0].as_ptr(),
+                candidate.to_data().buffers()[0].as_ptr()
+            );
+        }
+    }
+    for value in [
+        ScalarValue::Int32(Some(0)),
+        ScalarValue::Int32(Some(-5)),
+        ScalarValue::Int32(None),
+        ScalarValue::Int64(Some(0)),
+        ScalarValue::Int64(Some(i64::MIN)),
+        ScalarValue::Int64(None),
+    ] {
+        let f = Arc::new(Field::new("x", value.data_type(), true));
+        let z = ColumnarValue::Scalar(ScalarValue::new_zero(&value.data_type())?);
+        let typed = ColumnarValue::Scalar(value);
+        let args = |values: Vec<ColumnarValue>| ScalarFunctionArgs {
+            arg_fields: vec![f.clone(); values.len()],
+            args: values,
+            number_rows: 1,
+            return_field: f.clone(),
+            config_options: Arc::new(Default::default()),
+        };
+        let old = NullIfFunc::new()
+            .invoke_with_args(args(vec![typed.clone(), z]))?
+            .into_array(1)?;
+        let new = SparkNullIfZero::default()
+            .invoke_with_args(args(vec![typed]))?
+            .into_array(1)?;
+        assert_eq!(old.to_data(), new.to_data());
+    }
+    Ok(())
 }
 
 #[test]

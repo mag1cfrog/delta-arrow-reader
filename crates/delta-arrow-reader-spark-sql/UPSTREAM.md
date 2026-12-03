@@ -3579,3 +3579,13 @@ the Sail wrapper computes the power of ten and HALF_UP threshold once per
 Decimal128 array when the nonnegative scalar target equals the output scale
 and is below the input scale. It preserves the existing result precision,
 scale and validity. The generic round kernel handles the other shapes.
+
+## Validity for integer divisors (#1412)
+
+In Sail's `sail-plan/src/function/scalar/math.rs`, the legacy and TRY
+divisor guard uses the Spark zero-mask adapter for plain Int32 and Int64
+columns and lossless casts of Int32 columns to Int64. Its array path in
+`conditional.rs` intersects nonzero bits with the source validity once
+and shares the original values. Other integer expressions retain the
+existing NULLIF plan. Checked ANSI division and remainder keep their
+existing zero-error handling.
