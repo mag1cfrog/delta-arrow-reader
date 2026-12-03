@@ -172,8 +172,17 @@ pub(crate) fn evaluate_int_sequence_lambdas(
         if value.logical_null_count() > 0 {
             let mut active_rows = all_lambda_rows(number_rows)?;
             retain_non_null_lambda_rows(value, &mut values, &mut active_rows)?;
-            let (values, active_rows) =
-                evaluate_selected_lambdas(&lambdas[index + 1..], active_rows, values)?;
+            for remaining in &lambdas[index + 1..] {
+                if active_rows.is_empty() {
+                    break;
+                }
+                let selected = evaluate_lambda_rows(remaining, &active_rows)?;
+                if selected.data_type() == &DataType::Int32 && selected.null_count() == 0 {
+                    values.push(selected);
+                } else {
+                    retain_non_null_lambda_rows(selected, &mut values, &mut active_rows)?;
+                }
+            }
             return Ok((values, Some(active_rows)));
         }
         values.push(value);
@@ -263,6 +272,13 @@ mod tests {
                 0,
                 3,
                 Some(vec![]),
+            ),
+            (
+                vec![None, Some(4), None, Some(8), None],
+                vec![Some(0), Some(3), Some(0), Some(2), Some(0)],
+                1,
+                3,
+                Some(vec![0, 2]),
             ),
             (vec![Some(9)], vec![Some(0)], 0, 0, Some(vec![])),
         ] {
