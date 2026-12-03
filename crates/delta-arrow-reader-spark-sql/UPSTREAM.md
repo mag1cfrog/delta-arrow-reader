@@ -3579,3 +3579,12 @@ the Sail wrapper computes the power of ten and HALF_UP threshold once per
 Decimal128 array when the nonnegative scalar target equals the output scale
 and is below the input scale. It preserves the existing result precision,
 scale and validity. The generic round kernel handles the other shapes.
+
+## TRY_SUM batch subtotal (#1412)
+
+In `vendor/sail/crates/sail-function/src/aggregate/try_sum.rs` the
+local BIGINT accumulator checks live input values against the Int32
+range while computing their subtotal. The existing length and running
+sum bounds cover every ordered prefix. A value outside the range
+sends the original batch to the checked accumulator before any partial
+sum has been committed. Empty and all-NULL batches keep their state.

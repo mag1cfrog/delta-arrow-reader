@@ -2,8 +2,7 @@
 use std::mem::size_of_val;
 use std::sync::Arc;
 
-use datafusion::arrow::array::{ArrayRef, AsArray, Int64Array};
-use datafusion::arrow::compute::sum;
+use datafusion::arrow::array::{Array, ArrayRef, AsArray, Int64Array};
 use datafusion::arrow::datatypes::{DataType, FieldRef, Int64Type};
 use datafusion_common::{Result, ScalarValue};
 use datafusion_expr::function::{AccumulatorArgs, StateFieldsArgs};
@@ -64,12 +63,13 @@ impl Accumulator for BatchReducingInt64Accumulator {
             // Headroom for the whole batch also covers every ordered prefix.
             let bound = (input.len() as i64) << 31;
             if (i64::MIN + bound..=i64::MAX - bound).contains(&running_sum)
-                && input
-                    .values()
-                    .iter()
-                    .all(|&value| i32::try_from(value).is_ok())
+                && let Some(batch_sum) = input.iter().flatten().try_fold(0_i64, |sum, value| {
+                    i32::try_from(value).ok().map(|v| sum + i64::from(v))
+                })
             {
-                if let Some(batch_sum) = sum(input) {
+                // The length bound covers the subtotal and every prefix of live i32 values.
+                // Submit nothing until the proof has succeeded for the whole batch.
+                if input.null_count() != input.len() {
                     self.checked_sum
                         .update_batch(&[Arc::new(Int64Array::from_value(batch_sum, 1))])?;
                 }
@@ -101,6 +101,77 @@ mod tests {
     use datafusion::arrow::datatypes::{Field, Schema};
 
     use super::*;
+
+    #[test]
+    fn sliced_subtotals_and_partial_merges_match_the_checked_sum() -> Result<()> {
+        use datafusion::arrow::buffer::NullBuffer;
+        let schema = Schema::empty();
+        let args = AccumulatorArgs {
+            return_field: Arc::new(Field::new("sum", DataType::Int64, true)),
+            schema: &schema,
+            expr_fields: &[],
+            ignore_nulls: false,
+            order_bys: &[],
+            is_distinct: false,
+            name: "try_sum",
+            is_reversed: false,
+            exprs: &[],
+        };
+        let input = Int64Array::new(
+            vec![
+                0,
+                6,
+                i64::MIN,
+                -9,
+                i64::MAX,
+                4,
+                i64::from(i32::MAX) + 1,
+                -3,
+                0,
+            ]
+            .into(),
+            Some(NullBuffer::from(vec![
+                true, true, false, true, false, true, true, true, false,
+            ])),
+        );
+        let mut full_old = SparkTrySum::new().accumulator(args.clone())?;
+        let mut full_new = TrySumWithBatchReduction::default().accumulator(args.clone())?;
+        for (offset, len) in [(0, 0), (1, 5), (2, 1), (5, 4)] {
+            let mut old = SparkTrySum::new().accumulator(args.clone())?;
+            let mut new = TrySumWithBatchReduction::default().accumulator(args.clone())?;
+            for array in [
+                Int64Array::from(vec![Some(11)]),
+                Int64Array::from(vec![None; 3]),
+                input.slice(offset, len),
+            ] {
+                let array: ArrayRef = Arc::new(array);
+                old.update_batch(std::slice::from_ref(&array))?;
+                new.update_batch(&[array])?;
+                assert_eq!(old.state()?, new.state()?);
+            }
+            let arrays = |state: Vec<ScalarValue>| {
+                state
+                    .into_iter()
+                    .map(|v| v.to_array())
+                    .collect::<Result<Vec<_>>>()
+            };
+            full_old.merge_batch(&arrays(old.state()?)?)?;
+            full_new.merge_batch(&arrays(new.state()?)?)?;
+            assert_eq!(full_old.state()?, full_new.state()?);
+        }
+        let mut failed = SparkTrySum::new().accumulator(args)?;
+        failed.update_batch(&[Arc::new(Int64Array::from(vec![i64::MAX, 1, -1]))])?;
+        let failed = failed
+            .state()?
+            .into_iter()
+            .map(|v| v.to_array())
+            .collect::<Result<Vec<_>>>()?;
+        full_old.merge_batch(&failed)?;
+        full_new.merge_batch(&failed)?;
+        assert_eq!(full_old.state()?, full_new.state()?);
+        assert_eq!(full_new.evaluate()?, ScalarValue::Int64(None));
+        Ok(())
+    }
 
     #[test]
     fn batch_reduction_preserves_running_sum_and_terminal_overflow() -> Result<()> {
