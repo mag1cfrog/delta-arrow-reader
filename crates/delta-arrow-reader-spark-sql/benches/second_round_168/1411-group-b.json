@@ -1,0 +1,33 @@
+{
+  "source": "398064b3fa00bf26c0c78a79df8e3ed39d63c4a6",
+  "ordinary": "65e169ac85a6c7bb5043b4b8d8082b9b4acdfb3b",
+  "manifest": "second_round_168/1411-group-b-statements.json",
+  "manifest_sha256": "e48596df26c1a8b543b9b0bbba0f131d342f1905ee3fb5f1322c1a2eb3ae7a9d",
+  "frozen_manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "reference": "reports/closing-168-macos-function-proof.jsonl.gz",
+  "reference_sha256": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+  "cases": [
+    "scalar.string.decode"
+  ],
+  "output_rows": {
+    "scalar.string.decode": 1000000
+  },
+  "phases": [
+    "Project",
+    "ScalarExpr",
+    "Decode",
+    "Charset",
+    "NullRanges",
+    "InvertBitmap",
+    "RunEndpoints",
+    "SparkCast",
+    "Fallback",
+    "PhysicalCast",
+    "NativeCast",
+    "EmptyClock"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 3600
+}
