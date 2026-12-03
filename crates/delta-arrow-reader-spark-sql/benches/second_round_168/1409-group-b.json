@@ -1,0 +1,51 @@
+{
+  "source": "138e07fd2a6eabef7aba5b54a48706064ddee772",
+  "ordinary": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "manifest": "second_round_168/1409-group-b-statements.json",
+  "manifest_sha256": "9cedc38662ced17f3929b53574b47df54a95f00e1a9672c7aff9c6820f663e81",
+  "frozen_manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "reference": "reports/closing-168-macos-function-proof.jsonl.gz",
+  "reference_sha256": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+  "cases": [
+    "scalar.conversion.time",
+    "scalar.conversion.date",
+    "scalar.datetime.to_date",
+    "scalar.datetime.try_to_date"
+  ],
+  "output_rows": {
+    "scalar.conversion.date": 1000000,
+    "scalar.conversion.time": 1000000,
+    "scalar.datetime.to_date": 1000000,
+    "scalar.datetime.try_to_date": 1000000
+  },
+  "phases": [
+    "Project",
+    "ScalarExpr",
+    "PhysicalCast",
+    "PhysicalTryCast",
+    "NativeCast",
+    "NativeTryCast",
+    "Date",
+    "DateLoop",
+    "DateFallback",
+    "Time",
+    "TimeLoop",
+    "TimeFallback",
+    "Diagnostic",
+    "SampleStrings",
+    "SampleTuples",
+    "SampleParts",
+    "SampleSparkDate",
+    "SampleNativeDate",
+    "SampleCalendar",
+    "SampleSparkTime",
+    "SampleNativeTime",
+    "SampleTimeShape",
+    "TypedScan",
+    "BoxedScan"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 18000
+}
