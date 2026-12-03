@@ -1,0 +1,50 @@
+{
+  "before": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "after": "1603578ef853fafb0ba5932532c25751febe1a4d",
+  "staging": "93ed7fd579b3e50e886bea7c6e35124e9d0bd692",
+  "manifest": "second_round_168/1409-clock-fields-statements.json",
+  "manifest_sha256": "38fb563385df5e90944c58ceedf7c61fd629a643fead286344ae2e13d35934ec",
+  "references": "second_round_168/1409-clock-fields-references.json",
+  "references_sha256": "d35f790ce116242ad9992c1c464285e283fec0497a0f42b5579a65a678d22d86",
+  "modes": {
+    "scalar.conversion.time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.time.fraction": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_time.fraction": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_time.fraction": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.conversion.time",
+    "scalar.datetime.to_time",
+    "scalar.datetime.try_to_time"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
