@@ -3564,3 +3564,10 @@ reaches it and skips later updates once every current group is present.
 A synthesized empty group stays absent. Partial states merge by positive
 count, including after partial emission. Other queries keep the existing
 hidden count and the post-aggregate filter.
+
+### Checked clock fields in default TIME parsing (#1409)
+
+TIME, TO_TIME and TRY_TO_TIME decode an eight-byte HH:MM:SS value directly
+when all fields are ASCII digits in the ordinary clock ranges. Other input
+uses the existing Arrow and Chrono parsers, including leap seconds, fractions,
+alternate clock formats and invalid values.
