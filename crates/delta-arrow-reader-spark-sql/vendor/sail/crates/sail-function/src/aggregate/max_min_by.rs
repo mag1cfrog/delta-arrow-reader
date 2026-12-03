@@ -2,20 +2,25 @@
 use std::cmp::Ordering;
 use std::collections::VecDeque;
 use std::fmt::Debug;
-use std::ops::Deref;
+use std::ops::{Deref, Range};
 
 /// [Credit]: <https://github.com/datafusion-contrib/datafusion-functions-extra/blob/5fa184df2589f09e90035c5e6a0d2c88c57c298a/src/max_min_by.rs>
-use datafusion::arrow::array::ArrayRef;
+use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion::common::ScalarValue;
 use datafusion::common::cast::as_int64_array;
 use datafusion::error::DataFusionError;
 use datafusion::functions_aggregate::first_last::last_value_udaf;
 use datafusion::logical_expr::expr::{AggregateFunction, Sort};
-use datafusion::logical_expr::function::{AccumulatorArgs, StateFieldsArgs};
+use datafusion::logical_expr::function::{
+    AccumulatorArgs, PartitionEvaluatorArgs, StateFieldsArgs, WindowUDFFieldArgs,
+};
 use datafusion::logical_expr::simplify::SimplifyContext;
 use datafusion::logical_expr::utils::format_state_name;
-use datafusion::logical_expr::{Accumulator, AggregateUDFImpl, Signature, Volatility, function};
+use datafusion::logical_expr::{
+    Accumulator, AggregateUDFImpl, PartitionEvaluator, Signature, Volatility, WindowUDFImpl,
+    function,
+};
 use datafusion::prelude::Expr;
 
 #[derive(Debug)]
@@ -107,32 +112,47 @@ impl SlidingInt64ByKeyAccumulator {
             is_max,
         }
     }
+
+    fn push(&mut self, position: usize, key: i64, value: Option<i64>) {
+        let better_ordering = if self.is_max {
+            Ordering::Greater
+        } else {
+            Ordering::Less
+        };
+        // Keep equal keys in arrival order. The earliest row wins until it leaves.
+        while self
+            .candidates
+            .back()
+            .is_some_and(|row| key.cmp(&row.key) == better_ordering)
+        {
+            self.candidates.pop_back();
+        }
+        self.candidates.push_back(Int64ExtremumRow {
+            position,
+            key,
+            value,
+        });
+    }
+
+    fn expire_before(&mut self, first: usize) {
+        while self
+            .candidates
+            .front()
+            .is_some_and(|row| row.position < first)
+        {
+            self.candidates.pop_front();
+        }
+    }
 }
 
 impl Accumulator for SlidingInt64ByKeyAccumulator {
     fn update_batch(&mut self, arrays: &[ArrayRef]) -> Result<(), DataFusionError> {
         let values = as_int64_array(&arrays[0])?;
         let keys = as_int64_array(&arrays[1])?;
-        let better_ordering = if self.is_max {
-            Ordering::Greater
-        } else {
-            Ordering::Less
-        };
         for (offset, (key, value)) in keys.iter().zip(values.iter()).enumerate() {
-            let Some(key) = key else { continue };
-            // Keep equal keys in arrival order. The earliest row wins until it leaves.
-            while self
-                .candidates
-                .back()
-                .is_some_and(|row| key.cmp(&row.key) == better_ordering)
-            {
-                self.candidates.pop_back();
+            if let Some(key) = key {
+                self.push(self.rows_added + offset, key, value);
             }
-            self.candidates.push_back(Int64ExtremumRow {
-                position: self.rows_added + offset,
-                key,
-                value,
-            });
         }
         self.rows_added += keys.len();
         Ok(())
@@ -140,13 +160,7 @@ impl Accumulator for SlidingInt64ByKeyAccumulator {
 
     fn retract_batch(&mut self, arrays: &[ArrayRef]) -> Result<(), DataFusionError> {
         self.rows_removed += arrays[1].len();
-        while self
-            .candidates
-            .front()
-            .is_some_and(|row| row.position < self.rows_removed)
-        {
-            self.candidates.pop_front();
-        }
+        self.expire_before(self.rows_removed);
         Ok(())
     }
 
@@ -173,6 +187,82 @@ impl Accumulator for SlidingInt64ByKeyAccumulator {
     fn size(&self) -> usize {
         std::mem::size_of_val(self)
             + self.candidates.capacity() * std::mem::size_of::<Int64ExtremumRow>()
+    }
+}
+
+/// MAX_BY or MIN_BY on a trailing ROWS frame with two BIGINT columns.
+#[derive(Debug, PartialEq, Eq, Hash)]
+pub struct TrailingInt64ByKey {
+    is_max: bool,
+    signature: Signature,
+}
+
+impl TrailingInt64ByKey {
+    pub fn new(is_max: bool) -> Self {
+        Self {
+            is_max,
+            signature: Signature::exact(
+                vec![DataType::Int64, DataType::Int64],
+                Volatility::Immutable,
+            ),
+        }
+    }
+}
+
+impl WindowUDFImpl for TrailingInt64ByKey {
+    fn name(&self) -> &str {
+        if self.is_max { "max_by" } else { "min_by" }
+    }
+
+    fn signature(&self) -> &Signature {
+        &self.signature
+    }
+
+    fn partition_evaluator(
+        &self,
+        _: PartitionEvaluatorArgs,
+    ) -> Result<Box<dyn PartitionEvaluator>, DataFusionError> {
+        Ok(Box::new(TrailingInt64Evaluator(
+            SlidingInt64ByKeyAccumulator::new(self.is_max),
+        )))
+    }
+
+    fn field(&self, args: WindowUDFFieldArgs) -> Result<FieldRef, DataFusionError> {
+        Ok(Field::new(args.name(), DataType::Int64, true).into())
+    }
+}
+
+#[derive(Debug)]
+struct TrailingInt64Evaluator(SlidingInt64ByKeyAccumulator);
+
+impl PartitionEvaluator for TrailingInt64Evaluator {
+    fn uses_window_frame(&self) -> bool {
+        true
+    }
+
+    fn supports_bounded_execution(&self) -> bool {
+        true
+    }
+
+    fn evaluate(
+        &mut self,
+        args: &[ArrayRef],
+        frame: &Range<usize>,
+    ) -> Result<ScalarValue, DataFusionError> {
+        // Each trailing ROWS frame includes exactly one new row at its end.
+        // The executor can prune input batches, so queue positions are relative
+        // to the partition and only the frame length comes from the local range.
+        let queue = &mut self.0;
+        let index = frame.end - 1;
+        let keys = as_int64_array(&args[1])?;
+        if keys.is_valid(index) {
+            let values = as_int64_array(&args[0])?;
+            let value = values.is_valid(index).then(|| values.value(index));
+            queue.push(queue.rows_added, keys.value(index), value);
+        }
+        queue.rows_added += 1;
+        queue.expire_before(queue.rows_added - frame.len());
+        queue.evaluate()
     }
 }
 

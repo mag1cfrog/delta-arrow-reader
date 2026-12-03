@@ -220,3 +220,68 @@ async fn sliding_extrema_match_staging_in_both_ansi_modes() -> Result<()> {
     }
     assert_staging(observations)
 }
+
+#[tokio::test]
+async fn trailing_bigint_windows_agree_with_the_general_accumulator() -> Result<()> {
+    use datafusion::physical_expr::window::{SlidingAggregateWindowExpr, StandardWindowExpr};
+    use datafusion::physical_plan::ExecutionPlan;
+    use datafusion::physical_plan::windows::BoundedWindowAggExec;
+
+    fn window_types(plan: &dyn ExecutionPlan, types: &mut Vec<(bool, bool)>) {
+        if let Some(node) = plan.downcast_ref::<BoundedWindowAggExec>() {
+            types.extend(node.window_expr().iter().map(|expr| {
+                (
+                    expr.as_any().is::<StandardWindowExpr>(),
+                    expr.as_any().is::<SlidingAggregateWindowExpr>(),
+                )
+            }));
+        }
+        for child in plan.children() {
+            window_types(child.as_ref(), types);
+        }
+    }
+
+    let session = extrema_session()?;
+    for ansi_mode in [false, true] {
+        for (partition, direction, width) in [
+            ("", "ASC", 1),
+            ("", "DESC", 6),
+            ("PARTITION BY g", "DESC", 256),
+        ] {
+            let spec = format!(
+                "OVER ({partition} ORDER BY id {direction} ROWS BETWEEN {width} PRECEDING AND CURRENT ROW)"
+            );
+            let sql = |predicate: &str| {
+                format!(
+                    "SELECT id, max_by(v,k) {predicate} {spec} AS hi, min_by(v,k) {predicate} {spec} AS lo FROM samples ORDER BY id"
+                )
+            };
+            let direct = sql("");
+            let general = sql("FILTER (WHERE id IS NOT NULL)");
+            let mut schemas = Vec::new();
+            for (statement, expected) in [(&direct, (true, false)), (&general, (false, true))] {
+                let logical = plan_query(
+                    &session,
+                    statement,
+                    &SparkSqlOptions {
+                        ansi_mode,
+                        ..Default::default()
+                    },
+                )
+                .await?;
+                let plan = logical.create_physical_plan(&session).await?;
+                schemas.push(plan.schema());
+                let mut types = Vec::new();
+                window_types(plan.as_ref(), &mut types);
+                assert_eq!(types, vec![expected; 2], "{statement}");
+            }
+            assert_eq!(schemas[0], schemas[1], "{spec}");
+            assert_eq!(
+                execute_extrema(&session, &direct, ansi_mode).await?,
+                execute_extrema(&session, &general, ansi_mode).await?,
+                "{spec}"
+            );
+        }
+    }
+    Ok(())
+}
