@@ -1,0 +1,28 @@
+{
+  "functions": [
+    {
+      "id": "aggregate.aggregate.grouping_id",
+      "spark_sql": "SELECT grp,grouping_id(grp) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "native_sql": "SELECT grp,CAST(grouping(grp) AS BIGINT) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "projection_sql": "SELECT grp FROM bench"
+    },
+    {
+      "id": "aggregate.aggregate.grouping",
+      "spark_sql": "SELECT grp,grouping(grp) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "native_sql": "SELECT grp,CAST(grouping(grp) AS TINYINT) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "projection_sql": "SELECT grp FROM bench"
+    },
+    {
+      "id": "aggregate.aggregate.grouping_id.having_true",
+      "spark_sql": "SELECT grp,grouping_id(grp) AS value FROM bench GROUP BY GROUPING SETS ((grp),()) HAVING TRUE",
+      "native_sql": "SELECT grp,CAST(grouping(grp) AS BIGINT) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "projection_sql": "SELECT grp FROM bench"
+    },
+    {
+      "id": "aggregate.aggregate.grouping.having_true",
+      "spark_sql": "SELECT grp,grouping(grp) AS value FROM bench GROUP BY GROUPING SETS ((grp),()) HAVING TRUE",
+      "native_sql": "SELECT grp,CAST(grouping(grp) AS TINYINT) AS value FROM bench GROUP BY GROUPING SETS ((grp),())",
+      "projection_sql": "SELECT grp FROM bench"
+    }
+  ]
+}
