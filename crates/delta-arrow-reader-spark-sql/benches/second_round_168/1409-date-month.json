@@ -1,0 +1,55 @@
+{
+  "before": "1603578ef853fafb0ba5932532c25751febe1a4d",
+  "after": "a0904f767b493d9931500e0ab6e95929315e544e",
+  "staging": "1fe3c39dd7072a17e1eb6d5028cf981a61705a4f",
+  "manifest": "second_round_168/1409-date-month-statements.json",
+  "manifest_sha256": "0f3a7892b68343f3e62569006750be66976ff1a7dfa36bdf7c9087887bce1ec6",
+  "references": "second_round_168/1409-date-month-references.json",
+  "references_sha256": "c0fb768cb1355b53de864d447ed4e6e65354f31657e5ece3b66525959125d0ce",
+  "modes": {
+    "scalar.conversion.date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_date": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.date.unpadded": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_date.unpadded": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_date.unpadded": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.date.mixed_month": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.conversion.date",
+    "scalar.datetime.to_date",
+    "scalar.datetime.try_to_date"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
