@@ -46,7 +46,7 @@ async fn profile_query(context: &SessionContext, plan: Arc<dyn ExecutionPlan>) -
     datafusion::common::second_round_probe::take();
     let result = drain(context, plan).await?;
     let phases = datafusion::common::second_round_probe::take();
-    eprintln!("residual-phases {}", serde_json::to_string(&phases)?);
+    eprintln!("residual-phases {}", serde_json::to_string(&phases[..])?);
     Ok(result)
 }
 """
