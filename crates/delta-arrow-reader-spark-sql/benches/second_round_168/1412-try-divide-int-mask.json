@@ -1,0 +1,54 @@
+{
+  "before": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+  "after": "6fd2b76a9284ed31264474a7eb505ba996f6d1f3",
+  "staging": "31196214ef549fb9d72dee810feb9ee7f8d6161d",
+  "manifest": "second_round_168/1412-try-divide-int-mask-statements.json",
+  "manifest_sha256": "58c9999faecfcc9fa9adcfdce0a35f620d0ddb583b678044284ec3cda810d45a",
+  "references": "second_round_168/1412-try-divide-int-mask-references.json",
+  "references_sha256": "5cd0e8f1f66e6b6a5e62d9b6877106848f782d18397ee08b01d30084b9b9c281",
+  "modes": {
+    "scalar.math.try_divide": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2f": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_25": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_mod": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.mod": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_divide.computed_positive": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.try_divide"
+  ],
+  "target_modes": {
+    "scalar.math.try_divide": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
