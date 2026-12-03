@@ -982,7 +982,7 @@ impl PrepareSparkExpressions {
                                 if restored.transformed {
                                     return Ok(restored);
                                 }
-                                guard_cast_arithmetic(restored.data, &schema, projection_input.as_deref())
+                                guard_cast_arithmetic(is_spark_query, restored.data, &schema, projection_input.as_deref())
                             } else {
                                 Ok(Transformed::no(expr))
                             }

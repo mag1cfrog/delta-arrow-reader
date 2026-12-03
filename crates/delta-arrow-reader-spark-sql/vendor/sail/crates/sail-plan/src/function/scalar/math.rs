@@ -2093,6 +2093,7 @@ fn is_infallible_scan_operand(expr: &Expr, input: &LogicalPlan, schema: &DFSchem
 // Division/remainder evaluate the divisor first; other arithmetic evaluates
 // the left operand first. Guard fallible column CASTs with native CASE.
 pub(crate) fn guard_cast_arithmetic(
+    is_spark_query: bool,
     expr: Expr,
     schema: &DFSchemaRef,
     projection_input: Option<&LogicalPlan>,
@@ -2112,6 +2113,29 @@ pub(crate) fn guard_cast_arithmetic(
             }
             _ => false,
         }
+    }
+    // Spark lowers ~x to (-x) - 1. Only a column from a table scan is
+    // known to yield an array; a projected scalar retains its old negation.
+    if is_spark_query
+        && let Expr::BinaryExpr(binary) = &expr
+        && binary.op == Operator::Minus
+        && match binary.right.as_ref() {
+            Expr::Literal(ScalarValue::Int32(Some(1)) | ScalarValue::Int64(Some(1)), _) => true,
+            Expr::Cast(cast) => {
+                cast.field.data_type() == &DataType::Int64
+                    && matches!(
+                        cast.expr.as_ref(),
+                        Expr::Literal(ScalarValue::Int32(Some(1)), _)
+                    )
+            }
+            _ => false,
+        }
+        && let Expr::Negative(value) = binary.left.as_ref()
+        && matches!(value.as_ref(), Expr::Column(_))
+        && value.get_type(schema).is_ok_and(|ty| ty == DataType::Int64)
+        && projection_input.is_some_and(|input| is_infallible_scan_operand(value, input, schema))
+    {
+        return Ok(Transformed::yes(lit(-1_i64) - value.as_ref().clone()));
     }
     if let Expr::ScalarFunction(function) = &expr
         && let Some(checked) = function
