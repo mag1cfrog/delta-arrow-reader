@@ -1,0 +1,117 @@
+{
+  "scalar.array.flatten": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ],
+      "rows_sha256": "baaddcf98d64ac3d0462efcecb07c541a954db5ec3d72b8d73529c1c6a82affa"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ],
+      "rows_sha256": "baaddcf98d64ac3d0462efcecb07c541a954db5ec3d72b8d73529c1c6a82affa"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ],
+      "rows_sha256": "baaddcf98d64ac3d0462efcecb07c541a954db5ec3d72b8d73529c1c6a82affa"
+    }
+  },
+  "scalar.array.sequence": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    }
+  },
+  "scalar.array.sequence.descending": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "0f3941f3e10d9a25c196b1c273f5c98ad59ef7e08f0cc65a2747d5dc2584d13e"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "0f3941f3e10d9a25c196b1c273f5c98ad59ef7e08f0cc65a2747d5dc2584d13e"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "0f3941f3e10d9a25c196b1c273f5c98ad59ef7e08f0cc65a2747d5dc2584d13e"
+    }
+  },
+  "scalar.array.sequence.nonnull": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "2989bb3f70e1eff0781a4b7363c942ec12c823e9df6c8cc301f926edacffc51a"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "2989bb3f70e1eff0781a4b7363c942ec12c823e9df6c8cc301f926edacffc51a"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows_sha256": "2989bb3f70e1eff0781a4b7363c942ec12c823e9df6c8cc301f926edacffc51a"
+    }
+  },
+  "scalar.array.sequence.bigint": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64 })"
+      ],
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    }
+  }
+}
