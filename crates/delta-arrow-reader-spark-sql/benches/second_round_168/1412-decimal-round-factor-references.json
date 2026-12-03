@@ -1,0 +1,158 @@
+{
+  "shape.decimal_division_round": {
+    "native": {
+      "types": [
+        "Int64",
+        "Decimal128(18, 2)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8c76aa01b7cff3f011bf5c69cb560e9d21e27ab8d79afb24b2022097ed7f490d"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Decimal128(18, 2)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8c76aa01b7cff3f011bf5c69cb560e9d21e27ab8d79afb24b2022097ed7f490d"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Decimal128(18, 2)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8c76aa01b7cff3f011bf5c69cb560e9d21e27ab8d79afb24b2022097ed7f490d"
+    }
+  },
+  "scalar.math.round": {
+    "native": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    }
+  },
+  "scalar.math.rint": {
+    "native": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Float64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b02c2fe6e8f6d548b0a49543b9fe08bd34518802fde9746f3d7b2ee9c57372c1"
+    }
+  },
+  "scalar.conversion.decimal": {
+    "native": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    }
+  },
+  "scalar.conversion.decimal.same_scale": {
+    "native": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    }
+  },
+  "scalar.conversion.decimal.lower_scale": {
+    "native": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Decimal128(10, 0)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "65b4155da1a88b0e33e30bcab81c9ac08dcf5aec687a10778433eb4e9ed7f0bb"
+    }
+  }
+}

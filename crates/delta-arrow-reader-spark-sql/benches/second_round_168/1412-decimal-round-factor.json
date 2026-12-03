@@ -1,0 +1,54 @@
+{
+  "before": "1603578ef853fafb0ba5932532c25751febe1a4d",
+  "after": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+  "staging": "9c0801bcf61c53d64a0be88e544fd86df6de0ccc",
+  "manifest": "second_round_168/1412-decimal-round-factor-statements.json",
+  "manifest_sha256": "69d45f537658fdb8fb13b0f99964b1e33e6da6943c1690ae5eabf0b962ccf144",
+  "references": "second_round_168/1412-decimal-round-factor-references.json",
+  "references_sha256": "1bb0cd5d996ff3c96d6db348c9ddb4e0c1d7e2ce59a0a97d5f7736f05f1e26c5",
+  "modes": {
+    "shape.decimal_division_round": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.round": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.rint": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.decimal": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.decimal.same_scale": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conversion.decimal.lower_scale": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "shape.decimal_division_round"
+  ],
+  "target_modes": {
+    "shape.decimal_division_round": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
