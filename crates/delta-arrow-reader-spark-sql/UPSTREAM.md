@@ -3579,3 +3579,11 @@ the Sail wrapper computes the power of ten and HALF_UP threshold once per
 Decimal128 array when the nonnegative scalar target equals the output scale
 and is below the input scale. It preserves the existing result precision,
 scale and validity. The generic round kernel handles the other shapes.
+
+## BIGINT column complement (#1412)
+
+Sail lowers unary `~` to negation followed by subtraction. In
+`sail-plan/src/function/scalar/math.rs`, the projection rewrite uses
+`-1 - value` only if the BIGINT operand can be traced to a table
+scan. The result fits across the full signed domain. A derived
+scalar or other expression retains the original negation and subtraction.

@@ -712,3 +712,72 @@ async fn wide_integer_division_preserves_zero_policy_and_float_bits() -> TestRes
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn bigint_column_complement_matches_negate_then_subtract() -> TestResult {
+    use arrow::array::{ArrayRef, AsArray, Int64Array, RecordBatch};
+    use arrow::datatypes::Int64Type;
+    use std::sync::Arc;
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    session.register_batch(
+        "complement_values",
+        RecordBatch::try_from_iter([(
+            "i",
+            Arc::new(Int64Array::from(vec![
+                Some(i64::MIN),
+                None,
+                Some(-1),
+                Some(0),
+                Some(1),
+                Some(i64::MAX),
+            ])) as ArrayRef,
+        )])?,
+    )?;
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            session_timezone: "UTC".into(),
+            ..Default::default()
+        };
+        // Coalesce(i,i) has the same nullable values; it selects the original planner expression.
+        let mut outcomes = Vec::new();
+        for value in ["i", "coalesce(i,i)"] {
+            let query = plan_query(
+                &session,
+                &format!("SELECT ~({value}) AS r FROM complement_values"),
+                &options,
+            )
+            .await?;
+            let plan = query.create_physical_plan(&session).await?;
+            let field = plan.schema().field(0).clone();
+            let batches = collect(plan, session.task_ctx()).await?;
+            let mut rows = Vec::new();
+            for batch in batches {
+                rows.extend(batch.column(0).as_primitive::<Int64Type>().iter());
+            }
+            outcomes.push((field, rows));
+        }
+        assert_eq!(outcomes[0], outcomes[1]);
+        assert_eq!(
+            outcomes[0].1,
+            vec![
+                Some(i64::MAX),
+                None,
+                Some(0),
+                Some(-1),
+                Some(-2),
+                Some(i64::MIN)
+            ]
+        );
+        let candidate =
+            "SELECT ~i AS r FROM (SELECT CAST('-9223372036854775808' AS BIGINT) AS i) t";
+        let control = "SELECT ~(coalesce(i,i)) AS r FROM (SELECT CAST('-9223372036854775808' AS BIGINT) AS i) t";
+        assert_eq!(
+            observe(&session, candidate, ansi_mode).await,
+            observe(&session, control, ansi_mode).await
+        );
+    }
+    Ok(())
+}
