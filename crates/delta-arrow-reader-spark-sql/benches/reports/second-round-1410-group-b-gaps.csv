@@ -1,0 +1,9 @@
+case,configuration,build,spark,native,paired_difference,native_floor,decision
+scalar.array.flatten,spark-off,observed,1.648688,0.922479,0.6893955000000002,0.04175000000000001,slower
+scalar.array.flatten,spark-off,ordinary,1.5921245,0.9102915,0.6654374999999999,0.049187499999999995,slower
+scalar.array.flatten,spark-on,observed,1.6036044999999999,0.922479,0.7036254999999998,0.04175000000000001,slower
+scalar.array.flatten,spark-on,ordinary,1.654708,0.9102915,0.7204785,0.049187499999999995,slower
+scalar.array.sequence,spark-off,observed,21.6762085,10.3032915,11.2331245,0.4314795,slower
+scalar.array.sequence,spark-off,ordinary,21.093646,10.457563,10.693207999999998,0.44591650000000005,slower
+scalar.array.sequence,spark-on,observed,21.813833,10.3032915,11.3556665,0.4314795,slower
+scalar.array.sequence,spark-on,ordinary,20.982937,10.457563,10.530416500000001,0.44591650000000005,slower

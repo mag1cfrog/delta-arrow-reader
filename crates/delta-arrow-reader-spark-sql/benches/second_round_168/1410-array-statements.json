@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "id": "scalar.array.sequence",
+      "spark_sql": "SELECT id,sequence(p,p+2) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(range(p,p+3),'List(non-null Int32)') AS value FROM bench",
+      "projection_sql": "SELECT id,p FROM bench"
+    },
+    {
+      "id": "scalar.array.flatten",
+      "spark_sql": "SELECT id,flatten(nested) AS value FROM bench",
+      "native_sql": "SELECT id,flatten(nested) AS value FROM bench",
+      "projection_sql": "SELECT id,nested FROM bench"
+    }
+  ]
+}
