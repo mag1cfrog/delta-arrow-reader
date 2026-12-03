@@ -1,7 +1,7 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::sync::Arc;
 
-use datafusion::arrow::array::{AsArray, StringArray};
+use datafusion::arrow::array::{Array, AsArray, BooleanArray, BooleanBuilder, StringArray};
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion::functions::{expr_fn, string as native_string};
 use datafusion::physical_expr_common::datum::apply_cmp;
@@ -49,9 +49,7 @@ fn build_like_expr(input: ScalarFunctionInput, case_insensitive: bool) -> PlanRe
             value @ expr::Expr::Column(_),
             literal @ expr::Expr::Literal(ScalarValue::Utf8(Some(pattern)), _),
         ] = arguments.as_slice()
-        && let Some(prefix) = pattern.strip_suffix('%')
-        && (1..=32).contains(&prefix.len())
-        && prefix.bytes().all(|byte| byte.is_ascii_alphanumeric())
+        && ascii_literal_prefix(pattern).is_some()
         && matches!(value.get_type(function_context.schema), Ok(DataType::Utf8))
     {
         let nullable = value.nullable(function_context.schema)?;
@@ -100,6 +98,51 @@ fn build_like_expr(input: ScalarFunctionInput, case_insensitive: bool) -> PlanRe
     })
 }
 
+fn ascii_literal_prefix(pattern: &str) -> Option<&str> {
+    let prefix = pattern.strip_suffix('%')?;
+    ((1..=32).contains(&prefix.len()) && prefix.bytes().all(|byte| byte.is_ascii_alphanumeric()))
+        .then_some(prefix)
+}
+
+fn match_visible_prefix(values: &StringArray, prefix: &str) -> Option<BooleanArray> {
+    let mut matches = BooleanBuilder::with_capacity(values.len());
+    for value in values {
+        let Some(value) = value else {
+            matches.append_null();
+            continue;
+        };
+        let mut matched = value.len() >= prefix.len();
+        for (byte, expected) in value.bytes().zip(prefix.bytes()) {
+            if !byte.eq_ignore_ascii_case(&expected) {
+                if !byte.is_ascii() {
+                    // Unicode lowercasing needs the original string.
+                    return None;
+                }
+                matched = false;
+                break;
+            }
+        }
+        matches.append_value(matched);
+    }
+    Some(matches.finish())
+}
+
+#[test]
+fn visible_prefix_handles_unicode_suffixes_and_defers_unicode_prefixes() {
+    let values = StringArray::from(vec![
+        Some("outside"),
+        None,
+        Some(""),
+        Some("IT"),
+        Some("iTeM\nΣ"),
+        Some("Kelvin"),
+    ]);
+    let decided = values.slice(1, 4);
+    let expected = BooleanArray::from(vec![None, Some(false), Some(false), Some(true)]);
+    assert_eq!(match_visible_prefix(&decided, "item"), Some(expected));
+    assert!(match_visible_prefix(&values.slice(1, 5), "item").is_none());
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct ILikeAsciiPrefix;
 
@@ -130,6 +173,16 @@ impl ScalarUDFImpl for ILikeAsciiPrefix {
                 self.name()
             );
         };
+        if let (
+            ColumnarValue::Array(array),
+            ColumnarValue::Scalar(ScalarValue::Utf8(Some(pattern))),
+        ) = (&value, &pattern)
+            && let Some(strings) = array.as_string_opt::<i32>()
+            && let Some(prefix) = ascii_literal_prefix(pattern)
+            && let Some(result) = match_visible_prefix(strings, prefix)
+        {
+            return Ok(ColumnarValue::Array(Arc::new(result)));
+        }
         let ascii = match &value {
             ColumnarValue::Array(array) => array
                 .as_string_opt::<i32>()

@@ -3564,3 +3564,9 @@ reaches it and skips later updates once every current group is present.
 A synthesized empty group stays absent. Partial states merge by positive
 count, including after partial emission. Other queries keep the existing
 hidden count and the post-aggregate filter.
+
+### ILIKE literal prefix comparison (#1413)
+
+The Utf8 column path compares the input bytes needed by a literal ASCII
+prefix. An ASCII mismatch decides the row. A non-ASCII byte that could
+affect the match returns the whole batch to the existing Unicode path.
