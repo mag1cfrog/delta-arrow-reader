@@ -3533,3 +3533,10 @@ The evaluator reads the entering value and key directly from the input arrays.
 It uses the same candidate queue and tie order as the sliding accumulator.
 The length of the current frame determines which queue positions have expired.
 The aggregate planner handles the other shapes.
+
+### Fully valid selected INT endpoints (#1410)
+
+After a NULL endpoint narrows the active rows, Sail's INT SEQUENCE adapter
+keeps the current selection when the next endpoint has a valid INT for every
+selected row. It still evaluates each endpoint only on the rows that reached
+it. A later NULL uses the original selection and take logic.
