@@ -26,6 +26,8 @@
     "inner_update",
     "inner_retract",
     "inner_evaluate",
-    "empty_probe"
+    "empty_probe",
+    "update_arguments",
+    "retract_arguments"
   ]
 }

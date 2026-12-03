@@ -22,8 +22,8 @@ frozen = profile.frozen
 build = frozen.mac_build
 cells = frozen.cells
 MODES = ('spark-off', 'spark-on')
-EXTRA = ('operand_setup', 'inner_update', 'inner_retract', 'inner_evaluate', 'empty_probe')
-NAMES = 'OperandSetup InnerUpdate InnerRetract InnerEvaluate EmptyProbe'
+EXTRA = ('operand_setup', 'inner_update', 'inner_retract', 'inner_evaluate', 'empty_probe', 'update_arguments', 'retract_arguments')
+NAMES = 'OperandSetup InnerUpdate InnerRetract InnerEvaluate EmptyProbe UpdateArguments RetractArguments'
 SAIL = Path('vendor/sail/crates/sail-function/src/aggregate/max_min_by.rs')
 
 
@@ -38,6 +38,11 @@ def observer(work, paths, recipe):
             (expr / 'window/window_expr.rs', recipe['window_output']),
         ):
             paths[path] = transform(path.read_text())
+    window = expr / 'window/sliding_aggregate.rs'
+    for var, phase in [('update','UpdateArguments'), ('retract','RetractArguments')]:
+        anchor = f'accumulator.{var}_batch(&{var})?'
+        paths[window] = build.replace(paths[window], anchor,
+            f'probe::record(Phase::{phase}, {var}_clock, {var}_bound);\n                ' + anchor)
     src = work / SAIL
     text = recipe['add_import'](src.read_text(), profile.IMPORT)
     marker = 'impl Accumulator for SlidingInt64ByKeyAccumulator'
