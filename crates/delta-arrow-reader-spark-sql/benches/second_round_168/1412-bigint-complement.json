@@ -1,0 +1,39 @@
+{
+  "before": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+  "after": "65e169ac85a6c7bb5043b4b8d8082b9b4acdfb3b",
+  "staging": "834e32aa23af7d0d0c6382cfb00ca6d16e0d62bd",
+  "manifest": "second_round_168/1412-bigint-complement-statements.json",
+  "manifest_sha256": "bf46e2495870a9978b3de6d7aeaead06d25133cdce92f551e2b6870fdcba1a25",
+  "references": "second_round_168/1412-bigint-complement-references.json",
+  "references_sha256": "0a7cc8b186fb8040d6ab6dd159fe685d83d5536fcfa3c76392634c67da3cf482",
+  "modes": {
+    "scalar.bitwise.op_7e": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.negative": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.bitwise.op_7e.computed": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.bitwise.op_7e"
+  ],
+  "target_modes": {
+    "scalar.bitwise.op_7e": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
