@@ -1,0 +1,51 @@
+{
+  "spark": "4.2.0",
+  "input_sha256": "e64140d16cea1452acc144277d9b979365bf09fbf25d1c02db8702d9cbdaeeaa",
+  "rows": 1000000,
+  "comparisons": [
+    {
+      "case": "window.window.min_by",
+      "ansi": "false",
+      "rows": 1000000,
+      "types": [
+        "bigint",
+        "bigint"
+      ],
+      "file": "second-round-1414-min-by-spark42.i8.gz",
+      "result_sha256": "7799558b66d1f894f5b8a97ea2650fafa4140fe1d10a16a8cf1f18cebcb65cda"
+    },
+    {
+      "case": "window.window.min_by",
+      "ansi": "true",
+      "rows": 1000000,
+      "types": [
+        "bigint",
+        "bigint"
+      ],
+      "file": "second-round-1414-min-by-spark42.i8.gz",
+      "result_sha256": "7799558b66d1f894f5b8a97ea2650fafa4140fe1d10a16a8cf1f18cebcb65cda"
+    },
+    {
+      "case": "window.window.max_by",
+      "ansi": "false",
+      "rows": 1000000,
+      "types": [
+        "bigint",
+        "bigint"
+      ],
+      "file": "second-round-1414-max-by-spark42.i8.gz",
+      "result_sha256": "aef6f774fb7628a408a1038ffdbb152405e985c38473155d8f1ea602a7d4c1c1"
+    },
+    {
+      "case": "window.window.max_by",
+      "ansi": "true",
+      "rows": 1000000,
+      "types": [
+        "bigint",
+        "bigint"
+      ],
+      "file": "second-round-1414-max-by-spark42.i8.gz",
+      "result_sha256": "aef6f774fb7628a408a1038ffdbb152405e985c38473155d8f1ea602a7d4c1c1"
+    }
+  ]
+}
