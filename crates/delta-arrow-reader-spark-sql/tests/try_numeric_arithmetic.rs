@@ -712,3 +712,85 @@ async fn wide_integer_division_preserves_zero_policy_and_float_bits() -> TestRes
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn try_divide_integer_mask_matches_stored_float_divisors() -> TestResult {
+    use arrow::array::{ArrayRef, AsArray, Float64Array, Int32Array, RecordBatch};
+    use arrow::datatypes::Float64Type;
+    use std::sync::Arc;
+
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    let divisors = [
+        Some(0),
+        None,
+        Some(i32::MIN),
+        Some(i32::MAX),
+        Some(1),
+        Some(-1),
+        Some(-3),
+        Some(7),
+        Some(3),
+    ];
+    session.register_batch(
+        "try_integer_divisors",
+        RecordBatch::try_from_iter([
+            (
+                "id",
+                Arc::new(Int32Array::from_iter_values(0..9)) as ArrayRef,
+            ),
+            ("p", Arc::new(Int32Array::from(divisors.to_vec()))),
+            (
+                "wide",
+                Arc::new(Float64Array::from_iter(
+                    divisors.into_iter().map(|v| v.map(f64::from)),
+                )),
+            ),
+            (
+                "d",
+                Arc::new(Float64Array::from(vec![
+                    Some(1.0),
+                    Some(2.0),
+                    Some(-5.25),
+                    Some(f64::INFINITY),
+                    Some(-0.0),
+                    Some(0.0),
+                    Some(f64::from_bits(0x7ff8_0000_0000_0042)),
+                    Some(-3.5),
+                    None,
+                ])),
+            ),
+        ])?,
+    )?;
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            session_timezone: "UTC".into(),
+            ..Default::default()
+        };
+        let mut observations = Vec::new();
+        for divisor in ["wide", "CAST(p AS DOUBLE)"] {
+            let sql = format!(
+                "SELECT try_divide(d,{divisor}) AS value FROM try_integer_divisors ORDER BY id"
+            );
+            let query = plan_query(&session, &sql, &options).await?;
+            let physical = query.create_physical_plan(&session).await?;
+            let schema = physical.schema();
+            let batches = collect(physical, session.task_ctx()).await?;
+            let mut bits = Vec::new();
+            for batch in batches {
+                bits.extend(
+                    batch
+                        .column(0)
+                        .as_primitive::<Float64Type>()
+                        .iter()
+                        .map(|x| x.map(f64::to_bits)),
+                );
+            }
+            observations.push((schema, bits));
+        }
+        assert_eq!(observations[0], observations[1]);
+    }
+    Ok(())
+}

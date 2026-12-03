@@ -1855,12 +1855,20 @@ fn spark_divide(input: ScalarFunctionInput, try_mode: bool) -> PlanResult<Expr> 
         return Ok(ScalarUDF::from(udf).call(vec![dividend, divisor]));
     }
 
-    // For a BIGINT dividend, the floating division result and zero check
-    // are identical when the INT divisor is converted directly to DOUBLE.
-    let (divisor, divisor_type) = if !try_mode
-        && matches!(dividend_type, Ok(DataType::Int64))
-        && let Expr::Cast(widening) = without_inherited_column_metadata(&divisor)
-        && widening.field.data_type() == &DataType::Int64
+    // On a plain Int32 divisor, zero can be tested before lossless widening.
+    // Ordinary BIGINT division also avoids its intermediate Int64 cast.
+    let (divisor, divisor_type) = if let Expr::Cast(widening) =
+        without_inherited_column_metadata(&divisor)
+        && (matches!(
+            (&dividend_type, widening.field.data_type(), try_mode),
+            (Ok(DataType::Int64), DataType::Int64, false)
+        ) || (try_mode
+            && matches!(dividend_type, Ok(DataType::Float64))
+            && matches!(
+                without_inherited_column_metadata(&dividend),
+                Expr::Column(_)
+            )
+            && widening.field.data_type() == &DataType::Float64))
         && matches!(
             without_inherited_column_metadata(&widening.expr),
             Expr::Column(_)

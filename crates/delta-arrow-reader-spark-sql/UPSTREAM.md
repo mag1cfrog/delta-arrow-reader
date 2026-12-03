@@ -3579,3 +3579,11 @@ the Sail wrapper computes the power of ten and HALF_UP threshold once per
 Decimal128 array when the nonnegative scalar target equals the output scale
 and is below the input scale. It preserves the existing result precision,
 scale and validity. The generic round kernel handles the other shapes.
+
+## TRY_DIVIDE on an integer column widened to Float64 (#1412)
+
+In Sail's `sail-plan/src/function/scalar/math.rs`, TRY_DIVIDE with a
+Float64 column dividend and a plain Int32 divisor cast to Float64 tests
+integer zero before widening. All Int32 values have exact Float64
+representations. A zero or NULL divisor keeps a typed NULL result.
+Other operand expressions use the previous guard.
