@@ -1,4 +1,6 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
+mod grouping_presence;
+
 use std::collections::{BTreeMap, HashSet};
 use std::sync::Arc;
 
@@ -296,7 +298,12 @@ impl PlanResolver<'_> {
         };
         let input_row_count = suppress_empty_totals.then(|| {
             let name = state.register_hidden_field_name("__grouping_input_rows");
-            aggregate_exprs.push(count::count(lit(1_i32)).alias(&name));
+            let presence = if aggregate_exprs.is_empty() && having.is_none() {
+                grouping_presence::input_presence()
+            } else {
+                count::count(lit(1_i32))
+            };
+            aggregate_exprs.push(presence.alias(&name));
             name
         });
         let mut rand_projection = Vec::new();

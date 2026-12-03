@@ -3555,3 +3555,12 @@ final Binary array and shares the input validity. If decoding any row
 fails or an offset does not fit, it discards the partial array and uses
 the existing decoder on the original input. The permissive character
 filter, error order and other input types follow their original paths.
+
+### Grouping-set input presence (#1413)
+
+Sail uses a private presence aggregate for mixed grouping sets without a
+visible aggregate or HAVING. It marks each group when a valid input first
+reaches it and skips later updates once every current group is present.
+A synthesized empty group stays absent. Partial states merge by positive
+count, including after partial emission. Other queries keep the existing
+hidden count and the post-aggregate filter.
