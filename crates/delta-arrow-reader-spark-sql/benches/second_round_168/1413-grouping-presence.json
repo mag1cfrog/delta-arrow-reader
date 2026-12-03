@@ -1,0 +1,39 @@
+{
+  "before": "5ac37b0def2eaade3451084c78f397f7d86033d0",
+  "after": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "staging": "209cf653faa6b859407bfd420f76c9dce7d7a2ff",
+  "manifest": "second_round_168/1413-grouping-presence-statements.json",
+  "manifest_sha256": "ca141811aa4a7f3727e30b452e6b1254cc346a843550f87d610125424e3997e2",
+  "references": "second_round_168/1413-grouping-presence-references.json",
+  "references_sha256": "4dec06a6f566e2d690e789ce3e297815b3510b9aee5b4e6763d988b5ff091f38",
+  "modes": {
+    "aggregate.aggregate.grouping_id": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping_id.having_true": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "aggregate.aggregate.grouping.having_true": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "aggregate.aggregate.grouping_id",
+    "aggregate.aggregate.grouping"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}

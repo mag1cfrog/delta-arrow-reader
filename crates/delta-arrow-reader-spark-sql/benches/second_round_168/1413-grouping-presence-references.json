@@ -1,0 +1,106 @@
+{
+  "aggregate.aggregate.grouping_id": {
+    "native": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-off": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-on": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    }
+  },
+  "aggregate.aggregate.grouping": {
+    "native": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-off": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-on": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    }
+  },
+  "aggregate.aggregate.grouping_id.having_true": {
+    "native": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-off": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-on": {
+      "types": [
+        "Int32",
+        "Int64"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    }
+  },
+  "aggregate.aggregate.grouping.having_true": {
+    "native": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-off": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    },
+    "spark-on": {
+      "types": [
+        "Int32",
+        "Int8"
+      ],
+      "rows": 4097,
+      "rows_sha256": "1c1d671f0506205ffa8140467d958ca3e8fe3bdf3890f9ef23fe396bfa1057d9"
+    }
+  }
+}
