@@ -1,0 +1,76 @@
+{
+  "before": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+  "after": "a7dcbb8fd8f9125d14faa71b785c11c1ab85d026",
+  "staging": "69364dac255d932f631359356f4604b82282e210",
+  "manifest": "second_round_168/1412-integer-divisor-mask-statements.json",
+  "manifest_sha256": "ef93a669199c904a53a89684dcd80a16e093298cb29be58786705d818fde93fd",
+  "references": "second_round_168/1412-integer-divisor-mask-references.json",
+  "references_sha256": "e1adea23a36c0cdf100bd83a954e6c00859c7fb4f4699d423f666d7e5b5f84f6",
+  "modes": {
+    "scalar.math.op_25": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_mod": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.mod": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2f": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_divide": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.conditional.nullifzero": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.div": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.pmod": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.op_25",
+    "scalar.math.try_mod",
+    "scalar.math.mod",
+    "scalar.math.op_2f"
+  ],
+  "target_modes": {
+    "scalar.math.op_25": [
+      "spark-off"
+    ],
+    "scalar.math.try_mod": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.mod": [
+      "spark-off"
+    ],
+    "scalar.math.op_2f": [
+      "spark-off"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
