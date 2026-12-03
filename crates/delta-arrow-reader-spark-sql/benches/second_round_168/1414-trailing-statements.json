@@ -1,0 +1,52 @@
+{
+  "functions": [
+    {
+      "id": "window.window.min_by",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.max_by",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.max",
+      "spark_sql": "SELECT id,max(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": "SELECT id,max(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench"
+    },
+    {
+      "id": "window.window.min",
+      "spark_sql": "SELECT id,min(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": "SELECT id,min(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench"
+    },
+    {
+      "id": "window.window.min_by.filtered",
+      "spark_sql": "SELECT id,min_by(i,id) FILTER (WHERE id >= 0) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.min_by.range",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id RANGE BETWEEN 16384 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.max_by.filtered",
+      "spark_sql": "SELECT id,max_by(i,id) FILTER (WHERE id >= 0) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.max_by.range",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id RANGE BETWEEN 16384 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    }
+  ]
+}
