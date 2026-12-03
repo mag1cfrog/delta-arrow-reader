@@ -3,7 +3,7 @@ use std::collections::HashMap;
 use std::collections::hash_map::Entry;
 use std::sync::Arc;
 
-use chrono::NaiveDate;
+use chrono::{Datelike, NaiveDate};
 use datafusion::arrow::array::{Array, Date32Array, new_null_array};
 use datafusion::arrow::compute::kernels::cast_utils::Parser;
 use datafusion::arrow::datatypes::{DataType, Date32Type};
@@ -104,6 +104,42 @@ fn parse_complete_numeric_date(value: &str) -> Option<i32> {
     Some(Date32Type::from_naive_date(date))
 }
 
+/// A validated YYYY-MM prefix and its representable days.
+struct DateMonth {
+    prefix: [u8; 8],
+    first: i32,
+    last_day: u8,
+}
+
+impl DateMonth {
+    fn from_text(text: &str) -> Option<Self> {
+        let bytes: &[u8; 10] = text.as_bytes().try_into().ok()?;
+        let days = parse_complete_numeric_date(text)?;
+        let date = Date32Type::to_naive_date(days);
+        Some(Self {
+            prefix: bytes[..8].try_into().ok()?,
+            first: days - date.day0() as i32,
+            last_day: date.num_days_in_month(),
+        })
+    }
+
+    fn parse(&self, text: &str) -> Option<i32> {
+        let bytes: &[u8; 10] = text.as_bytes().try_into().ok()?;
+        if bytes[..8] != self.prefix {
+            return None;
+        }
+        let tens = bytes[8].wrapping_sub(b'0');
+        let ones = bytes[9].wrapping_sub(b'0');
+        if tens > 3 || ones > 9 {
+            return None;
+        }
+        let day = tens * 10 + ones;
+        (1..=self.last_day)
+            .contains(&day)
+            .then(|| self.first + i32::from(day) - 1)
+    }
+}
+
 fn has_unpadded_date_shape(bytes: &[u8]) -> bool {
     let [
         year_thousands,
@@ -187,6 +223,29 @@ impl ScalarUDFImpl for SparkDate {
                     Some(ColumnarValue::Array(_)) => unreachable!(),
                     None => None,
                 };
+                if format.is_none()
+                    && array.null_count() < array.len()
+                    && let Some(strings) = array
+                        .as_any()
+                        .downcast_ref::<datafusion::arrow::array::StringArray>()
+                    && let Some(month) = strings
+                        .iter()
+                        .flatten()
+                        .next()
+                        .and_then(DateMonth::from_text)
+                {
+                    let dates = strings
+                        .iter()
+                        .map(|text| match text {
+                            None => Ok(None),
+                            Some(value) => match month.parse(value) {
+                                Some(days) => Ok(Some(days)),
+                                None => Self::string_to_date32(value, is_try),
+                            },
+                        })
+                        .collect::<Result<Date32Array>>()?;
+                    return Ok(ColumnarValue::Array(Arc::new(dates)));
+                }
                 let array = match array.data_type() {
                     DataType::Utf8 => as_string_array(&array)?
                         .iter()
@@ -411,6 +470,76 @@ mod tests {
                 }
             }
         }
+    }
+
+    #[test]
+    fn utf8_month_reuse_matches_original_rows_and_errors() -> Result<()> {
+        use datafusion::arrow::array::StringArray;
+        use datafusion::arrow::datatypes::Field;
+        for texts in [
+            vec![
+                None,
+                Some("0000-02-01"),
+                Some("0000-02-29"),
+                Some("0000-03-01"),
+                Some("0000-02-30"),
+            ],
+            vec![
+                None,
+                Some("1900-02-28"),
+                Some("1900-02-01"),
+                Some("1900-02-29"),
+                Some("1900-02-x1"),
+            ],
+            vec![
+                Some("2024-02-01"),
+                None,
+                Some("2024-02-29"),
+                Some("2024-2-3"),
+                Some("2024-03-02"),
+                Some("2024-02-00"),
+                Some("invalid"),
+            ],
+            vec![
+                Some("2024-01-01"),
+                Some("2024-01-31"),
+                Some("2024-01-3x"),
+                Some("2024-01-32"),
+            ],
+            vec![Some("2024"), Some("2024-01-01"), None],
+            vec![None, None],
+            vec![],
+        ] {
+            let padded = std::iter::once(Some("outside"))
+                .chain(texts.iter().copied())
+                .chain(std::iter::once(Some("outside")))
+                .collect::<Vec<_>>();
+            let input = StringArray::from(padded).slice(1, texts.len());
+            for is_try in [false, true] {
+                let field = Arc::new(Field::new("s", DataType::Utf8, true));
+                let actual = SparkDate::new(is_try)
+                    .invoke_with_args(ScalarFunctionArgs {
+                        args: vec![ColumnarValue::Array(Arc::new(input.clone()))],
+                        arg_fields: vec![field],
+                        number_rows: input.len(),
+                        return_field: Arc::new(Field::new("d", DataType::Date32, true)),
+                        config_options: Arc::default(),
+                    })
+                    .and_then(|result| result.into_array(input.len()));
+                let expected = input
+                    .iter()
+                    .map(|text| match text {
+                        None => Ok(None),
+                        Some(text) => SparkDate::string_to_date32(text, is_try),
+                    })
+                    .collect::<Result<Date32Array>>();
+                assert_eq!(
+                    actual.map(|a| a.to_data()).map_err(|e| e.to_string()),
+                    expected.map(|a| a.to_data()).map_err(|e| e.to_string())
+                );
+            }
+        }
+        Ok(())
     }
 
     #[test]

@@ -3571,3 +3571,11 @@ TIME, TO_TIME and TRY_TO_TIME decode an eight-byte HH:MM:SS value directly
 when all fields are ASCII digits in the ordinary clock ranges. Other input
 uses the existing Arrow and Chrono parsers, including leap seconds, fractions,
 alternate clock formats and invalid values.
+
+### Reusing a month in unformatted Utf8 DATE input (#1409)
+
+A batch whose first non-NULL string is a complete ten-byte date can reuse
+that month's first day and length. A row must match the exact year-month
+prefix and contain two valid day digits within the month. Other rows use
+the existing parser in input order, including malformed dates, dates from
+another month and nonpadded text.
