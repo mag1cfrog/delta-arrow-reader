@@ -1,0 +1,19 @@
+case,configuration,role,before,after,delta,floor,decision
+window.window.max,native,control,327.6745,327.101832,-0.6987089999999512,14.324271500000009,within floor
+window.window.max,spark-off,control,321.958542,322.521666,-0.241833999999983,11.579125000000005,within floor
+window.window.max,spark-on,control,325.792459,323.023833,0.5083329999999933,14.997500000000002,within floor
+window.window.max_by.filtered,spark-off,control,575.463459,571.591542,-2.0739169999999376,12.508416999999952,within floor
+window.window.max_by.filtered,spark-on,control,571.472375,562.515625,-1.318708000000015,16.62733300000002,within floor
+window.window.max_by.range,spark-off,control,564.4335,564.789166,0.8628340000000208,21.677750000000003,within floor
+window.window.max_by.range,spark-on,control,575.512041,575.157083,1.981418000000076,14.407854499999985,within floor
+window.window.max_by,spark-off,target,353.518917,145.628417,-207.797667,16.293687499999976,faster
+window.window.max_by,spark-on,target,352.341,143.36025,-206.862458,9.891249999999985,faster
+window.window.min,native,control,337.771042,336.434542,-1.3227909999999952,8.514562500000011,within floor
+window.window.min,spark-off,control,338.748876,339.571667,-0.3312919999999622,5.83310449999999,within floor
+window.window.min,spark-on,control,337.188749,339.243792,1.651207999999997,7.445229500000011,within floor
+window.window.min_by.filtered,spark-off,control,569.352749,566.655792,-2.3100409999999556,15.534812499999987,within floor
+window.window.min_by.filtered,spark-on,control,573.418334,566.257584,-1.910250000000019,22.281083000000024,within floor
+window.window.min_by.range,spark-off,control,574.701667,575.737833,2.888375999999994,13.950146000000018,within floor
+window.window.min_by.range,spark-on,control,576.790958,574.798042,1.6897089999999935,17.879665999999986,within floor
+window.window.min_by,spark-off,target,351.438166,145.150251,-205.95087500000002,12.28698,faster
+window.window.min_by,spark-on,target,349.350166,143.687167,-205.662999,14.6125835,faster
