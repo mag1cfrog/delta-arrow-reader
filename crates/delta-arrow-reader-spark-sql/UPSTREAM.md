@@ -3540,3 +3540,10 @@ After a NULL endpoint narrows the active rows, Sail's INT SEQUENCE adapter
 keeps the current selection when the next endpoint has a valid INT for every
 selected row. It still evaluates each endpoint only on the rows that reached
 it. A later NULL uses the original selection and take logic.
+
+### Counting visible inner-list validity for FLATTEN (#1410)
+
+Sail's nullable-inner-list guard counts valid bits in each visible range
+directly on the child bitmap. It includes the bitmap's starting offset when
+the child is sliced. Parent NULLs still hide an inner NULL, and any visible
+inner NULL still uses the original fallback.
