@@ -1,0 +1,31 @@
+{
+  "source": "e02de7dc7f1fe73d0270f97be577645bdc6ae47c",
+  "manifest": "second_round_168/1414-extrema-statements.json",
+  "manifest_sha256": "1107fbf6c7c08939db9a1b778e9c003c6780840fe7e3ffe5f7cf4287eaac7e06",
+  "frozen_manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "cases": [
+    "window.window.min_by",
+    "window.window.max_by"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "max_seconds": 5400,
+  "phases": [
+    "create",
+    "discard",
+    "replay",
+    "update",
+    "retract",
+    "merge",
+    "evaluate",
+    "state",
+    "materialize",
+    "convert",
+    "operand_setup",
+    "inner_update",
+    "inner_retract",
+    "inner_evaluate",
+    "empty_probe"
+  ]
+}

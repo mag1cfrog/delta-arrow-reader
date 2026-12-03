@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "id": "window.window.min_by",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    },
+    {
+      "id": "window.window.max_by",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "native_sql": null
+    }
+  ]
+}
