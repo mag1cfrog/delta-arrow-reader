@@ -1,0 +1,19 @@
+# Group B arithmetic attribution for #1412
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB. Apple Silicon, native macOS 26.7.3 (25G342).
+
+The 17 inventory rows cover ten [statements](1412-group-b-statements.json). Run native, Spark ANSI off and Spark ANSI on for all ten. The three Spark configurations outside the inventory serve as controls. Each statement reads one million generated rows. TRY_SUM returns one row. The other nine return one million. Use the frozen projection and compare every output row and executed type on each build with the committed closing references. Record physical plans. Report a discrepancy and exclude that statement from timing.
+
+## Apple Silicon, native macOS
+
+The ordinary release was built from `1603578ef853fafb0ba5932532c25751febe1a4d`. The scratch [observer](numeric_profile.py) uses staging `ef8e1122475d1b3737d9c2a83e20f9f6f05e61c2`. Verify that their product sources match. Use mains power, High Power mode, an open lid and sleep prevention. The main and worker threads use user-interactive QoS. macOS schedules the cores. Omit Linux pinning, RSS and resource limits. Run no competing build or benchmark. Record power and lid at both ends and monitor them during timing. Archive interrupted samples separately and restart at block one.
+
+The [runner](numeric_attribution.py) and [schedule](1412-group-b.json) visit all 30 cells in nine blocks. Each process warms up once and retains nine executions. In odd blocks run ordinary A, observed A, ordinary B and observed B in turn. Reverse statement, mode and arm order in even blocks. The complete session has 1,080 processes and 9,720 retained samples. Bound each process to four minutes and the session to five hours.
+
+For each block, take the midpoint of the two ordinary process medians in ns per input row above projection. Subtract the corresponding native midpoint and take the median of the nine differences. The native A/A floor is the greatest of the absolute arm-median separation and either arm's half-range. A positive difference strictly above the floor is slower. A tie is within the floor. Only ordinary samples decide the gap.
+
+On the observed build, count batch calls and rows and measure elapsed time for projection, scalar expression evaluation, physical casts, binary operators and their Arrow kernels. For division and remainder, separate the checked Spark UDF, divisor check, NULLIF, floating-point zero detection, mask application and result metadata. For complement, separate negative-array evaluation from subtraction. For ANSI NEGATIVE, separate the minimum-value scan from the wrapping kernel. For decimal division and rounding, distinguish operand casts, the fused quotient loop, any wide fallback, Spark and native rounding, and the final precision cast. For TRY_SUM, distinguish the input range scan, Arrow reduction, single-value partial update, unreduced fallback and merge. Measure the native SUM update on the same input.
+
+For integer HEX, measure the Spark formatter and builder loop together and compare native TO_HEX and UPPER. In a separate observed diagnostic, visit every 127th position per batch, omit NULLs, replay formatting on the selected integers and replay builder appends with their actual preformatted bytes. Subtract the matching traversal of values or byte slices per observed value and weight by the non-NULL fraction. Record the diagnostic separately from the production loop.
+
+For phase estimates use per-process medians and paired block summaries with their own A/A floors. Inclusive batch intervals can overlap. The HEX replay has a different caller. Report unresolved work where these observations do not separate a cause. A candidate requires both an ordinary gap beyond its floor and measured avoidable work in a named routine. Apply the paired merge rule of #1560 separately to each candidate.
