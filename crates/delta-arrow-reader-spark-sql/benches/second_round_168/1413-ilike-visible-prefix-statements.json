@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "id": "scalar.predicate.ilike",
+      "spark_sql": "SELECT id,ilike(s,'item%') AS value FROM bench",
+      "native_sql": "SELECT id,s ILIKE 'item%' AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    },
+    {
+      "id": "scalar.predicate.ilike.explicit_escape",
+      "spark_sql": "SELECT id,ilike(s,'item%',r'\\') AS value FROM bench",
+      "native_sql": "SELECT id,s ILIKE 'item%' AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "before": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "after": "c9db0d073933bcce4afa239ecc4e1138861ec1db",
+  "staging": "8d229ba6fcbac7c24bcdf2cf13fef6cf5ef8fdd1",
+  "manifest": "second_round_168/1413-ilike-visible-prefix-statements.json",
+  "manifest_sha256": "4ba91bbe86fd16392356401dbe960ac6fe3ddb0b1220973f68a0aef2c99e3287",
+  "references": "second_round_168/1413-ilike-visible-prefix-references.json",
+  "references_sha256": "6e126d7db802775f6e535a62ba314ee3468525c5255541aef58a4ed756ccbd0a",
+  "modes": {
+    "scalar.predicate.ilike": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.predicate.ilike.explicit_escape": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.predicate.ilike"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}

@@ -1,0 +1,54 @@
+{
+  "scalar.predicate.ilike": {
+    "native": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    }
+  },
+  "scalar.predicate.ilike.explicit_escape": {
+    "native": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Boolean"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "e8284848ed432e5c633a7fa356ccdecb4fca41e700f3609919f3e216102b0217"
+    }
+  }
+}
