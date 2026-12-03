@@ -3524,3 +3524,12 @@ kernel. Both use the same character bounds for these arguments. It casts the
 view result back to the declared Utf8 representation. Other string storage
 types, negative positions or lengths, and row-dependent bounds retain their
 existing paths.
+
+### Trailing BIGINT windows for MAX_BY and MIN_BY (#1414)
+
+Sail's window planner selects a frame evaluator for two BIGINT columns in an
+ordered, unfiltered ROWS frame from a finite PRECEDING bound to CURRENT ROW.
+The evaluator reads the entering value and key directly from the input arrays.
+It uses the same candidate queue and tie order as the sliding accumulator.
+The length of the current frame determines which queue positions have expired.
+The aggregate planner handles the other shapes.

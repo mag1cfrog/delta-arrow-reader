@@ -31,7 +31,7 @@ use sail_function::aggregate::count_min_sketch::CountMinSketchFunction;
 use sail_function::aggregate::histogram_numeric::HistogramNumericFunction;
 use sail_function::aggregate::hll_sketch::{HllSketchAggFunction, HllUnionAggFunction};
 use sail_function::aggregate::kurtosis::KurtosisFunction;
-use sail_function::aggregate::max_min_by::{MaxByFunction, MinByFunction};
+use sail_function::aggregate::max_min_by::{MaxByFunction, MinByFunction, TrailingInt64ByKey};
 use sail_function::aggregate::mode::ModeFunction;
 use sail_function::aggregate::percentile::PercentileFunction;
 use sail_function::aggregate::product::ProductFunction;
@@ -265,7 +265,45 @@ fn kurtosis(input: WinFunctionInput) -> PlanResult<expr::Expr> {
     })))
 }
 
+fn extrema_by_key(input: WinFunctionInput, is_max: bool) -> PlanResult<expr::Expr> {
+    let eligible = input.window_frame.units == WindowFrameUnits::Rows
+        && matches!(
+            input.window_frame.start_bound,
+            WindowFrameBound::Preceding(ScalarValue::UInt64(Some(_)))
+        )
+        && input.window_frame.end_bound == WindowFrameBound::CurrentRow
+        && !input.order_by.is_empty()
+        && input.filter.is_none()
+        && !input.distinct
+        && input.ignore_nulls.is_none()
+        && input.arguments.len() == 2
+        && input.arguments.iter().all(|arg| {
+            matches!(arg, expr::Expr::Column(_))
+                && matches!(
+                    arg.get_type(input.function_context.schema),
+                    Ok(DataType::Int64)
+                )
+        });
+    let fun = if eligible {
+        WindowFunctionDefinition::WindowUDF(Arc::new(datafusion_expr::WindowUDF::from(
+            TrailingInt64ByKey::new(is_max),
+        )))
+    } else {
+        let aggregate = if is_max {
+            AggregateUDF::from(MaxByFunction::new())
+        } else {
+            AggregateUDF::from(MinByFunction::new())
+        };
+        WindowFunctionDefinition::AggregateUDF(Arc::new(aggregate))
+    };
+    Ok(build_window(fun, input))
+}
+
 fn build_aggregate_window(func: Arc<AggregateUDF>, input: WinFunctionInput) -> expr::Expr {
+    build_window(WindowFunctionDefinition::AggregateUDF(func), input)
+}
+
+fn build_window(fun: WindowFunctionDefinition, input: WinFunctionInput) -> expr::Expr {
     let WinFunctionInput {
         arguments,
         partition_by,
@@ -277,7 +315,7 @@ fn build_aggregate_window(func: Arc<AggregateUDF>, input: WinFunctionInput) -> e
         function_context: _,
     } = input;
     expr::Expr::WindowFunction(Box::new(expr::WindowFunction {
-        fun: WindowFunctionDefinition::AggregateUDF(func),
+        fun,
         params: WindowFunctionParams {
             args: arguments,
             partition_by,
@@ -750,17 +788,11 @@ fn list_built_in_window_functions() -> Vec<(&'static str, WinFunction)> {
         ("last_value", F::custom(last_value)),
         ("listagg", F::custom(listagg)),
         ("max", F::custom(|input| extrema(input, true))),
-        (
-            "max_by",
-            F::aggregate(|| Arc::new(AggregateUDF::from(MaxByFunction::new()))),
-        ),
+        ("max_by", F::custom(|input| extrema_by_key(input, true))),
         ("mean", F::aggregate(average::avg_udaf)),
         ("median", F::custom(median)),
         ("min", F::custom(|input| extrema(input, false))),
-        (
-            "min_by",
-            F::aggregate(|| Arc::new(AggregateUDF::from(MinByFunction::new()))),
-        ),
+        ("min_by", F::custom(|input| extrema_by_key(input, false))),
         (
             "mode",
             F::aggregate(|| Arc::new(AggregateUDF::from(ModeFunction::new()))),
