@@ -3547,3 +3547,11 @@ Sail's nullable-inner-list guard counts valid bits in each visible range
 directly on the child bitmap. It includes the bitmap's starting offset when
 the child is sliced. Parent NULLs still hide an inner NULL, and any visible
 inner NULL still uses the original fallback.
+
+### Direct Utf8 output for successful UNBASE64 rows (#1413)
+
+Sail's UNBASE64 adapter appends successfully decoded Utf8 values to the
+final Binary array and shares the input validity. If decoding any row
+fails or an offset does not fit, it discards the partial array and uses
+the existing decoder on the original input. The permissive character
+filter, error order and other input types follow their original paths.

@@ -9,6 +9,7 @@ use datafusion::arrow::array::{
     GenericBinaryBuilder, GenericStringArray, GenericStringBuilder, LargeBinaryArray,
     LargeStringArray, OffsetSizeTrait, StringArray, StringViewArray,
 };
+use datafusion::arrow::buffer::OffsetBuffer;
 use datafusion::arrow::datatypes::DataType;
 use datafusion_common::{Result, ScalarValue, exec_datafusion_err, exec_err, plan_err};
 use datafusion_expr::{ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility};
@@ -347,6 +348,24 @@ fn decode_spark_base64_array<'a, O: OffsetSizeTrait>(
     Ok(builder.finish())
 }
 
+// A failed direct decode leaves the caller's input intact for the permissive decoder.
+fn decode_utf8_values(array: &StringArray) -> Option<BinaryArray> {
+    let mut offsets = Vec::with_capacity(array.len() + 1);
+    let mut values = Vec::new();
+    offsets.push(0_i32);
+    for entry in array {
+        if let Some(input) = entry {
+            SPARK_BASE64_DECODE.decode_vec(input, &mut values).ok()?;
+        }
+        offsets.push(i32::try_from(values.len()).ok()?);
+    }
+    Some(BinaryArray::new(
+        OffsetBuffer::new(offsets.into()),
+        values.into(),
+        array.nulls().cloned(),
+    ))
+}
+
 impl ScalarUDFImpl for SparkUnbase64 {
     fn name(&self) -> &str {
         "spark_unbase64"
@@ -412,6 +431,9 @@ impl ScalarUDFImpl for SparkUnbase64 {
                                 "Spark `unbase64`: Failed to downcast Expr to StringArray"
                             )
                         })?;
+                    if let Some(result) = decode_utf8_values(array) {
+                        return Ok(ColumnarValue::Array(Arc::new(result)));
+                    }
                     decode_spark_base64_array::<i32>(
                         array.len(),
                         |i| array.is_null(i),
@@ -605,6 +627,49 @@ mod tests {
                     let array = observe(vec![strings[0], Some(invalid), strings[1]], 0, 3);
                     assert!(matches!((array, prior), (Err(actual), Err(expected))
                         if actual.to_string() == expected.to_string()));
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn direct_utf8_values_match_general_decoder_and_preserve_fallback() -> Result<()> {
+        let encoded = STANDARD.encode(b"a longer row spans several decoder chunks");
+        let mut filtered = encoded.clone();
+        filtered.insert(13, ' ');
+        for middle in [encoded.as_str(), filtered.as_str(), "A"] {
+            let input = StringArray::from(vec![
+                Some("unused"),
+                Some(&encoded),
+                None,
+                Some(middle),
+                Some(""),
+                Some(&encoded),
+                Some("unused"),
+            ]);
+            for (start, len) in [(1, 5), (1, 2), (2, 3), (3, 1), (3, 0)] {
+                let view = input.slice(start, len);
+                let expected =
+                    decode_spark_base64_array::<i32>(len, |i| view.is_null(i), |i| view.value(i));
+                let direct = decode_utf8_values(&view);
+                assert_eq!(
+                    direct.is_some(),
+                    view.iter()
+                        .flatten()
+                        .all(|s| SPARK_BASE64_DECODE.decode(s).is_ok())
+                );
+                if let Some(direct) = direct {
+                    let reference = expected.as_ref().unwrap();
+                    assert_eq!(direct.value_offsets(), reference.value_offsets());
+                    assert_eq!(direct.null_count(), reference.null_count());
+                    assert_eq!(&direct, reference);
+                }
+                let result = invoke(&SparkUnbase64::new(), Arc::new(view));
+                match (result, expected) {
+                    (Ok(actual), Ok(old)) => assert_eq!(actual.as_ref(), &old as &dyn Array),
+                    (Err(actual), Err(old)) => assert_eq!(actual.to_string(), old.to_string()),
+                    _ => panic!("direct and general decoder disagreed"),
                 }
             }
         }
