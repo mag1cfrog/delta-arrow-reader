@@ -15,6 +15,8 @@
 // specific language governing permissions and limitations
 // under the License.
 
+// DAR modification: fill complete leading sign bytes in numeric HEX together.
+
 use std::str::from_utf8_unchecked;
 use std::sync::Arc;
 
@@ -132,6 +134,23 @@ const fn build_hex_lookup(nibbles: &[u8; 16]) -> [[u8; 2]; 256] {
 
 #[inline]
 fn hex_int64(num: i64, buffer: &mut [u8; 16]) -> &[u8] {
+    let leading_ff = num.leading_ones() as usize / 8;
+    if leading_ff != 0 {
+        let (prefix, suffix) = buffer.split_at_mut(leading_ff * 2);
+        prefix.fill(b'F');
+        for (digits, &byte) in suffix
+            .chunks_exact_mut(2)
+            .zip(&num.to_be_bytes()[leading_ff..])
+        {
+            digits.copy_from_slice(&HEX_LOOKUP_UPPER[byte as usize]);
+        }
+        return buffer;
+    }
+    hex_int64_general(num, buffer)
+}
+
+#[inline]
+fn hex_int64_general(num: i64, buffer: &mut [u8; 16]) -> &[u8] {
     if num == 0 {
         return b"0";
     }
@@ -295,10 +314,7 @@ pub fn compute_hex(
             }
             DataType::Dictionary(key_type, _) => {
                 if **key_type != DataType::Int32 {
-                    return exec_err!(
-                        "hex only supports Int32 dictionary keys, get: {}",
-                        key_type
-                    );
+                    return exec_err!("hex only supports Int32 dictionary keys, get: {}", key_type);
                 }
 
                 let dict = as_dictionary_array::<Int32Type>(&array);
@@ -355,9 +371,7 @@ mod test {
     use std::str::from_utf8_unchecked;
     use std::sync::Arc;
 
-    use arrow::array::{
-        BinaryArray, DictionaryArray, Int32Array, Int64Array, StringArray,
-    };
+    use arrow::array::{BinaryArray, DictionaryArray, Int32Array, Int64Array, StringArray};
     use arrow::{
         array::{
             BinaryDictionaryBuilder, PrimitiveDictionaryBuilder, StringDictionaryBuilder,
@@ -456,6 +470,42 @@ mod test {
     }
 
     #[test]
+    fn leading_ff_matches_the_original_integer_formatter() {
+        let values = [
+            i64::MIN,
+            i64::MAX,
+            -1,
+            0,
+            1,
+            -15,
+            -16,
+            -17,
+            -255,
+            -256,
+            -257,
+        ];
+        let compare = |v| {
+            assert_eq!(
+                super::hex_int64(v, &mut [0; 16]),
+                super::hex_int64_general(v, &mut [0; 16])
+            );
+        };
+        for v in values {
+            compare(v);
+        }
+        for index in 0..8 {
+            for byte in 0..=255 {
+                let mut bytes = [0xff; 8];
+                bytes[index] = byte;
+                for tail in [0x00, 0x34, 0x80, 0xff] {
+                    bytes[index + 1..].fill(tail);
+                    compare(i64::from_be_bytes(bytes));
+                }
+            }
+        }
+    }
+
+    #[test]
     fn test_hex_int64() {
         let test_cases = vec![
             (0_i64, "0"),
@@ -510,8 +560,7 @@ mod test {
         let payload: Vec<u8> = (0u8..=255).collect();
         let bin_array = BinaryArray::from(vec![Some(payload.as_slice())]);
 
-        let result =
-            super::spark_hex(&[ColumnarValue::Array(Arc::new(bin_array))]).unwrap();
+        let result = super::spark_hex(&[ColumnarValue::Array(Arc::new(bin_array))]).unwrap();
         let array = match result {
             ColumnarValue::Array(array) => array,
             _ => panic!("Expected array"),

@@ -248,3 +248,42 @@ async fn hex_preserves_native_encoding_functions() -> TestResult {
     }
     Ok(())
 }
+
+#[test]
+fn signed_hex_array_preserves_prefixes_nulls_and_slices() -> TestResult {
+    use arrow::array::{AsArray, Int64Array};
+    use arrow::datatypes::Int64Type;
+    use datafusion::logical_expr::ColumnarValue;
+    use datafusion_spark::function::math::hex::spark_hex;
+
+    let mut values = vec![None, Some(i64::MIN), Some(i64::MAX), Some(0), Some(-1)];
+    for index in 0..8 {
+        for byte in 0..=255 {
+            let mut bytes = [0xff; 8];
+            bytes[index] = byte;
+            for tail in [0, 0x34, 0x80, 0xff] {
+                bytes[index + 1..].fill(tail);
+                values.push(Some(i64::from_be_bytes(bytes)));
+            }
+        }
+        values.push(None);
+    }
+    let input: ArrayRef = Arc::new(Int64Array::from(values));
+    for (offset, len) in [(0, input.len()), (1, input.len() - 2), (0, 1), (2, 0)] {
+        let sliced = input.slice(offset, len);
+        let actual = spark_hex(&[ColumnarValue::Array(sliced.clone())])?.into_array(len)?;
+        assert_eq!(actual.data_type(), &DataType::Utf8);
+        let expected: Vec<_> = sliced
+            .as_primitive::<Int64Type>()
+            .iter()
+            .map(|v| v.map(|integer| format!("{integer:X}")))
+            .collect();
+        assert!(
+            actual
+                .as_string::<i32>()
+                .iter()
+                .eq(expected.iter().map(Option::as_deref))
+        );
+    }
+    Ok(())
+}

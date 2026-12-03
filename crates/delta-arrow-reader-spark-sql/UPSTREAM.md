@@ -3579,3 +3579,12 @@ the Sail wrapper computes the power of ten and HALF_UP threshold once per
 Decimal128 array when the nonnegative scalar target equals the output scale
 and is below the input scale. It preserves the existing result precision,
 scale and validity. The generic round kernel handles the other shapes.
+
+## Numeric HEX sign bytes (#1412)
+
+The local datafusion-spark 54.1.0 fork formats a complete leading byte of
+ones in a signed BIGINT as two uppercase F digits. In
+`vendor/dependencies/datafusion-spark/src/function/math/hex.rs`, the
+integer formatter fills consecutive leading FF bytes together, then uses
+the existing uppercase table for the remaining bytes. Inputs without a
+leading FF byte use the original formatter.
