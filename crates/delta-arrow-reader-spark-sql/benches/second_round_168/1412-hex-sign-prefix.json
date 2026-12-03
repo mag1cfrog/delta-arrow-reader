@@ -1,0 +1,34 @@
+{
+  "before": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+  "after": "3df07d05decca9980cc3d9790f99d4f96ca51f4c",
+  "staging": "e54afad52e7153e97839687c97859fb65d52c4e9",
+  "manifest": "second_round_168/1412-hex-sign-prefix-statements.json",
+  "manifest_sha256": "9f9ac5ab9ff429bd760ea6cc14b1b67bcd75633ad9ecfe6eb94b37c0cc07ba6d",
+  "references": "second_round_168/1412-hex-sign-prefix-references.json",
+  "references_sha256": "f6ce430192bd72b29aa7d3e0798eb8b354f12352d2e13d8ddaf4078a1e278d8e",
+  "modes": {
+    "scalar.math.hex": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.hash.sha2": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.hex"
+  ],
+  "target_modes": {
+    "scalar.math.hex": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}

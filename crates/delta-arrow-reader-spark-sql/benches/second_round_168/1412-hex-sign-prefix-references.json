@@ -1,0 +1,54 @@
+{
+  "scalar.math.hex": {
+    "native": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "7b73c1e1b74d822c38ec8563701ff061d50200e8b3bc9237144a55434992db61"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "7b73c1e1b74d822c38ec8563701ff061d50200e8b3bc9237144a55434992db61"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "7b73c1e1b74d822c38ec8563701ff061d50200e8b3bc9237144a55434992db61"
+    }
+  },
+  "scalar.hash.sha2": {
+    "native": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "0791b7c70ee2a5c2bdf972a12df5e3d8c3b3d196e37895771a002875c989a797"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "0791b7c70ee2a5c2bdf972a12df5e3d8c3b3d196e37895771a002875c989a797"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "0791b7c70ee2a5c2bdf972a12df5e3d8c3b3d196e37895771a002875c989a797"
+    }
+  }
+}
