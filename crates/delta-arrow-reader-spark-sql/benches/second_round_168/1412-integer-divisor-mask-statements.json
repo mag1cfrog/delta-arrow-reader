@@ -1,0 +1,52 @@
+{
+  "functions": [
+    {
+      "id": "scalar.math.op_25",
+      "spark_sql": "SELECT id,i % CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,i % CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_mod",
+      "spark_sql": "SELECT id,try_mod(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,i%CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.mod",
+      "spark_sql": "SELECT id,mod(i,p) AS value FROM bench",
+      "native_sql": "SELECT id,i%CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.op_2f",
+      "spark_sql": "SELECT id,i / CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(i AS DOUBLE)/CAST(p AS DOUBLE) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_divide",
+      "spark_sql": "SELECT id,try_divide(d,CAST(p AS DOUBLE)) AS value FROM bench",
+      "native_sql": "SELECT id,d/CAST(p AS DOUBLE) AS value FROM bench",
+      "projection_sql": "SELECT id,p,d FROM bench"
+    },
+    {
+      "id": "scalar.conditional.nullifzero",
+      "spark_sql": "SELECT id,nullifzero(i) AS value FROM bench",
+      "native_sql": "SELECT id,nullif(i,0) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    },
+    {
+      "id": "scalar.math.div",
+      "spark_sql": "SELECT id,div(i,p) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(CAST(i AS DOUBLE)/CAST(p AS DOUBLE) AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.pmod",
+      "spark_sql": "SELECT id,pmod(i,p) AS value FROM bench",
+      "native_sql": "SELECT id,((i%CAST(p AS BIGINT))+CAST(p AS BIGINT))%CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    }
+  ]
+}
