@@ -4,7 +4,7 @@ import argparse
 from pathlib import Path
 
 import temporal_profile
-from remaining_attribution import base, check, measure
+from remaining_attribution import BENCHES, base, check, measure
 
 
 if __name__ == "__main__":
