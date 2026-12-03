@@ -3564,3 +3564,10 @@ reaches it and skips later updates once every current group is present.
 A synthesized empty group stays absent. Partial states merge by positive
 count, including after partial emission. Other queries keep the existing
 hidden count and the post-aggregate filter.
+
+### Positive batches in logarithm arguments (#1413)
+
+Sail checks the minimum valid Float64 value before allocating a positive
+domain mask. Arrow's minimum and comparison kernels use the same floating
+point total order. Empty and all-NULL arrays retain their validity.
+For mixed-domain arrays Sail applies the original elementwise comparison.

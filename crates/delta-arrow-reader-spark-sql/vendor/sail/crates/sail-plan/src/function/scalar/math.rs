@@ -2492,6 +2492,14 @@ impl ScalarUDFImpl for PositiveDoubleOrNull {
         args: ScalarFunctionArgs,
     ) -> datafusion_common::Result<ColumnarValue> {
         let [value] = datafusion_common::utils::take_function_args(self.name(), args.args)?;
+        if let ColumnarValue::Array(array) = &value
+            && let Some(numbers) = array.as_primitive_opt::<Float64Type>()
+            && datafusion::arrow::compute::min(numbers)
+                .is_none_or(|min| min.total_cmp(&0.0).is_gt())
+        {
+            // Arrow's minimum ignores NULLs and uses the same total order as Gt.
+            return Ok(value);
+        }
         let zero = ColumnarValue::Scalar(ScalarValue::Float64(Some(0.0)));
         match (apply_cmp(Operator::Gt, &value, &zero)?, value) {
             (ColumnarValue::Array(positive), ColumnarValue::Array(value)) => {
@@ -2516,6 +2524,53 @@ impl ScalarUDFImpl for PositiveDoubleOrNull {
             ),
         }
     }
+}
+
+#[test]
+fn logarithm_batch_guard_ignores_hidden_payloads_in_slices() -> datafusion_common::Result<()> {
+    use datafusion::arrow::array::ArrayRef;
+    use datafusion::arrow::datatypes::Field;
+
+    let source = Float64Array::new(
+        vec![
+            -1.0,
+            -0.0,
+            f64::from_bits(1),
+            f64::NEG_INFINITY,
+            f64::from_bits(0x7ff0_0000_0000_0001),
+            0.0,
+            f64::INFINITY,
+        ]
+        .into(),
+        Some(NullBuffer::from(vec![
+            true, false, true, false, true, true, true,
+        ])),
+    );
+    for (start, len, shares_input) in [(1, 4, true), (1, 1, true), (5, 0, true), (2, 5, false)] {
+        let input: ArrayRef = Arc::new(source.slice(start, len));
+        let field = Arc::new(Field::new("d", DataType::Float64, true));
+        let result = PositiveDoubleOrNull.invoke_with_args(ScalarFunctionArgs {
+            args: vec![ColumnarValue::Array(Arc::clone(&input))],
+            arg_fields: vec![Arc::clone(&field)],
+            number_rows: len,
+            return_field: field,
+            config_options: Arc::default(),
+        })?;
+        let ColumnarValue::Array(output) = result else {
+            return datafusion_common::internal_err!("expected a Float64 array");
+        };
+        assert_eq!(Arc::ptr_eq(&input, &output), shares_input);
+        let expected = input.as_primitive::<Float64Type>().iter().map(|v| {
+            v.filter(|number| number.total_cmp(&0.0).is_gt())
+                .map(f64::to_bits)
+        });
+        let actual = output
+            .as_primitive::<Float64Type>()
+            .iter()
+            .map(|v| v.map(f64::to_bits));
+        assert!(actual.eq(expected));
+    }
+    Ok(())
 }
 
 fn log_argument(value: Expr, schema: &DFSchema, adjust: impl FnOnce(Expr) -> Expr) -> Expr {
