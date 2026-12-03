@@ -1,0 +1,22 @@
+{
+  "functions": [
+    {
+      "id": "scalar.string.split",
+      "spark_sql": "SELECT id,split(s,'-') AS value FROM bench",
+      "native_sql": "SELECT id,string_to_array(s,'-') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    },
+    {
+      "id": "scalar.map.str_to_map",
+      "spark_sql": "SELECT id,str_to_map(map_s) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,map_s FROM bench"
+    },
+    {
+      "id": "scalar.string.split.regex_equivalent",
+      "spark_sql": "SELECT id,split(s,'[-]') AS value FROM bench",
+      "native_sql": "SELECT id,string_to_array(s,'-') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    }
+  ]
+}
