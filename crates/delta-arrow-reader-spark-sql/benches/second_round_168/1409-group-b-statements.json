@@ -1,0 +1,28 @@
+{
+  "functions": [
+    {
+      "id": "scalar.conversion.time",
+      "native_sql": "SELECT id,arrow_cast(time_s,'Time64(Microsecond)') AS value FROM bench",
+      "spark_sql": "SELECT id,time(time_s) AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.conversion.date",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "spark_sql": "SELECT id,date(date_s) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_date",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "spark_sql": "SELECT id,to_date(date_s) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_date",
+      "native_sql": "SELECT id,TRY_CAST(date_s AS DATE) AS value FROM bench",
+      "spark_sql": "SELECT id,try_to_date(date_s) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    }
+  ]
+}
