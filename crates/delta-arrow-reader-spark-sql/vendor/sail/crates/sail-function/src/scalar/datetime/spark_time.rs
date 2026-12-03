@@ -57,6 +57,28 @@ impl SparkTime {
     }
 
     fn string_to_time_us_default(value: &str, is_try: bool) -> Result<Option<i64>> {
+        if let &[
+            h0 @ b'0'..=b'2',
+            h1 @ b'0'..=b'9',
+            b':',
+            m0 @ b'0'..=b'5',
+            m1 @ b'0'..=b'9',
+            b':',
+            s0 @ b'0'..=b'5',
+            s1 @ b'0'..=b'9',
+        ] = value.as_bytes()
+        {
+            let pair = |a, b| i64::from((a - b'0') * 10_u8 + (b - b'0'));
+            let hour = pair(h0, h1);
+            if hour < 24 {
+                let seconds = (hour * 60 + pair(m0, m1)) * 60 + pair(s0, s1);
+                return Ok(Some(seconds * 1_000_000));
+            }
+        }
+        Self::parse_default_time_with_arrow_or_chrono(value, is_try)
+    }
+
+    fn parse_default_time_with_arrow_or_chrono(value: &str, is_try: bool) -> Result<Option<i64>> {
         // Keep leap seconds and alternate layouts with the original parser.
         if matches!(value.as_bytes(), [_, _, b':', _, _, b':', b'0'..=b'5', _])
             && let Ok(nanos) = string_to_time_nanoseconds(value)
@@ -266,6 +288,26 @@ impl ScalarUDFImpl for SparkTime {
 mod tests {
     use super::*;
     use datafusion::arrow::array::{LargeStringArray, StringArray, StringViewArray};
+
+    #[test]
+    fn direct_clock_fields_match_the_original_parser() {
+        for hour in ["00", "09", "12", "23", "24", "99", "1", "1x", "１２"] {
+            for minute in ["00", "09", "59", "60", "9", "5x"] {
+                for second in ["00", "09", "59", "60", "99", "3", "04.000000", "01 PM"] {
+                    let value = format!("{hour}:{minute}:{second}");
+                    for is_try in [false, true] {
+                        let actual = SparkTime::string_to_time_us_default(&value, is_try);
+                        let expected =
+                            SparkTime::parse_default_time_with_arrow_or_chrono(&value, is_try);
+                        assert_eq!(
+                            actual.map_err(|e| e.to_string()),
+                            expected.map_err(|e| e.to_string())
+                        );
+                    }
+                }
+            }
+        }
+    }
 
     #[test]
     fn whole_second_time_strings_agree_with_chrono() -> Result<()> {
