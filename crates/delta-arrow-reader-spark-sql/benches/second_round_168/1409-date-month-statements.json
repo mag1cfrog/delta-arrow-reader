@@ -1,0 +1,46 @@
+{
+  "functions": [
+    {
+      "id": "scalar.conversion.date",
+      "spark_sql": "SELECT id,date(date_s) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_date",
+      "spark_sql": "SELECT id,to_date(date_s) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_date",
+      "spark_sql": "SELECT id,try_to_date(date_s) AS value FROM bench",
+      "native_sql": "SELECT id,TRY_CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.conversion.date.unpadded",
+      "spark_sql": "SELECT id,date(replace(date_s,'-01-','-1-')) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_date.unpadded",
+      "spark_sql": "SELECT id,to_date(replace(date_s,'-01-','-1-')) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_date.unpadded",
+      "spark_sql": "SELECT id,try_to_date(replace(date_s,'-01-','-1-')) AS value FROM bench",
+      "native_sql": "SELECT id,TRY_CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    },
+    {
+      "id": "scalar.conversion.date.mixed_month",
+      "spark_sql": "SELECT id,date_add(date(CASE WHEN id % 2 = 0 THEN date_s ELSE replace(date_s,'2020-01-','2019-12-') END),CASE WHEN id % 2 = 0 THEN 0 ELSE 31 END) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_s AS DATE) AS value FROM bench",
+      "projection_sql": "SELECT id,date_s FROM bench"
+    }
+  ]
+}
