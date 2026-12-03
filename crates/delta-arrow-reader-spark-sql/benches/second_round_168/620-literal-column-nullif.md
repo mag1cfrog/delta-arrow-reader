@@ -1,0 +1,15 @@
+# Nonzero DOUBLE literal on the left
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
+
+The [manifest](620-literal-column-nullif.json) pins both releases, the 73 statements, the frozen references and the nine-block schedule. The change selects native NULLIF during expression simplification for a nonzero, non-NaN DOUBLE literal on the left and a DOUBLE column on the right. These arguments already delegate to the native kernel after Spark type setup on each batch. The [group B attribution](https://github.com/mag1cfrog/delta-arrow-reader/pull/1717) gives routine times for these shapes.
+
+## Apple Silicon, native macOS
+
+Build both release binaries on this Mac with Rust 1.96.0. Run the new differential with both ANSI settings. Check every dedicated NULLIF shape in native SQL and both ANSI settings against its formula and committed typed results on both builds. Compare every dedicated result with the corresponding closing-run Arrow export and require equal executed schemas, types, partition counts and batch counts. Check the general BIGINT statement with its typed function-sweep comparison. A failed proof holds the candidate. Report any discrepancy with its statement and input.
+
+Use the existing `macos_rounds/nullif_pair_620.py` runner. Run all 72 dedicated statements and the general function statement in three configurations. Alternate staging, candidate, staging A and staging B in one session and reverse cell and arm order in alternating blocks. Each process follows the frozen schedule with nine retained samples. The complete nine blocks have 7,884 processes and 70,956 samples. Each process has a 180-second limit and the session has a two-hour limit. Keep the Mac on mains power with the lid open in High Power mode. Prevent sleep, check power and lid at both ends and monitor throughout. Restart at block one after any power transition and preserve its samples separately. The main thread and workers verify user-interactive QoS. macOS schedules the cores. Omit Linux CPU pinning, address-space limits and peak RSS. Run with no other build or benchmark.
+
+Use ns per statement for dedicated NULLIF and ns per row above the projection for the general function. For each cell take the median of the nine within-block differences between candidate and staging process medians. The floor is the greatest of the difference in A/A arm medians in absolute value and either arm's half-range. A difference below minus the floor is faster. Above the floor is slower. Both limits belong to the within-floor interval.
+
+Targets are nullif-scalar_column-all-1024, nullif-scalar_column-none-1024 in both ANSI modes. Merge only if at least one target configuration is faster beyond its floor, none is slower, all required comparisons finish, the differential and local workspace gates pass, and no other cell is slower after the #1560 control check. Compare normalized instructions and state layouts for slower controls outside the changed path. An incomplete control proof holds the candidate. Keep staging and candidate gaps against native using that session's native floor. Hold a candidate that misses the rule on its exact branch.
