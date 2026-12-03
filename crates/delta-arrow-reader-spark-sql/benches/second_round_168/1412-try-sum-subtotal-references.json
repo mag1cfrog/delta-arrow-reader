@@ -1,0 +1,51 @@
+{
+  "aggregate.aggregate.try_sum": {
+    "native": {
+      "types": [
+        "Int64"
+      ],
+      "rows": 1,
+      "rows_sha256": "ab0bb41d849d48bb4813a18a836341f1393968bde62dffd6bbf3cbbebf2d9364"
+    },
+    "spark-off": {
+      "types": [
+        "Int64"
+      ],
+      "rows": 1,
+      "rows_sha256": "ab0bb41d849d48bb4813a18a836341f1393968bde62dffd6bbf3cbbebf2d9364"
+    },
+    "spark-on": {
+      "types": [
+        "Int64"
+      ],
+      "rows": 1,
+      "rows_sha256": "ab0bb41d849d48bb4813a18a836341f1393968bde62dffd6bbf3cbbebf2d9364"
+    }
+  },
+  "window.window.try_sum": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "6a9790a9547680b4da8c0cfa7eb5c4885a3121c094c9332d3c99782c92f83d56"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "6a9790a9547680b4da8c0cfa7eb5c4885a3121c094c9332d3c99782c92f83d56"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "6a9790a9547680b4da8c0cfa7eb5c4885a3121c094c9332d3c99782c92f83d56"
+    }
+  }
+}
