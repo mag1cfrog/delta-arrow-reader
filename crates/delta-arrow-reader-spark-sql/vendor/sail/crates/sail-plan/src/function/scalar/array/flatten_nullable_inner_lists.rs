@@ -101,7 +101,11 @@ fn inner_lists_are_valid<O: OffsetSizeTrait>(array: &GenericListArray<O>) -> boo
     let range_is_valid = |(first, last): (usize, usize)| {
         let start = offsets[first].as_usize();
         let end = offsets[last].as_usize();
-        nulls.slice(start, end - start).null_count() == 0
+        let length = end - start;
+        nulls
+            .buffer()
+            .count_set_bits_offset(nulls.offset() + start, length)
+            == length
     };
     // A NULL parent can hide an inner NULL without changing the flattened row.
     range_is_valid((0, array.len()))
@@ -138,5 +142,32 @@ mod tests {
         assert!(inner_lists_are_valid(&outer.slice(1, 0)));
         assert!(!inner_lists_are_valid(&outer));
         assert!(!inner_lists_are_valid(&outer.slice(2, 3)));
+    }
+
+    #[test]
+    fn visible_ranges_match_sliced_inner_validity() {
+        fn check<O: OffsetSizeTrait>() {
+            let inner = ListArray::from_iter_primitive::<Int64Type, _, _>(
+                (0..37).map(|i| (i % 5 != 1).then(|| vec![Some(i)])),
+            );
+            let inner = inner.slice(3, 27);
+            let parents = NullBuffer::from((0..13).map(|i| i % 4 != 0).collect::<Vec<_>>());
+            let outer = GenericListArray::<O>::new(
+                Arc::new(Field::new_list_field(inner.data_type().clone(), true)),
+                OffsetBuffer::from_lengths([0, 2, 1, 3, 2, 3, 0, 1, 4, 2, 1, 3, 2]),
+                Arc::new(inner),
+                Some(parents),
+            );
+            for start in 0..=outer.len() {
+                for len in 0..=outer.len() - start {
+                    let view = outer.slice(start, len);
+                    let valid =
+                        (0..len).all(|row| view.is_null(row) || view.value(row).null_count() == 0);
+                    assert_eq!(inner_lists_are_valid(&view), valid);
+                }
+            }
+        }
+        check::<i32>();
+        check::<i64>();
     }
 }
