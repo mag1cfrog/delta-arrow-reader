@@ -1,0 +1,40 @@
+{
+  "functions": [
+    {
+      "id": "scalar.conversion.time",
+      "spark_sql": "SELECT id,time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(time_s,'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_time",
+      "spark_sql": "SELECT id,to_time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_time",
+      "spark_sql": "SELECT id,try_to_time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.conversion.time.fraction",
+      "spark_sql": "SELECT id,time(concat(time_s,'.000000')) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(time_s,'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_time.fraction",
+      "spark_sql": "SELECT id,to_time(concat(time_s,'.000000')) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_time.fraction",
+      "spark_sql": "SELECT id,try_to_time(concat(time_s,'.000000')) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    }
+  ]
+}

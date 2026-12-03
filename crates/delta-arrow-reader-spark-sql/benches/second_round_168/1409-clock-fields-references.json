@@ -1,0 +1,158 @@
+{
+  "scalar.conversion.time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.to_time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.try_to_time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.conversion.time.fraction": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.to_time.fraction": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.try_to_time.fraction": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  }
+}
