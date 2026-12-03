@@ -1,0 +1,72 @@
+{
+  "scalar.string.split": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    }
+  },
+  "scalar.map.str_to_map": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Utf8 }, Field { name: \"value\", data_type: Utf8, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "de7257a24d6ddb81aaf166764c57d9dd8f13557556acc790690f5ee57fb9411e"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Utf8 }, Field { name: \"value\", data_type: Utf8, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "de7257a24d6ddb81aaf166764c57d9dd8f13557556acc790690f5ee57fb9411e"
+    }
+  },
+  "scalar.string.split.regex_equivalent": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Utf8, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9490398cb0f5999f6578485e9cca610cbe5779cfb8865588971ffdc227d24bcb"
+    }
+  }
+}

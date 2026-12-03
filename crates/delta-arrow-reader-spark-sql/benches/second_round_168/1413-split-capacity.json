@@ -1,0 +1,32 @@
+{
+  "before": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+  "after": "8769fb0b29e31ef5ccf546d9fde40e8882a45a13",
+  "staging": "f1de5f8df8cf8fee1c9e13740cfaab4bf45dede4",
+  "manifest": "second_round_168/1413-split-capacity-statements.json",
+  "manifest_sha256": "c63609b4f22029692ce82e60d406ba59adfbd97dc3c020edf5c4c53e7bdafaf8",
+  "references": "second_round_168/1413-split-capacity-references.json",
+  "references_sha256": "a5e1239f7ccc9e9860e34596d500f0e00ccc7e6da85bd02237f643df93154f29",
+  "modes": {
+    "scalar.string.split": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.map.str_to_map": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.split.regex_equivalent": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.string.split"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
