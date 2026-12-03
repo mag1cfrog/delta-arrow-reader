@@ -1,0 +1,16 @@
+{
+  "functions": [
+    {
+      "id": "scalar.math.hex",
+      "spark_sql": "SELECT id,hex(i) AS value FROM bench",
+      "native_sql": "SELECT id,upper(to_hex(i)) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    },
+    {
+      "id": "scalar.hash.sha2",
+      "spark_sql": "SELECT id,sha2(s,256) AS value FROM bench",
+      "native_sql": "SELECT id,encode(sha256(s),'hex') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    }
+  ]
+}
