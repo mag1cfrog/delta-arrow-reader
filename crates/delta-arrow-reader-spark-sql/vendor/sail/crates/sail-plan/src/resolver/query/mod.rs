@@ -243,23 +243,27 @@ impl PlanResolver<'_> {
         state: &PlanResolverState,
         keep_file_metadata: bool,
     ) -> PlanResult<LogicalPlan> {
-        let mut columns = vec![];
-        let mut has_hidden_columns = false;
-        for column in plan.schema().columns() {
-            let info = state.get_field_info(column.name())?;
+        let schema = plan.schema();
+        let mut visible = None;
+        for (index, (_, field)) in schema.iter().enumerate() {
+            let info = state.get_field_info(field.name())?;
             if info.is_hidden() && !(keep_file_metadata && info.file_metadata().is_some()) {
-                has_hidden_columns = true;
-            } else {
-                columns.push(column);
+                visible.get_or_insert_with(|| {
+                    schema
+                        .iter()
+                        .take(index)
+                        .map(datafusion_common::Column::from)
+                        .map(Expr::Column)
+                        .collect::<Vec<_>>()
+                });
+            } else if let Some(columns) = &mut visible {
+                let column = datafusion_common::Column::from(schema.qualified_field(index));
+                columns.push(Expr::Column(column));
             }
         }
-        if has_hidden_columns {
-            let plan = LogicalPlanBuilder::new(plan)
-                .project(columns.into_iter().map(Expr::Column))?
-                .build()?;
-            Ok(plan)
-        } else {
-            Ok(plan)
+        match visible {
+            Some(columns) => Ok(LogicalPlanBuilder::new(plan).project(columns)?.build()?),
+            None => Ok(plan),
         }
     }
 
@@ -287,5 +291,93 @@ impl PlanResolver<'_> {
                 "a plan resolver bug has produced invalid fields: {invalid:?}",
             )))
         }
+    }
+}
+
+#[cfg(test)]
+mod hidden_field_tests {
+    use super::*;
+    use crate::config::PlanConfig;
+    use datafusion::arrow::datatypes::{DataType, Field};
+    use datafusion::prelude::SessionContext;
+    use datafusion_common::{DFSchema, TableReference};
+    use datafusion_expr::EmptyRelation;
+    use std::collections::HashMap;
+    use std::sync::Arc;
+
+    fn original(
+        plan: LogicalPlan,
+        state: &PlanResolverState,
+        keep_file_metadata: bool,
+    ) -> PlanResult<LogicalPlan> {
+        let mut columns = vec![];
+        let mut has_hidden_columns = false;
+        for column in plan.schema().columns() {
+            let info = state.get_field_info(column.name())?;
+            if info.is_hidden() && !(keep_file_metadata && info.file_metadata().is_some()) {
+                has_hidden_columns = true;
+            } else {
+                columns.push(column);
+            }
+        }
+        if has_hidden_columns {
+            let plan = LogicalPlanBuilder::new(plan)
+                .project(columns.into_iter().map(Expr::Column))?
+                .build()?;
+            Ok(plan)
+        } else {
+            Ok(plan)
+        }
+    }
+
+    #[test]
+    fn visible_projection_matches_original_for_hidden_and_unknown_fields() -> PlanResult<()> {
+        let ctx = SessionContext::new();
+        let resolver = PlanResolver::new(&ctx, Arc::new(PlanConfig::default()));
+        let mut state = PlanResolverState::new();
+        let visible = state.register_field_name("v");
+        let hidden = state.register_hidden_field_name("h");
+        let fields = [
+            Field::new("path", DataType::Utf8, true),
+            Field::new("file", DataType::Utf8, false),
+        ];
+        let metadata = state.register_source_fields(&fields, Some((0, 1)));
+        for names in [
+            vec![],
+            vec![&visible],
+            vec![&hidden],
+            vec![&hidden, &visible],
+            vec![&visible, &hidden],
+            vec![&metadata[0], &visible, &metadata[1]],
+            vec![&visible, &hidden, &metadata[1]],
+            vec![&hidden, &String::from("unknown")],
+        ] {
+            let fields = names
+                .iter()
+                .enumerate()
+                .map(|(i, name)| {
+                    (
+                        Some(TableReference::bare(format!("t{i}"))),
+                        Arc::new(
+                            Field::new(name.as_str(), DataType::Utf8, i % 2 == 0)
+                                .with_metadata(HashMap::from([("units".into(), "m".into())])),
+                        ),
+                    )
+                })
+                .collect();
+            let schema = Arc::new(DFSchema::new_with_metadata(fields, HashMap::new())?);
+            let plan = LogicalPlan::EmptyRelation(EmptyRelation {
+                produce_one_row: false,
+                schema,
+            });
+            for keep in [false, true] {
+                let expected = original(plan.clone(), &state, keep).map_err(|e| e.to_string());
+                let actual = resolver
+                    .remove_hidden_fields(plan.clone(), &state, keep)
+                    .map_err(|e| e.to_string());
+                assert_eq!(actual, expected);
+            }
+        }
+        Ok(())
     }
 }

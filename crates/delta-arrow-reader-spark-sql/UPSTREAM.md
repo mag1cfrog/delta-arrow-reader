@@ -3735,3 +3735,9 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+## Visible columns during hidden-field removal (#1390)
+
+In `sail-plan/src/resolver/query/mod.rs`, field resolution checks the schema
+in order. It starts collecting visible columns when it finds the first field
+to remove. The projection keeps the original qualified column order.
