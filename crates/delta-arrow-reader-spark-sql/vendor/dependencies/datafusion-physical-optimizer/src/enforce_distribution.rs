@@ -392,20 +392,24 @@ pub fn adjust_input_keys_ordering(
             return Ok(Transformed::no(requirements));
         }
     } else if let Some(proj) = plan.downcast_ref::<ProjectionExec>() {
-        let expr = proj.expr();
-        // For Projection, we need to transform the requirements to the columns before the Projection
-        // And then to push down the requirements
-        // Construct a mapping from new name to the original Column
-        let proj_exprs: Vec<_> = expr
-            .iter()
-            .map(|p| (Arc::clone(&p.expr), p.alias.clone()))
-            .collect();
-        let new_required = map_columns_before_projection(&requirements.data, &proj_exprs);
-        if new_required.len() == requirements.data.len() {
-            requirements.children[0].data = new_required;
+        if requirements.data.is_empty() {
+            requirements.children[0].data = Vec::new();
         } else {
-            // Can not satisfy, clear the current requirements and generate new empty requirements
-            requirements.data.clear();
+            let expr = proj.expr();
+            // For Projection, we need to transform the requirements to the columns before the Projection
+            // And then to push down the requirements
+            // Construct a mapping from new name to the original Column
+            let proj_exprs: Vec<_> = expr
+                .iter()
+                .map(|p| (Arc::clone(&p.expr), p.alias.clone()))
+                .collect();
+            let new_required = map_columns_before_projection(&requirements.data, &proj_exprs);
+            if new_required.len() == requirements.data.len() {
+                requirements.children[0].data = new_required;
+            } else {
+                // Can not satisfy, clear the current requirements and generate new empty requirements
+                requirements.data.clear();
+            }
         }
     } else if plan.is::<RepartitionExec>()
         || plan.is::<CoalescePartitionsExec>()

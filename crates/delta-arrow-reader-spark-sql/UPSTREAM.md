@@ -3595,3 +3595,12 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## Empty key requirements above a projection (#1390)
+
+The DataFusion 54.1.0 fork in
+`vendor/dependencies/datafusion-physical-optimizer/src/enforce_distribution.rs`
+clears a projection child's join-key requirements when its parent requests
+no keys. This skips constructing the alias mapping in that case. The rule
+still visits the child and handles a nonempty request with its existing
+column mapping.
