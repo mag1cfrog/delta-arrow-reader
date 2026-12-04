@@ -1,0 +1,37 @@
+case,configuration,build,reference,reference_ns,spark_increment_ns,paired_gap,floor,decision
+scalar.datetime.convert_timezone,spark-off,observed,native increment,0.091958,0.2022705,0.11095849999999999,0.007313,slower
+scalar.datetime.convert_timezone,spark-off,ordinary,native increment,0.0746255,0.15504099999999998,0.08016700000000002,0.002707999999999995,slower
+scalar.datetime.convert_timezone,spark-on,observed,native increment,0.091958,0.203521,0.11147850000000001,0.007313,slower
+scalar.datetime.convert_timezone,spark-on,ordinary,native increment,0.0746255,0.156125,0.0817295,0.002707999999999995,slower
+scalar.datetime.convert_timezone.los_angeles,spark-off,observed,projection,0.162104,22.281959,22.281959,0.4137500000000003,slower
+scalar.datetime.convert_timezone.los_angeles,spark-off,ordinary,projection,0.1374375,22.001792000000002,22.001792000000002,0.2920210000000001,slower
+scalar.datetime.convert_timezone.los_angeles,spark-on,observed,projection,0.161146,22.2433335,22.2433335,0.19554199999999966,slower
+scalar.datetime.convert_timezone.los_angeles,spark-on,ordinary,projection,0.1391455,22.068375500000002,22.068375500000002,0.674417,slower
+scalar.datetime.convert_timezone.offset,spark-off,observed,projection,0.160354,21.7231665,21.7231665,1.2432704999999995,slower
+scalar.datetime.convert_timezone.offset,spark-off,ordinary,projection,0.137188,21.512749999999997,21.512749999999997,0.19754200000000033,slower
+scalar.datetime.convert_timezone.offset,spark-on,observed,projection,0.161229,21.7456665,21.7456665,0.7582079999999998,slower
+scalar.datetime.convert_timezone.offset,spark-on,ordinary,projection,0.13708350000000002,21.572146,21.572146,0.3645624999999999,slower
+scalar.datetime.from_utc_timestamp,spark-off,observed,native increment,0.06173,0.5775205,0.5165005,0.002187999999999999,slower
+scalar.datetime.from_utc_timestamp,spark-off,ordinary,native increment,0.04825,0.5714585,0.5228755,0.0018955000000000014,slower
+scalar.datetime.from_utc_timestamp,spark-on,observed,native increment,0.06173,0.580604,0.5208125,0.002187999999999999,slower
+scalar.datetime.from_utc_timestamp,spark-on,ordinary,native increment,0.04825,0.569979,0.52175,0.0018955000000000014,slower
+scalar.datetime.from_utc_timestamp.los_angeles,spark-off,observed,projection,0.1611665,1.480083,1.480083,0.05122899999999997,slower
+scalar.datetime.from_utc_timestamp.los_angeles,spark-off,ordinary,projection,0.1358335,1.4361045,1.4361045,0.031479000000000035,slower
+scalar.datetime.from_utc_timestamp.los_angeles,spark-on,observed,projection,0.16097899999999998,1.472437,1.472437,0.04422999999999999,slower
+scalar.datetime.from_utc_timestamp.los_angeles,spark-on,ordinary,projection,0.1373335,1.440166,1.440166,0.041874999999999996,slower
+scalar.datetime.from_utc_timestamp.offset,spark-off,observed,projection,0.1602915,1.1457709999999999,1.1457709999999999,0.18291650000000004,slower
+scalar.datetime.from_utc_timestamp.offset,spark-off,ordinary,projection,0.137333,1.1397504999999999,1.1397504999999999,0.029166999999999943,slower
+scalar.datetime.from_utc_timestamp.offset,spark-on,observed,projection,0.16062500000000002,1.142333,1.142333,0.028541499999999997,slower
+scalar.datetime.from_utc_timestamp.offset,spark-on,ordinary,projection,0.1355415,1.138604,1.138604,0.05066700000000002,slower
+scalar.datetime.to_utc_timestamp,spark-off,observed,native increment,0.061771,0.5814375,0.519646,0.0039795,slower
+scalar.datetime.to_utc_timestamp,spark-off,ordinary,native increment,0.048021,0.5700205,0.52302,0.0028750000000000026,slower
+scalar.datetime.to_utc_timestamp,spark-on,observed,native increment,0.061771,0.5788955,0.5179995000000001,0.0039795,slower
+scalar.datetime.to_utc_timestamp,spark-on,ordinary,native increment,0.048021,0.5693125,0.5228125,0.0028750000000000026,slower
+scalar.datetime.to_utc_timestamp.los_angeles,spark-off,observed,projection,0.1605205,1.4682914999999999,1.4682914999999999,0.020291999999999977,slower
+scalar.datetime.to_utc_timestamp.los_angeles,spark-off,ordinary,projection,0.13716650000000002,1.449646,1.449646,0.05125000000000002,slower
+scalar.datetime.to_utc_timestamp.los_angeles,spark-on,observed,projection,0.1604795,1.4707505,1.4707505,0.11293750000000002,slower
+scalar.datetime.to_utc_timestamp.los_angeles,spark-on,ordinary,projection,0.136646,1.4441665000000001,1.4441665000000001,0.031208499999999972,slower
+scalar.datetime.to_utc_timestamp.offset,spark-off,observed,projection,0.160125,1.143521,1.143521,0.020083500000000032,slower
+scalar.datetime.to_utc_timestamp.offset,spark-off,ordinary,projection,0.1377915,1.1278545,1.1278545,0.051271000000000067,slower
+scalar.datetime.to_utc_timestamp.offset,spark-on,observed,projection,0.160437,1.1459584999999999,1.1459584999999999,0.046062500000000006,slower
+scalar.datetime.to_utc_timestamp.offset,spark-on,ordinary,projection,0.136459,1.140105,1.140105,0.04002099999999997,slower
