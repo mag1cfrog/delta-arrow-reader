@@ -3604,3 +3604,11 @@ literals. It still evaluates each argument in order and gathers each lambda
 capture with the original Arrow take. The existing singleton
 converter returns the result with the timestamp validity. Dynamic and invalid
 zones, empty input and other timestamp units keep the selected-row evaluator.
+
+### Reuse verified singleton output bounds for UTC tagging (#1409)
+
+A fixed-offset batch inside the two-day Chrono margin has in-range shifted
+values. A successful Los Angeles transition-span shift establishes the range
+of its valid values. Before reusing that guarantee, the converter checks any
+stored values under NULLs. The ordinary UTC tag, strict conversion and range
+repair paths still handle all batches without a complete guarantee.
