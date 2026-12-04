@@ -3749,3 +3749,9 @@ selects the existing rewrites for EXISTS bindings and scalar subqueries.
 In `sail-plan/src/expression_errors.rs`, string case-conversion planning borrows
 each node's expressions while counting ordinary and outer column references.
 The traversal still visits subqueries and counts names across qualifiers.
+
+## CASE output names (#1390)
+
+In `sail-plan/src/formatter.rs`, the CASE formatter appends its keywords and
+argument strings directly to the output. It keeps the original name for even
+and odd argument counts, including an empty list.
