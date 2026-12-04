@@ -532,6 +532,7 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
     let to_tz_strs_arr = cast::cast(&args[1], &DataType::Utf8)?;
     let ts_arr = &args[2];
 
+    let mut utc_range_proven = false;
     let (results, input_micros) = {
         let (from_tz_strs, to_tz_strs) = match (
             from_tz_strs_arr.as_string_opt::<i32>(),
@@ -624,8 +625,16 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
                 (true, true) => {
                     let from_tz = first(&mut from_tzs)?;
                     let to_tz = first(&mut to_tzs)?;
-
-                    convert_singleton_zones(&micros_arr, from_tz, to_tz, convert)
+                    let output_range = (time_unit == TimeUnit::Microsecond
+                        && conversion.output_zone.as_deref() == Some("UTC"))
+                    .then_some(&mut utc_range_proven);
+                    convert_singleton_with_output_range(
+                        &micros_arr,
+                        from_tz,
+                        to_tz,
+                        convert,
+                        output_range,
+                    )
                 }
                 (true, false) => {
                     let from_tz = first(&mut from_tzs)?;
@@ -664,11 +673,15 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
     let Some(zone) = &conversion.output_zone else {
         return microseconds_to_timestamp(results, time_unit);
     };
-    if time_unit == TimeUnit::Microsecond
-        && zone.as_ref() == "UTC"
-        && let Some(tagged) = tag_in_range_utc_microseconds(&results, zone)
-    {
-        return Ok(Arc::new(tagged));
+    if time_unit == TimeUnit::Microsecond && zone.as_ref() == "UTC" {
+        let tagged = if utc_range_proven {
+            Some(tag_utc_microseconds(&results, zone))
+        } else {
+            tag_in_range_utc_microseconds(&results, zone)
+        };
+        if let Some(tagged) = tagged {
+            return Ok(Arc::new(tagged));
+        }
     }
     let data_type = DataType::Timestamp(time_unit, Some(Arc::clone(zone)));
     let local = microseconds_to_timestamp(results.clone(), time_unit)?;
@@ -713,10 +726,12 @@ fn tag_in_range_utc_microseconds(
         .values()
         .iter()
         .all(|tick| CHRONO_MICROS.contains(tick))
-        .then(|| {
-            TimestampMicrosecondArray::new(values.values().clone(), values.nulls().cloned())
-                .with_timezone(Arc::clone(zone))
-        })
+        .then(|| tag_utc_microseconds(values, zone))
+}
+
+fn tag_utc_microseconds(values: &Int64Array, zone: &Arc<str>) -> TimestampMicrosecondArray {
+    TimestampMicrosecondArray::new(values.values().clone(), values.nulls().cloned())
+        .with_timezone(Arc::clone(zone))
 }
 
 fn strict_timestamp_cast(array: &ArrayRef, target: &DataType) -> Result<ArrayRef> {
@@ -842,6 +857,16 @@ fn convert_singleton_zones(
     to_zone: Option<ResolvedTimeZone>,
     convert_with_calendar: impl Fn(i64, &ResolvedTimeZone, &ResolvedTimeZone) -> Result<Option<i64>>,
 ) -> Result<Int64Array> {
+    convert_singleton_with_output_range(timestamps, from_zone, to_zone, convert_with_calendar, None)
+}
+
+fn convert_singleton_with_output_range(
+    timestamps: &Int64Array,
+    from_zone: Option<ResolvedTimeZone>,
+    to_zone: Option<ResolvedTimeZone>,
+    convert_with_calendar: impl Fn(i64, &ResolvedTimeZone, &ResolvedTimeZone) -> Result<Option<i64>>,
+    output_range: Option<&mut bool>,
+) -> Result<Int64Array> {
     // Chrono fixed offsets are each less than a day. Allow both to be applied.
     const CALENDAR_MARGIN: i64 = 2 * 86_400 * MICROS_PER_SECOND;
     const SAFE_MIN: i64 = DateTime::<Utc>::MIN_UTC.timestamp_micros() + CALENDAR_MARGIN;
@@ -863,6 +888,10 @@ fn convert_singleton_zones(
                 .iter()
                 .all(|micros| (SAFE_MIN..=SAFE_MAX).contains(micros))
             {
+                // The margin also covers the difference between any two fixed offsets.
+                if let Some(proven) = output_range {
+                    *proven = true;
+                }
                 return Ok(timestamps.unary(|micros| micros + offset));
             }
             timestamps
@@ -878,6 +907,16 @@ fn convert_singleton_zones(
         }
         _ => {
             if let Some(shifted) = convert_los_angeles_span(timestamps, from_zone, to_zone) {
+                if let Some(proven) = output_range {
+                    // Transition spans establish the range of valid results. Check only
+                    // the masked payloads to preserve the existing stored-value test.
+                    *proven = shifted.nulls().is_none_or(|nulls| {
+                        nulls.null_count() == 0
+                            || (!nulls.inner())
+                                .set_indices()
+                                .all(|i| CHRONO_MICROS.contains(&shifted.value(i)))
+                    });
+                }
                 return Ok(shifted);
             }
             timestamps
@@ -1013,6 +1052,66 @@ fn microseconds_to_timestamp(array: Int64Array, time_unit: TimeUnit) -> Result<A
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn singleton_output_range_matches_the_original_tag() -> Result<()> {
+        let epoch = 1_577_836_800_000_000_i64;
+        let utc: Arc<str> = "UTC".into();
+        for (from, to) in [
+            ("UTC", "+05:45"),
+            ("+05:45", "UTC"),
+            ("America/Los_Angeles", "UTC"),
+            ("UTC", "America/Los_Angeles"),
+            ("UTC", "UTC"),
+        ] {
+            let source = ResolvedTimeZone::parse(from);
+            let target = ResolvedTimeZone::parse(to);
+            for (last, hidden) in [
+                (epoch + 1, 0_i64),
+                (epoch + 1, i64::MAX),
+                (MIN_CHRONO_MICROS, 0),
+                (MAX_CHRONO_MICROS, 0),
+            ] {
+                let values = Int64Array::new(
+                    vec![0, epoch, hidden, last, 0].into(),
+                    Some(vec![true, true, false, true, true].into()),
+                )
+                .slice(1, 3);
+                let convert = |tick, from: &ResolvedTimeZone, to: &ResolvedTimeZone| {
+                    convert_tz_non_classic(tick, from, to, false)
+                };
+                let old = convert_singleton_zones(&values, source, target, convert);
+                let mut proven = false;
+                let new = convert_singleton_with_output_range(
+                    &values,
+                    source,
+                    target,
+                    convert,
+                    Some(&mut proven),
+                );
+                let (old, new) = match (old, new) {
+                    (Ok(old), Ok(new)) => (old, new),
+                    (Err(old), Err(new)) => {
+                        assert_eq!(old.find_root().to_string(), new.find_root().to_string());
+                        assert!(!proven);
+                        continue;
+                    }
+                    _ => panic!("the singleton conversion outcome changed"),
+                };
+                assert_eq!(new.to_data(), old.to_data());
+                let original = tag_in_range_utc_microseconds(&old, &utc);
+                if from != to && last == epoch + 1 && hidden == 0 {
+                    assert!(proven);
+                }
+                if proven {
+                    assert_eq!(Some(tag_utc_microseconds(&new, &utc)), original);
+                } else {
+                    assert_eq!(tag_in_range_utc_microseconds(&new, &utc), original);
+                }
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn direct_utc_tag_matches_strict_timestamp_cast() -> Result<()> {
