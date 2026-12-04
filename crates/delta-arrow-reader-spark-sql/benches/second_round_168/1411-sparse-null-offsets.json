@@ -1,0 +1,44 @@
+{
+  "before": "65e169ac85a6c7bb5043b4b8d8082b9b4acdfb3b",
+  "after": "9fb95ba8fb1dc2048b1197cec9420a28ea98b022",
+  "staging": "41a9ea252e4196c37b48fc05d68d0708ebfa9979",
+  "manifest": "second_round_168/1411-sparse-null-offsets-statements.json",
+  "manifest_sha256": "0402d9922d28913e720c8f1aab17dfc486861bf2766bfcee997dbd5bf9719572",
+  "references": "second_round_168/1411-sparse-null-offsets-references.json",
+  "references_sha256": "e19acd6b1646521a84ed52827807e1433a9ae3bb93594abdd757d76607230752",
+  "modes": {
+    "scalar.string.decode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.encode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.decode.to_char": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.decode.to_varchar": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.string.decode"
+  ],
+  "target_modes": {
+    "scalar.string.decode": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 7200
+}
