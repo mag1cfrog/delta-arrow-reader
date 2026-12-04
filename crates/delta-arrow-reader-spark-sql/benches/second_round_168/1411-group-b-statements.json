@@ -1,0 +1,10 @@
+{
+  "functions": [
+    {
+      "id": "scalar.string.decode",
+      "native_sql": "SELECT id,arrow_cast(b,'Utf8') AS value FROM bench",
+      "spark_sql": "SELECT id,decode(b,'UTF-8') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    }
+  ]
+}
