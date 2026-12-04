@@ -3750,3 +3750,9 @@ shape or parse retains the full statement grammar and diagnostics.
 In `sail-plan/src/resolver/query/project.rs`, a project consisting only of
 resolved columns skips the four function rewriters after wildcard expansion.
 A mixed projection still runs all four passes in their original order.
+
+## Visible columns during hidden-field removal (#1390)
+
+In `sail-plan/src/resolver/query/mod.rs`, field resolution checks the schema
+in order. It starts collecting visible columns when it finds the first field
+to remove. The projection keeps the original qualified column order.
