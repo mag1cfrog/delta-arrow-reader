@@ -682,3 +682,48 @@ async fn literal_zone_conversions_keep_nanosecond_rounding() -> Result<()> {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn literal_zones_preserve_nullable_timestamp_rows() -> Result<()> {
+    let session = conversion_session()?;
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..SparkSqlOptions::default()
+        };
+        for (source, target) in [
+            ("UTC", "+05:45"),
+            ("America/Los_Angeles", "UTC"),
+            ("UTC", "America/Los_Angeles"),
+        ] {
+            for (timestamp, filter) in [
+                ("ntz", "id >= 0"),
+                ("ntz", "id <= 5"),
+                ("ntz", "id = 0"),
+                ("ntz", "id < 0"),
+                (
+                    "CAST(concat('bad',CAST(id AS STRING)) AS TIMESTAMP_NTZ)",
+                    "id <= 1",
+                ),
+            ] {
+                let sql = |from_zone: &str| {
+                    format!(
+                        "SELECT id, convert_timezone({from_zone},'{target}',{timestamp}) AS result FROM observations WHERE {filter} ORDER BY id"
+                    )
+                };
+                let literal = sql(&format!("'{source}'"));
+                let dynamic = sql(&format!(
+                    "CASE WHEN id >= 0 THEN '{source}' ELSE zone_name END"
+                ));
+                let actual = execute_conversion(&session, &literal, &options).await;
+                let expected = execute_conversion(&session, &dynamic, &options).await;
+                assert_eq!(
+                    actual.map_err(|e| e.find_root().to_string()),
+                    expected.map_err(|e| e.find_root().to_string()),
+                    "{literal}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
