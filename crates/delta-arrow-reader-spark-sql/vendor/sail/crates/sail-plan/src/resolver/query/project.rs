@@ -38,11 +38,7 @@ impl PlanResolver<'_> {
             .resolve_projection_expressions(expr, schema, state)
             .await?;
         let (input, expr) = self.rewrite_wildcard(input, expr, state)?;
-        let (input, expr) = self.rewrite_projection::<MonotonicIdRewriter>(input, expr, state)?;
-        let (input, expr) =
-            self.rewrite_projection::<SparkPartitionIdRewriter>(input, expr, state)?;
-        let (input, expr) = self.rewrite_projection::<ExplodeRewriter>(input, expr, state)?;
-        let (input, expr) = self.rewrite_projection::<WindowRewriter>(input, expr, state)?;
+        let (input, expr) = self.rewrite_project_functions(input, expr, state)?;
         let expr = self.rewrite_multi_expr(expr)?;
         let has_aggregate = expr.iter().any(|e| {
             e.expr
@@ -250,6 +246,23 @@ impl PlanResolver<'_> {
         Ok((input, projected))
     }
 
+    fn rewrite_project_functions(
+        &self,
+        input: LogicalPlan,
+        expr: Vec<NamedExpr>,
+        state: &mut PlanResolverState,
+    ) -> PlanResult<(LogicalPlan, Vec<NamedExpr>)> {
+        if expr.iter().all(|e| matches!(&e.expr, Expr::Column(_))) {
+            return Ok((input, expr));
+        }
+        let (input, expr) = self.rewrite_projection::<MonotonicIdRewriter>(input, expr, state)?;
+        let (input, expr) =
+            self.rewrite_projection::<SparkPartitionIdRewriter>(input, expr, state)?;
+        let (input, expr) = self.rewrite_projection::<ExplodeRewriter>(input, expr, state)?;
+        let (input, expr) = self.rewrite_projection::<WindowRewriter>(input, expr, state)?;
+        Ok((input, expr))
+    }
+
     pub(super) fn rewrite_projection<'s, T>(
         &self,
         input: LogicalPlan,
@@ -394,6 +407,36 @@ mod tests {
     use super::*;
     use crate::config::PlanConfig;
     use datafusion::prelude::SessionContext;
+
+    #[test]
+    fn bare_projection_rewrites_match_the_four_passes() -> PlanResult<()> {
+        use datafusion_expr::{LogicalPlanBuilder, lit};
+        let session = SessionContext::new();
+        let resolver = PlanResolver::new(&session, Arc::new(PlanConfig::default()));
+        let col = Expr::Column(Column::new(Some(TableReference::bare("l")), "v"));
+        let arg = NamedExpr::new(vec!["column".into()], col).with_column_origin();
+        let mixed = NamedExpr::new(vec!["value".into()], lit(1_i32));
+        for expr in [vec![], vec![arg.clone(), arg.clone()], vec![mixed, arg]] {
+            let input = LogicalPlanBuilder::empty(true).build()?;
+            let (actual_plan, actual_expr) = resolver.rewrite_project_functions(
+                input.clone(),
+                expr.clone(),
+                &mut PlanResolverState::new(),
+            )?;
+            let state = &mut PlanResolverState::new();
+            let (input, expr) =
+                resolver.rewrite_projection::<MonotonicIdRewriter>(input, expr, state)?;
+            let (input, expr) =
+                resolver.rewrite_projection::<SparkPartitionIdRewriter>(input, expr, state)?;
+            let (input, expr) =
+                resolver.rewrite_projection::<ExplodeRewriter>(input, expr, state)?;
+            let (input, expr) =
+                resolver.rewrite_projection::<WindowRewriter>(input, expr, state)?;
+            assert_eq!(actual_plan, input);
+            assert_eq!(actual_expr, expr);
+        }
+        Ok(())
+    }
 
     #[tokio::test]
     async fn projection_identity_depends_on_passthrough_origin_and_relation() -> PlanResult<()> {

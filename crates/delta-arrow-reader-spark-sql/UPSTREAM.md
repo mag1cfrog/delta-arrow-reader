@@ -3744,3 +3744,9 @@ distinguishes reserved words, strings and punctuation before this check.
 For this shape the expression parser builds the same identifier AST
 without constructing the general recursive expression grammar. A missed
 shape or parse retains the full statement grammar and diagnostics.
+
+## Bare column projections (#1390)
+
+In `sail-plan/src/resolver/query/project.rs`, a project consisting only of
+resolved columns skips the four function rewriters after wildcard expansion.
+A mixed projection still runs all four passes in their original order.
