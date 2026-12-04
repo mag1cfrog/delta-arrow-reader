@@ -1,0 +1,25 @@
+{
+  "status": "interrupted",
+  "source_session": "comparison-statements-01",
+  "exit_code": 73,
+  "reason": "Session guard ended the process. The specific host condition was not retained in the exit record.",
+  "protocol_sha256": "1dbe9cfa0b425ee17b3b866697dc2f57b91b87caa8a3e075e9077861aee992b6",
+  "proof_sha256": "036dc79f543ce7462c108b190b488c4845749d7a40b2e8e965fe5fbf36657923",
+  "successful_process_records_by_block": {
+    "1": 1576,
+    "2": 1576,
+    "3": 1576,
+    "4": 1576,
+    "5": 1576,
+    "6": 1576,
+    "7": 1576,
+    "8": 1576,
+    "9": 1414
+  },
+  "completed_processes": 14022,
+  "retained_samples": 125550,
+  "expected_processes_per_block": 1576,
+  "uncompressed_samples_sha256": "59d6035fc967ef97f0405aaa075121fc9fb17df86c978adf198ec19846839a8e",
+  "raw_samples": "samples.jsonl.gz",
+  "decision": "No performance decision. Repeat this statement session from block one."
+}

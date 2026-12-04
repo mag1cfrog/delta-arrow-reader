@@ -150,6 +150,18 @@ each Before, After, A and B arm in every block, 972 samples in total.
 [completed receipt](../x86_confirmation/before_after/function-timing-04/receipt.json),
 [raw members](../x86_confirmation/before_after/function-raw-04/)
 
+## Interrupted statement timing
+
+The first statement session ended with guard exit 73 during block 9.
+The exit record does not identify which host condition changed. The
+gzip stream closed normally and retains 14,022 successful process
+records and 125,550 samples. Eight blocks are complete and block 9
+contains 1,414 of its 1,576 processes. No statement comparison uses
+these samples. The statement repeat starts at block 1. The completed
+function session has its own receipt and remains valid.
+[Statement interruption receipt](../x86_confirmation/before_after/statement-raw-01/status.json),
+[raw samples](../x86_confirmation/before_after/statement-raw-01/samples.jsonl.gz)
+
 ## Reading the first session
 
 The first JSON line identifies the host and the binaries. Each subsequent
