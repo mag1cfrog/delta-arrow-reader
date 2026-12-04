@@ -1,0 +1,220 @@
+case,configuration,unit,status,staging,candidate,paired_delta,floor,decision,native_before,native_after,before_native_gap,after_native_gap,native_floor
+nullif-column_nonzero-all-1024,native,ns/statement,ok,282667,283917,1667,6958.5,within floor,,,,,
+nullif-column_nonzero-all-1024,spark-off,ns/statement,ok,266333,256416,-6749,13792.0,within floor,282667,283917,-17542,-25542,6958.5
+nullif-column_nonzero-all-1024,spark-on,ns/statement,ok,257833,255959,-1832,20146.0,within floor,282667,283917,-25458,-28417,6958.5
+nullif-column_nonzero-all-262144,native,ns/statement,ok,45708,45583,-42,1541.5,within floor,,,,,
+nullif-column_nonzero-all-262144,spark-off,ns/statement,ok,34583,35709,1126,4729.5,within floor,45708,45583,-10959,-9791,1541.5
+nullif-column_nonzero-all-262144,spark-on,ns/statement,ok,34833,35041,291,4021.0,within floor,45708,45583,-10709,-10584,1541.5
+nullif-column_nonzero-all-8192,native,ns/statement,ok,78167,79667,584,4875.0,within floor,,,,,
+nullif-column_nonzero-all-8192,spark-off,ns/statement,ok,61958,62625,125,3437.5,within floor,78167,79667,-16291,-16417,4875.0
+nullif-column_nonzero-all-8192,spark-on,ns/statement,ok,61750,62291,-209,6417.0,within floor,78167,79667,-17459,-16333,4875.0
+nullif-column_nonzero-half-1024,native,ns/statement,ok,284167,292542,5291,29729.5,within floor,,,,,
+nullif-column_nonzero-half-1024,spark-off,ns/statement,ok,370250,378250,2458,32021.0,within floor,284167,292542,86791,89875,29729.5
+nullif-column_nonzero-half-1024,spark-on,ns/statement,ok,376334,374083,-2875,36083.5,within floor,284167,292542,90208,85250,29729.5
+nullif-column_nonzero-half-262144,native,ns/statement,ok,45959,45500,-584,9604.0,within floor,,,,,
+nullif-column_nonzero-half-262144,spark-off,ns/statement,ok,51042,48083,-2208,9104.0,within floor,45959,45500,1749,2417,9604.0
+nullif-column_nonzero-half-262144,spark-on,ns/statement,ok,47584,47666,42,4875.0,within floor,45959,45500,1918,1584,9604.0
+nullif-column_nonzero-half-8192,native,ns/statement,ok,79209,78208,209,9729.0,within floor,,,,,
+nullif-column_nonzero-half-8192,spark-off,ns/statement,ok,90000,91958,1250,8166.5,within floor,79209,78208,12292,13292,9729.0
+nullif-column_nonzero-half-8192,spark-on,ns/statement,ok,90500,92042,1542,6520.5,within floor,79209,78208,12042,13875,9729.0
+nullif-column_nonzero-none-1024,native,ns/statement,ok,272875,271083,2875,15249.5,within floor,,,,,
+nullif-column_nonzero-none-1024,spark-off,ns/statement,ok,356375,351500,-2958,12020.5,within floor,272875,271083,87584,80709,15249.5
+nullif-column_nonzero-none-1024,spark-on,ns/statement,ok,352667,354875,500,24916.5,within floor,272875,271083,79416,80251,15249.5
+nullif-column_nonzero-none-262144,native,ns/statement,ok,44667,45875,375,2479.5,within floor,,,,,
+nullif-column_nonzero-none-262144,spark-off,ns/statement,ok,46583,48916,2499,2291.5,slower,44667,45875,1749,1126,2479.5
+nullif-column_nonzero-none-262144,spark-on,ns/statement,ok,46209,46375,-1,5354.5,within floor,44667,45875,1625,1542,2479.5
+nullif-column_nonzero-none-8192,native,ns/statement,ok,77416,76458,-958,10083.5,within floor,,,,,
+nullif-column_nonzero-none-8192,spark-off,ns/statement,ok,88584,89375,792,4625.0,within floor,77416,76458,10792,11958,10083.5
+nullif-column_nonzero-none-8192,spark-on,ns/statement,ok,88334,88750,499,9833.5,within floor,77416,76458,9833,12250,10083.5
+nullif-column_nonzero-sparse-1024,native,ns/statement,ok,286541,288416,2834,9625.0,within floor,,,,,
+nullif-column_nonzero-sparse-1024,spark-off,ns/statement,ok,371709,372917,-42,12042.0,within floor,286541,288416,83958,85458,9625.0
+nullif-column_nonzero-sparse-1024,spark-on,ns/statement,ok,370958,374417,2000,41396.0,within floor,286541,288416,84667,87459,9625.0
+nullif-column_nonzero-sparse-262144,native,ns/statement,ok,46000,45667,-333,3417.0,within floor,,,,,
+nullif-column_nonzero-sparse-262144,spark-off,ns/statement,ok,47417,47500,375,9125.0,within floor,46000,45667,1917,1624,3417.0
+nullif-column_nonzero-sparse-262144,spark-on,ns/statement,ok,47416,47792,458,3187.5,within floor,46000,45667,1791,1917,3417.0
+nullif-column_nonzero-sparse-8192,native,ns/statement,ok,78083,78583,500,8208.5,within floor,,,,,
+nullif-column_nonzero-sparse-8192,spark-off,ns/statement,ok,89667,90042,292,18750.5,within floor,78083,78583,11833,11625,8208.5
+nullif-column_nonzero-sparse-8192,spark-on,ns/statement,ok,90625,91625,583,13437.5,within floor,78083,78583,12208,12666,8208.5
+nullif-column_zero-all-1024,native,ns/statement,ok,283500,283916,-875,15104.0,within floor,,,,,
+nullif-column_zero-all-1024,spark-off,ns/statement,ok,261042,260333,-2042,47041.5,within floor,283500,283916,-22958,-24499,15104.0
+nullif-column_zero-all-1024,spark-on,ns/statement,ok,261250,260459,-499,22500.0,within floor,283500,283916,-23876,-22625,15104.0
+nullif-column_zero-all-262144,native,ns/statement,ok,46000,46042,83,2583.5,within floor,,,,,
+nullif-column_zero-all-262144,spark-off,ns/statement,ok,34250,34750,1250,3625.0,within floor,46000,46042,-12084,-11208,2583.5
+nullif-column_zero-all-262144,spark-on,ns/statement,ok,35291,35416,500,11375.0,within floor,46000,46042,-11250,-10250,2583.5
+nullif-column_zero-all-8192,native,ns/statement,ok,78791,78334,-1375,3166.5,within floor,,,,,
+nullif-column_zero-all-8192,spark-off,ns/statement,ok,62083,62042,-292,8937.0,within floor,78791,78334,-16583,-16167,3166.5
+nullif-column_zero-all-8192,spark-on,ns/statement,ok,62291,61750,-750,5354.5,within floor,78791,78334,-20709,-16458,3166.5
+nullif-column_zero-half-1024,native,ns/statement,ok,290291,285166,-207,13791.5,within floor,,,,,
+nullif-column_zero-half-1024,spark-off,ns/statement,ok,465708,346583,-116833,28500.0,faster,290291,285166,183708,61833,13791.5
+nullif-column_zero-half-1024,spark-on,ns/statement,ok,467875,346958,-120917,29437.5,faster,290291,285166,183666,61459,13791.5
+nullif-column_zero-half-262144,native,ns/statement,ok,46750,45792,417,2687.5,within floor,,,,,
+nullif-column_zero-half-262144,spark-off,ns/statement,ok,91917,47750,-44625,22916.5,faster,46750,45792,46751,2083,2687.5
+nullif-column_zero-half-262144,spark-on,ns/statement,ok,91625,47500,-44083,9791.5,faster,46750,45792,45084,1459,2687.5
+nullif-column_zero-half-8192,native,ns/statement,ok,78209,78000,-251,4458.0,within floor,,,,,
+nullif-column_zero-half-8192,spark-off,ns/statement,ok,153958,89042,-66000,12791.5,faster,78209,78000,76458,10750,4458.0
+nullif-column_zero-half-8192,spark-on,ns/statement,ok,155750,89000,-66916,9020.5,faster,78209,78000,76833,9708,4458.0
+nullif-column_zero-none-1024,native,ns/statement,ok,271708,275959,625,14812.0,within floor,,,,,
+nullif-column_zero-none-1024,spark-off,ns/statement,ok,453125,327709,-123542,21417.0,faster,271708,275959,177875,55250,14812.0
+nullif-column_zero-none-1024,spark-on,ns/statement,ok,455417,333250,-122667,41312.5,faster,271708,275959,177750,61125,14812.0
+nullif-column_zero-none-262144,native,ns/statement,ok,46000,46042,-42,6208.5,within floor,,,,,
+nullif-column_zero-none-262144,spark-off,ns/statement,ok,96542,47458,-48001,9395.5,faster,46000,46042,49292,1625,6208.5
+nullif-column_zero-none-262144,spark-on,ns/statement,ok,92167,47125,-43916,16896.0,faster,46000,46042,45875,2333,6208.5
+nullif-column_zero-none-8192,native,ns/statement,ok,75875,76875,1042,5708.5,within floor,,,,,
+nullif-column_zero-none-8192,spark-off,ns/statement,ok,150500,84416,-64166,9187.5,faster,75875,76875,72708,8374,5708.5
+nullif-column_zero-none-8192,spark-on,ns/statement,ok,151500,85458,-67959,9041.5,faster,75875,76875,75958,10000,5708.5
+nullif-column_zero-sparse-1024,native,ns/statement,ok,285459,286042,2126,15604.0,within floor,,,,,
+nullif-column_zero-sparse-1024,spark-off,ns/statement,ok,474334,345375,-125917,23271.0,faster,285459,286042,185542,59875,15604.0
+nullif-column_zero-sparse-1024,spark-on,ns/statement,ok,471875,347583,-120499,21375.0,faster,285459,286042,183834,62084,15604.0
+nullif-column_zero-sparse-262144,native,ns/statement,ok,47916,48209,2876,2500.0,slower,,,,,
+nullif-column_zero-sparse-262144,spark-off,ns/statement,ok,92084,46958,-45459,9187.5,faster,47916,48209,44042,-666,2500.0
+nullif-column_zero-sparse-262144,spark-on,ns/statement,ok,91541,48125,-43458,26604.0,faster,47916,48209,45457,-1,2500.0
+nullif-column_zero-sparse-8192,native,ns/statement,ok,78625,81583,1542,8437.5,within floor,,,,,
+nullif-column_zero-sparse-8192,spark-off,ns/statement,ok,155667,89167,-68000,7687.5,faster,78625,81583,77042,7333,8437.5
+nullif-column_zero-sparse-8192,spark-on,ns/statement,ok,155542,89125,-65416,14541.5,faster,78625,81583,76167,9458,8437.5
+nullif-columns-all-1024,native,ns/statement,ok,309500,314209,-2750,22625.0,within floor,,,,,
+nullif-columns-all-1024,spark-off,ns/statement,ok,270292,258375,-13917,12562.5,faster,309500,314209,-42167,-55792,22625.0
+nullif-columns-all-1024,spark-on,ns/statement,ok,261042,260666,166,8104.5,within floor,309500,314209,-46459,-48542,22625.0
+nullif-columns-all-262144,native,ns/statement,ok,76791,73375,-959,8458.5,within floor,,,,,
+nullif-columns-all-262144,spark-off,ns/statement,ok,34916,34958,1542,3895.5,within floor,76791,73375,-43000,-39625,8458.5
+nullif-columns-all-262144,spark-on,ns/statement,ok,34166,34417,166,5104.0,within floor,76791,73375,-43499,-39209,8458.5
+nullif-columns-all-8192,native,ns/statement,ok,110666,112625,166,12583.5,within floor,,,,,
+nullif-columns-all-8192,spark-off,ns/statement,ok,62667,61625,-1876,5563.0,within floor,110666,112625,-46625,-48875,12583.5
+nullif-columns-all-8192,spark-on,ns/statement,ok,61666,62500,750,8167.0,within floor,110666,112625,-49000,-48958,12583.5
+nullif-columns-half-1024,native,ns/statement,ok,318917,309792,-2541,18541.5,within floor,,,,,
+nullif-columns-half-1024,spark-off,ns/statement,ok,531208,523333,-1333,25167.0,within floor,318917,309792,217458,214417,18541.5
+nullif-columns-half-1024,spark-on,ns/statement,ok,535125,519833,-6417,30062.0,within floor,318917,309792,225542,208500,18541.5
+nullif-columns-half-262144,native,ns/statement,ok,74750,76834,3292,8625.5,within floor,,,,,
+nullif-columns-half-262144,spark-off,ns/statement,ok,165833,196708,21333,46541.5,within floor,74750,76834,89958,124583,8625.5
+nullif-columns-half-262144,spark-on,ns/statement,ok,172375,175125,-4041,29687.5,within floor,74750,76834,92500,90666,8625.5
+nullif-columns-half-8192,native,ns/statement,ok,114541,114875,-750,24812.5,within floor,,,,,
+nullif-columns-half-8192,spark-off,ns/statement,ok,238083,235125,-3917,12604.0,within floor,114541,114875,123042,119542,24812.5
+nullif-columns-half-8192,spark-on,ns/statement,ok,235833,233166,-2167,7312.5,within floor,114541,114875,120833,119334,24812.5
+nullif-columns-none-1024,native,ns/statement,ok,277917,282459,4166,20083.0,within floor,,,,,
+nullif-columns-none-1024,spark-off,ns/statement,ok,490459,488500,-2000,16000.0,within floor,277917,282459,214167,210875,20083.0
+nullif-columns-none-1024,spark-on,ns/statement,ok,506042,492375,-13667,49458.0,within floor,277917,282459,210459,214667,20083.0
+nullif-columns-none-262144,native,ns/statement,ok,71667,75583,1416,10875.5,within floor,,,,,
+nullif-columns-none-262144,spark-off,ns/statement,ok,163000,162208,-1375,22604.5,within floor,71667,75583,88667,87334,10875.5
+nullif-columns-none-262144,spark-on,ns/statement,ok,159334,160667,1292,10146.0,within floor,71667,75583,87832,88042,10875.5
+nullif-columns-none-8192,native,ns/statement,ok,113042,107000,-959,14875.0,within floor,,,,,
+nullif-columns-none-8192,spark-off,ns/statement,ok,226416,228750,-166,14396.0,within floor,113042,107000,118083,121250,14875.0
+nullif-columns-none-8192,spark-on,ns/statement,ok,228083,228333,-125,8104.0,within floor,113042,107000,120291,121333,14875.0
+nullif-columns-sparse-1024,native,ns/statement,ok,312666,312500,-2291,12354.0,within floor,,,,,
+nullif-columns-sparse-1024,spark-off,ns/statement,ok,534209,523583,-8000,20854.5,within floor,312666,312500,224042,215958,12354.0
+nullif-columns-sparse-1024,spark-on,ns/statement,ok,529084,528083,-6125,28208.0,within floor,312666,312500,216418,213125,12354.0
+nullif-columns-sparse-262144,native,ns/statement,ok,75125,76000,-209,6500.0,within floor,,,,,
+nullif-columns-sparse-262144,spark-off,ns/statement,ok,165542,168708,3333,44291.0,within floor,75125,76000,92083,93708,6500.0
+nullif-columns-sparse-262144,spark-on,ns/statement,ok,172500,168167,-6374,33292.0,within floor,75125,76000,96167,90875,6500.0
+nullif-columns-sparse-8192,native,ns/statement,ok,114833,115375,-1750,21458.5,within floor,,,,,
+nullif-columns-sparse-8192,spark-off,ns/statement,ok,233667,231334,-3291,34875.0,within floor,114833,115375,120666,118541,21458.5
+nullif-columns-sparse-8192,spark-on,ns/statement,ok,236875,235208,3916,19541.5,within floor,114833,115375,119459,119875,21458.5
+nullif-computed_left-all-1024,native,ns/statement,ok,591666,590542,-2374,22854.5,within floor,,,,,
+nullif-computed_left-all-1024,spark-off,ns/statement,ok,389958,389000,-2958,9271.0,within floor,591666,590542,-199125,-204167,22854.5
+nullif-computed_left-all-1024,spark-on,ns/statement,ok,388542,391291,2125,33896.0,within floor,591666,590542,-215000,-200958,22854.5
+nullif-computed_left-all-262144,native,ns/statement,ok,117917,116541,541,28438.0,within floor,,,,,
+nullif-computed_left-all-262144,spark-off,ns/statement,ok,86334,88292,333,14500.0,within floor,117917,116541,-29750,-29874,28438.0
+nullif-computed_left-all-262144,spark-on,ns/statement,ok,88916,92208,2291,4500.5,within floor,117917,116541,-29875,-24792,28438.0
+nullif-computed_left-all-8192,native,ns/statement,ok,191542,193250,1708,17270.5,within floor,,,,,
+nullif-computed_left-all-8192,spark-off,ns/statement,ok,123959,121875,-1959,21583.0,within floor,191542,193250,-67499,-76334,17270.5
+nullif-computed_left-all-8192,spark-on,ns/statement,ok,125208,130917,5167,14437.5,within floor,191542,193250,-65792,-63958,17270.5
+nullif-computed_left-half-1024,native,ns/statement,ok,581625,596834,8334,26437.5,within floor,,,,,
+nullif-computed_left-half-1024,spark-off,ns/statement,ok,821667,828417,8833,42833.5,within floor,581625,596834,244541,236542,26437.5
+nullif-computed_left-half-1024,spark-on,ns/statement,ok,830833,830292,4208,55687.5,within floor,581625,596834,252834,238417,26437.5
+nullif-computed_left-half-262144,native,ns/statement,ok,117041,120625,3874,27958.0,within floor,,,,,
+nullif-computed_left-half-262144,spark-off,ns/statement,ok,233625,225583,-2416,49833.0,within floor,117041,120625,111458,98917,27958.0
+nullif-computed_left-half-262144,spark-on,ns/statement,ok,220250,219042,-5291,38000.0,within floor,117041,120625,102792,99541,27958.0
+nullif-computed_left-half-8192,native,ns/statement,ok,198917,196459,-3000,30645.5,within floor,,,,,
+nullif-computed_left-half-8192,spark-off,ns/statement,ok,312125,321000,5501,24792.0,within floor,198917,196459,118000,126124,30645.5
+nullif-computed_left-half-8192,spark-on,ns/statement,ok,317459,313959,3209,39250.0,within floor,198917,196459,120250,118417,30645.5
+nullif-computed_left-none-1024,native,ns/statement,ok,565292,562125,9749,22854.5,within floor,,,,,
+nullif-computed_left-none-1024,spark-off,ns/statement,ok,801458,800875,917,55729.0,within floor,565292,562125,242917,231125,22854.5
+nullif-computed_left-none-1024,spark-on,ns/statement,ok,792708,791667,1167,35750.0,within floor,565292,562125,240500,235333,22854.5
+nullif-computed_left-none-262144,native,ns/statement,ok,116708,119875,-1125,27250.0,within floor,,,,,
+nullif-computed_left-none-262144,spark-off,ns/statement,ok,220375,220792,-1376,45146.0,within floor,116708,119875,97542,104417,27250.0
+nullif-computed_left-none-262144,spark-on,ns/statement,ok,219667,232667,6583,50396.0,within floor,116708,119875,100751,111459,27250.0
+nullif-computed_left-none-8192,native,ns/statement,ok,193083,186459,-3499,18499.5,within floor,,,,,
+nullif-computed_left-none-8192,spark-off,ns/statement,ok,310708,305292,-875,13229.0,within floor,193083,186459,118916,119833,18499.5
+nullif-computed_left-none-8192,spark-on,ns/statement,ok,313292,306500,-5167,37166.5,within floor,193083,186459,118167,119958,18499.5
+nullif-computed_left-sparse-1024,native,ns/statement,ok,588667,590875,4709,47375.0,within floor,,,,,
+nullif-computed_left-sparse-1024,spark-off,ns/statement,ok,832583,834625,-459,27083.5,within floor,588667,590875,247417,238458,47375.0
+nullif-computed_left-sparse-1024,spark-on,ns/statement,ok,834958,836917,3667,76979.5,within floor,588667,590875,249292,242125,47375.0
+nullif-computed_left-sparse-262144,native,ns/statement,ok,118000,118834,666,15750.0,within floor,,,,,
+nullif-computed_left-sparse-262144,spark-off,ns/statement,ok,221334,219417,209,34729.0,within floor,118000,118834,103374,100333,15750.0
+nullif-computed_left-sparse-262144,spark-on,ns/statement,ok,223125,221250,875,43500.5,within floor,118000,118834,98583,102250,15750.0
+nullif-computed_left-sparse-8192,native,ns/statement,ok,192750,192875,-583,20187.5,within floor,,,,,
+nullif-computed_left-sparse-8192,spark-off,ns/statement,ok,312958,313583,2292,40250.0,within floor,192750,192875,122875,127833,20187.5
+nullif-computed_left-sparse-8192,spark-on,ns/statement,ok,320000,314875,-250,21667.0,within floor,192750,192875,128166,126333,20187.5
+nullif-computed_right-all-1024,native,ns/statement,ok,569958,578541,6875,25479.5,within floor,,,,,
+nullif-computed_right-all-1024,spark-off,ns/statement,ok,266916,260625,-5083,21083.5,within floor,569958,578541,-304126,-314249,25479.5
+nullif-computed_right-all-1024,spark-on,ns/statement,ok,263833,259375,-4124,16937.5,within floor,569958,578541,-306834,-318958,25479.5
+nullif-computed_right-all-262144,native,ns/statement,ok,117750,119041,-167,20145.5,within floor,,,,,
+nullif-computed_right-all-262144,spark-off,ns/statement,ok,36583,35042,-875,3521.0,within floor,117750,119041,-81208,-83958,20145.5
+nullif-computed_right-all-262144,spark-on,ns/statement,ok,35458,35125,0,3562.5,within floor,117750,119041,-82708,-84958,20145.5
+nullif-computed_right-all-8192,native,ns/statement,ok,198292,197167,-1791,21146.0,within floor,,,,,
+nullif-computed_right-all-8192,spark-off,ns/statement,ok,62208,63167,-84,5604.0,within floor,198292,197167,-136458,-134417,21146.0
+nullif-computed_right-all-8192,spark-on,ns/statement,ok,62791,63625,750,10125.0,within floor,198292,197167,-135666,-133459,21146.0
+nullif-computed_right-half-1024,native,ns/statement,ok,570125,579000,11542,19396.0,within floor,,,,,
+nullif-computed_right-half-1024,spark-off,ns/statement,ok,810792,813584,2792,32146.5,within floor,570125,579000,250999,242959,19396.0
+nullif-computed_right-half-1024,spark-on,ns/statement,ok,820875,818834,-7167,47250.5,within floor,570125,579000,249500,236333,19396.0
+nullif-computed_right-half-262144,native,ns/statement,ok,116541,120500,1875,14958.5,within floor,,,,,
+nullif-computed_right-half-262144,spark-off,ns/statement,ok,220542,212208,792,17437.5,within floor,116541,120500,100126,97375,14958.5
+nullif-computed_right-half-262144,spark-on,ns/statement,ok,220583,216458,-1708,52833.0,within floor,116541,120500,102542,96542,14958.5
+nullif-computed_right-half-8192,native,ns/statement,ok,199125,197083,-1875,13833.0,within floor,,,,,
+nullif-computed_right-half-8192,spark-off,ns/statement,ok,304625,310333,5708,11542.0,within floor,199125,197083,103750,108333,13833.0
+nullif-computed_right-half-8192,spark-on,ns/statement,ok,307083,308958,2416,10666.5,within floor,199125,197083,104459,107625,13833.0
+nullif-computed_right-none-1024,native,ns/statement,ok,551084,545791,1542,27312.5,within floor,,,,,
+nullif-computed_right-none-1024,spark-off,ns/statement,ok,790667,775792,-5416,70000.0,within floor,551084,545791,238041,232875,27312.5
+nullif-computed_right-none-1024,spark-on,ns/statement,ok,799334,788958,-42,32562.5,within floor,551084,545791,238792,242125,27312.5
+nullif-computed_right-none-262144,native,ns/statement,ok,116541,119417,1250,29750.0,within floor,,,,,
+nullif-computed_right-none-262144,spark-off,ns/statement,ok,217334,216292,-1042,42958.5,within floor,116541,119417,103584,98167,29750.0
+nullif-computed_right-none-262144,spark-on,ns/statement,ok,222125,208584,-6667,36770.5,within floor,116541,119417,107708,93083,29750.0
+nullif-computed_right-none-8192,native,ns/statement,ok,195084,195209,-792,17854.0,within floor,,,,,
+nullif-computed_right-none-8192,spark-off,ns/statement,ok,300750,298917,1292,22646.0,within floor,195084,195209,103542,103500,17854.0
+nullif-computed_right-none-8192,spark-on,ns/statement,ok,297750,295917,-42,10729.5,within floor,195084,195209,102458,101124,17854.0
+nullif-computed_right-sparse-1024,native,ns/statement,ok,570250,581750,4458,40271.5,within floor,,,,,
+nullif-computed_right-sparse-1024,spark-off,ns/statement,ok,818709,811167,4833,27625.5,within floor,570250,581750,253292,233917,40271.5
+nullif-computed_right-sparse-1024,spark-on,ns/statement,ok,825708,816209,4251,37958.5,within floor,570250,581750,257791,239707,40271.5
+nullif-computed_right-sparse-262144,native,ns/statement,ok,123708,120000,-6083,18646.0,within floor,,,,,
+nullif-computed_right-sparse-262144,spark-off,ns/statement,ok,223166,217959,-2333,42563.0,within floor,123708,120000,94917,97666,18646.0
+nullif-computed_right-sparse-262144,spark-on,ns/statement,ok,223875,218167,-3251,30375.0,within floor,123708,120000,91499,101958,18646.0
+nullif-computed_right-sparse-8192,native,ns/statement,ok,209333,198000,-2500,29250.0,within floor,,,,,
+nullif-computed_right-sparse-8192,spark-off,ns/statement,ok,301875,319667,3875,25396.5,within floor,209333,198000,103084,111125,29250.0
+nullif-computed_right-sparse-8192,spark-on,ns/statement,ok,304084,303500,-2416,19104.5,within floor,209333,198000,104459,105625,29250.0
+nullif-scalar_column-all-1024,native,ns/statement,ok,346375,345916,-916,21166.5,within floor,,,,,
+nullif-scalar_column-all-1024,spark-off,ns/statement,ok,429750,427916,5749,22229.5,within floor,346375,345916,78292,88124,21166.5
+nullif-scalar_column-all-1024,spark-on,ns/statement,ok,424167,428458,1792,31104.0,within floor,346375,345916,76250,86500,21166.5
+nullif-scalar_column-all-262144,native,ns/statement,ok,69167,66291,-84,8624.5,within floor,,,,,
+nullif-scalar_column-all-262144,spark-off,ns/statement,ok,68334,68750,416,6791.5,within floor,69167,66291,1583,2459,8624.5
+nullif-scalar_column-all-262144,spark-on,ns/statement,ok,68042,76667,3501,15792.0,within floor,69167,66291,2083,5959,8624.5
+nullif-scalar_column-all-8192,native,ns/statement,ok,114041,109250,-3416,23375.0,within floor,,,,,
+nullif-scalar_column-all-8192,spark-off,ns/statement,ok,120708,124958,2708,25625.0,within floor,114041,109250,6958,13792,23375.0
+nullif-scalar_column-all-8192,spark-on,ns/statement,ok,124083,118833,-1375,12541.5,within floor,114041,109250,11125,12709,23375.0
+nullif-scalar_column-half-1024,native,ns/statement,ok,345833,358250,7041,26999.5,within floor,,,,,
+nullif-scalar_column-half-1024,spark-off,ns/statement,ok,431291,425334,-2500,23479.0,within floor,345833,358250,76750,83416,26999.5
+nullif-scalar_column-half-1024,spark-on,ns/statement,ok,422958,425667,-958,32479.0,within floor,345833,358250,81084,72334,26999.5
+nullif-scalar_column-half-262144,native,ns/statement,ok,66916,66417,208,16916.5,within floor,,,,,
+nullif-scalar_column-half-262144,spark-off,ns/statement,ok,74208,68708,-583,8958.5,within floor,66916,66417,8209,2459,16916.5
+nullif-scalar_column-half-262144,spark-on,ns/statement,ok,68542,68875,667,4459.0,within floor,66916,66417,2208,2458,16916.5
+nullif-scalar_column-half-8192,native,ns/statement,ok,109167,109667,500,16188.0,within floor,,,,,
+nullif-scalar_column-half-8192,spark-off,ns/statement,ok,120750,122917,1416,26479.0,within floor,109167,109667,10833,15999,16188.0
+nullif-scalar_column-half-8192,spark-on,ns/statement,ok,121375,120333,-167,7854.5,within floor,109167,109667,11334,13916,16188.0
+nullif-scalar_column-none-1024,native,ns/statement,ok,329084,335333,5124,25979.5,within floor,,,,,
+nullif-scalar_column-none-1024,spark-off,ns/statement,ok,414125,423208,5666,100187.5,within floor,329084,335333,82416,96500,25979.5
+nullif-scalar_column-none-1024,spark-on,ns/statement,ok,413791,417083,3043,68312.5,within floor,329084,335333,78667,90375,25979.5
+nullif-scalar_column-none-262144,native,ns/statement,ok,66375,65375,-626,14500.0,within floor,,,,,
+nullif-scalar_column-none-262144,spark-off,ns/statement,ok,69834,67250,-542,4854.0,within floor,66375,65375,2167,2209,14500.0
+nullif-scalar_column-none-262144,spark-on,ns/statement,ok,70041,70583,-626,11083.5,within floor,66375,65375,542,2667,14500.0
+nullif-scalar_column-none-8192,native,ns/statement,ok,111459,104000,-7416,9124.5,within floor,,,,,
+nullif-scalar_column-none-8192,spark-off,ns/statement,ok,118542,116917,-1042,14104.0,within floor,111459,104000,8250,11458,9124.5
+nullif-scalar_column-none-8192,spark-on,ns/statement,ok,119333,118042,-1917,8792.0,within floor,111459,104000,5542,12375,9124.5
+nullif-scalar_column-sparse-1024,native,ns/statement,ok,348417,345917,2875,25541.5,within floor,,,,,
+nullif-scalar_column-sparse-1024,spark-off,ns/statement,ok,432375,444708,3833,61708.5,within floor,348417,345917,83541,80292,25541.5
+nullif-scalar_column-sparse-1024,spark-on,ns/statement,ok,428000,440334,5541,32896.0,within floor,348417,345917,80167,82833,25541.5
+nullif-scalar_column-sparse-262144,native,ns/statement,ok,67333,69666,-291,9542.0,within floor,,,,,
+nullif-scalar_column-sparse-262144,spark-off,ns/statement,ok,73500,69875,-2000,13063.0,within floor,67333,69666,4084,2084,9542.0
+nullif-scalar_column-sparse-262144,spark-on,ns/statement,ok,68917,69667,83,10167.0,within floor,67333,69666,2292,2750,9542.0
+nullif-scalar_column-sparse-8192,native,ns/statement,ok,110334,108125,-1791,8688.0,within floor,,,,,
+nullif-scalar_column-sparse-8192,spark-off,ns/statement,ok,119500,119250,-459,29271.0,within floor,110334,108125,11834,11125,8688.0
+nullif-scalar_column-sparse-8192,spark-on,ns/statement,ok,119708,120417,1125,29354.0,within floor,110334,108125,11666,12917,8688.0
+scalar.conditional.nullif,native,ns/row,ok,0.595375,0.581541,-0.013834000000000013,0.016979500000000036,within floor,,,,,
+scalar.conditional.nullif,spark-off,ns/row,ok,0.537501,0.535166,-0.003916999999999948,0.03960449999999999,within floor,0.595375,0.581541,-0.06362500000000004,-0.04845899999999992,0.016979500000000036
+scalar.conditional.nullif,spark-on,ns/row,ok,0.534668,0.531334,-0.005126000000000075,0.0069370000000000265,within floor,0.595375,0.581541,-0.06474999999999997,-0.050207,0.016979500000000036
