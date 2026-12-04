@@ -1,0 +1,25 @@
+case,configuration,role,before,after,delta,floor,decision,before_native,before_native_gap,after_native,after_native_gap,native_aa_floor
+scalar.datetime.convert_timezone.los_angeles,spark-off,target,22.593041,3.973833,-18.587875,0.5287919999999993,faster,,,,,
+scalar.datetime.convert_timezone.los_angeles,spark-on,target,22.913459,3.99225,-18.896334,0.5867915000000004,faster,,,,,
+scalar.datetime.convert_timezone.offset,spark-off,target,22.341875,3.418958,-18.907291999999998,0.7256669999999996,faster,,,,,
+scalar.datetime.convert_timezone.offset,spark-on,target,22.294,3.431917,-18.898332,0.6736240000000002,faster,,,,,
+scalar.datetime.convert_timezone,native,control,0.075499,0.074333,-0.0010410000000000003,0.004333999999999998,within floor,0.075499,0.0,0.074333,0.0,0.004333999999999998
+scalar.datetime.convert_timezone,spark-off,control,0.159375,0.156583,-0.0018749999999999878,0.010083499999999995,within floor,0.075499,0.08429199999999999,0.074333,0.08225,0.004333999999999998
+scalar.datetime.convert_timezone,spark-on,control,0.157166,0.156,-0.0005830000000000002,0.009729000000000002,within floor,0.075499,0.081792,0.074333,0.080918,0.004333999999999998
+scalar.datetime.from_utc_timestamp.los_angeles,spark-off,control,1.460167,1.483334,0.007249999999999979,0.10006250000000005,within floor,,,,,
+scalar.datetime.from_utc_timestamp.los_angeles,spark-on,control,1.463458,1.480834,0.001959000000000044,0.08862499999999995,within floor,,,,,
+scalar.datetime.from_utc_timestamp.offset,spark-off,control,1.14,1.192542,0.01966599999999996,0.06385400000000008,within floor,,,,,
+scalar.datetime.from_utc_timestamp.offset,spark-on,control,1.171708,1.127458,-0.022083999999999993,0.15831300000000004,within floor,,,,,
+scalar.datetime.from_utc_timestamp,native,control,0.048542,0.049041,0.0008330000000000004,0.0033124999999999995,within floor,0.048542,0.0,0.049041,0.0,0.0033124999999999995
+scalar.datetime.from_utc_timestamp,spark-off,control,0.584291,0.584542,-0.0018329999999999735,0.024187999999999987,within floor,0.048542,0.5371239999999999,0.049041,0.535501,0.0033124999999999995
+scalar.datetime.from_utc_timestamp,spark-on,control,0.574417,0.574834,-0.0022490000000000565,0.024083500000000035,within floor,0.048542,0.5252089999999999,0.049041,0.525793,0.0033124999999999995
+scalar.datetime.timezone_projection_proof,native,control,-8.3e-05,-8.3e-05,-4.2e-05,0.001166,within floor,-8.3e-05,0.0,-8.3e-05,0.0,0.001166
+scalar.datetime.timezone_projection_proof,spark-off,control,8.4e-05,-0.001125,-0.001083,0.001958,within floor,-8.3e-05,0.00025,-8.3e-05,-0.001042,0.001166
+scalar.datetime.timezone_projection_proof,spark-on,control,-0.001042,-0.000457,0.0006249999999999999,0.0046040000000000005,within floor,-8.3e-05,-0.000833,-8.3e-05,-0.00025,0.001166
+scalar.datetime.to_utc_timestamp.los_angeles,spark-off,control,1.451583,1.476708,-0.0006660000000000554,0.17210349999999996,within floor,,,,,
+scalar.datetime.to_utc_timestamp.los_angeles,spark-on,control,1.486083,1.483416,-0.01662600000000003,0.4007915000000001,within floor,,,,,
+scalar.datetime.to_utc_timestamp.offset,spark-off,control,1.1325,1.222374,0.008874999999999966,0.137625,within floor,,,,,
+scalar.datetime.to_utc_timestamp.offset,spark-on,control,1.149875,1.161168,0.007000000000000117,0.09929150000000009,within floor,,,,,
+scalar.datetime.to_utc_timestamp,native,control,0.048374,0.048999,0.00021000000000000185,0.0068965,within floor,0.048374,0.0,0.048999,0.0,0.0068965
+scalar.datetime.to_utc_timestamp,spark-off,control,0.572375,0.57575,-0.0025399999999999867,0.025978999999999974,within floor,0.048374,0.524709,0.048999,0.526751,0.0068965
+scalar.datetime.to_utc_timestamp,spark-on,control,0.58125,0.582834,-0.00479099999999999,0.01987500000000003,within floor,0.048374,0.5333760000000001,0.048999,0.534585,0.0068965
