@@ -3755,3 +3755,9 @@ The traversal still visits subqueries and counts names across qualifiers.
 In `sail-plan/src/formatter.rs`, the CASE formatter appends its keywords and
 argument strings directly to the output. It keeps the original name for even
 and odd argument counts, including an empty list.
+
+## Visible columns during hidden-field removal (#1390)
+
+In `sail-plan/src/resolver/query/mod.rs`, field resolution checks the schema
+in order. It starts collecting visible columns when it finds the first field
+to remove. The projection keeps the original qualified column order.
