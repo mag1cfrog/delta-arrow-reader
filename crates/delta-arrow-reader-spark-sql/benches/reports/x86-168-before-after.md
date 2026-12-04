@@ -162,6 +162,14 @@ function session has its own receipt and remains valid.
 [Statement interruption receipt](../x86_confirmation/before_after/statement-raw-01/status.json),
 [raw samples](../x86_confirmation/before_after/statement-raw-01/samples.jsonl.gz)
 
+The second statement session used the same protocol, builds and inputs.
+The guard detected a concurrent Cargo process during block 1. The
+archive retains 1,558 of the 1,576 process records for that block,
+with 13,950 samples. No statement comparison uses either interrupted
+session's samples.
+[Second statement interruption receipt](../x86_confirmation/before_after/statement-raw-02/status.json),
+[raw samples](../x86_confirmation/before_after/statement-raw-02/samples.jsonl.gz)
+
 ## Reading the first session
 
 The first JSON line identifies the host and the binaries. Each subsequent
