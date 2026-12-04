@@ -142,17 +142,26 @@ impl ScalarUDFImpl for SparkNullIf {
         let [left, right] = take_function_args(self.name(), input.args.as_slice())?;
         let left = left.clone();
         let same_type = left.data_type() == right.data_type();
-        let exact_timestamp_cast = nanosecond_comparison_cast(
-            &left.data_type(),
-            &right.data_type(),
-            &self.session_timezone,
-        );
-        let uses_spark_temporal_coercion = temporal_comparison_type(
-            &left.data_type(),
-            &right.data_type(),
-            &self.session_timezone,
-        )
-        .is_some();
+        let (exact_timestamp_cast, uses_spark_temporal_coercion) = match (&left, right) {
+            (ColumnarValue::Array(a), ColumnarValue::Array(b))
+                if a.data_type() == &DataType::Float64 && b.data_type() == &DataType::Float64 =>
+            {
+                (None, false)
+            }
+            _ => (
+                nanosecond_comparison_cast(
+                    &left.data_type(),
+                    &right.data_type(),
+                    &self.session_timezone,
+                ),
+                temporal_comparison_type(
+                    &left.data_type(),
+                    &right.data_type(),
+                    &self.session_timezone,
+                )
+                .is_some(),
+            ),
+        };
         let comparison_type = if let Some(conversion) = &exact_timestamp_cast {
             conversion.inner().return_type(&[left.data_type()])?
         } else {
@@ -586,6 +595,65 @@ mod tests {
                 observed(original_selection(function, batch), batch.num_rows())?,
                 observed(function.evaluate(batch), batch.num_rows())?
             );
+            Ok(())
+        }
+
+        #[test]
+        fn double_array_temporal_checks_match_original() -> TestResult {
+            use crate::function::comparison::{
+                nanosecond_comparison_cast, temporal_comparison_type,
+            };
+
+            let fixture = corpus()?;
+            let a = doubles(&fixture["double_left"])?;
+            let b = doubles(&fixture["double_right"])?;
+            for timezone in ["UTC", "America/Phoenix"] {
+                let zone: Arc<str> = timezone.into();
+                let double = DataType::Float64;
+                assert!(nanosecond_comparison_cast(&double, &double, &zone).is_none());
+                assert!(temporal_comparison_type(&double, &double, &zone).is_none());
+                for ansi in [false, true] {
+                    let nullif = SparkNullIf::new(ansi, zone.clone());
+                    let field = Arc::new(Field::new("value", double.clone(), true));
+                    let run = |left: ArrayRef, right: ColumnarValue| {
+                        let rows = left.len();
+                        nullif.invoke_with_args(ScalarFunctionArgs {
+                            args: vec![ColumnarValue::Array(left), right],
+                            arg_fields: vec![field.clone(), field.clone()],
+                            return_field: field.clone(),
+                            number_rows: rows,
+                            config_options: Arc::new(ConfigOptions::default()),
+                        })
+                    };
+                    for (left, right) in [(&a, &b), (&b, &a)] {
+                        for slice in fixture["slices"].as_array().ok_or("missing slices")? {
+                            let offset = slice[0].as_u64().ok_or("offset")? as usize;
+                            let len = slice[1].as_u64().ok_or("length")? as usize;
+                            let left = left.slice(offset, len);
+                            let right = right.slice(offset, len);
+                            let ColumnarValue::Array(actual) =
+                                run(left.clone(), ColumnarValue::Array(right.clone()))?
+                            else {
+                                return Err("NULLIF did not return an array".into());
+                            };
+                            assert_eq!(actual.data_type(), &double);
+                            assert_eq!(actual.len(), len);
+                            for row in 0..len {
+                                // A scalar right operand retains both temporal lookups.
+                                let scalar = ScalarValue::try_from_array(&right, row)?;
+                                let expected =
+                                    run(left.slice(row, 1), ColumnarValue::Scalar(scalar))?;
+                                let expected = expected.into_array(1)?;
+                                assert_eq!(expected.data_type(), actual.data_type());
+                                assert_eq!(
+                                    encoded(actual.slice(row, 1).as_ref())?,
+                                    encoded(expected.as_ref())?
+                                );
+                            }
+                        }
+                    }
+                }
+            }
             Ok(())
         }
 
