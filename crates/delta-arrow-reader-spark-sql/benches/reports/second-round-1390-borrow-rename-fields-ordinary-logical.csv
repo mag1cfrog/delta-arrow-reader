@@ -1,0 +1,4 @@
+case,configuration,metric,status,before,after,delta,floor,decision,before_native_gap,after_native,after_native_gap,native_floor,native_decision
+paired/logical_median,native-configured,logical_ns,ok,71833,74291,-501,14646.0,within floor,0,74291,0,14646.0,within floor
+paired/logical_median,spark-off,logical_ns,ok,129459,130667,42,12812.5,within floor,56542,74291,54876,14646.0,slower
+paired/logical_median,spark-on,logical_ns,ok,133875,132333,6166,14500.0,within floor,55417,74291,60083,14646.0,slower
