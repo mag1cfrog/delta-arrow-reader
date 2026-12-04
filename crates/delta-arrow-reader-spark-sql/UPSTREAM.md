@@ -3735,3 +3735,12 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+## Full ordered expression selection (#1390)
+
+The DataFusion 54.1.0 fork in
+`vendor/dependencies/datafusion-optimizer/src/optimize_projections/mod.rs`
+moves the projection's expression vector when the requested indices equal
+the full ordered range. Every other selection uses the original indexed
+copies. Projection pruning, schema construction and recursion use the same
+expressions in the same order.
