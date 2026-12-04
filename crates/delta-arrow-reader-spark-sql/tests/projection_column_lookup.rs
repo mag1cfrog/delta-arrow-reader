@@ -303,3 +303,66 @@ async fn native_projection_merges_preserve_values_nulls_and_executed_types() -> 
 
 #[path = "projection_columns/dependencies.rs"]
 mod dependencies;
+
+#[tokio::test]
+async fn owned_projection_selection_matches_explicit_values_and_types() -> TestResult {
+    let input = RecordBatch::try_from_iter([
+        (
+            "a",
+            Arc::new(Int32Array::from(vec![Some(7), None])) as ArrayRef,
+        ),
+        (
+            "b",
+            Arc::new(Int64Array::from(vec![None, Some(-4)])) as ArrayRef,
+        ),
+        (
+            "c",
+            Arc::new(StringArray::from(vec![Some(""), None])) as ArrayRef,
+        ),
+    ])?;
+    let session = SessionContext::new();
+    session.register_batch("selected", input.clone())?;
+    for indices in [vec![], vec![0, 1, 2], vec![2, 0], vec![1], vec![2, 2, 0]] {
+        let all = session.table("selected").await?.select(
+            ["a", "b", "c"]
+                .iter()
+                .enumerate()
+                .map(|(index, name)| {
+                    Expr::Column(Column::new(Some("selected"), *name)).alias(format!("p{index}"))
+                })
+                .collect::<Vec<_>>(),
+        )?;
+        let frame = all.select(
+            indices
+                .iter()
+                .enumerate()
+                .map(|(i, n)| {
+                    Expr::Column(Column::new_unqualified(format!("p{n}"))).alias(format!("out{i}"))
+                })
+                .collect::<Vec<_>>(),
+        )?;
+        let physical = frame.create_physical_plan().await?;
+        let expected = if indices.is_empty() {
+            RecordBatch::try_new_with_options(
+                Arc::new(Schema::empty()),
+                vec![],
+                &arrow::record_batch::RecordBatchOptions::new()
+                    .with_row_count(Some(input.num_rows())),
+            )?
+        } else {
+            RecordBatch::try_from_iter(
+                indices
+                    .iter()
+                    .enumerate()
+                    .map(|(i, n)| (format!("out{i}"), Arc::clone(input.column(*n)))),
+            )?
+        };
+        let schema = physical.schema();
+        assert_eq!(schema, expected.schema());
+        assert_eq!(
+            concat_batches(&schema, &collect(physical, session.task_ctx()).await?)?,
+            expected
+        );
+    }
+    Ok(())
+}

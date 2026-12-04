@@ -889,7 +889,11 @@ fn rewrite_projection_given_requirements(
 ) -> Result<Transformed<LogicalPlan>> {
     let Projection { expr, input, .. } = proj;
 
-    let exprs_used = indices.get_at_indices(&expr);
+    let exprs_used = if indices.indices().iter().copied().eq(0..expr.len()) {
+        expr
+    } else {
+        indices.get_at_indices(&expr)
+    };
 
     let required_indices = if renames_all_scan_columns_in_order(&input, &exprs_used) {
         RequiredIndices::new_for_all_exprs(&input)

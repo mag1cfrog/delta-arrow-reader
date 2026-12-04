@@ -3595,3 +3595,12 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## Full ordered expression selection (#1390)
+
+The DataFusion 54.1.0 fork in
+`vendor/dependencies/datafusion-optimizer/src/optimize_projections/mod.rs`
+moves the projection's expression vector when the requested indices equal
+the full ordered range. Every other selection uses the original indexed
+copies. Projection pruning, schema construction and recursion use the same
+expressions in the same order.
