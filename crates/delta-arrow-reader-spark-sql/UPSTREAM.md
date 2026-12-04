@@ -3595,3 +3595,9 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## Bare column projections (#1390)
+
+In `sail-plan/src/resolver/query/project.rs`, a project consisting only of
+resolved columns skips the four function rewriters after wildcard expansion.
+A mixed projection still runs all four passes in their original order.
