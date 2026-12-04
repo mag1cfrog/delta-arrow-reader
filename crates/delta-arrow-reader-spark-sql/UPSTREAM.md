@@ -3735,3 +3735,12 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+## Empty key requirements above a projection (#1390)
+
+The DataFusion 54.1.0 fork in
+`vendor/dependencies/datafusion-physical-optimizer/src/enforce_distribution.rs`
+clears a projection child's join-key requirements when its parent requests
+no keys. This skips constructing the alias mapping in that case. The rule
+still visits the child and handles a nonempty request with its existing
+column mapping.
