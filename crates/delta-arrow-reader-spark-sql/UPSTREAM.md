@@ -3612,3 +3612,11 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Direct NTZ microsecond input for the time-zone converter (#1409)
+
+For a microsecond timestamp without a zone, the input conversion shares the
+existing value buffer with an Int64 array. Like the original cast, it keeps
+a validity buffer only when the slice contains NULLs. Other types follow the
+original Arrow cast and unit scaling. The existing output conversion is used
+for all inputs.

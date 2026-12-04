@@ -1006,6 +1006,17 @@ fn convert_tz_non_classic(
 }
 
 fn timestamp_to_microseconds(array: &dyn Array) -> Result<Int64Array> {
+    if is_microsecond_ntz(array.data_type())
+        && let Some(values) = array.as_any().downcast_ref::<TimestampMicrosecondArray>()
+    {
+        return Ok(Int64Array::new(
+            values.values().clone(),
+            values
+                .nulls()
+                .filter(|nulls| nulls.null_count() > 0)
+                .cloned(),
+        ));
+    }
     let values = cast::cast(array, &DataType::Int64)?;
     let values = values
         .as_any()
@@ -1109,6 +1120,33 @@ mod tests {
                     assert_eq!(tag_in_range_utc_microseconds(&new, &utc), original);
                 }
             }
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn microsecond_input_buffer_matches_arrow() -> Result<()> {
+        let input = TimestampMicrosecondArray::new(
+            vec![0, i64::MIN, i64::MAX, -1, 0, i64::MAX, 1].into(),
+            Some(vec![true, true, false, true, true, true, false].into()),
+        );
+        for array in [
+            input.slice(0, 7),
+            input.slice(1, 5),
+            input.slice(3, 2),
+            input.slice(6, 1),
+            input.slice(3, 0),
+        ] {
+            let direct = timestamp_to_microseconds(&array)?;
+            let reference = cast::cast(&array, &DataType::Int64)?;
+            let expected = reference.as_any().downcast_ref::<Int64Array>().unwrap();
+            assert_eq!(direct.to_data(), expected.to_data());
+            assert_eq!(direct.values().as_ref(), expected.values().as_ref());
+            assert!(direct.values().ptr_eq(array.values()));
+            assert_eq!(
+                direct.nulls().map(|n| (n.offset(), n.len())),
+                expected.nulls().map(|n| (n.offset(), n.len()))
+            );
         }
         Ok(())
     }
