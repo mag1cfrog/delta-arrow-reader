@@ -1,0 +1,361 @@
+case,configuration,metric,status,before,after,delta,floor,decision,before_native_gap,after_native,after_native_gap,native_floor,native_decision
+stress/wide_400,native-configured,logical_ns,ok,2204625,2184167,-41875,99437.5,within floor,0,2184167,0,99437.5,within floor
+stress/wide_400,native-configured,physical_ns,ok,3472125,3405625,-34500,91416.5,within floor,0,3405625,0,91416.5,within floor
+stress/wide_400,native-configured,total_ns,ok,5672667,5604291,-91124,181729.0,within floor,0,5604291,0,181729.0,within floor
+stress/wide_400,spark-off,logical_ns,ok,2112542,2116791,4875,24583.5,within floor,-82334,2184167,-58291,99437.5,within floor
+stress/wide_400,spark-off,physical_ns,ok,9859375,9804292,-77666,154562.0,within floor,6325292,3405625,6330584,91416.5,slower
+stress/wide_400,spark-off,total_ns,ok,11957792,11912875,-80043,167895.0,within floor,6275874,5604291,6252917,181729.0,slower
+stress/wide_400,spark-on,logical_ns,ok,2109625,2115791,4001,111937.5,within floor,-99708,2184167,-64625,99437.5,within floor
+stress/wide_400,spark-on,physical_ns,ok,9863792,9792542,-59583,383792.0,within floor,6389875,3405625,6367917,91416.5,slower
+stress/wide_400,spark-on,total_ns,ok,11956291,11904875,-73499,558875.0,within floor,6277333,5604291,6300584,181729.0,slower
+stress/wide_400,native-plain,logical_ns,ok,2198584,2188125,-11209,199187.5,within floor,-23333,2184167,82417,99437.5,within floor
+stress/wide_400,native-plain,physical_ns,ok,3318958,3292667,-15250,345187.5,within floor,-209375,3405625,-99833,91416.5,faster
+stress/wide_400,native-plain,total_ns,ok,5536791,5480083,-64459,592187.5,within floor,-232708,5604291,-8667,181729.0,within floor
+paired/correlated_scalar,native-configured,logical_ns,ok,122042,123709,1667,34417.0,within floor,0,123709,0,34417.0,within floor
+paired/correlated_scalar,native-configured,physical_ns,ok,713834,717792,3958,199500.0,within floor,0,717792,0,199500.0,within floor
+paired/correlated_scalar,native-configured,total_ns,ok,836751,843626,1626,233917.0,within floor,0,843626,0,233917.0,within floor
+paired/correlated_scalar,spark-off,logical_ns,ok,173542,185834,4042,36624.5,within floor,67001,123709,61750,34417.0,slower
+paired/correlated_scalar,spark-off,physical_ns,ok,1206875,1186542,-25958,273958.5,within floor,579626,717792,465917,199500.0,slower
+paired/correlated_scalar,spark-off,total_ns,ok,1379042,1378626,-27958,317292.0,within floor,648627,843626,535000,233917.0,slower
+paired/correlated_scalar,spark-on,logical_ns,ok,171542,188459,15334,30562.5,within floor,49750,123709,68542,34417.0,slower
+paired/correlated_scalar,spark-on,physical_ns,ok,1208666,1179042,-38084,205979.0,within floor,505792,717792,470166,199500.0,slower
+paired/correlated_scalar,spark-on,total_ns,ok,1379499,1367501,-25334,228125.0,within floor,555001,843626,538040,233917.0,slower
+paired/correlated_scalar,native-plain,logical_ns,ok,121791,110709,-13333,35208.0,within floor,-17959,123709,-2834,34417.0,within floor
+paired/correlated_scalar,native-plain,physical_ns,ok,656125,586000,-101709,186625.0,within floor,-162375,717792,-68958,199500.0,within floor
+paired/correlated_scalar,native-plain,total_ns,ok,776916,697376,-122918,221374.5,within floor,-180875,843626,-73917,233917.0,within floor
+paired/cte_chain,native-configured,logical_ns,ok,103709,179167,7625,54999.5,within floor,0,179167,0,54999.5,within floor
+paired/cte_chain,native-configured,physical_ns,ok,256750,438791,12250,136833.5,within floor,0,438791,0,136833.5,within floor
+paired/cte_chain,native-configured,total_ns,ok,361833,617083,20209,192145.5,within floor,0,617083,0,192145.5,within floor
+paired/cte_chain,spark-off,logical_ns,ok,226417,265125,38708,49583.5,within floor,115667,179167,83667,54999.5,slower
+paired/cte_chain,spark-off,physical_ns,ok,924208,927375,3042,217562.5,within floor,653166,438791,478000,136833.5,slower
+paired/cte_chain,spark-off,total_ns,ok,1150750,1181541,35708,266396.0,within floor,766375,617083,563500,192145.5,slower
+paired/cte_chain,spark-on,logical_ns,ok,222917,266500,43583,51208.0,within floor,65125,179167,92001,54999.5,slower
+paired/cte_chain,spark-on,physical_ns,ok,921834,928833,87249,211188.0,within floor,466251,438791,551208,136833.5,slower
+paired/cte_chain,spark-on,total_ns,ok,1146251,1195208,57082,259334.0,within floor,512835,617083,590001,192145.5,slower
+paired/cte_chain,native-plain,logical_ns,ok,176167,178291,17792,53042.0,within floor,51125,179167,500,54999.5,within floor
+paired/cte_chain,native-plain,physical_ns,ok,425541,424708,9000,126896.0,within floor,107292,438791,-23125,136833.5,within floor
+paired/cte_chain,native-plain,total_ns,ok,601459,602500,23710,178083.5,within floor,155959,617083,-21334,192145.5,within floor
+stress/cte_eight,native-configured,logical_ns,ok,694375,594750,-27292,150812.5,within floor,0,594750,0,150812.5,within floor
+stress/cte_eight,native-configured,physical_ns,ok,386250,376500,-18000,85708.0,within floor,0,376500,0,85708.0,within floor
+stress/cte_eight,native-configured,total_ns,ok,1080625,837292,-54625,241250.0,within floor,0,837292,0,241250.0,within floor
+stress/cte_eight,spark-off,logical_ns,ok,296667,295292,4583,72291.5,within floor,-355792,594750,-236083,150812.5,faster
+stress/cte_eight,spark-off,physical_ns,ok,1274792,1254667,-2167,295375.0,within floor,925791,376500,884876,85708.0,slower
+stress/cte_eight,spark-off,total_ns,ok,1574499,1599291,14041,368708.0,within floor,501831,837292,627291,241250.0,slower
+stress/cte_eight,spark-on,logical_ns,ok,296208,301792,6375,67583.0,within floor,-370000,594750,-279583,150812.5,faster
+stress/cte_eight,spark-on,physical_ns,ok,1272125,1262292,-8209,269812.5,within floor,894792,376500,885334,85708.0,slower
+stress/cte_eight,spark-on,total_ns,ok,1567958,1564750,-3208,337395.5,within floor,524792,837292,725250,241250.0,slower
+stress/cte_eight,native-plain,logical_ns,ok,637833,536667,3416,267458,within floor,-37750,594750,-7042,150812.5,within floor
+stress/cte_eight,native-plain,physical_ns,ok,332958,300167,2208,130000,within floor,-42417,376500,-29084,85708.0,within floor
+stress/cte_eight,native-plain,total_ns,ok,966208,836834,-957,385915,within floor,-70415,837292,-44582,241250.0,within floor
+paired/having,native-configured,logical_ns,ok,110958,112875,-125,43334,within floor,0,112875,0,43334,within floor
+paired/having,native-configured,physical_ns,ok,336667,341708,-417,129416,within floor,0,341708,0,129416,within floor
+paired/having,native-configured,total_ns,ok,445542,453417,2418,171709,within floor,0,453417,0,171709,within floor
+paired/having,spark-off,logical_ns,ok,176541,174875,4916,46687.5,within floor,79459,112875,64625,43334,slower
+paired/having,spark-off,physical_ns,ok,635375,631167,-3375,165896.0,within floor,318791,341708,289459,129416,slower
+paired/having,spark-off,total_ns,ok,811791,806042,14167,212229.5,within floor,379874,453417,348834,171709,slower
+paired/having,spark-on,logical_ns,ok,175292,195917,18208,54458.0,within floor,81292,112875,83042,43334,slower
+paired/having,spark-on,physical_ns,ok,638792,631500,-3750,173437.5,within floor,364917,341708,289542,129416,slower
+paired/having,spark-on,total_ns,ok,814084,833001,14458,227562.5,within floor,448417,453417,376460,171709,slower
+paired/having,native-plain,logical_ns,ok,111166,113042,15250,32875.0,within floor,-1458,112875,5500,43334,within floor
+paired/having,native-plain,physical_ns,ok,378125,379917,12083,111021.0,within floor,26625,341708,38834,129416,within floor
+paired/having,native-plain,total_ns,ok,486167,491125,13416,144604.5,within floor,26501,453417,42125,171709,within floor
+paired/union_all,native-configured,logical_ns,ok,71083,43584,1334,21501,within floor,0,43584,0,21501,within floor
+paired/union_all,native-configured,physical_ns,ok,145458,90209,-4000,47083.0,within floor,0,90209,0,47083.0,within floor
+paired/union_all,native-configured,total_ns,ok,213625,137333,-7708,68270.5,within floor,0,137333,0,68270.5,within floor
+paired/union_all,spark-off,logical_ns,ok,162875,159750,-5084,65250,within floor,83458,43584,95000,21501,slower
+paired/union_all,spark-off,physical_ns,ok,413583,406167,-10625,163875,within floor,252666,90209,255958,47083.0,slower
+paired/union_all,spark-off,total_ns,ok,574624,566834,-4666,227041,within floor,331583,137333,356959,68270.5,slower
+paired/union_all,spark-on,logical_ns,ok,100500,170875,10833,44104.0,within floor,60250,43584,104875,21501,slower
+paired/union_all,spark-on,physical_ns,ok,254042,415416,4250,110979.5,within floor,165708,90209,306500,47083.0,slower
+paired/union_all,spark-on,total_ns,ok,353751,586042,7125,154167.0,within floor,223500,137333,414332,68270.5,slower
+paired/union_all,native-plain,logical_ns,ok,77792,42500,-1084,20771.5,within floor,209,43584,-792,21501,within floor
+paired/union_all,native-plain,physical_ns,ok,189750,100750,-9584,51645.5,within floor,22834,90209,16458,47083.0,within floor
+paired/union_all,native-plain,total_ns,ok,268209,145916,-11209,71041.5,within floor,21793,137333,15918,68270.5,within floor
+stress/join_six,native-configured,logical_ns,ok,194750,199875,-12708,59896.0,within floor,0,199875,0,59896.0,within floor
+stress/join_six,native-configured,physical_ns,ok,1273916,1288291,-27876,328896.0,within floor,0,1288291,0,328896.0,within floor
+stress/join_six,native-configured,total_ns,ok,1492958,1453333,-21917,374188.0,within floor,0,1453333,0,374188.0,within floor
+stress/join_six,spark-off,logical_ns,ok,339834,385250,40583,91041.5,within floor,134041,199875,185375,59896.0,slower
+stress/join_six,spark-off,physical_ns,ok,1900042,1977375,31043,410666.5,within floor,639750,1288291,661333,328896.0,slower
+stress/join_six,spark-off,total_ns,ok,2229834,2385916,79916,494416.5,within floor,831001,1453333,903250,374188.0,slower
+stress/join_six,spark-on,logical_ns,ok,351875,371125,31749,72895.5,within floor,150125,199875,158709,59896.0,slower
+stress/join_six,spark-on,physical_ns,ok,1937458,1919083,-24875,371666.5,within floor,694541,1288291,595667,328896.0,slower
+stress/join_six,spark-on,total_ns,ok,2324667,2327208,-41044,444562.0,within floor,867417,1453333,836040,374188.0,slower
+stress/join_six,native-plain,logical_ns,ok,203458,199083,-9084,49667.0,within floor,5375,199875,708,59896.0,within floor
+stress/join_six,native-plain,physical_ns,ok,1282125,1218333,-112708,267125.0,within floor,-13126,1288291,-18875,328896.0,within floor
+stress/join_six,native-plain,total_ns,ok,1487125,1428124,-100584,301958.5,within floor,-3209,1453333,-35002,374188.0,within floor
+paired/delta_projection,native-configured,logical_ns,ok,59417,43334,-6042,28416,within floor,0,43334,0,28416,within floor
+paired/delta_projection,native-configured,physical_ns,ok,147750,101041,-21125,61791,within floor,0,101041,0,61791,within floor
+paired/delta_projection,native-configured,total_ns,ok,207167,144375,-29875,91541,within floor,0,144375,0,91541,within floor
+paired/delta_projection,spark-off,logical_ns,ok,101708,88333,2375,29812.5,within floor,34667,43334,32459,28416,slower
+paired/delta_projection,spark-off,physical_ns,ok,416375,352958,-21291,115083.5,within floor,256917,101041,234959,61791,slower
+paired/delta_projection,spark-off,total_ns,ok,517542,441291,-20333,143958.5,within floor,292917,144375,270917,91541,slower
+paired/delta_projection,spark-on,logical_ns,ok,61125,108666,10958,30729.0,within floor,21250,43334,49041,28416,slower
+paired/delta_projection,spark-on,physical_ns,ok,265166,414625,2750,113937.5,within floor,166875,101041,301666,61791,slower
+paired/delta_projection,spark-on,total_ns,ok,329916,522833,15583,143104.5,within floor,187458,144375,364417,91541,slower
+paired/delta_projection,native-plain,logical_ns,ok,41542,42542,-3792,22792,within floor,2333,43334,375,28416,within floor
+paired/delta_projection,native-plain,physical_ns,ok,99375,97625,-4834,44771.5,within floor,-4416,101041,-3416,61791,within floor
+paired/delta_projection,native-plain,total_ns,ok,140499,140375,-8376,65188.0,within floor,-4499,144375,-4000,91541,within floor
+stress/in_1000,native-configured,logical_ns,ok,883083,872250,-48708,104416.5,within floor,0,872250,0,104416.5,within floor
+stress/in_1000,native-configured,physical_ns,ok,3604500,3490792,-121582,375021.0,within floor,0,3490792,0,375021.0,within floor
+stress/in_1000,native-configured,total_ns,ok,4534000,4363042,-195415,437833.5,within floor,0,4363042,0,437833.5,within floor
+stress/in_1000,spark-off,logical_ns,ok,720959,818875,79916,64250.5,slower,-166958,872250,-51750,104416.5,within floor
+stress/in_1000,spark-off,physical_ns,ok,4038833,4070042,-5375,326479.0,within floor,472375,3490792,558458,375021.0,slower
+stress/in_1000,spark-off,total_ns,ok,4760541,4890376,74541,383063.0,within floor,299500,4363042,520833,437833.5,slower
+stress/in_1000,spark-on,logical_ns,ok,747042,785083,32501,74938.0,within floor,-152708,872250,-57082,104416.5,within floor
+stress/in_1000,spark-on,physical_ns,ok,4049042,4022834,-26208,366375.0,within floor,463792,3490792,485209,375021.0,slower
+stress/in_1000,spark-on,total_ns,ok,4798584,4797084,36082,438271.0,within floor,295041,4363042,455376,437833.5,slower
+stress/in_1000,native-plain,logical_ns,ok,923375,911750,2125,103937.5,within floor,-6584,872250,6083,104416.5,within floor
+stress/in_1000,native-plain,physical_ns,ok,3187208,3195083,-9500,379437.5,within floor,-410125,3490792,-390500,375021.0,faster
+stress/in_1000,native-plain,total_ns,ok,4112042,4106417,-14458,482417.0,within floor,-411667,4363042,-373750,437833.5,within floor
+paired/projection,native-configured,logical_ns,ok,36042,67209,1,31751,within floor,0,67209,0,31751,within floor
+paired/projection,native-configured,physical_ns,ok,39541,72250,749,36750,within floor,0,72250,0,36750,within floor
+paired/projection,native-configured,total_ns,ok,74374,137876,2624,70167,within floor,0,137876,0,70167,within floor
+paired/projection,spark-off,logical_ns,ok,84333,92750,8708,32666.5,within floor,29083,67209,24666,31751,within floor
+paired/projection,spark-off,physical_ns,ok,176500,175000,-1292,67124.5,within floor,129208,72250,102750,36750,slower
+paired/projection,spark-off,total_ns,ok,260916,267416,7708,99499.5,within floor,157208,137876,125874,70167,slower
+paired/projection,spark-on,logical_ns,ok,84917,78958,-1250,27229.0,within floor,28834,67209,24500,31751,within floor
+paired/projection,spark-on,physical_ns,ok,176041,156791,-17334,54854.5,within floor,122667,72250,95626,36750,slower
+paired/projection,spark-on,total_ns,ok,258791,233333,-18292,81854.5,within floor,151501,137876,111417,70167,slower
+paired/projection,native-plain,logical_ns,ok,52666,41292,874,26749,within floor,1292,67209,-458,31751,within floor
+paired/projection,native-plain,physical_ns,ok,50500,37166,2167,26292,within floor,-2291,72250,-5959,36750,within floor
+paired/projection,native-plain,total_ns,ok,101874,77209,2833,52791,within floor,-2333,137876,-5877,70167,within floor
+paired/filter,native-configured,logical_ns,ok,67292,77792,4083,24625,within floor,0,77792,0,24625,within floor
+paired/filter,native-configured,physical_ns,ok,153333,175208,2459,56583,within floor,0,175208,0,56583,within floor
+paired/filter,native-configured,total_ns,ok,218917,252542,5166,80293,within floor,0,252542,0,80293,within floor
+paired/filter,spark-off,logical_ns,ok,121541,108125,-626,32833.5,within floor,49375,77792,30667,24625,slower
+paired/filter,spark-off,physical_ns,ok,350875,329125,-43083,96749.5,within floor,197542,175208,152082,56583,slower
+paired/filter,spark-off,total_ns,ok,476917,434958,-38041,129770.5,within floor,255166,252542,181750,80293,slower
+paired/filter,spark-on,logical_ns,ok,112000,79333,-4792,33208.0,within floor,43875,77792,28375,24625,slower
+paired/filter,spark-on,physical_ns,ok,331917,196625,-5000,100604.0,within floor,175875,175208,100958,56583,slower
+paired/filter,spark-on,total_ns,ok,443250,276501,-5834,133499.5,within floor,219833,252542,128625,80293,slower
+paired/filter,native-plain,logical_ns,ok,67500,76375,0,21354.0,within floor,-542,77792,-875,24625,within floor
+paired/filter,native-plain,physical_ns,ok,143250,158958,-166,45375.0,within floor,-14834,175208,-12250,56583,within floor
+paired/filter,native-plain,total_ns,ok,209667,235333,958,65833.0,within floor,-13917,252542,-15042,80293,within floor
+paired/null_filter,native-configured,logical_ns,ok,43083,39125,-1708,33292,within floor,0,39125,0,33292,within floor
+paired/null_filter,native-configured,physical_ns,ok,87000,76250,-6667,52709,within floor,0,76250,0,52709,within floor
+paired/null_filter,native-configured,total_ns,ok,130209,113084,-8750,86084,within floor,0,113084,0,86084,within floor
+paired/null_filter,spark-off,logical_ns,ok,97500,74917,13167,32020.5,within floor,40584,39125,34334,33292,slower
+paired/null_filter,spark-off,physical_ns,ok,304792,202250,1208,92958.5,within floor,177208,76250,118750,52709,slower
+paired/null_filter,spark-off,total_ns,ok,402292,275792,15333,124333.5,within floor,220834,113084,146626,86084,slower
+paired/null_filter,spark-on,logical_ns,ok,100500,68708,4832,38771.0,within floor,37001,39125,31792,33292,within floor
+paired/null_filter,spark-on,physical_ns,ok,307042,186583,-4874,125395.5,within floor,176375,76250,112416,52709,slower
+paired/null_filter,spark-on,total_ns,ok,408458,255291,4750,161770.5,within floor,216918,113084,144208,86084,slower
+paired/null_filter,native-plain,logical_ns,ok,39334,65042,541,33959,within floor,-1375,39125,-792,33292,within floor
+paired/null_filter,native-plain,physical_ns,ok,70959,119208,3542,67124,within floor,-14001,76250,-6250,52709,within floor
+paired/null_filter,native-plain,total_ns,ok,111084,183959,3000,102708,within floor,-11001,113084,-7626,86084,within floor
+paired/ordered_limit,native-configured,logical_ns,ok,60500,74250,7791,20187.0,within floor,0,74250,0,20187.0,within floor
+paired/ordered_limit,native-configured,physical_ns,ok,164667,205834,16667,55208.5,within floor,0,205834,0,55208.5,within floor
+paired/ordered_limit,native-configured,total_ns,ok,225166,280750,23085,75354.0,within floor,0,280750,0,75354.0,within floor
+paired/ordered_limit,spark-off,logical_ns,ok,110000,122000,3126,32937.5,within floor,39667,74250,43708,20187.0,slower
+paired/ordered_limit,spark-off,physical_ns,ok,369958,367625,-16166,109521.0,within floor,188499,205834,157250,55208.5,slower
+paired/ordered_limit,spark-off,total_ns,ok,479958,490000,-12833,141687.0,within floor,230417,280750,201041,75354.0,slower
+paired/ordered_limit,spark-on,logical_ns,ok,107917,121708,12792,34250.0,within floor,48875,74250,42499,20187.0,slower
+paired/ordered_limit,spark-on,physical_ns,ok,367500,367458,833,115333.0,within floor,184334,205834,156125,55208.5,slower
+paired/ordered_limit,spark-on,total_ns,ok,475208,487291,12708,149583.0,within floor,244875,280750,197790,75354.0,slower
+paired/ordered_limit,native-plain,logical_ns,ok,42667,48542,2125,20770.5,within floor,-1458,74250,-5083,20187.0,within floor
+paired/ordered_limit,native-plain,physical_ns,ok,101750,114041,10959,52729.5,within floor,-16125,205834,-15875,55208.5,within floor
+paired/ordered_limit,native-plain,total_ns,ok,141542,162959,8250,74104.0,within floor,-14208,280750,-22833,75354.0,within floor
+paired/distinct,native-configured,logical_ns,ok,31833,52334,1208,20084,within floor,0,52334,0,20084,within floor
+paired/distinct,native-configured,physical_ns,ok,72083,122458,2416,50292,within floor,0,122458,0,50292,within floor
+paired/distinct,native-configured,total_ns,ok,104334,174251,1957,70875,within floor,0,174251,0,70875,within floor
+paired/distinct,spark-off,logical_ns,ok,75542,50875,-16917,27395.5,within floor,16916,52334,16333,20084,within floor
+paired/distinct,spark-off,physical_ns,ok,244166,162709,-67209,83437.5,within floor,101959,122458,82334,50292,slower
+paired/distinct,spark-off,total_ns,ok,319708,218459,-84126,110833.0,within floor,120084,174251,103500,70875,slower
+paired/distinct,spark-on,logical_ns,ok,76958,70959,3292,23813.0,within floor,25250,52334,17667,20084,within floor
+paired/distinct,spark-on,physical_ns,ok,246417,218542,-6876,59812.5,within floor,124292,122458,75250,50292,slower
+paired/distinct,spark-on,total_ns,ok,322250,281834,3915,83354.5,within floor,150333,174251,92834,70875,slower
+paired/distinct,native-plain,logical_ns,ok,32750,58667,709,27125,within floor,-167,52334,-333,20084,within floor
+paired/distinct,native-plain,physical_ns,ok,70250,133125,1500,65249,within floor,-5166,122458,-9000,50292,within floor
+paired/distinct,native-plain,total_ns,ok,101208,190749,-84,92167,within floor,-4791,174251,-6418,70875,within floor
+paired/global_aggregates,native-configured,logical_ns,ok,172708,173250,1042,50062.5,within floor,0,173250,0,50062.5,within floor
+paired/global_aggregates,native-configured,physical_ns,ok,384833,384250,-41,112687.0,within floor,0,384250,0,112687.0,within floor
+paired/global_aggregates,native-configured,total_ns,ok,557251,558292,-2376,162749.5,within floor,0,558292,0,162749.5,within floor
+paired/global_aggregates,spark-off,logical_ns,ok,230167,277042,30666,54645.5,within floor,49250,173250,104001,50062.5,slower
+paired/global_aggregates,spark-off,physical_ns,ok,606667,650667,6000,138687.5,within floor,259624,384250,265874,112687.0,slower
+paired/global_aggregates,spark-off,total_ns,ok,859792,929334,31917,192771.5,within floor,330873,558292,374709,162749.5,slower
+paired/global_aggregates,spark-on,logical_ns,ok,246416,250083,12791,55458.5,within floor,73708,173250,76833,50062.5,slower
+paired/global_aggregates,spark-on,physical_ns,ok,646708,582542,-44292,140021.0,within floor,263625,384250,196749,112687.0,slower
+paired/global_aggregates,spark-on,total_ns,ok,895043,834416,-42333,193021.0,within floor,338918,558292,276124,162749.5,slower
+paired/global_aggregates,native-plain,logical_ns,ok,172833,159000,251,51666.5,within floor,792,173250,-543,50062.5,within floor
+paired/global_aggregates,native-plain,physical_ns,ok,432208,386375,-1666,128479.5,within floor,47375,384250,40833,112687.0,within floor
+paired/global_aggregates,native-plain,total_ns,ok,605750,544958,2960,183062.5,within floor,47123,558292,42750,162749.5,within floor
+paired/grouped_aggregates,native-configured,logical_ns,ok,191917,193500,4000,57792.0,within floor,0,193500,0,57792.0,within floor
+paired/grouped_aggregates,native-configured,physical_ns,ok,401208,401417,-4958,118270.5,within floor,0,401417,0,118270.5,within floor
+paired/grouped_aggregates,native-configured,total_ns,ok,593376,595375,0,175833.5,within floor,0,595375,0,175833.5,within floor
+paired/grouped_aggregates,spark-off,logical_ns,ok,265167,272459,24874,77146.5,within floor,73250,193500,79292,57792.0,slower
+paired/grouped_aggregates,spark-off,physical_ns,ok,702708,622083,-81166,175625.5,within floor,300624,401417,217750,118270.5,slower
+paired/grouped_aggregates,spark-off,total_ns,ok,968209,893958,-71916,249542.5,within floor,374082,595375,292833,175833.5,slower
+paired/grouped_aggregates,spark-on,logical_ns,ok,238834,300625,62708,66312.5,within floor,46584,193500,101167,57792.0,slower
+paired/grouped_aggregates,spark-on,physical_ns,ok,631875,659375,-1791,169833.5,within floor,228750,401417,257958,118270.5,slower
+paired/grouped_aggregates,spark-on,total_ns,ok,867042,963167,68791,231646.0,within floor,272209,595375,354334,175833.5,slower
+paired/grouped_aggregates,native-plain,logical_ns,ok,191667,190833,-125,60604.0,within floor,-499,193500,-3876,57792.0,within floor
+paired/grouped_aggregates,native-plain,physical_ns,ok,456250,456041,1376,137770.5,within floor,56001,401417,50041,118270.5,within floor
+paired/grouped_aggregates,native-plain,total_ns,ok,647541,648916,1751,193354.5,within floor,55750,595375,47791,175833.5,within floor
+paired/inner_join,native-configured,logical_ns,ok,85666,84667,-500,32333,within floor,0,84667,0,32333,within floor
+paired/inner_join,native-configured,physical_ns,ok,374292,371709,-416,147791,within floor,0,371709,0,147791,within floor
+paired/inner_join,native-configured,total_ns,ok,459791,458500,1833,183207,within floor,0,458500,0,183207,within floor
+paired/inner_join,spark-off,logical_ns,ok,130917,142750,12917,39521.0,within floor,44834,84667,59418,32333,slower
+paired/inner_join,spark-off,physical_ns,ok,733541,731250,1916,207583.5,within floor,359708,371709,363582,147791,slower
+paired/inner_join,spark-off,total_ns,ok,864000,869917,15500,245583.5,within floor,402585,458500,421998,183207,slower
+paired/inner_join,spark-on,logical_ns,ok,130166,134292,10000,39979.0,within floor,44793,84667,50458,32333,slower
+paired/inner_join,spark-on,physical_ns,ok,694125,654125,-15000,223896.0,within floor,351959,371709,318084,147791,slower
+paired/inner_join,spark-on,total_ns,ok,824583,787458,1583,263875.0,within floor,397501,458500,347042,183207,slower
+paired/inner_join,native-plain,logical_ns,ok,85583,83375,-1542,25917.0,within floor,417,84667,-1791,32333,within floor
+paired/inner_join,native-plain,physical_ns,ok,338625,336959,-1624,100062.5,within floor,-30417,371709,-36541,147791,within floor
+paired/inner_join,native-plain,total_ns,ok,424043,420917,-2540,127958.5,within floor,-37000,458500,-36499,183207,within floor
+paired/three_way_join,native-configured,logical_ns,ok,115625,115667,-3750,33250.0,within floor,0,115667,0,33250.0,within floor
+paired/three_way_join,native-configured,physical_ns,ok,638708,639917,3750,184187.5,within floor,0,639917,0,184187.5,within floor
+paired/three_way_join,native-configured,total_ns,ok,753791,756584,2917,218021.0,within floor,0,756584,0,218021.0,within floor
+paired/three_way_join,spark-off,logical_ns,ok,156041,186666,26791,36688.0,within floor,41583,115667,82833,33250.0,slower
+paired/three_way_join,spark-off,physical_ns,ok,1060000,1062667,84,243521.0,within floor,418417,639917,529624,184187.5,slower
+paired/three_way_join,spark-off,total_ns,ok,1213959,1245126,26417,278396.0,within floor,458584,756584,596458,218021.0,slower
+paired/three_way_join,spark-on,logical_ns,ok,112833,179042,27500,37708.0,within floor,17666,115667,84292,33250.0,slower
+paired/three_way_join,spark-on,physical_ns,ok,967750,1083292,54624,254562.5,within floor,329042,639917,542584,184187.5,slower
+paired/three_way_join,spark-on,total_ns,ok,1082333,1239376,93334,290688.0,within floor,365999,756584,628332,218021.0,slower
+paired/three_way_join,native-plain,logical_ns,ok,74334,71625,584,32270.5,within floor,-8417,115667,334,33250.0,within floor
+paired/three_way_join,native-plain,physical_ns,ok,350875,335459,16209,163896.0,within floor,-69833,639917,-41334,184187.5,within floor
+paired/three_way_join,native-plain,total_ns,ok,425209,401791,26794,195812.0,within floor,-72584,756584,-40877,218021.0,within floor
+paired/left_join,native-configured,logical_ns,ok,86334,73958,-5292,31209,within floor,0,73958,0,31209,within floor
+paired/left_join,native-configured,physical_ns,ok,354750,311291,-13209,138458,within floor,0,311291,0,138458,within floor
+paired/left_join,native-configured,total_ns,ok,441250,384667,-14458,170750,within floor,0,384667,0,170750,within floor
+paired/left_join,spark-off,logical_ns,ok,109042,144208,25958,33167.0,within floor,23126,73958,69667,31209,slower
+paired/left_join,spark-off,physical_ns,ok,565959,693167,67166,151396.0,within floor,211209,311291,341166,138458,slower
+paired/left_join,spark-off,total_ns,ok,673209,826833,96124,186958.0,within floor,224876,384667,418833,170750,slower
+paired/left_join,spark-on,logical_ns,ok,130041,130958,750,30062.5,within floor,38791,73958,45583,31209,slower
+paired/left_join,spark-on,physical_ns,ok,646250,618042,-6626,155542.0,within floor,306249,311291,267875,138458,slower
+paired/left_join,spark-on,total_ns,ok,778833,750458,-3792,182375.0,within floor,349791,384667,314083,170750,slower
+paired/left_join,native-plain,logical_ns,ok,85333,84709,-1334,26062.5,within floor,-2501,73958,3292,31209,within floor
+paired/left_join,native-plain,physical_ns,ok,319708,318458,-10541,99125.0,within floor,-37126,311291,-38084,138458,within floor
+paired/left_join,native-plain,total_ns,ok,405667,402834,-8168,125125.0,within floor,-36334,384667,-35001,170750,within floor
+paired/exists,native-configured,logical_ns,ok,96542,56416,-1916,37417,within floor,0,56416,0,37417,within floor
+paired/exists,native-configured,physical_ns,ok,323667,189708,-4124,127542,within floor,0,189708,0,127542,within floor
+paired/exists,native-configured,total_ns,ok,419251,245791,-4791,164709,within floor,0,245791,0,164709,within floor
+paired/exists,spark-off,logical_ns,ok,121750,154375,14042,37875.0,within floor,21708,56416,61542,37417,slower
+paired/exists,spark-off,physical_ns,ok,614292,633666,-2542,201396.0,within floor,259875,189708,378667,127542,slower
+paired/exists,spark-off,total_ns,ok,733458,788041,17541,236104.5,within floor,277125,245791,441501,164709,slower
+paired/exists,spark-on,logical_ns,ok,86500,139292,13374,30917.0,within floor,26583,56416,40708,37417,slower
+paired/exists,spark-on,physical_ns,ok,433958,703208,5459,154146.0,within floor,235625,189708,331083,127542,slower
+paired/exists,spark-on,total_ns,ok,520584,842626,20001,184813.0,within floor,262085,245791,365125,164709,slower
+paired/exists,native-plain,logical_ns,ok,96875,94166,-1625,27687.5,within floor,-1125,56416,4125,37417,within floor
+paired/exists,native-plain,physical_ns,ok,300291,295709,-10875,87229.0,within floor,-15750,189708,-4042,127542,within floor
+paired/exists,native-plain,total_ns,ok,397166,389168,-6708,114499.0,within floor,-20959,245791,5999,164709,within floor
+paired/row_number,native-configured,logical_ns,ok,99125,65458,-1333,29792.0,within floor,0,65458,0,29792.0,within floor
+paired/row_number,native-configured,physical_ns,ok,313417,199167,-9582,97917.0,within floor,0,199167,0,97917.0,within floor
+paired/row_number,native-configured,total_ns,ok,413083,265833,-11833,128604.5,within floor,0,265833,0,128604.5,within floor
+paired/row_number,spark-off,logical_ns,ok,158417,160708,3792,40625.0,within floor,53875,65458,61625,29792.0,slower
+paired/row_number,spark-off,physical_ns,ok,566375,510708,-1958,127333.5,within floor,243291,199167,203333,97917.0,slower
+paired/row_number,spark-off,total_ns,ok,726208,687458,3500,163917.0,within floor,300125,265833,262000,128604.5,slower
+paired/row_number,spark-on,logical_ns,ok,107625,176083,19167,49166.5,within floor,46876,65458,74291,29792.0,slower
+paired/row_number,spark-on,physical_ns,ok,374791,561042,30208,169270.5,within floor,197583,199167,250500,97917.0,slower
+paired/row_number,spark-on,total_ns,ok,500208,726625,57584,218437.0,within floor,257916,265833,327250,128604.5,slower
+paired/row_number,native-plain,logical_ns,ok,97875,62166,-2125,38666,within floor,-624,65458,-292,29792.0,within floor
+paired/row_number,native-plain,physical_ns,ok,327000,212625,-876,138709,within floor,10251,199167,7791,97917.0,within floor
+paired/row_number,native-plain,total_ns,ok,424291,280917,-3375,175833,within floor,10082,265833,7249,128604.5,within floor
+paired/window_sum,native-configured,logical_ns,ok,71959,115750,12166,37334,within floor,0,115750,0,37334,within floor
+paired/window_sum,native-configured,physical_ns,ok,184125,301042,40376,110541,within floor,0,301042,0,110541,within floor
+paired/window_sum,native-configured,total_ns,ok,253250,416792,52333,140750,within floor,0,416792,0,140750,within floor
+paired/window_sum,spark-off,logical_ns,ok,173500,174708,9125,49750.0,within floor,99750,115750,51250,37334,slower
+paired/window_sum,spark-off,physical_ns,ok,536209,530667,-9500,157833.0,within floor,344500,301042,185293,110541,slower
+paired/window_sum,spark-off,total_ns,ok,708667,709916,1249,208125.0,within floor,447375,416792,227957,140750,slower
+paired/window_sum,spark-on,logical_ns,ok,173750,196375,20916,66292,within floor,76833,115750,64042,37334,slower
+paired/window_sum,spark-on,physical_ns,ok,534042,538042,3959,206166,within floor,305459,301042,191292,110541,slower
+paired/window_sum,spark-on,total_ns,ok,707542,733875,28000,272833,within floor,381083,416792,251959,140750,slower
+paired/window_sum,native-plain,logical_ns,ok,70083,69584,917,34208.5,within floor,-2416,115750,-18709,37334,within floor
+paired/window_sum,native-plain,physical_ns,ok,189083,188792,3125,95187.5,within floor,4958,301042,-34208,110541,within floor
+paired/window_sum,native-plain,total_ns,ok,265541,254667,5084,129500.0,within floor,7542,416792,-51751,140750,within floor
+paired/intersect,native-configured,logical_ns,ok,56209,54500,1209,33584,within floor,0,54500,0,33584,within floor
+paired/intersect,native-configured,physical_ns,ok,229792,229416,3999,151458,within floor,0,229416,0,151458,within floor
+paired/intersect,native-configured,total_ns,ok,284042,281833,3916,182749,within floor,0,281833,0,182749,within floor
+paired/intersect,spark-off,logical_ns,ok,277917,267208,-6834,79999.5,within floor,190500,54500,166291,33584,slower
+paired/intersect,spark-off,physical_ns,ok,557625,498500,-40916,163104.5,within floor,176376,229416,176458,151458,slower
+paired/intersect,spark-off,total_ns,ok,837292,765708,-48625,245208.0,within floor,366792,281833,336875,182749,slower
+paired/intersect,spark-on,logical_ns,ok,274750,268541,9832,65854.0,within floor,186458,54500,165957,33584,slower
+paired/intersect,spark-on,physical_ns,ok,508500,505250,-1667,123812.5,within floor,125625,229416,128833,151458,within floor
+paired/intersect,spark-on,total_ns,ok,769125,772416,15041,186958.5,within floor,299708,281833,323500,182749,slower
+paired/intersect,native-plain,logical_ns,ok,86834,52250,-11251,33833,within floor,6626,54500,-2792,33584,within floor
+paired/intersect,native-plain,physical_ns,ok,338291,196250,-32834,132376,within floor,-22208,229416,-30874,151458,within floor
+paired/intersect,native-plain,total_ns,ok,424417,249583,-44293,167585,within floor,-11583,281833,-34375,182749,within floor
+paired/except,native-configured,logical_ns,ok,87792,87000,250,27250.0,within floor,0,87000,0,27250.0,within floor
+paired/except,native-configured,physical_ns,ok,366375,368625,-4625,117791.0,within floor,0,368625,0,117791.0,within floor
+paired/except,native-configured,total_ns,ok,452375,456959,-3459,144707.5,within floor,0,456959,0,144707.5,within floor
+paired/except,spark-off,logical_ns,ok,253791,257875,6041,80104.0,within floor,165374,87000,167750,27250.0,slower
+paired/except,spark-off,physical_ns,ok,544208,504167,-541,170625.0,within floor,175375,368625,174166,117791.0,slower
+paired/except,spark-off,total_ns,ok,797833,767084,-1667,249167.5,within floor,342958,456959,344041,144707.5,slower
+paired/except,spark-on,logical_ns,ok,168083,258500,23583,67396.0,within floor,110583,87000,169250,27250.0,slower
+paired/except,spark-on,physical_ns,ok,363459,534583,6041,150312.5,within floor,98626,368625,174583,117791.0,slower
+paired/except,spark-on,total_ns,ok,531542,800041,29749,219000.5,within floor,205500,456959,355499,144707.5,slower
+paired/except,native-plain,logical_ns,ok,53500,86958,2500,33083,within floor,-2041,87000,6500,27250.0,within floor
+paired/except,native-plain,physical_ns,ok,202542,317083,42,124708,within floor,-43333,368625,-34625,117791.0,within floor
+paired/except,native-plain,total_ns,ok,254709,408917,9834,151209,within floor,-45334,456959,-32751,144707.5,within floor
+paired/struct_access,native-configured,logical_ns,ok,51292,51625,4124,25499.5,within floor,0,51625,0,25499.5,within floor
+paired/struct_access,native-configured,physical_ns,ok,153375,160125,7125,77666.5,within floor,0,160125,0,77666.5,within floor
+paired/struct_access,native-configured,total_ns,ok,205250,210458,13500,103479.5,within floor,0,210458,0,103479.5,within floor
+paired/struct_access,spark-off,logical_ns,ok,126083,130417,11124,37416,within floor,63458,51625,47791,25499.5,slower
+paired/struct_access,spark-off,physical_ns,ok,469167,460334,1834,152416,within floor,229707,160125,207750,77666.5,slower
+paired/struct_access,spark-off,total_ns,ok,594042,593126,6332,196750,within floor,273206,210458,247999,103479.5,slower
+paired/struct_access,spark-on,logical_ns,ok,122792,80375,-10375,37833.0,within floor,60167,51625,30583,25499.5,slower
+paired/struct_access,spark-on,physical_ns,ok,463125,284916,-73541,141354.0,within floor,191666,160125,139083,77666.5,slower
+paired/struct_access,spark-on,total_ns,ok,588166,361001,-79084,180646.0,within floor,243666,210458,165918,103479.5,slower
+paired/struct_access,native-plain,logical_ns,ok,86083,55875,-9417,26875.0,within floor,35292,51625,-1376,25499.5,within floor
+paired/struct_access,native-plain,physical_ns,ok,246792,158916,-35999,74896.0,within floor,-5499,160125,-14958,77666.5,within floor
+paired/struct_access,native-plain,total_ns,ok,332042,207833,-36666,100916.5,within floor,11624,210458,-13583,103479.5,within floor
+paired/array_projection,native-configured,logical_ns,ok,62875,52708,667,18333.0,within floor,0,52708,0,18333.0,within floor
+paired/array_projection,native-configured,physical_ns,ok,70333,59084,-1917,19854.0,within floor,0,59084,0,19854.0,within floor
+paired/array_projection,native-configured,total_ns,ok,133749,111376,-1584,37854.5,within floor,0,111376,0,37854.5,within floor
+paired/array_projection,spark-off,logical_ns,ok,89500,93583,5667,49937.5,within floor,26625,52708,40833,18333.0,slower
+paired/array_projection,spark-off,physical_ns,ok,244000,243125,666,112687.5,within floor,175250,59084,181041,19854.0,slower
+paired/array_projection,spark-off,total_ns,ok,334250,338083,5458,162791.5,within floor,202625,111376,228667,37854.5,slower
+paired/array_projection,spark-on,logical_ns,ok,64458,94667,6667,35584,within floor,21375,52708,32875,18333.0,slower
+paired/array_projection,spark-on,physical_ns,ok,158417,239708,5166,95083,within floor,106250,59084,172084,19854.0,slower
+paired/array_projection,spark-on,total_ns,ok,225208,333916,8126,130751,within floor,124541,111376,205793,37854.5,slower
+paired/array_projection,native-plain,logical_ns,ok,64792,64708,166,27875,within floor,3041,52708,12167,18333.0,within floor
+paired/array_projection,native-plain,physical_ns,ok,62250,62084,917,26917,within floor,-6375,59084,3000,19854.0,within floor
+paired/array_projection,native-plain,total_ns,ok,127458,125750,-708,53917,within floor,-2334,111376,14374,37854.5,within floor
+paired/map_access,native-configured,logical_ns,ok,44875,45708,42,22166,within floor,0,45708,0,22166,within floor
+paired/map_access,native-configured,physical_ns,ok,110792,119333,-958,59376,within floor,0,119333,0,59376,within floor
+paired/map_access,native-configured,total_ns,ok,156167,164584,1792,84585,within floor,0,164584,0,84585,within floor
+paired/map_access,spark-off,logical_ns,ok,122084,82375,3000,38000.0,within floor,54375,45708,37292,22166,slower
+paired/map_access,spark-off,physical_ns,ok,352625,210667,4250,102000.0,within floor,174417,119333,102583,59376,slower
+paired/map_access,spark-off,total_ns,ok,481583,289041,8625,139833.5,within floor,231375,164584,134668,84585,slower
+paired/map_access,spark-on,logical_ns,ok,79542,134000,8041,42562.5,within floor,33958,45708,55500,22166,slower
+paired/map_access,spark-on,physical_ns,ok,236291,357166,-2084,109145.5,within floor,102875,119333,143082,59376,slower
+paired/map_access,spark-on,total_ns,ok,315126,491166,6750,151958.0,within floor,136375,164584,197374,84585,slower
+paired/map_access,native-plain,logical_ns,ok,79084,43250,916,36958,within floor,9709,45708,-2208,22166,within floor
+paired/map_access,native-plain,physical_ns,ok,196708,105125,1917,93125,within floor,11833,119333,-10125,59376,within floor
+paired/map_access,native-plain,total_ns,ok,277167,146125,2543,122584,within floor,21292,164584,-9541,84585,within floor
+paired/delta_filter,native-configured,logical_ns,ok,70375,52458,1625,25833,within floor,0,52458,0,25833,within floor
+paired/delta_filter,native-configured,physical_ns,ok,289292,195834,-4001,94417,within floor,0,195834,0,94417,within floor
+paired/delta_filter,native-configured,total_ns,ok,360209,248543,-10292,114542,within floor,0,248543,0,114542,within floor
+paired/delta_filter,spark-off,logical_ns,ok,124750,138375,14750,32188.0,within floor,43250,52458,61167,25833,slower
+paired/delta_filter,spark-off,physical_ns,ok,557542,576666,4500,139854.0,within floor,237958,195834,265083,94417,slower
+paired/delta_filter,spark-off,total_ns,ok,682583,722124,21875,169812.5,within floor,288165,248543,335999,114542,slower
+paired/delta_filter,spark-on,logical_ns,ok,124791,133333,10916,45584.0,within floor,52250,52458,53375,25833,slower
+paired/delta_filter,spark-on,physical_ns,ok,566791,567708,1126,180417.0,within floor,275208,195834,243875,94417,slower
+paired/delta_filter,spark-on,total_ns,ok,695083,705333,10209,224667.5,within floor,327958,248543,304791,114542,slower
+paired/delta_filter,native-plain,logical_ns,ok,70000,74208,1791,20896.0,within floor,-2874,52458,3417,25833,within floor
+paired/delta_filter,native-plain,physical_ns,ok,282959,274458,-3584,83417.0,within floor,-13167,195834,13833,94417,within floor
+paired/delta_filter,native-plain,total_ns,ok,354168,343418,-5042,103376.0,within floor,-20458,248543,15666,114542,within floor
+paired/delta_aggregate,native-configured,logical_ns,ok,88666,94958,2833,39541.5,within floor,0,94958,0,39541.5,within floor
+paired/delta_aggregate,native-configured,physical_ns,ok,289375,386792,11542,127479.5,within floor,0,386792,0,127479.5,within floor
+paired/delta_aggregate,native-configured,total_ns,ok,383583,472458,12126,171812.5,within floor,0,472458,0,171812.5,within floor
+paired/delta_aggregate,spark-off,logical_ns,ok,108000,163250,13666,43896.0,within floor,27083,94958,39958,39541.5,slower
+paired/delta_aggregate,spark-off,physical_ns,ok,407833,546791,791,162854.0,within floor,121375,386792,151709,127479.5,slower
+paired/delta_aggregate,spark-off,total_ns,ok,512917,710041,12499,205104.0,within floor,145958,472458,193209,171812.5,slower
+paired/delta_aggregate,spark-on,logical_ns,ok,145250,180166,20916,46458.5,within floor,40083,94958,51416,39541.5,slower
+paired/delta_aggregate,spark-on,physical_ns,ok,421333,611042,37126,173333.0,within floor,160125,386792,160917,127479.5,slower
+paired/delta_aggregate,spark-on,total_ns,ok,566583,792458,52958,216604.5,within floor,200208,472458,217875,171812.5,slower
+paired/delta_aggregate,native-plain,logical_ns,ok,120834,121125,1959,37062.5,within floor,6542,94958,-9834,39541.5,within floor
+paired/delta_aggregate,native-plain,physical_ns,ok,372917,370208,8541,116187.5,within floor,-2542,386792,-61500,127479.5,within floor
+paired/delta_aggregate,native-plain,total_ns,ok,493500,493626,6832,153041.5,within floor,10125,472458,-81000,171812.5,within floor
+stress/case_200,native-configured,logical_ns,ok,1282958,1301125,23500,93250.0,within floor,0,1301125,0,93250.0,within floor
+stress/case_200,native-configured,physical_ns,ok,4787334,4679166,-75541,292041.0,within floor,0,4679166,0,292041.0,within floor
+stress/case_200,native-configured,total_ns,ok,5992000,5980291,-23167,337124.5,within floor,0,5980291,0,337124.5,within floor
+stress/case_200,spark-off,logical_ns,ok,2379333,3053625,676709,207063.0,slower,1094209,1301125,1747875,93250.0,slower
+stress/case_200,spark-off,physical_ns,ok,5263750,5180875,-75333,491291.5,within floor,477208,4679166,459833,292041.0,slower
+stress/case_200,spark-off,total_ns,ok,7636959,8140291,587000,668521.0,within floor,1566334,5980291,2179624,337124.5,slower
+stress/case_200,spark-on,logical_ns,ok,2442334,3077417,630917,110042.0,slower,1150084,1301125,1782041,93250.0,slower
+stress/case_200,spark-on,physical_ns,ok,5321250,5104666,-179625,189166.5,within floor,555374,4679166,444958,292041.0,slower
+stress/case_200,spark-on,total_ns,ok,7757625,8171667,411999,372708.5,slower,1711458,5980291,2160334,337124.5,slower
+stress/case_200,native-plain,logical_ns,ok,1339708,1359125,22125,91812.5,within floor,56333,1301125,45708,93250.0,within floor
+stress/case_200,native-plain,physical_ns,ok,4089333,4029500,-213375,199187.5,faster,-655750,4679166,-694834,292041.0,faster
+stress/case_200,native-plain,total_ns,ok,5457667,5369417,-199791,296229.0,within floor,-553001,5980291,-653124,337124.5,faster
