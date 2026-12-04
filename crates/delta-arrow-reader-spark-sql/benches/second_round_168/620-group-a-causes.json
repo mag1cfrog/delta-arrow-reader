@@ -1,0 +1,1076 @@
+{
+  "source": "9ee95974e27cb548df32d14cd55d3bbe9f108774",
+  "unit": "ns per 262144-row statement",
+  "trials": {
+    "zero-literal-validity": [
+      {
+        "case": "nullif-column_zero-half-1024",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 63047.0,
+        "span_floor_ns": 1202.5
+      },
+      {
+        "case": "nullif-column_zero-half-1024",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 63795.5,
+        "span_floor_ns": 2208.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-1024",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 63629.0,
+        "span_floor_ns": 3753.5
+      },
+      {
+        "case": "nullif-column_zero-none-1024",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 64273.5,
+        "span_floor_ns": 3128.0
+      },
+      {
+        "case": "nullif-column_zero-none-1024",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 64018.5,
+        "span_floor_ns": 5168.5
+      },
+      {
+        "case": "nullif-column_zero-sparse-1024",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 64478.0,
+        "span_floor_ns": 3856.5
+      },
+      {
+        "case": "nullif-column_zero-sparse-8192",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 56625.0,
+        "span_floor_ns": 5748.0
+      },
+      {
+        "case": "nullif-column_zero-half-8192",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 55959.0,
+        "span_floor_ns": 1499.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-8192",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 55478.0,
+        "span_floor_ns": 897.5
+      },
+      {
+        "case": "nullif-column_zero-none-8192",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 54542.0,
+        "span_floor_ns": 1561.0
+      },
+      {
+        "case": "nullif-column_zero-half-8192",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 55187.5,
+        "span_floor_ns": 2419.5
+      },
+      {
+        "case": "nullif-column_zero-none-8192",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 57082.0,
+        "span_floor_ns": 6189.0
+      },
+      {
+        "case": "nullif-column_zero-none-262144",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 42166.5,
+        "span_floor_ns": 6166.5
+      },
+      {
+        "case": "nullif-column_zero-sparse-262144",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 43666.5,
+        "span_floor_ns": 4791.5
+      },
+      {
+        "case": "nullif-column_zero-sparse-262144",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 43062.5,
+        "span_floor_ns": 5500.0
+      },
+      {
+        "case": "nullif-column_zero-none-262144",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 42166.5,
+        "span_floor_ns": 3250.0
+      },
+      {
+        "case": "nullif-column_zero-half-262144",
+        "configuration": "spark-on",
+        "event": "normalize_left",
+        "span_gap_ns": 44812.5,
+        "span_floor_ns": 10479.0
+      },
+      {
+        "case": "nullif-column_zero-half-262144",
+        "configuration": "spark-off",
+        "event": "normalize_left",
+        "span_gap_ns": 44187.5,
+        "span_floor_ns": 9396.0
+      }
+    ],
+    "owned-output-alias": [
+      {
+        "case": "nullif-computed_right-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21942.5,
+        "span_floor_ns": 1072.0
+      },
+      {
+        "case": "nullif-computed_left-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21514.0,
+        "span_floor_ns": 1911.0
+      },
+      {
+        "case": "nullif-computed_right-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21507.0,
+        "span_floor_ns": 932.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21737.0,
+        "span_floor_ns": 1773.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21732.5,
+        "span_floor_ns": 2328.0
+      },
+      {
+        "case": "nullif-computed_left-none-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21641.0,
+        "span_floor_ns": 1585.0
+      },
+      {
+        "case": "nullif-columns-none-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21651.0,
+        "span_floor_ns": 2105.0
+      },
+      {
+        "case": "nullif-computed_right-none-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21549.0,
+        "span_floor_ns": 605.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21566.0,
+        "span_floor_ns": 1250.0
+      },
+      {
+        "case": "nullif-computed_left-none-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 22047.0,
+        "span_floor_ns": 1057.5
+      },
+      {
+        "case": "nullif-columns-none-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 22369.5,
+        "span_floor_ns": 2077.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21563.0,
+        "span_floor_ns": 780.5
+      },
+      {
+        "case": "nullif-computed_left-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21621.0,
+        "span_floor_ns": 1061.5
+      },
+      {
+        "case": "nullif-columns-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21532.5,
+        "span_floor_ns": 1184.0
+      },
+      {
+        "case": "nullif-columns-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21629.5,
+        "span_floor_ns": 873.5
+      },
+      {
+        "case": "nullif-columns-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21396.5,
+        "span_floor_ns": 1844.5
+      },
+      {
+        "case": "nullif-columns-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21426.5,
+        "span_floor_ns": 2248.5
+      },
+      {
+        "case": "nullif-column_zero-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21355.0,
+        "span_floor_ns": 834.0
+      },
+      {
+        "case": "nullif-column_zero-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21589.0,
+        "span_floor_ns": 923.5
+      },
+      {
+        "case": "nullif-column_zero-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21561.5,
+        "span_floor_ns": 1436.0
+      },
+      {
+        "case": "nullif-column_zero-none-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21872.5,
+        "span_floor_ns": 2168.5
+      },
+      {
+        "case": "nullif-column_zero-none-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21845.5,
+        "span_floor_ns": 978.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21967.5,
+        "span_floor_ns": 1143.0
+      },
+      {
+        "case": "nullif-computed_left-half-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2709.5,
+        "span_floor_ns": 228.5
+      },
+      {
+        "case": "nullif-columns-sparse-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2733.0,
+        "span_floor_ns": 185.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2706.5,
+        "span_floor_ns": 186.0
+      },
+      {
+        "case": "nullif-computed_left-half-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2709.5,
+        "span_floor_ns": 167.0
+      },
+      {
+        "case": "nullif-columns-none-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2732.5,
+        "span_floor_ns": 333.5
+      },
+      {
+        "case": "nullif-computed_left-none-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2751.5,
+        "span_floor_ns": 165.0
+      },
+      {
+        "case": "nullif-columns-sparse-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2731.0,
+        "span_floor_ns": 250.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2708.5,
+        "span_floor_ns": 226.0
+      },
+      {
+        "case": "nullif-computed_left-none-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2709.0,
+        "span_floor_ns": 208.0
+      },
+      {
+        "case": "nullif-columns-none-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2753.0,
+        "span_floor_ns": 250.5
+      },
+      {
+        "case": "nullif-columns-half-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2729.5,
+        "span_floor_ns": 293.5
+      },
+      {
+        "case": "nullif-columns-half-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2727.0,
+        "span_floor_ns": 252.0
+      },
+      {
+        "case": "nullif-computed_right-none-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2710.5,
+        "span_floor_ns": 147.0
+      },
+      {
+        "case": "nullif-computed_right-half-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2729.5,
+        "span_floor_ns": 289.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2749.5,
+        "span_floor_ns": 206.5
+      },
+      {
+        "case": "nullif-computed_right-none-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2749.5,
+        "span_floor_ns": 251.0
+      },
+      {
+        "case": "nullif-computed_right-half-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2790.5,
+        "span_floor_ns": 186.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2708.0,
+        "span_floor_ns": 188.0
+      },
+      {
+        "case": "nullif-columns-half-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 1.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-half-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-none-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-half-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 41.0
+      },
+      {
+        "case": "nullif-computed_left-half-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 104.5,
+        "span_floor_ns": 41.0
+      },
+      {
+        "case": "nullif-computed_left-none-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-scalar_column-none-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21375.0,
+        "span_floor_ns": 952.0
+      },
+      {
+        "case": "nullif-scalar_column-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21313.5,
+        "span_floor_ns": 952.5
+      },
+      {
+        "case": "nullif-columns-sparse-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-none-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-scalar_column-all-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21892.5,
+        "span_floor_ns": 1269.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 104.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-sparse-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-half-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 0.5
+      },
+      {
+        "case": "nullif-computed_right-none-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_nonzero-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21284.5,
+        "span_floor_ns": 1598.5
+      },
+      {
+        "case": "nullif-column_nonzero-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21255.5,
+        "span_floor_ns": 1056.5
+      },
+      {
+        "case": "nullif-columns-none-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-scalar_column-half-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21387.0,
+        "span_floor_ns": 813.0
+      },
+      {
+        "case": "nullif-column_nonzero-half-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21416.0,
+        "span_floor_ns": 1028.5
+      },
+      {
+        "case": "nullif-columns-none-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_nonzero-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21811.0,
+        "span_floor_ns": 1329.0
+      },
+      {
+        "case": "nullif-scalar_column-sparse-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21371.5,
+        "span_floor_ns": 2496.5
+      },
+      {
+        "case": "nullif-column_nonzero-none-1024",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 21883.0,
+        "span_floor_ns": 2247.5
+      },
+      {
+        "case": "nullif-column_nonzero-none-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21597.5,
+        "span_floor_ns": 745.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2788.0,
+        "span_floor_ns": 209.5
+      },
+      {
+        "case": "nullif-column_zero-half-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2687.5,
+        "span_floor_ns": 82.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2770.0,
+        "span_floor_ns": 333.0
+      },
+      {
+        "case": "nullif-column_zero-none-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2732.0,
+        "span_floor_ns": 227.5
+      },
+      {
+        "case": "nullif-column_zero-half-8192",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 2725.0,
+        "span_floor_ns": 211.5
+      },
+      {
+        "case": "nullif-column_zero-none-8192",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 2688.5,
+        "span_floor_ns": 248.0
+      },
+      {
+        "case": "nullif-scalar_column-sparse-1024",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 21786.5,
+        "span_floor_ns": 904.0
+      },
+      {
+        "case": "nullif-column_zero-none-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_zero-sparse-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_zero-none-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 84.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_zero-half-262144",
+        "configuration": "spark-on",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-column_zero-half-262144",
+        "configuration": "spark-off",
+        "event": "output_projection",
+        "span_gap_ns": 83.5,
+        "span_floor_ns": 21.0
+      }
+    ],
+    "double-array-temporal-checks": [
+      {
+        "case": "nullif-computed_right-half-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7679.5,
+        "span_floor_ns": 400.5
+      },
+      {
+        "case": "nullif-computed_left-half-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7903.5,
+        "span_floor_ns": 398.5
+      },
+      {
+        "case": "nullif-computed_right-half-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7643.0,
+        "span_floor_ns": 483.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7847.5,
+        "span_floor_ns": 443.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7653.0,
+        "span_floor_ns": 353.0
+      },
+      {
+        "case": "nullif-computed_left-none-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7710.5,
+        "span_floor_ns": 480.5
+      },
+      {
+        "case": "nullif-columns-none-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7436.5,
+        "span_floor_ns": 458.0
+      },
+      {
+        "case": "nullif-computed_right-none-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7878.0,
+        "span_floor_ns": 542.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7729.5,
+        "span_floor_ns": 456.5
+      },
+      {
+        "case": "nullif-computed_left-none-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7765.0,
+        "span_floor_ns": 413.0
+      },
+      {
+        "case": "nullif-columns-none-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7565.0,
+        "span_floor_ns": 521.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7687.0,
+        "span_floor_ns": 412.5
+      },
+      {
+        "case": "nullif-computed_left-half-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7616.5,
+        "span_floor_ns": 488.0
+      },
+      {
+        "case": "nullif-columns-sparse-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7926.0,
+        "span_floor_ns": 663.5
+      },
+      {
+        "case": "nullif-columns-sparse-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7618.0,
+        "span_floor_ns": 562.0
+      },
+      {
+        "case": "nullif-columns-half-1024",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 7685.0,
+        "span_floor_ns": 520.5
+      },
+      {
+        "case": "nullif-columns-half-1024",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 7670.0,
+        "span_floor_ns": 994.5
+      },
+      {
+        "case": "nullif-computed_left-half-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 982.0,
+        "span_floor_ns": 123.0
+      },
+      {
+        "case": "nullif-columns-sparse-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 979.0,
+        "span_floor_ns": 104.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1039.5,
+        "span_floor_ns": 103.0
+      },
+      {
+        "case": "nullif-computed_left-half-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1002.5,
+        "span_floor_ns": 125.5
+      },
+      {
+        "case": "nullif-columns-none-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 960.0,
+        "span_floor_ns": 124.5
+      },
+      {
+        "case": "nullif-computed_left-none-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1041.5,
+        "span_floor_ns": 63.0
+      },
+      {
+        "case": "nullif-columns-sparse-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1001.5,
+        "span_floor_ns": 84.0
+      },
+      {
+        "case": "nullif-computed_left-sparse-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1021.0,
+        "span_floor_ns": 104.0
+      },
+      {
+        "case": "nullif-computed_left-none-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1063.5,
+        "span_floor_ns": 147.0
+      },
+      {
+        "case": "nullif-columns-none-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 980.5,
+        "span_floor_ns": 86.5
+      },
+      {
+        "case": "nullif-columns-half-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1000.0,
+        "span_floor_ns": 106.0
+      },
+      {
+        "case": "nullif-columns-half-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 960.0,
+        "span_floor_ns": 105.5
+      },
+      {
+        "case": "nullif-computed_right-none-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1020.5,
+        "span_floor_ns": 102.0
+      },
+      {
+        "case": "nullif-computed_right-half-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1000.5,
+        "span_floor_ns": 103.5
+      },
+      {
+        "case": "nullif-computed_right-sparse-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1021.0,
+        "span_floor_ns": 124.0
+      },
+      {
+        "case": "nullif-computed_right-none-8192",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 1022.5,
+        "span_floor_ns": 84.0
+      },
+      {
+        "case": "nullif-computed_right-half-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 981.0,
+        "span_floor_ns": 83.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-8192",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 1021.5,
+        "span_floor_ns": 125.5
+      },
+      {
+        "case": "nullif-columns-half-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 20.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-half-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-none-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 20.5
+      },
+      {
+        "case": "nullif-computed_left-half-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-half-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_left-none-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-sparse-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 20.5
+      },
+      {
+        "case": "nullif-computed_right-none-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 20.5
+      },
+      {
+        "case": "nullif-computed_left-sparse-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-computed_right-sparse-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-sparse-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-half-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 41.0
+      },
+      {
+        "case": "nullif-computed_right-none-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 83.0,
+        "span_floor_ns": 21.0
+      },
+      {
+        "case": "nullif-columns-none-262144",
+        "configuration": "spark-on",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 20.5
+      },
+      {
+        "case": "nullif-columns-none-262144",
+        "configuration": "spark-off",
+        "event": "temporal_setup",
+        "span_gap_ns": 62.5,
+        "span_floor_ns": 20.5
+      }
+    ]
+  }
+}
