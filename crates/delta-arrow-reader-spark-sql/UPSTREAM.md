@@ -3750,3 +3750,12 @@ expressions in the same order.
 In `sail-plan/src/expression_errors.rs`, string case-conversion planning borrows
 each node's expressions while counting ordinary and outer column references.
 The traversal still visits subqueries and counts names across qualifiers.
+
+## Empty key requirements above a projection (#1390)
+
+The DataFusion 54.1.0 fork in
+`vendor/dependencies/datafusion-physical-optimizer/src/enforce_distribution.rs`
+clears a projection child's join-key requirements when its parent requests
+no keys. This skips constructing the alias mapping in that case. The rule
+still visits the child and handles a nonempty request with its existing
+column mapping.
