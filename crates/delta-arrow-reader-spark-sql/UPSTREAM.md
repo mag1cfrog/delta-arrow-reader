@@ -3595,3 +3595,9 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## CASE output names (#1390)
+
+In `sail-plan/src/formatter.rs`, the CASE formatter appends its keywords and
+argument strings directly to the output. It keeps the original name for even
+and odd argument counts, including an empty list.

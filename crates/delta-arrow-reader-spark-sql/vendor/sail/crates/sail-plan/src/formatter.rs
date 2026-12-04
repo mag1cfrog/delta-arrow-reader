@@ -644,14 +644,14 @@ impl SparkPlanFormatter {
                 let mut i = 0;
                 while i < arguments.len() {
                     if i + 1 < arguments.len() {
-                        result.push_str(&format!(
-                            " WHEN {} THEN {}",
-                            arguments[i],
-                            arguments[i + 1]
-                        ));
+                        result.push_str(" WHEN ");
+                        result.push_str(arguments[i]);
+                        result.push_str(" THEN ");
+                        result.push_str(arguments[i + 1]);
                         i += 2;
                     } else {
-                        result.push_str(&format!(" ELSE {}", arguments[i]));
+                        result.push_str(" ELSE ");
+                        result.push_str(arguments[i]);
                         break;
                     }
                 }
@@ -962,6 +962,32 @@ mod tests {
 
     use super::*;
     use crate::error::PlanResult;
+
+    #[test]
+    fn case_display_matches_formatted_pairs_for_every_arity() -> PlanResult<()> {
+        let values = ["", "right.k", "a  b", "CASE WHEN k THEN '中' END", "'x''y'"];
+        for size in [0, 1, 2, 3, 7, 400, 401] {
+            let args: Vec<_> = values.iter().copied().cycle().take(size).collect();
+            let mut expected = String::from("CASE");
+            for pair in args.chunks(2) {
+                match pair {
+                    [when, then] => expected.push_str(&format!(" WHEN {when} THEN {then}")),
+                    [value] => expected.push_str(&format!(" ELSE {value}")),
+                    _ => unreachable!(),
+                }
+            }
+            expected.push_str(" END");
+            for name in ["case", "WhEn"] {
+                for distinct in [false, true] {
+                    assert_eq!(
+                        SparkPlanFormatter.function_to_string(name, args.clone(), distinct)?,
+                        expected
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn like_names_use_infix_and_sql_quoted_nondefault_escape() -> PlanResult<()> {
