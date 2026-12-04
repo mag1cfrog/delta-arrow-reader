@@ -1,0 +1,5 @@
+case,configuration,build,spark,native,paired_difference,native_floor,decision
+scalar.string.decode,spark-off,observed,1.1423960000000002,0.995395,0.14531250000000018,0.371166,within floor
+scalar.string.decode,spark-off,ordinary,1.1023125,0.947396,0.160084,0.059833499999999984,slower
+scalar.string.decode,spark-on,observed,1.148104,0.995395,0.1514795,0.371166,within floor
+scalar.string.decode,spark-on,ordinary,1.093041,0.947396,0.14250050000000003,0.059833499999999984,slower
