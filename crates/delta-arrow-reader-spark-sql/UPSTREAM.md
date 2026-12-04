@@ -3735,3 +3735,9 @@ now marks each emitted position and VARIANT value as required. An entry
 containing JSON null still holds a valid VARIANT. The projection preserves
 its Arrow storage metadata. The Spark capture checks object, array, empty,
 scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
+
+## Bare column projections (#1390)
+
+In `sail-plan/src/resolver/query/project.rs`, a project consisting only of
+resolved columns skips the four function rewriters after wildcard expansion.
+A mixed projection still runs all four passes in their original order.
