@@ -734,6 +734,10 @@ The Sail NULLIF kernel can process NULL-left rows for this type pair.
 DataFusion's existing proof for a column or literal still guards the
 unfiltered path, so computed arguments retain selection and error order.
 
+For #620, Spark NULLIF uses Sail's NULLIFZERO kernel when a DOUBLE array is
+compared with a scalar DOUBLE zero of either sign. It clears validity for
+zeros and preserves the bits of every surviving left value, including NaNs.
+
 IFNULL and NVL use the existing COALESCE planning path for Spark numeric inputs
 or when either argument is temporal, retaining their two-argument arity. Other
 inputs keep the native NVL path. CASE, IF and fallback functions share mixed DATE/LTZ/NTZ promotion with

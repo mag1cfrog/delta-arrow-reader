@@ -140,6 +140,16 @@ impl ScalarUDFImpl for SparkNullIf {
 
     fn invoke_with_args(&self, mut input: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let [left, right] = take_function_args(self.name(), input.args.as_slice())?;
+        if matches!(left, ColumnarValue::Array(array) if array.data_type() == &DataType::Float64)
+            && matches!(right, ColumnarValue::Scalar(ScalarValue::Float64(Some(zero))) if *zero == 0.0)
+        {
+            // Only the validity bitmap changes when comparing DOUBLE with either signed zero.
+            static ZERO: std::sync::LazyLock<super::SparkNullIfZero> =
+                std::sync::LazyLock::new(Default::default);
+            input.args.truncate(1);
+            input.arg_fields.truncate(1);
+            return ZERO.invoke_with_args(input);
+        }
         let left = left.clone();
         let same_type = left.data_type() == right.data_type();
         let exact_timestamp_cast = nanosecond_comparison_cast(
@@ -586,6 +596,34 @@ mod tests {
                 observed(original_selection(function, batch), batch.num_rows())?,
                 observed(function.evaluate(batch), batch.num_rows())?
             );
+            Ok(())
+        }
+
+        #[test]
+        fn double_zero_literal_matches_array_comparison() -> TestResult {
+            let cases = corpus()?;
+            let left = doubles(&cases["double_left"])?;
+            for ansi in [false, true] {
+                for zero in [0.0_f64, -0.0_f64] {
+                    let broadcast = Arc::new(Float64Array::from(vec![zero; left.len()]));
+                    for left in [left.clone(), Arc::new(Float64Array::new_null(left.len()))] {
+                        let full = batch(left, broadcast.clone())?;
+                        let schema = full.schema();
+                        let literal = Arc::new(Literal::new(ScalarValue::Float64(Some(zero))));
+                        let candidate = function(ansi, vec![column(0), literal], &schema)?;
+                        let original = function(ansi, vec![column(0), column(1)], &schema)?;
+                        for slice in cases["slices"].as_array().ok_or("missing slices")? {
+                            let offset = slice[0].as_u64().ok_or("offset")? as usize;
+                            let len = slice[1].as_u64().ok_or("length")? as usize;
+                            let input = full.slice(offset, len);
+                            let expected = observed(original.evaluate(&input), len)?;
+                            assert_eq!(expected["type"], "Float64");
+                            assert_eq!(expected["form"], "array");
+                            assert_eq!(observed(candidate.evaluate(&input), len)?, expected);
+                        }
+                    }
+                }
+            }
             Ok(())
         }
 
