@@ -8,7 +8,7 @@ powersave governor and a 12 GiB address-space limit per child.
 
 ## Coverage
 
-The coverage tables record eligibility after the second interrupted session.
+The coverage tables record eligibility under the fixed Linux x86 protocol.
 They include all 1,722 case, configuration and metric combinations from the
 original closing inventory. With native controls, the separate six-case
 time-zone sweep and two derived interval costs, the Linux tables have
@@ -169,6 +169,26 @@ with 13,950 samples. No statement comparison uses either interrupted
 session's samples.
 [Second statement interruption receipt](../x86_confirmation/before_after/statement-raw-02/status.json),
 [raw samples](../x86_confirmation/before_after/statement-raw-02/samples.jsonl.gz)
+
+## Completed statement timing
+
+Session 03 completed all nine blocks. Each has 1,576 successful process
+records, with 127,008 retained samples in total. The order audit
+verified all 394 configurations and their Before, After and two A/A
+arms in every block. The table was rebuilt from the compressed sample
+stream. It includes the 25-statement planning median.
+
+| Linux x86 statement metrics | Count |
+| --- | ---: |
+| Below the negative floor | 45 |
+| Within the floor | 588 |
+| Above the floor | 6 |
+
+The six above-floor statement metrics and the 69 above-floor function
+cells await the executing-code comparison in the protocol.
+[Statement timing table](../x86_confirmation/before_after/statement-timing-03/statement-cells.csv.gz),
+[completed receipt](../x86_confirmation/before_after/statement-timing-03/receipt.json),
+[raw samples](../x86_confirmation/before_after/statement-timing-03/samples.jsonl.gz)
 
 ## Reading the first session
 
