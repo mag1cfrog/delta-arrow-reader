@@ -2248,6 +2248,22 @@ fn case_one_row_foldability(
     }
 }
 
+fn case_column_consumers(plan: &LogicalPlan) -> Result<std::collections::HashMap<String, usize>> {
+    // Names shared by distinct qualifiers conservatively keep the producer.
+    let mut uses = std::collections::HashMap::new();
+    plan.apply_with_subqueries(|node| {
+        node.apply_expressions(|expr| {
+            expr.apply(|expr| {
+                if let Expr::Column(column) | Expr::OuterReferenceColumn(_, column) = expr {
+                    *uses.entry(column.name.clone()).or_insert(0usize) += 1;
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+        })
+    })?;
+    Ok(uses)
+}
+
 // Spark 4.2's LocalRelation early batch evaluates these VALUES consumers before
 // ConstantFolding/SimplifyCasts/SimplifyCaseConversionExpressions in operator
 // optimization (Optimizer.scala at 32f7299601108917fb01920a54e084595b7b3bf8).
@@ -2291,20 +2307,7 @@ fn preserve_local_case_conversions(plan: LogicalPlan) -> Result<LogicalPlan> {
         }
     }
 
-    // Count ordinary and outer-reference consumers, including other CTE uses.
-    // Names shared by distinct qualifiers conservatively keep the producer.
-    let mut column_uses = std::collections::HashMap::new();
-    plan.apply_with_subqueries(|node| {
-        for expression in node.expressions() {
-            expression.apply(|expression| {
-                if let Expr::Column(column) | Expr::OuterReferenceColumn(_, column) = expression {
-                    *column_uses.entry(column.name.clone()).or_insert(0usize) += 1;
-                }
-                Ok(TreeNodeRecursion::Continue)
-            })?;
-        }
-        Ok(TreeNodeRecursion::Continue)
-    })?;
+    let column_uses = case_column_consumers(&plan)?;
     // Each frame holds only the last child's output flags. Subqueries are visited
     // before inputs; only single-input Projection/Alias nodes consume these flags.
     let one_row_outputs = std::cell::RefCell::new(Vec::<Option<Vec<bool>>>::new());
@@ -2331,6 +2334,50 @@ fn preserve_local_case_conversions(plan: LogicalPlan) -> Result<LogicalPlan> {
             },
         )?
         .data)
+}
+
+#[test]
+fn borrowed_case_consumers_match_owned_expressions() -> Result<()> {
+    use datafusion_common::{Column, TableReference};
+    use datafusion_expr::{LogicalPlanBuilder, col, exists};
+    let left = LogicalPlanBuilder::empty(true)
+        .project(vec![lit(7_i64).alias("v")])?
+        .alias("l")?
+        .build()?;
+    let right = LogicalPlanBuilder::empty(true)
+        .project(vec![lit(8_i64).alias("v")])?
+        .alias("r")?
+        .build()?;
+    let outer = Expr::OuterReferenceColumn(
+        Arc::new(datafusion::arrow::datatypes::Field::new(
+            "v",
+            DataType::Int64,
+            true,
+        )),
+        Column::new(Some(TableReference::bare("l")), "v"),
+    );
+    let subquery = LogicalPlanBuilder::from(right)
+        .filter(col("r.v").eq(outer))?
+        .build()?;
+    let plan = LogicalPlanBuilder::from(left)
+        .filter(exists(Arc::new(subquery)))?
+        .project(vec![(col("l.v") + col("l.v")).alias("sum")])?
+        .build()?;
+    let mut owned = std::collections::HashMap::new();
+    plan.apply_with_subqueries(|node| {
+        for expression in node.expressions() {
+            expression.apply(|expr| {
+                if let Expr::Column(c) | Expr::OuterReferenceColumn(_, c) = expr {
+                    *owned.entry(c.name.clone()).or_insert(0usize) += 1;
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })?;
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })?;
+    assert!(owned.get("v").is_some_and(|n| *n >= 4));
+    assert_eq!(case_column_consumers(&plan)?, owned);
+    Ok(())
 }
 
 #[test]
