@@ -3744,3 +3744,9 @@ moves the projection's expression vector when the requested indices equal
 the full ordered range. Every other selection uses the original indexed
 copies. Projection pruning, schema construction and recursion use the same
 expressions in the same order.
+
+## Borrowed CASE consumer counts (#1390)
+
+In `sail-plan/src/expression_errors.rs`, string case-conversion planning borrows
+each node's expressions while counting ordinary and outer column references.
+The traversal still visits subqueries and counts names across qualifiers.
