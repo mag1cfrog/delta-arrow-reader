@@ -1,0 +1,99 @@
+{
+  "source": "e47da6abc78e70ff6873c44fb4679c559e7f7567",
+  "ordinary": "9fb95ba8fb1dc2048b1197cec9420a28ea98b022",
+  "manifest": "second_round_168/1409-group-ac-statements.json",
+  "manifest_sha256": "b4e0d2f5de76e8a5291edde88857880fdeb76a4a682d31f94a0f46978107ce48",
+  "reference": "reports/closing-168-macos-function-proof.jsonl.gz",
+  "reference_sha256": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+  "cases": {
+    "scalar.datetime.convert_timezone.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "projection_case": "scalar.datetime.timezone_projection_proof",
+  "phases": [
+    "Project",
+    "EmptyBatch",
+    "Cast",
+    "ScalarExpr",
+    "HigherOrder",
+    "ArgumentFields",
+    "LambdaParameters",
+    "Lazy",
+    "IdentityLambda",
+    "Metadata",
+    "ToNtz",
+    "SessionZoneParse",
+    "NtzRetag",
+    "Select",
+    "AllIndices",
+    "FirstLambda",
+    "SecondLambda",
+    "ThirdLambda",
+    "CopyIndices",
+    "CaptureTake",
+    "RetainAll",
+    "RetainPartial",
+    "CompactValues",
+    "Scatter",
+    "ScatterIndices",
+    "ScatterTake",
+    "Convert",
+    "Kernel",
+    "ZoneArrayCast",
+    "ParseZone",
+    "InputMicros",
+    "OutputTimestamp",
+    "Singleton",
+    "FixedGuard",
+    "FixedAdd",
+    "Region",
+    "RegionLookup",
+    "RegionGuard",
+    "RegionAdd",
+    "OutputTag",
+    "OutputGuard",
+    "StrictCast",
+    "CalendarFallback"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 18000
+}
