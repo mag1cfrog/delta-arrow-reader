@@ -1,0 +1,63 @@
+{
+  "staging": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+  "candidate": "8842229707b714bce27cead6d9803a8b7a242742",
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples_per_process": 9,
+  "max_seconds": 10800,
+  "target": "paired/union_all",
+  "target_metric": "logical_ns",
+  "statements": [
+    "paired/union_all",
+    "stress/join_six",
+    "stress/in_1000",
+    "paired/projection",
+    "paired/filter",
+    "paired/null_filter",
+    "paired/ordered_limit",
+    "paired/distinct",
+    "paired/global_aggregates",
+    "paired/grouped_aggregates",
+    "paired/having",
+    "paired/inner_join",
+    "paired/three_way_join",
+    "paired/left_join",
+    "paired/exists",
+    "paired/row_number",
+    "paired/window_sum",
+    "paired/cte_chain",
+    "paired/correlated_scalar",
+    "paired/intersect",
+    "paired/except",
+    "paired/struct_access",
+    "paired/array_projection",
+    "paired/map_access",
+    "paired/delta_projection",
+    "paired/delta_filter",
+    "paired/delta_aggregate",
+    "stress/wide_400",
+    "stress/case_200",
+    "stress/cte_eight"
+  ],
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
+  "current_product": "e970f5ba013e6b56ff6f22cc29467ad05060d63e",
+  "targets": [
+    {
+      "case": "paired/union_all",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/logical_median",
+      "metric": "logical_ns"
+    }
+  ]
+}
