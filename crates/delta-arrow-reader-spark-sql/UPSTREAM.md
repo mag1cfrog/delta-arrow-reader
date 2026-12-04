@@ -3595,3 +3595,12 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+### Preserve timestamp row positions for valid literal zone pairs (#1409)
+
+The classic lazy converter can keep a nullable microsecond NTZ argument in
+its original row positions when both zones are distinct, valid string
+literals. It still evaluates each argument in order and gathers each lambda
+capture with the original Arrow take. The existing singleton
+converter returns the result with the timestamp validity. Dynamic and invalid
+zones, empty input and other timestamp units keep the selected-row evaluator.

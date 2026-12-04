@@ -22,7 +22,9 @@ use datafusion_expr_common::signature::Signature;
 use datafusion_functions::utils::make_scalar_function;
 
 use super::los_angeles_transitions::los_angeles_utc_span;
-use crate::functions_nested_utils::{evaluate_lambdas_until_null, scatter_active_rows};
+use crate::functions_nested_utils::{
+    all_lambda_rows, evaluate_lambda_rows, evaluate_lambdas_until_null, scatter_active_rows,
+};
 
 use crate::scalar::datetime::format::parse_fixed_zone_offset;
 
@@ -79,6 +81,7 @@ pub struct ConvertTzLazy {
     signature: HigherOrderSignature,
     convert_tz: ConvertTz,
     literal_zone_pair: bool,
+    full_timestamp_rows: bool,
     /// Identical valid zero-offset literals permit evaluating only the timestamp.
     same_zero_offset: bool,
 }
@@ -89,6 +92,7 @@ impl ConvertTzLazy {
             signature: HigherOrderSignature::variadic_any(Volatility::Immutable),
             convert_tz,
             literal_zone_pair: false,
+            full_timestamp_rows: false,
             same_zero_offset: false,
         }
     }
@@ -96,6 +100,11 @@ impl ConvertTzLazy {
     pub fn with_literal_zone_pair(mut self, from: Option<&str>, to: Option<&str>) -> Self {
         let zones = from.zip(to);
         self.literal_zone_pair = zones.is_some();
+        self.full_timestamp_rows = zones.is_some_and(|(from, to)| {
+            from != to
+                && ResolvedTimeZone::parse(from).is_some()
+                && ResolvedTimeZone::parse(to).is_some()
+        });
         self.same_zero_offset = zones.is_some_and(|(from, to)| {
             from == to
                 && ResolvedTimeZone::parse(from).and_then(ResolvedTimeZone::fixed_offset_seconds)
@@ -190,13 +199,34 @@ impl HigherOrderUDFImpl for ConvertTzLazy {
         // TODO: Add single-pass row-level lambda evaluation so errors follow Spark's row-major
         // order. Replaying batches is not equivalent because it re-evaluates volatile/stateful
         // bodies, which Spark requires to run at most once per row.
-        let (mut values, active_rows) = evaluate_lambdas_until_null(&lambdas, args.number_rows)?;
-        if active_rows.is_empty() {
-            return Ok(ColumnarValue::Array(new_null_array(
-                args.return_type(),
-                args.number_rows,
-            )));
-        }
+        let (mut values, selected_rows) = if self.full_timestamp_rows
+            && self.convert_tz.classic
+            && self.convert_tz.null_short_circuit
+            && args.number_rows != 0
+            && is_microsecond_ntz(args.return_type())
+            && arg_fields
+                .get(2)
+                .is_some_and(|field| is_microsecond_ntz(field.data_type()))
+        {
+            // Valid zone literals cannot mask the timestamp. The singleton converter
+            // already preserves NULLs, so keep the timestamp in its original positions.
+            let rows = all_lambda_rows(args.number_rows)?;
+            let values = lambdas
+                .iter()
+                .map(|lambda| evaluate_lambda_rows(lambda, &rows))
+                .collect::<Result<Vec<_>>>()?;
+            (values, None)
+        } else {
+            let (values, rows) = evaluate_lambdas_until_null(&lambdas, args.number_rows)?;
+            if rows.is_empty() {
+                return Ok(ColumnarValue::Array(new_null_array(
+                    args.return_type(),
+                    args.number_rows,
+                )));
+            }
+            (values, Some(rows))
+        };
+        let value_rows = selected_rows.as_ref().map_or(args.number_rows, Vec::len);
 
         if self.literal_zone_pair {
             // Keep arguments lazy, while giving the conversion one copy of each zone.
@@ -209,18 +239,18 @@ impl HigherOrderUDFImpl for ConvertTzLazy {
             ScalarFunctionArgs {
                 args: values.into_iter().map(ColumnarValue::Array).collect(),
                 arg_fields,
-                number_rows: active_rows.len(),
+                number_rows: value_rows,
                 return_field: Arc::clone(&args.return_field),
                 config_options: Arc::clone(&args.config_options),
             },
         )?
-        .into_array(active_rows.len())?;
+        .into_array(value_rows)?;
 
-        Ok(ColumnarValue::Array(scatter_active_rows(
-            value,
-            &active_rows,
-            args.number_rows,
-        )?))
+        let value = match selected_rows {
+            Some(rows) => scatter_active_rows(value, &rows, args.number_rows)?,
+            None => value,
+        };
+        Ok(ColumnarValue::Array(value))
     }
 }
 

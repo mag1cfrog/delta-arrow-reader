@@ -99,7 +99,7 @@ pub(crate) fn evaluate_lambdas_until_null(
     )
 }
 
-fn all_lambda_rows(number_rows: usize) -> Result<Vec<u64>> {
+pub(crate) fn all_lambda_rows(number_rows: usize) -> Result<Vec<u64>> {
     let row_count = u64::try_from(number_rows)
         .map_err(|_| exec_datafusion_err!("sequence row count does not fit in u64"))?;
     Ok((0..row_count).collect())
