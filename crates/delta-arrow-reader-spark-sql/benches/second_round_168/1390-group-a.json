@@ -36,7 +36,7 @@
     "paired/array_projection",
     "paired/projection",
     "paired/distinct",
-    "paired/logical_median"
+    "paired/delta_aggregate"
   ],
   "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
   "targets": [
@@ -780,5 +780,38 @@
       "configuration": "spark-on",
       "metric": "logical_ns"
     }
-  ]
+  ],
+  "derived": {
+    "paired/logical_median": {
+      "metric": "logical_ns",
+      "members": [
+        "paired/cte_chain",
+        "paired/exists",
+        "paired/three_way_join",
+        "paired/correlated_scalar",
+        "paired/inner_join",
+        "paired/union_all",
+        "paired/left_join",
+        "paired/row_number",
+        "paired/having",
+        "paired/delta_filter",
+        "paired/delta_projection",
+        "paired/except",
+        "paired/struct_access",
+        "paired/map_access",
+        "paired/window_sum",
+        "paired/grouped_aggregates",
+        "paired/intersect",
+        "paired/filter",
+        "paired/ordered_limit",
+        "paired/null_filter",
+        "paired/global_aggregates",
+        "paired/array_projection",
+        "paired/projection",
+        "paired/distinct",
+        "paired/delta_aggregate"
+      ],
+      "reduction": "median of the 25 process medians in the same configuration, arm and block"
+    }
+  }
 }
