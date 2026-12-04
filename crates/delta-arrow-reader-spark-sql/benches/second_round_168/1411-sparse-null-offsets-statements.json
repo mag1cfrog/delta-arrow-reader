@@ -1,0 +1,28 @@
+{
+  "functions": [
+    {
+      "id": "scalar.string.decode",
+      "spark_sql": "SELECT id,decode(b,'UTF-8') AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(b,'Utf8') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    },
+    {
+      "id": "scalar.string.encode",
+      "spark_sql": "SELECT id,encode(s,'UTF-8') AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(s,'Binary') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    },
+    {
+      "id": "scalar.string.decode.to_char",
+      "spark_sql": "SELECT id,TO_CHAR(b,'UTF-8') AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(b,'Utf8') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    },
+    {
+      "id": "scalar.string.decode.to_varchar",
+      "spark_sql": "SELECT id,TO_VARCHAR(b,'UTF-8') AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(b,'Utf8') AS value FROM bench",
+      "projection_sql": "SELECT id,b FROM bench"
+    }
+  ]
+}
