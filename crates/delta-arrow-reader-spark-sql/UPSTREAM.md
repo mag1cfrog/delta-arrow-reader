@@ -3595,3 +3595,9 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## Visible columns during hidden-field removal (#1390)
+
+In `sail-plan/src/resolver/query/mod.rs`, field resolution checks the schema
+in order. It starts collecting visible columns when it finds the first field
+to remove. The projection keeps the original qualified column order.
