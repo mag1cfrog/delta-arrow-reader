@@ -1,0 +1,106 @@
+{
+  "functions": [
+    {
+      "id": "scalar.conversion.time",
+      "spark_sql": "SELECT id,time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(time_s,'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.convert_timezone",
+      "spark_sql": "SELECT id,convert_timezone('UTC','UTC',CAST(ts AS TIMESTAMP_NTZ)) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(ts,'Timestamp(Microsecond, None)') AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.convert_timezone.los_angeles",
+      "spark_sql": "SELECT id,convert_timezone('UTC','America/Los_Angeles',CAST(ts AS TIMESTAMP_NTZ)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.convert_timezone.offset",
+      "spark_sql": "SELECT id,convert_timezone('UTC','+05:45',CAST(ts AS TIMESTAMP_NTZ)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.from_unixtime",
+      "spark_sql": "SELECT id,from_unixtime(CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,to_char(from_unixtime(CAST(p AS BIGINT)),'%Y-%m-%d %H:%M:%S') AS value FROM bench",
+      "projection_sql": "SELECT id,p,d,m FROM bench"
+    },
+    {
+      "id": "scalar.datetime.from_utc_timestamp",
+      "spark_sql": "SELECT id,from_utc_timestamp(ts,'UTC') AS value FROM bench",
+      "native_sql": "SELECT id,ts AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.from_utc_timestamp.los_angeles",
+      "spark_sql": "SELECT id,from_utc_timestamp(ts,'America/Los_Angeles') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.from_utc_timestamp.offset",
+      "spark_sql": "SELECT id,from_utc_timestamp(ts,'+05:45') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.make_time",
+      "spark_sql": "SELECT id,make_time(p,0,CAST(0 AS DECIMAL(16,6))) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(make_time(p,0,0),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,p FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_time",
+      "spark_sql": "SELECT id,to_time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_unix_timestamp",
+      "spark_sql": "SELECT id,to_unix_timestamp(ts_s) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_part('epoch',CAST(ts_s AS TIMESTAMP)) AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,ts_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_utc_timestamp",
+      "spark_sql": "SELECT id,to_utc_timestamp(ts,'UTC') AS value FROM bench",
+      "native_sql": "SELECT id,ts AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_utc_timestamp.los_angeles",
+      "spark_sql": "SELECT id,to_utc_timestamp(ts,'America/Los_Angeles') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.to_utc_timestamp.offset",
+      "spark_sql": "SELECT id,to_utc_timestamp(ts,'+05:45') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,ts FROM bench"
+    },
+    {
+      "id": "scalar.datetime.try_to_time",
+      "spark_sql": "SELECT id,try_to_time(time_s) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(to_time(time_s),'Time64(Microsecond)') AS value FROM bench",
+      "projection_sql": "SELECT id,time_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.unix_timestamp",
+      "spark_sql": "SELECT id,unix_timestamp(ts_s) AS value FROM bench",
+      "native_sql": "SELECT id,CAST(date_part('epoch',CAST(ts_s AS TIMESTAMP)) AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,ts_s FROM bench"
+    },
+    {
+      "id": "scalar.datetime.timezone_projection_proof",
+      "spark_sql": "SELECT id,ts FROM bench",
+      "native_sql": "SELECT id,ts FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench"
+    }
+  ]
+}
