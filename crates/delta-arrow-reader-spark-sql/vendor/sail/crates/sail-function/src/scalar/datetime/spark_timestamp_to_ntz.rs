@@ -101,6 +101,14 @@ impl ScalarUDFImpl for SparkTimestampToNtz {
         let [value] = args.args.as_slice() else {
             return internal_err!("{} requires one argument", self.name());
         };
+        if let ColumnarValue::Array(array) = value
+            && self.session_timezone.as_ref() == "UTC"
+        {
+            // The exact UTC name has zero offset throughout the i64 microsecond range.
+            let array = array.as_primitive::<TimestampMicrosecondType>();
+            let local = array.clone().with_timezone_opt(None::<Arc<str>>);
+            return Ok(ColumnarValue::Array(Arc::new(local)));
+        }
         let Ok(zone) = Tz::from_str(&self.session_timezone) else {
             return exec_err!("invalid session time zone {}", self.session_timezone);
         };
@@ -116,11 +124,6 @@ impl ScalarUDFImpl for SparkTimestampToNtz {
             }
             ColumnarValue::Array(array) => {
                 let array = array.as_primitive::<TimestampMicrosecondType>();
-                if self.session_timezone.as_ref() == "UTC" {
-                    // The UTC offset is zero over the entire i64 microsecond range.
-                    let local = array.clone().with_timezone_opt(None::<Arc<str>>);
-                    return Ok(ColumnarValue::Array(Arc::new(local)));
-                }
                 let local = array
                     .iter()
                     .map(|micros| match micros {

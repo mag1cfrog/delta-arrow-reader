@@ -3612,3 +3612,10 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Skip the repeated UTC array session parse (#1409)
+
+The exact UTC array arm of SparkTimestampToNtz now checks its validated
+session name before parsing it again. The arm performs the same microsecond
+buffer retag. Scalar inputs and other session zones retain their original
+conversion and error behavior.
