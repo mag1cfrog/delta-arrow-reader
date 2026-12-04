@@ -127,6 +127,29 @@ with the same builds, inputs and schedule.
 [Third session receipt](../x86_confirmation/before_after/function-raw-03/status.json),
 [third raw sample archive](../x86_confirmation/before_after/function-raw-03/)
 
+## Completed function timing
+
+Session 04 completed all nine blocks. Each has 384 successful process
+records and 54,000 retained samples. Reading the nine gzip members in
+the order listed in the receipt reproduces the original decompressed
+stream byte for byte. Independent calculation of all 1,500 timed cells
+from integer nanosecond samples gave the same floor comparisons.
+
+| Linux x86 function configuration | Timed | Below floor | Within floor | Above floor | Untimed |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Native | 500 | 23 | 465 | 12 | 139 |
+| Spark ANSI off | 500 | 57 | 413 | 30 | 139 |
+| Spark ANSI on | 500 | 63 | 410 | 27 | 139 |
+
+The 69 above-floor differences require the executing-code comparison
+from the protocol before attribution. Window `APPROX_COUNT_DISTINCT`
+completed in all three configurations. It retained nine samples in
+each Before, After, A and B arm in every block, 972 samples in total.
+
+[Function timing table](../x86_confirmation/before_after/function-timing-04/function-cells.csv.gz),
+[completed receipt](../x86_confirmation/before_after/function-timing-04/receipt.json),
+[raw members](../x86_confirmation/before_after/function-raw-04/)
+
 ## Reading the first session
 
 The first JSON line identifies the host and the binaries. Each subsequent
