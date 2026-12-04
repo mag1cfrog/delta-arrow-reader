@@ -33,11 +33,10 @@ use datafusion::optimizer::analyzer::{Analyzer, AnalyzerRule};
 use datafusion::physical_optimizer::aggregate_statistics::PreserveAggregateStatisticsSchema;
 use datafusion::physical_plan::ExecutionPlan;
 use datafusion::prelude::SessionContext;
-use sail_common_datafusion::rename::physical_plan::rename_physical_plan;
 use sail_plan::correlated_subquery::LowerSparkCorrelatedSubqueries;
 use sail_plan::expression_errors::{PrepareSparkExpressions, SparkSqlExpressionSemantics};
 use sail_plan::like_errors::{PreserveSparkLikeErrors, set_spark_query_start_time};
-use sail_plan::physical_plan::SparkQueryPlanner;
+use sail_plan::physical_plan::{SparkQueryPlanner, rename_query_output};
 use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
@@ -123,7 +122,7 @@ impl SparkSqlQuery {
                 .unwrap_or_else(|| self.logical_plan.clone());
         let frame = DataFrame::new(state, planning_input);
         let physical = frame.create_physical_plan().await?;
-        rename_physical_plan(physical, &self.column_names)
+        rename_query_output(physical, &self.column_names)
     }
 }
 

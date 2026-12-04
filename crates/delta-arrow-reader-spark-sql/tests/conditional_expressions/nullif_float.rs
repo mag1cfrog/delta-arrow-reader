@@ -109,6 +109,142 @@ fn encode_result(column: &dyn Array, row: usize) -> TestResult<Value> {
     Ok(Value::String(value))
 }
 
+#[test]
+fn owned_nullif_column_keeps_schema_and_reuses_the_input_vector() -> TestResult {
+    use datafusion::physical_expr::projection::ProjectionExprs;
+
+    let array: ArrayRef = Arc::new(Float64Array::from(vec![
+        Some(-0.0),
+        None,
+        Some(f64::from_bits(0xfff8_0000_0000_0007)),
+    ]));
+    let field = Field::new("value", DataType::Float64, true)
+        .with_metadata([("origin".to_owned(), "nullif".to_owned())].into());
+    let schema = Arc::new(Schema::new_with_metadata(
+        vec![field],
+        [("suite".to_owned(), "conditional".to_owned())].into(),
+    ));
+    for (offset, len) in [(0, 3), (1, 2), (1, 0)] {
+        let input = RecordBatch::try_new(schema.clone(), vec![array.slice(offset, len)])?;
+        for indices in [vec![0], vec![0, 0], vec![]] {
+            let projector =
+                ProjectionExprs::from_indices(&indices, &schema).make_projector(&schema)?;
+            let owned = input.clone();
+            let before = owned.columns().as_ptr();
+            let expected = projector.project_batch(&owned)?;
+            let actual = projector.project_owned_column(owned)?;
+            assert_eq!(actual.schema(), expected.schema());
+            assert_eq!(actual.num_rows(), expected.num_rows());
+            assert_eq!(actual.num_columns(), expected.num_columns());
+            for (left, right) in actual.columns().iter().zip(expected.columns()) {
+                assert!(Arc::ptr_eq(left, right));
+            }
+            if indices == [0] {
+                assert_eq!(before, actual.columns().as_ptr());
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn owned_nullif_output_matches_projection() -> TestResult {
+    use datafusion::physical_plan::{
+        ExecutionPlan, ExecutionPlanProperties, projection::ProjectionExec,
+    };
+
+    let fixture = include_str!("../fixtures/nullif-float-spark.jsonl");
+    let metadata = serde_json::from_str(fixture.lines().next().ok_or("missing inputs")?)?;
+    for batch_size in [1, 3, 32] {
+        let session = reference_session(&metadata, batch_size)?;
+        for ansi_mode in [false, true] {
+            let options = SparkSqlOptions {
+                ansi_mode,
+                ..Default::default()
+            };
+            for sql in [
+                "SELECT NULLIF(a,b) AS result FROM float_inputs",
+                "SELECT a AS result FROM double_inputs",
+                "SELECT NULLIF(a,b) AS result, b FROM double_inputs",
+            ] {
+                let query = plan_query(&session, sql, &options).await?;
+                let ordinary = query.create_physical_plan(&session).await?;
+                assert!(
+                    !ordinary
+                        .downcast_ref::<ProjectionExec>()
+                        .expect("output rename")
+                        .uses_owned_input_column()
+                );
+            }
+            for sql in [
+                "SELECT NULLIF(a,b) AS result FROM double_inputs",
+                "SELECT NULLIF(a,0D) AS result FROM double_inputs",
+                "SELECT NULLIF(a + 1D,b) AS result FROM double_inputs",
+            ] {
+                let query = plan_query(&session, sql, &options).await?;
+                let new = query.create_physical_plan(&session).await?;
+                let rename = new
+                    .downcast_ref::<ProjectionExec>()
+                    .ok_or("missing output projection")?;
+                assert!(rename.uses_owned_input_column());
+                assert!(rename.input().is::<ProjectionExec>());
+                assert!(
+                    !rename
+                        .clone()
+                        .with_row_error_prefix(true)
+                        .uses_owned_input_column()
+                );
+                let rebound = new
+                    .clone()
+                    .with_new_children(vec![rename.input().clone()])?;
+                assert!(
+                    !rebound
+                        .downcast_ref::<ProjectionExec>()
+                        .expect("rebound rename")
+                        .uses_owned_input_column()
+                );
+                let old = Arc::new(ProjectionExec::try_new(
+                    rename.expr().to_vec(),
+                    rename.input().clone(),
+                )?) as Arc<dyn ExecutionPlan>;
+                assert_eq!(new.schema(), old.schema());
+                assert_eq!(
+                    new.output_partitioning().partition_count(),
+                    old.output_partitioning().partition_count()
+                );
+                let want = collect(old.clone(), session.task_ctx()).await?;
+                let got = collect(new.clone(), session.task_ctx()).await?;
+                assert_eq!(got.len(), want.len());
+                for (actual, expected) in got.iter().zip(&want) {
+                    assert_eq!(actual.schema(), expected.schema());
+                    assert_eq!(actual.num_rows(), expected.num_rows());
+                    let bits = |batch: &RecordBatch| {
+                        batch
+                            .column(0)
+                            .as_primitive::<Float64Type>()
+                            .iter()
+                            .map(|x| x.map(f64::to_bits))
+                            .collect::<Vec<_>>()
+                    };
+                    assert_eq!(bits(actual), bits(expected));
+                }
+                let metrics = |plan: &Arc<dyn ExecutionPlan>| {
+                    let metrics = plan.metrics().expect("projection metrics");
+                    let mut names: Vec<_> = metrics
+                        .iter()
+                        .map(|m| m.value().name().to_owned())
+                        .collect();
+                    names.sort();
+                    (metrics.output_rows(), names)
+                };
+                assert_eq!(metrics(&new), metrics(&old));
+                assert_eq!(metrics(&new).0, Some(16));
+            }
+        }
+    }
+    Ok(())
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn match_independent_spark_float_nullif_results() -> TestResult {
     let records = include_str!("../fixtures/nullif-float-spark.jsonl")

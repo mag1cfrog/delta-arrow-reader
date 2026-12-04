@@ -893,6 +893,30 @@ impl Projector {
         }
     }
 
+    /// Reuse an owned batch's column vector when the projection only renames column zero.
+    pub fn project_owned_column(&self, batch: RecordBatch) -> Result<RecordBatch> {
+        if let [output] = self.projection.as_ref()
+            && output
+                .expr
+                .downcast_ref::<Column>()
+                .is_some_and(|column| column.index() == 0)
+            && let [array] = batch.columns()
+            && batch.schema_ref().fields().len() == 1
+            && array.len() == batch.num_rows()
+        {
+            let columns = {
+                let _timer = self
+                    .expression_metrics
+                    .as_ref()
+                    .and_then(|m| m.scoped_timer(0));
+                batch.into_parts().1
+            };
+            return RecordBatch::try_new(Arc::clone(&self.output_schema), columns)
+                .map_err(Into::into);
+        }
+        self.project_batch(&batch)
+    }
+
     /// Project a record batch according to this projector's expressions.
     ///
     /// # Errors
