@@ -63,8 +63,8 @@ pub(super) fn merge_scan_rename_projections(
             || renamed_column.name != *renamed_field.name()
             || scan_column.relation.as_ref() != scan_relation
             || scan_column.name != *scan_field.name()
-            || scan_field.as_ref().clone().with_name(renamed_field.name()) != **renamed_field
-            || scan_field.as_ref().clone().with_name(output_field.name()) != **output_field
+            || !same_renamed_field(scan_field, renamed_field)
+            || !same_renamed_field(scan_field, output_field)
         {
             return None;
         }
@@ -80,6 +80,16 @@ pub(super) fn merge_scan_rename_projections(
     )
     .ok()
     .map(LogicalPlan::Projection)
+}
+
+// Arrow Field equality compares the name, data type, nullability and metadata.
+fn same_renamed_field(
+    scan: &datafusion::arrow::datatypes::Field,
+    renamed: &datafusion::arrow::datatypes::Field,
+) -> bool {
+    scan.data_type() == renamed.data_type()
+        && scan.is_nullable() == renamed.is_nullable()
+        && scan.metadata() == renamed.metadata()
 }
 
 fn same_schema_metadata_and_dependencies(left: &DFSchema, right: &DFSchema) -> bool {
@@ -130,6 +140,34 @@ mod tests {
 
         fn name(&self) -> &str {
             "type_coercion"
+        }
+    }
+
+    #[test]
+    fn borrowed_rename_guard_matches_arrow_field_equality() {
+        use datafusion::arrow::datatypes::{DataType, Field};
+        use std::collections::HashMap;
+        let nested =
+            |name| DataType::Struct(vec![Arc::new(Field::new(name, DataType::Utf8, true))].into());
+        let dict = DataType::Dictionary(Box::new(DataType::Int32), Box::new(DataType::Utf8));
+        let fields = [
+            Field::new("a", DataType::Int32, true),
+            Field::new("b", DataType::Int32, true),
+            Field::new("b", DataType::Int32, false),
+            Field::new("b", DataType::Int32, true)
+                .with_metadata(HashMap::from([("unit".into(), "m".into())])),
+            Field::new("a", nested("x"), true),
+            Field::new("b", nested("y"), true),
+            Field::new("a", dict.clone(), false).with_dict_is_ordered(false),
+            Field::new("b", dict, false).with_dict_is_ordered(true),
+        ];
+        for source in &fields {
+            for peer in &fields {
+                assert_eq!(
+                    same_renamed_field(source, peer),
+                    source.clone().with_name(peer.name()) == *peer
+                );
+            }
         }
     }
 
