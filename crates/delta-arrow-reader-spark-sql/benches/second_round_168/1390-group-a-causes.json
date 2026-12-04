@@ -1,0 +1,295 @@
+{
+  "product": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+  "trials": {
+    "borrow-rename-fields": [
+      {
+        "case": "stress/wide_400",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "stress/wide_400",
+        "metric": "total_ns"
+      }
+    ],
+    "owned-projection-expressions": [
+      {
+        "case": "stress/wide_400",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "stress/wide_400",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/correlated_scalar",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/correlated_scalar",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/cte_eight",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/having",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/having",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/union_all",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/union_all",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/join_six",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "total_ns"
+      }
+    ],
+    "borrow-case-consumers": [
+      {
+        "case": "stress/wide_400",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "stress/wide_400",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/case_200",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "stress/case_200",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/cte_eight",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "stress/cte_eight",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/grouped_aggregates",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/correlated_scalar",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/correlated_scalar",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/three_way_join",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/three_way_join",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/exists",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/exists",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/delta_filter",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/delta_filter",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/inner_join",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/inner_join",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/left_join",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/left_join",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/union_all",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/union_all",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/having",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/having",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/array_projection",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/array_projection",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/ordered_limit",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/ordered_limit",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/distinct",
+        "metric": "physical_ns"
+      }
+    ],
+    "case-display-name": [
+      {
+        "case": "stress/case_200",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "stress/case_200",
+        "metric": "total_ns"
+      }
+    ],
+    "bare-column-rewriters": [
+      {
+        "case": "paired/union_all",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/union_all",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/join_six",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/logical_median",
+        "metric": "logical_ns"
+      }
+    ],
+    "lazy-visible-columns": [
+      {
+        "case": "stress/join_six",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/correlated_scalar",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/intersect",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/except",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/logical_median",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "paired/having",
+        "metric": "total_ns"
+      },
+      {
+        "case": "stress/case_200",
+        "metric": "logical_ns"
+      },
+      {
+        "case": "stress/case_200",
+        "metric": "total_ns"
+      }
+    ],
+    "empty-projection-requirements": [
+      {
+        "case": "stress/cte_eight",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/cte_chain",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/delta_projection",
+        "metric": "total_ns"
+      },
+      {
+        "case": "paired/array_projection",
+        "metric": "physical_ns"
+      },
+      {
+        "case": "paired/array_projection",
+        "metric": "total_ns"
+      }
+    ]
+  }
+}

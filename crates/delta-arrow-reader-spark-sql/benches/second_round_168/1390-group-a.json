@@ -1,0 +1,817 @@
+{
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples_per_process": 9,
+  "max_seconds": 21600,
+  "staging": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+  "canonical": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+  "target_metric": "total_ns",
+  "statements": [
+    "stress/wide_400",
+    "stress/case_200",
+    "stress/cte_eight",
+    "stress/join_six",
+    "paired/cte_chain",
+    "paired/exists",
+    "paired/three_way_join",
+    "paired/correlated_scalar",
+    "paired/inner_join",
+    "paired/union_all",
+    "paired/left_join",
+    "paired/row_number",
+    "paired/having",
+    "paired/delta_filter",
+    "paired/delta_projection",
+    "paired/except",
+    "paired/struct_access",
+    "paired/map_access",
+    "paired/window_sum",
+    "paired/grouped_aggregates",
+    "paired/intersect",
+    "paired/filter",
+    "paired/ordered_limit",
+    "paired/null_filter",
+    "paired/global_aggregates",
+    "paired/array_projection",
+    "paired/projection",
+    "paired/distinct",
+    "paired/delta_aggregate"
+  ],
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/except",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/except",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/grouped_aggregates",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/intersect",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/null_filter",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/intersect",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/global_aggregates",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/global_aggregates",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/null_filter",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/grouped_aggregates",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/grouped_aggregates",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/null_filter",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/null_filter",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/global_aggregates",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/projection",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/global_aggregates",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-on",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/except",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/intersect",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/projection",
+      "configuration": "spark-off",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/except",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/projection",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-on",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/projection",
+      "configuration": "spark-off",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/row_number",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/logical_median",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/map_access",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/logical_median",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/struct_access",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/null_filter",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/window_sum",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/having",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/filter",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/projection",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "configuration": "spark-off",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "configuration": "spark-on",
+      "metric": "logical_ns"
+    }
+  ],
+  "derived": {
+    "paired/logical_median": {
+      "metric": "logical_ns",
+      "members": [
+        "paired/cte_chain",
+        "paired/exists",
+        "paired/three_way_join",
+        "paired/correlated_scalar",
+        "paired/inner_join",
+        "paired/union_all",
+        "paired/left_join",
+        "paired/row_number",
+        "paired/having",
+        "paired/delta_filter",
+        "paired/delta_projection",
+        "paired/except",
+        "paired/struct_access",
+        "paired/map_access",
+        "paired/window_sum",
+        "paired/grouped_aggregates",
+        "paired/intersect",
+        "paired/filter",
+        "paired/ordered_limit",
+        "paired/null_filter",
+        "paired/global_aggregates",
+        "paired/array_projection",
+        "paired/projection",
+        "paired/distinct",
+        "paired/delta_aggregate"
+      ],
+      "reduction": "median of the 25 process medians in the same configuration, arm and block"
+    }
+  }
+}
