@@ -1,0 +1,175 @@
+{
+  "staging": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+  "candidate": "b03541d1aa149f3804940c754109832f9f09570c",
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+  "blocks": 9,
+  "samples_per_process": 9,
+  "max_seconds": 10800,
+  "target": "stress/wide_400",
+  "target_metric": "physical_ns",
+  "statements": [
+    "stress/wide_400",
+    "stress/case_200",
+    "stress/cte_eight",
+    "paired/grouped_aggregates",
+    "paired/cte_chain",
+    "paired/correlated_scalar",
+    "paired/three_way_join",
+    "paired/exists",
+    "paired/delta_filter",
+    "paired/inner_join",
+    "paired/left_join",
+    "paired/union_all",
+    "paired/having",
+    "paired/array_projection",
+    "paired/delta_projection",
+    "paired/ordered_limit",
+    "paired/distinct",
+    "stress/in_1000",
+    "paired/projection",
+    "paired/filter",
+    "paired/null_filter",
+    "paired/global_aggregates",
+    "paired/row_number",
+    "paired/window_sum",
+    "paired/intersect",
+    "paired/except",
+    "paired/struct_access",
+    "paired/map_access",
+    "paired/delta_aggregate",
+    "stress/join_six"
+  ],
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
+  "current_product": "fa68fea80706e5f93005bda44fdee30b39bdc2df",
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/grouped_aggregates",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/exists",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "metric": "physical_ns"
+    }
+  ]
+}
