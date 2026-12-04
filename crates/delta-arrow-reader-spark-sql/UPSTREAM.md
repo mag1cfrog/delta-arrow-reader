@@ -3595,3 +3595,9 @@ shared contiguous-buffer check visits NULL positions in logical validity
 words when at most one eighth of the input is NULL. Adjacent byte offsets
 must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
 The charset conversion, validation and row-decoder fallback are unchanged.
+
+## Borrowed CASE consumer counts (#1390)
+
+In `sail-plan/src/expression_errors.rs`, string case-conversion planning borrows
+each node's expressions while counting ordinary and outer column references.
+The traversal still visits subqueries and counts names across qualifiers.
