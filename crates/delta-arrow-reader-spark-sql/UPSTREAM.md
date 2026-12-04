@@ -3587,3 +3587,11 @@ Sail lowers unary `~` to negation followed by subtraction. In
 `-1 - value` only if the BIGINT operand can be traced to a table
 scan. The result fits across the full signed domain. A derived
 scalar or other expression retains the original negation and subtraction.
+
+## Sparse NULL offsets in UTF-8 ENCODE and DECODE (#1411)
+
+In Sail's `sail-function/src/scalar/string/spark_encode_decode.rs`, the
+shared contiguous-buffer check visits NULL positions in logical validity
+words when at most one eighth of the input is NULL. Adjacent byte offsets
+must agree at each NULL. Denser arrays keep the NULL-run endpoint check.
+The charset conversion, validation and row-decoder fallback are unchanged.

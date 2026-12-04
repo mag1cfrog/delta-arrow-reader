@@ -670,11 +670,32 @@ where
 fn null_byte_ranges_are_empty<T: ByteArrayType>(array: &GenericByteArray<T>) -> bool {
     array.nulls().is_none_or(|nulls| {
         let offsets = array.value_offsets();
+        if nulls.null_count() == 0 {
+            return true;
+        }
+        if nulls.null_count() <= array.len() / 8 {
+            let chunks = nulls.inner().bit_chunks();
+            let tail_mask = (1_u64 << chunks.remainder_len()) - 1;
+            let tail = !chunks.remainder_bits() & tail_mask;
+            let null_words = chunks
+                .iter()
+                .map(|valid| !valid)
+                .chain(std::iter::once(tail));
+            for (word, mut missing) in null_words.enumerate() {
+                while missing != 0 {
+                    let row = word * 64 + missing.trailing_zeros() as usize;
+                    if offsets[row] != offsets[row + 1] {
+                        return false;
+                    }
+                    missing &= missing - 1;
+                }
+            }
+            return true;
+        }
         // Monotone offsets make the endpoints sufficient for a run of NULL rows.
-        nulls.null_count() == 0
-            || (!nulls.inner())
-                .set_slices()
-                .all(|(start, end)| offsets[start] == offsets[end])
+        (!nulls.inner())
+            .set_slices()
+            .all(|(start, end)| offsets[start] == offsets[end])
     })
 }
 
@@ -1028,6 +1049,62 @@ mod tests {
                         .enumerate()
                         .all(|(row, offsets)| sliced.is_valid(row) || offsets[0] == offsets[1]);
                     assert_eq!(null_byte_ranges_are_empty(&sliced), expected);
+                }
+            }
+        }
+        check::<i32>();
+        check::<i64>();
+    }
+
+    #[test]
+    fn sparse_null_offsets_match_the_run_check_at_word_boundaries() {
+        fn check<O: OffsetSizeTrait>() {
+            let validity: Vec<_> = (0..202)
+                .map(|row| !matches!(row, 0 | 7 | 63 | 64 | 128 | 193 | 201))
+                .collect();
+            for hidden in [None, Some(0), Some(63), Some(64), Some(128), Some(201)] {
+                let lengths: Vec<_> = validity
+                    .iter()
+                    .enumerate()
+                    .map(|(row, valid)| usize::from(*valid || hidden == Some(row)))
+                    .collect();
+                let bytes = Buffer::from_vec(vec![b'x'; lengths.iter().sum()]);
+                let input = GenericStringArray::<O>::new(
+                    OffsetBuffer::from_lengths(lengths),
+                    bytes,
+                    Some(NullBuffer::from(validity.clone())),
+                );
+                for start in [0, 1, 7, 8, 63, 64, 65, 127] {
+                    for len in [0, 1, 8, 63, 64, 65, 128, 202 - start] {
+                        if start + len > input.len() {
+                            continue;
+                        }
+                        let slice = input.slice(start, len);
+                        let offsets = slice.value_offsets();
+                        let expected = slice.nulls().is_none_or(|nulls| {
+                            (!nulls.inner())
+                                .set_slices()
+                                .all(|(a, b)| offsets[a] == offsets[b])
+                        });
+                        assert_eq!(null_byte_ranges_are_empty(&slice), expected);
+                    }
+                }
+            }
+            for count in [7, 8, 9] {
+                let validity: Vec<_> = (0..64).map(|row| row >= count).collect();
+                for hidden in [false, true] {
+                    let lengths: Vec<_> = validity
+                        .iter()
+                        .enumerate()
+                        .map(|(row, valid)| usize::from(*valid || (hidden && row == count - 1)))
+                        .collect();
+                    let bytes = Buffer::from_vec(vec![b'x'; lengths.iter().sum()]);
+                    let input = GenericStringArray::<O>::new(
+                        OffsetBuffer::from_lengths(lengths),
+                        bytes,
+                        Some(NullBuffer::from(validity.clone())),
+                    );
+                    assert_eq!(null_byte_ranges_are_empty(&input), !hidden);
                 }
             }
         }
