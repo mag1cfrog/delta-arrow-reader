@@ -3743,3 +3743,9 @@ projections, filters, aggregates, relation aliases and table scans after one
 borrowed traversal. DataFusion visits expression subqueries as separate
 logical nodes. Encountering one, another node kind or a traversal error
 selects the existing rewrites for EXISTS bindings and scalar subqueries.
+
+## Borrowed CASE consumer counts (#1390)
+
+In `sail-plan/src/expression_errors.rs`, string case-conversion planning borrows
+each node's expressions while counting ordinary and outer column references.
+The traversal still visits subqueries and counts names across qualifiers.
