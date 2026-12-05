@@ -1,0 +1,33 @@
+{
+  "source_session": "comparison-functions-04",
+  "protocol_sha256": "1dbe9cfa0b425ee17b3b866697dc2f57b91b87caa8a3e075e9077861aee992b6",
+  "process_records_by_block": {
+    "1": 384,
+    "2": 384,
+    "3": 384,
+    "4": 384,
+    "5": 384,
+    "6": 384,
+    "7": 384,
+    "8": 384,
+    "9": 384
+  },
+  "process_statuses": {
+    "ok": 3456
+  },
+  "uncompressed_samples_sha256": "1f15411836be277337731620b1a79b573ad3b338200d42d8670c39310d733667",
+  "coverage_rows": 1917,
+  "status": "completed",
+  "raw_members": [
+    "../function-raw-04/block-01.jsonl.gz",
+    "../function-raw-04/block-02.jsonl.gz",
+    "../function-raw-04/block-03.jsonl.gz",
+    "../function-raw-04/block-04.jsonl.gz",
+    "../function-raw-04/block-05.jsonl.gz",
+    "../function-raw-04/block-06.jsonl.gz",
+    "../function-raw-04/block-07.jsonl.gz",
+    "../function-raw-04/block-08.jsonl.gz",
+    "../function-raw-04/block-09.jsonl.gz"
+  ],
+  "retained_samples": 486000
+}

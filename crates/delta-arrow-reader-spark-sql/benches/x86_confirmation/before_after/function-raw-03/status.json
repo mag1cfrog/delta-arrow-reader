@@ -1,0 +1,35 @@
+{
+  "session": "function-timing-03",
+  "status": "interrupted",
+  "reason": "The native session ended before the gzip trailer and comparison table were written. The last process has no record. The exact termination cause was not captured.",
+  "decisions": 0,
+  "completed_blocks": 5,
+  "processes_by_block": {
+    "1": 384,
+    "2": 384,
+    "3": 384,
+    "4": 384,
+    "5": 384,
+    "6": 299
+  },
+  "samples_by_block": {
+    "1": 54000,
+    "2": 54000,
+    "3": 54000,
+    "4": 54000,
+    "5": 54000,
+    "6": 42840
+  },
+  "process_records": 2219,
+  "retained_samples": 312840,
+  "compressed_source_complete": false,
+  "uncompressed_samples_sha256": "ae7f41503269c7dcb719d2c8df5ba98a34c0197d422ad12b91a612dc2bca8101",
+  "raw_members_in_acquisition_order": [
+    "block-01.jsonl.gz",
+    "block-02.jsonl.gz",
+    "block-03.jsonl.gz",
+    "block-04.jsonl.gz",
+    "block-05.jsonl.gz",
+    "block-06-partial.jsonl.gz"
+  ]
+}

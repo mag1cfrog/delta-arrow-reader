@@ -1,0 +1,23 @@
+{
+  "source_session": "comparison-statements-03",
+  "protocol_sha256": "1dbe9cfa0b425ee17b3b866697dc2f57b91b87caa8a3e075e9077861aee992b6",
+  "process_records_by_block": {
+    "1": 1576,
+    "2": 1576,
+    "3": 1576,
+    "4": 1576,
+    "5": 1576,
+    "6": 1576,
+    "7": 1576,
+    "8": 1576,
+    "9": 1576
+  },
+  "process_statuses": {
+    "ok": 14184
+  },
+  "uncompressed_samples_sha256": "dddded9a818394f36f124f16b1521de60b4c8010bdd9207aa63ce3a579660b09",
+  "coverage_rows": 639,
+  "status": "completed",
+  "retained_samples": 127008,
+  "verified_configurations": 394
+}

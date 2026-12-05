@@ -1,0 +1,12 @@
+{
+  "session": "function-timing-01",
+  "status": "interrupted",
+  "decisions": 0,
+  "block": 5,
+  "reason": "The session guard detected a concurrent cargo process.",
+  "process_records": 1640,
+  "successful_processes": 1639,
+  "interrupted_processes": 1,
+  "retained_samples": 230967,
+  "uncompressed_samples_sha256": "5fe3193da016c5af5e3f350a03ee8b65bfdff0595b10a9dbf59808ef2c1c4e4d"
+}
