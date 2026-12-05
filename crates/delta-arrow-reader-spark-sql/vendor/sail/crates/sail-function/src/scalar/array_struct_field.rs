@@ -135,6 +135,16 @@ impl ArrayStructField {
         Ok((make_array(data), Arc::clone(field)))
     }
 
+    fn has_empty_list<O: OffsetSizeTrait>(offsets: &[O]) -> bool {
+        let (left, left_tail) = offsets[..offsets.len() - 1].as_chunks::<32>();
+        let (right, right_tail) = offsets[1..].as_chunks::<32>();
+        left.iter().zip(right).any(|(left, right)| {
+            left.iter()
+                .zip(right)
+                .fold(false, |empty, (a, b)| empty | (a == b))
+        }) || left_tail.iter().zip(right_tail).any(|(a, b)| a == b)
+    }
+
     fn project_list<O>(
         array: &GenericListArray<O>,
         field_name: &str,
@@ -150,9 +160,7 @@ impl ArrayStructField {
             projection == ListProjection::Inline,
         )?;
         let offsets = array.value_offsets();
-        let nulls = if projection == ListProjection::InlineOuter
-            && offsets.windows(2).any(|pair| pair[0] == pair[1])
-        {
+        let nulls = if projection == ListProjection::InlineOuter && Self::has_empty_list(offsets) {
             // Outer expansion preserves NULL lists as one row.
             let nonempty = NullBuffer::from(BooleanBuffer::collect_bool(array.len(), |row| {
                 offsets[row] != offsets[row + 1]
@@ -268,6 +276,23 @@ mod tests {
     use datafusion_common::config::ConfigOptions;
 
     use super::*;
+
+    #[test]
+    fn outer_empty_offset_blocks_match_adjacent_pairs() {
+        for length in [0, 1, 31, 32, 33, 63, 64, 65, 97] {
+            let original: Vec<i32> = (19..=19 + length).map(|i| 2 * i).collect();
+            for position in 0..=length as usize {
+                let mut offsets = original.clone();
+                if position < length as usize {
+                    offsets[position + 1] = offsets[position];
+                }
+                let expected = offsets.windows(2).any(|pair| pair[0] == pair[1]);
+                let wide: Vec<i64> = offsets.iter().copied().map(i64::from).collect();
+                assert_eq!(ArrayStructField::has_empty_list(&offsets), expected);
+                assert_eq!(ArrayStructField::has_empty_list(&wide), expected);
+            }
+        }
+    }
 
     #[test]
     fn inline_outer_projection_matches_case_selection() -> Result<()> {
