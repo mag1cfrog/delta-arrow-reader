@@ -3612,3 +3612,7 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Clear sparse BIGINT NULL slots by word (#1412)
+
+For BIGINT results with at most one NULL in eight rows, the checked kernel walks the missing bits of each logical validity word and writes zero into those slots. It masks the short tail. The original range fill serves dense masks and other signed widths. The second-round group A arithmetic report records the measured cost.

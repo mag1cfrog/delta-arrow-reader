@@ -250,8 +250,27 @@ where
     };
     if let Some(nulls) = &nulls {
         // The checked Arrow kernel stores zero in invalid slots.
-        for (start, end) in (!nulls.inner()).set_slices() {
-            values[start..end].fill(T::Native::default());
+        if T::DATA_TYPE == DataType::Int64 && nulls.null_count() <= values.len() / 8 {
+            // Sparse masks have short NULL runs. Visit the missing bits directly.
+            let chunks = nulls.inner().bit_chunks();
+            let tail_mask = (1_u64 << chunks.remainder_len()) - 1;
+            let tail = !chunks.remainder_bits() & tail_mask;
+            for (word, mut missing) in chunks
+                .iter()
+                .map(|valid| !valid)
+                .chain(std::iter::once(tail))
+                .enumerate()
+            {
+                while missing != 0 {
+                    let index = word * 64 + missing.trailing_zeros() as usize;
+                    values[index] = T::Native::default();
+                    missing &= missing - 1;
+                }
+            }
+        } else {
+            for (start, end) in (!nulls.inner()).set_slices() {
+                values[start..end].fill(T::Native::default());
+            }
         }
     }
     Some(Arc::new(PrimitiveArray::<T>::new(values.into(), nulls)))
@@ -293,4 +312,51 @@ fn try_integer_arithmetic<T: ArrowPrimitiveType>(
         right.as_primitive::<T>(),
         |left, right| apply(left, right).ok(),
     ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn bigint_null_slots_match_checked_arrow_after_slicing() -> Result<()> {
+        for length in [1, 63, 64, 65, 127, 128, 129, 257] {
+            for stride in [2, 16, 64] {
+                let make = |offset: usize, shift: usize| -> ArrayRef {
+                    let values = (0..(length + offset))
+                        .map(|i| i as i64 + 5)
+                        .collect::<Vec<_>>();
+                    let validity = (0..values.len())
+                        .map(|i| !(i + shift).is_multiple_of(stride))
+                        .collect::<Vec<_>>();
+                    Arc::new(
+                        PrimitiveArray::<Int64Type>::new(
+                            values.into(),
+                            Some(NullBuffer::from(validity)),
+                        )
+                        .slice(offset, length),
+                    )
+                };
+                let left = make(3, 1);
+                let right = make(5, 0);
+                for op in [Operator::Plus, Operator::Minus, Operator::Multiply] {
+                    let result =
+                        batch_arithmetic::<Int64Type>(&left, &right, op).ok_or_else(|| {
+                            DataFusionError::Internal("small values must fit in BIGINT".into())
+                        })?;
+                    let old = match op {
+                        Operator::Plus => add(&left, &right),
+                        Operator::Minus => sub(&left, &right),
+                        Operator::Multiply => mul(&left, &right),
+                        _ => unreachable!(),
+                    }?;
+                    let result = result.as_primitive::<Int64Type>();
+                    let old = old.as_primitive::<Int64Type>();
+                    assert_eq!(result.nulls(), old.nulls());
+                    assert_eq!(result.values(), old.values());
+                }
+            }
+        }
+        Ok(())
+    }
 }
