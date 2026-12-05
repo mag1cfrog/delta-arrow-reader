@@ -1,0 +1,66 @@
+{
+  "before": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "after": "9f081631003dec366f2ade4fdb34158a8cc28ef7",
+  "staging": "b8a56736e4d0b8d0dded40501ba23b274e6469cd",
+  "manifest": "second_round_168/1411-aligned-offset-blocks-statements.json",
+  "manifest_sha256": "fdb49717e0e50f111c84740bd3bd0679d8554fdd93e00032dcc36d5eee5080b0",
+  "references": "second_round_168/1411-aligned-offset-blocks-references.json",
+  "references_sha256": "edc184c9e69c81f2a37ee446084ab62be34d89a1be0eeac955b9c4a83a115a77",
+  "modes": {
+    "generator.generator.inline": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.inline_outer": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.stack": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.explode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.explode_outer": [
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.posexplode": [
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.posexplode_outer": [
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.unnest_aligned_bigint": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "generator.generator.inline",
+    "generator.generator.inline_outer"
+  ],
+  "target_modes": {
+    "generator.generator.inline": [
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.inline_outer": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 21600
+}

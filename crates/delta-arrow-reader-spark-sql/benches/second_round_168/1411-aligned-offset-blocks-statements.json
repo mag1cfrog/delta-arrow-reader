@@ -1,0 +1,52 @@
+{
+  "functions": [
+    {
+      "id": "generator.generator.inline",
+      "spark_sql": "SELECT id,inline(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench WHERE records IS NOT NULL",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "generator.generator.inline_outer",
+      "spark_sql": "SELECT id,inline_outer(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "generator.generator.stack",
+      "spark_sql": "SELECT id,stack(2,i,CAST(p AS BIGINT)) FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "generator.generator.explode",
+      "spark_sql": "SELECT id,explode(arr) FROM bench",
+      "native_sql": "SELECT id,unnest(arr) AS value FROM bench",
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "generator.generator.explode_outer",
+      "spark_sql": "SELECT id,explode_outer(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "generator.generator.posexplode",
+      "spark_sql": "SELECT id,posexplode(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "generator.generator.posexplode_outer",
+      "spark_sql": "SELECT id,posexplode_outer(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "generator.generator.unnest_aligned_bigint",
+      "spark_sql": "SELECT id,explode(array(i)) AS value FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i)) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench"
+    }
+  ]
+}
