@@ -1,0 +1,22 @@
+{
+  "functions": [
+    {
+      "id": "generator.generator.inline_outer",
+      "native_sql": "SELECT id,i AS value FROM bench",
+      "spark_sql": "SELECT id,inline_outer(records) FROM bench",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "generator.generator.inline",
+      "native_sql": "SELECT id,i AS value FROM bench WHERE records IS NOT NULL",
+      "spark_sql": "SELECT id,inline(records) FROM bench",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "scalar.string.encode",
+      "native_sql": "SELECT id,arrow_cast(s,'Binary') AS value FROM bench",
+      "spark_sql": "SELECT id,encode(s,'UTF-8') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench"
+    }
+  ]
+}
