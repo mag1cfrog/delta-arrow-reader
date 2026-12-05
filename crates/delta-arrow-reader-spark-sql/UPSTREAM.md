@@ -3612,3 +3612,7 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Reuse equal BIGINT operand validity (#1412)
+
+For two complete word-aligned BIGINT validity masks, the checked kernel reuses the left mask when the two counts and logical bytes agree. A different mask, offset, partial word or signed width uses the existing Arrow union. The second-round group A arithmetic report records the measured cost.

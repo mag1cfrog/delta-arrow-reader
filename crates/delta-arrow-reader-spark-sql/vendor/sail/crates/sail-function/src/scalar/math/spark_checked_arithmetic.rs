@@ -246,7 +246,21 @@ where
     let nulls = if left.null_count() == 0 && right.null_count() == 0 {
         None
     } else {
-        NullBuffer::union(left.nulls(), right.nulls())
+        match (left.nulls(), right.nulls()) {
+            (Some(a), Some(b))
+                if T::DATA_TYPE == DataType::Int64
+                    && a.offset() == 0
+                    && b.offset() == 0
+                    && a.len().is_multiple_of(64)
+                    && a.inner().values().len() == a.len() / 8
+                    && b.inner().values().len() == a.len() / 8
+                    && a.null_count() == b.null_count()
+                    && a.inner().values() == b.inner().values() =>
+            {
+                Some(a.clone())
+            }
+            (a, b) => NullBuffer::union(a, b),
+        }
     };
     if let Some(nulls) = &nulls {
         // The checked Arrow kernel stores zero in invalid slots.
@@ -293,4 +307,61 @@ fn try_integer_arithmetic<T: ArrowPrimitiveType>(
         right.as_primitive::<T>(),
         |left, right| apply(left, right).ok(),
     ))
+}
+
+#[cfg(test)]
+mod validity_tests {
+    use super::*;
+
+    #[test]
+    fn bigint_mask_reuse_matches_arrow_union() -> Result<()> {
+        for (offset, len) in [(0, 64), (0, 128), (0, 129), (3, 128)] {
+            for (left_stride, right_stride, right_shift) in
+                [(16, 16, 0), (16, 16, 3), (4, 16, 0), (1, 1, 0)]
+            {
+                let make = |stride: usize, shift: usize| -> ArrayRef {
+                    let end = offset + len;
+                    let bits = (0..end)
+                        .map(|i| !(i + shift).is_multiple_of(stride))
+                        .collect::<Vec<_>>();
+                    Arc::new(
+                        PrimitiveArray::<Int64Type>::new(
+                            vec![7; end].into(),
+                            Some(NullBuffer::from(bits)),
+                        )
+                        .slice(offset, len),
+                    )
+                };
+                let left = make(left_stride, 0);
+                let right = make(right_stride, right_shift);
+                let output = batch_arithmetic::<Int64Type>(&left, &right, Operator::Plus)
+                    .ok_or_else(|| {
+                        DataFusionError::Internal("bounded BIGINT sum overflowed".into())
+                    })?;
+                let result = output.as_primitive::<Int64Type>();
+                let old = add(&left, &right)?;
+                let expected = old.as_primitive::<Int64Type>();
+                assert_eq!(result.values(), expected.values());
+                let actual = result
+                    .nulls()
+                    .ok_or_else(|| DataFusionError::Internal("missing result bitmap".into()))?;
+                let union = NullBuffer::union(left.nulls(), right.nulls())
+                    .ok_or_else(|| DataFusionError::Internal("missing union bitmap".into()))?;
+                assert_eq!(actual, &union);
+                assert_eq!(actual.offset(), union.offset());
+                assert_eq!(actual.inner().values(), union.inner().values());
+                if offset == 0
+                    && len.is_multiple_of(64)
+                    && left_stride == right_stride
+                    && right_shift == 0
+                {
+                    assert!(left.nulls().is_some_and(|n| std::ptr::eq(
+                        actual.inner().values().as_ptr(),
+                        n.inner().values().as_ptr()
+                    )));
+                }
+            }
+        }
+        Ok(())
+    }
 }
