@@ -5,6 +5,8 @@ import gzip
 import json
 from pathlib import Path
 import sys
+import hashlib
+import subprocess
 from unittest.mock import patch
 
 sys.dont_write_bytecode = True
@@ -61,6 +63,13 @@ def check(protocol, cfg, paths):
     )
     builds = verified_builds(cfg, paths)
     for role, digest in cfg["formatter_sha256"].items():
+        source = subprocess.check_output(
+            ["git", "show", cfg["versions"][role] + ":crates/delta-arrow-reader-spark-sql/" + FORMATTER],
+            cwd=BENCHES,
+        )
+        if role in cfg["apply_suffix"]:
+            source = with_empty_suffix(source.decode()).encode()
+        assert hashlib.sha256(source).hexdigest() == digest
         for kind in ("proof", "timing"):
             receipt = cells.read(paths[role][kind] / "receipt.json")
             assert receipt["source"] == cfg["versions"][role]
@@ -83,7 +92,8 @@ def verify_reference(args, cfg, builds):
         assert proof["builds"] == {"original": builds[baseline], "final": builds[name]}
         for case, record in proof["functions"].items():
             for role in ("original", "final"):
-                if record[role]["outcomes"] != old[case]["original"]["outcomes"]:
+                expected = old[case]["original"]
+                if any(record[role][key] != expected[key] for key in ("outcomes", "projections")):
                     for mode in cfg["groups"][0]["modes"]:
                         proof["excluded"][f"functions/{case}/{mode}"] = "Frozen row or type mismatch."
         cells.write(args.proof / name / "proof.json", proof)
