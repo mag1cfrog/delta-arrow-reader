@@ -1,0 +1,3 @@
+group,case,configuration,before_spark,before_reference,before_gap,before_floor,selected_ns,reference_ns,gap,floor,decision,source_pr,arm,merged_target_prs
+A,date_fallback,spark-off,342656604.5,324901062.0,16205416.0,13126833.0,303391625,323417208,-20025583.0,5468854.0,faster,1787,after,1788
+A,date_fallback,spark-on,340950312.5,324901062.0,14389604.0,13126833.0,303193375,323417208,-20646416.0,5468854.0,faster,1787,after,1788
