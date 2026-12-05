@@ -1,0 +1,39 @@
+{
+  "before": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "after": "67a5870b2070cb6f85760b3023618d498d55bbd3",
+  "staging": "835a84b519ac269a26d184e9908721670d842df2",
+  "manifest": "second_round_168/1411-outer-empty-offset-blocks-statements.json",
+  "manifest_sha256": "3b9a4853d4d6343cd3264db0580443a5f5bede7b78516d3d37165cfcbc8fb6b8",
+  "references": "second_round_168/1411-outer-empty-offset-blocks-references.json",
+  "references_sha256": "ad84613cf509de37d69abfcd320a970097b670d0651cca47ee1e0631f0424203",
+  "modes": {
+    "generator.generator.inline_outer": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.inline": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "generator.generator.stack": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "generator.generator.inline_outer"
+  ],
+  "target_modes": {
+    "generator.generator.inline_outer": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 21600
+}
