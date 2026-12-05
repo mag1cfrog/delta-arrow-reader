@@ -1,0 +1,33 @@
+{
+  "original": "70a77d2df0ab6a475211a361c6e5048f01c73df3",
+  "final": "5edfc7e18842de9b25f8f5fd9fdadf769d91b2af",
+  "staging": "9209ca857326ed7dcc15096f1f2ca454052880d0",
+  "blocks": 9,
+  "preflight_seconds": 600,
+  "session_seconds": 86400,
+  "reference": "reports/closing-168-macos-function-proof.jsonl.gz",
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "reports/closing-168-macos-function-proof.jsonl.gz": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+    "second_round_168/1695-window-spark-proof-manifest.json": "3410ed0877d97209b20ad8d4d70da353cab9c01a3979049f960619eee675ad1a",
+    "second_round_168/window_approx.py": "fbecbc7b81e730ed39429d7bb71bdfa8a59acbfb922693b82dc3cff678fb8a49",
+    "macos_closing/isolate.py": "bb7259ead56f3ccacec5539cf8d8a6d69a6a0a99ba778f569d3b1a9f26d91374",
+    "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
+    "macos_baseline/native.py": "7ed603fe3ee7ab07f2aea2d2fb7376febe3b402834fe2a513cbf45834e9a52e4"
+  },
+  "groups": [
+    {
+      "suite": "functions",
+      "ids": [
+        "window.window.approx_count_distinct"
+      ],
+      "modes": [
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 1200,
+      "function_manifest": "functions/manifest.json"
+    }
+  ]
+}
