@@ -1,0 +1,3 @@
+configuration,spark_ns,native_ns,gap_ns,floor_ns,decision
+spark-off,342656604.5,324901062.0,16205416.0,13126833.0,slower
+spark-on,340950312.5,324901062.0,14389604.0,13126833.0,slower
