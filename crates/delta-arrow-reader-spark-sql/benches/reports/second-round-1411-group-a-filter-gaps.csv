@@ -1,0 +1,5 @@
+case,configuration,build,spark,native,paired_difference,native_floor,decision
+generator.generator.inline,spark-off,observed,2.150833,1.7278335,0.42818699999999965,0.017979500000000037,slower
+generator.generator.inline,spark-off,ordinary,2.111875,1.7021045,0.41381299999999976,0.094437,slower
+generator.generator.inline,spark-on,observed,2.148687,1.7278335,0.4180630000000001,0.017979500000000037,slower
+generator.generator.inline,spark-on,ordinary,2.1095835000000003,1.7021045,0.4073324999999999,0.094437,slower
