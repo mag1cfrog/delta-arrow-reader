@@ -81,6 +81,29 @@ impl SparkDate {
     }
 }
 
+fn parse_repeated_view_date<'a>(
+    text: &'a str,
+    is_try: bool,
+    recent: &mut [Option<(&'a str, i32)>; 16],
+) -> Result<Option<i32>> {
+    if text.len() != 8 {
+        return SparkDate::string_to_date32(text, is_try);
+    }
+    // Common unpadded dates share a month and day but vary by year.
+    // The last year digit distributes them across slots. Check the whole string on a hit.
+    let slot = &mut recent[usize::from(text.as_bytes()[3]) & 15];
+    if let Some((previous, day)) = *slot
+        && previous == text
+    {
+        return Ok(Some(day));
+    }
+    let day = SparkDate::string_to_date32(text, is_try)?;
+    if let Some(day) = day {
+        *slot = Some((text, day));
+    }
+    Ok(day)
+}
+
 fn parse_complete_numeric_date(value: &str) -> Option<i32> {
     fn decimal(bytes: &[u8]) -> Option<u32> {
         bytes.iter().try_fold(0, |value, byte| {
@@ -213,9 +236,10 @@ impl ScalarUDFImpl for SparkDate {
                     DataType::Utf8View if format.is_none() => {
                         let strings = as_string_view_array(&array)?;
                         let mut dates = Date32Array::builder(strings.len());
+                        let mut recent = [None; 16];
                         for text in strings {
                             let date = text
-                                .map(|text| Self::string_to_date32(text, is_try))
+                                .map(|text| parse_repeated_view_date(text, is_try, &mut recent))
                                 .transpose()?
                                 .flatten();
                             dates.append_option(date);
@@ -409,6 +433,54 @@ mod tests {
                         );
                     }
                 }
+            }
+        }
+    }
+
+    #[test]
+    fn repeated_view_dates_match_scalar_parsing_after_collisions() {
+        use datafusion::arrow::array::StringViewArray;
+        use datafusion::arrow::datatypes::Field;
+        use datafusion::common::config::ConfigOptions;
+
+        let input = StringViewArray::from(vec![
+            Some("unused"),
+            Some("2004-2-9"),
+            Some("2004-2-9"),
+            None,
+            Some("2014-3-8"),
+            Some("2014-3-8"),
+            Some("2004-2-9"),
+            Some("2004-2-x"),
+            Some("2014-0-1"),
+            Some("2004-2-9"),
+            Some("é004-29"),
+            Some("2004-02-29"),
+        ]);
+        for input in [input.slice(1, 6), input.slice(1, 11)] {
+            for is_try in [false, true] {
+                let expected = input
+                    .iter()
+                    .map(|value| {
+                        value
+                            .map(|text| SparkDate::string_to_date32(text, is_try))
+                            .transpose()
+                            .map(Option::flatten)
+                    })
+                    .collect::<Result<Date32Array>>();
+                let actual = SparkDate::new(is_try)
+                    .invoke_with_args(ScalarFunctionArgs {
+                        args: vec![ColumnarValue::Array(Arc::new(input.clone()))],
+                        arg_fields: vec![Arc::new(Field::new("text", DataType::Utf8View, true))],
+                        return_field: Arc::new(Field::new("date", DataType::Date32, true)),
+                        number_rows: input.len(),
+                        config_options: Arc::new(ConfigOptions::default()),
+                    })
+                    .and_then(|result| result.into_array(input.len()));
+                assert_eq!(
+                    actual.map(|a| a.to_data()).map_err(|e| e.to_string()),
+                    expected.map(|a| a.to_data()).map_err(|e| e.to_string())
+                );
             }
         }
     }
