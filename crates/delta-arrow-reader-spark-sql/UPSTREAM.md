@@ -2667,6 +2667,14 @@ isolated collection overhead for the unpadded string array.
 An array differential uses the committed date captures to
 compare values, NULLs, executed Date32 type and error text.
 
+### Reuse repeated unpadded DATE values within a Utf8View batch (#1389)
+
+The [SF1 attribution](benches/reports/second-round-1389-date-fallback.md)
+found that 98.96% of replayed rows repeated an eight-byte date already seen
+in its slot. The unformatted Utf8View cast keeps sixteen successful parses
+for the current batch. A hit compares the whole input string. Every miss
+uses the original parser, including invalid values and strict failures.
+
 ### Whole-second strings in DATE_FORMAT (#1389, second round)
 
 DATE_FORMAT reuses the existing whole-second timestamp parser for complete
