@@ -22,6 +22,9 @@ if __name__ == "__main__":
     assert builds["ordinary"]["source"] == cfg["ordinary"] and builds["observed"]["source"] == cfg["source"]
     assert builds["ordinary"]["role"] == "ordinary" and builds["ordinary"]["extrema_driver"] == base.build.digest(Path(base.__file__))
     assert builds["observed"]["profile_sha256"] == base.build.digest(Path(inline_encode_profile.__file__))
+    if cfg.get("observe_filter_stream"):
+        import inline_filter_profile
+        assert builds["observed"]["filter_profile_sha256"] == base.build.digest(Path(inline_filter_profile.__file__))
     if args.action == "check":
         check(args, cfg, builds)
     else:
