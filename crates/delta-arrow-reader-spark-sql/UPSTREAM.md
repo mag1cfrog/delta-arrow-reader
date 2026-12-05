@@ -3612,3 +3612,11 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Check BIGINT list alignment in offset blocks (#1411)
+
+The DataFusion physical-plan fork checks unit steps in blocks before
+expanding a BIGINT list. Both Spark generators and native aligned UNNEST
+use the guard. A non-unit step still selects general expansion. The
+[attribution](benches/reports/second-round-1411-group-a.md) measured
+about 0.37 to 0.39 ns per input row in this check.

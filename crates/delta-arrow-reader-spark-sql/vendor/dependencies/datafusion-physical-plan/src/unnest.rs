@@ -654,6 +654,17 @@ fn build_batch(
     )
 }
 
+/// A ListArray always has a terminal offset, including an empty list array.
+fn offsets_are_unit_steps(offsets: &[i32]) -> bool {
+    let (left, left_tail) = offsets[..offsets.len() - 1].as_chunks::<32>();
+    let (right, right_tail) = offsets[1..].as_chunks::<32>();
+    left.iter().zip(right).all(|(left, right)| {
+        left.iter()
+            .zip(right)
+            .fold(true, |unit, (&a, &b)| unit & (b - a == 1))
+    }) && left_tail.iter().zip(right_tail).all(|(&a, &b)| b - a == 1)
+}
+
 /// Expand a single aligned BIGINT list without building length and take arrays.
 fn aligned_bigint_unnest(
     batch: &RecordBatch,
@@ -690,7 +701,7 @@ fn aligned_bigint_unnest(
         return Ok(None);
     }
     let offsets = list.value_offsets();
-    if !offsets.windows(2).all(|pair| pair[1] - pair[0] == 1) {
+    if !offsets_are_unit_steps(offsets) {
         return Ok(None);
     }
 
@@ -1146,6 +1157,26 @@ mod tests {
     use arrow::datatypes::{Field, Int32Type};
     use datafusion_common::test_util::batches_to_string;
     use insta::assert_snapshot;
+
+    #[test]
+    fn unit_offset_blocks_match_adjacent_pairs() {
+        for length in [0, 1, 31, 32, 33, 63, 64, 65, 97] {
+            let original: Vec<i32> = (17..=17 + length).collect();
+            assert!(offsets_are_unit_steps(&original));
+            for position in 0..length as usize {
+                for delta in [-1, 1] {
+                    let mut offsets = original.clone();
+                    for offset in &mut offsets[position + 1..] {
+                        *offset += delta;
+                    }
+                    assert_eq!(
+                        offsets_are_unit_steps(&offsets),
+                        offsets.windows(2).all(|pair| pair[1] - pair[0] == 1)
+                    );
+                }
+            }
+        }
+    }
 
     #[test]
     fn aligned_bigint_unnest_matches_general_expansion() -> Result<()> {
