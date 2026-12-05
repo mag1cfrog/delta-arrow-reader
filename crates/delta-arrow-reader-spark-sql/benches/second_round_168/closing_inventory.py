@@ -53,7 +53,8 @@ def above_projection(track):
     ordered = {arm: [by_block[b] for b in range(1, 10)] for arm, by_block in track.items()}
     excess = median(v[0] for v in ordered["after"])
     noise = max(floor([v[i] for v in ordered["a"]], [v[i] for v in ordered["b"]]) for i in (0, 1))
-    return excess, noise, "slower" if excess > noise else "faster" if excess < -noise else "within floor"
+    decision = "slower" if excess > noise else "faster" if excess < -noise else "within floor"
+    return median(v[1] for v in ordered["after"]), excess, noise, decision
 
 
 def join(args):
@@ -87,7 +88,7 @@ def join(args):
         if not native:
             raw = statements if item["session"] == "statements" else repeat
             if (name, mode) in raw and observed["paired_final"]:
-                gap, noise, verdict = above_projection(raw[name, mode])
+                reference_cost, gap, noise, verdict = above_projection(raw[name, mode])
             else:
                 gap, noise, verdict = "", "", "unmeasured"
         if not verdict:
