@@ -1,0 +1,133 @@
+{
+  "before": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "after": "6addb5271e79f3ac0380601799c9088825d9d561",
+  "staging": "b7d5a233e2649746cc7820d0ea94efaff6bbd4ac",
+  "manifest": "second_round_168/1412-checked-widening-annotation-statements.json",
+  "manifest_sha256": "29a441423e166bd4f638719d951fef4f23aa09419133b09dcc625fde691a0037",
+  "references": "second_round_168/1412-checked-widening-annotation-references.json",
+  "references_sha256": "e306a170e156f1c0e65deb1e42e595e728f71448e7f8efcf9579a9a2d9b34208",
+  "modes": {
+    "scalar.math.op_2a": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_multiply": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2b": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_subtract": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2d": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.array.sequence": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.transform": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.aggregate": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.reduce": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.map.map": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.map.map_from_arrays": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2a.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_multiply.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2b.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_subtract.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2d.computed_widening": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.op_2a",
+    "scalar.math.try_multiply",
+    "scalar.math.try_add",
+    "scalar.math.op_2b",
+    "scalar.math.try_subtract",
+    "scalar.math.op_2d"
+  ],
+  "target_modes": {
+    "scalar.math.op_2a": [
+      "spark-on"
+    ],
+    "scalar.math.try_multiply": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2b": [
+      "spark-on"
+    ],
+    "scalar.math.try_subtract": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2d": [
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
