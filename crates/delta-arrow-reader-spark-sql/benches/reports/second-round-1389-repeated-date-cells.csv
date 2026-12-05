@@ -1,0 +1,10 @@
+suite,case,configuration,role,before_ns,after_ns,change_ns,floor_ns,decision,before_native_ns,after_native_ns,before_gap_ns,after_gap_ns,native_floor_ns,after_native_decision
+parsers,date_fallback,native,control,322188667,323417208,1003458,5468854.0,within floor,322188667,323417208,0,0,5468854.0,within floor
+parsers,date_fallback,spark-off,target,339213500,303391625,-34388208,3983645.5,faster,322188667,323417208,16001750,-20025583,5468854.0,faster
+parsers,date_fallback,spark-on,target,340417583,303193375,-36411000,3932312.5,faster,322188667,323417208,15395000,-20646416,5468854.0,faster
+casts-date,cast_date,native,control,212278958,212334417,-83917,1954541.5,within floor,212278958,212334417,0,0,1954541.5,within floor
+casts-date,cast_date,spark-off,control,210675166,211209667,665250,1487291.5,within floor,212278958,212334417,-1848332,-1565208,1954541.5,within floor
+casts-date,cast_date,spark-on,control,210363166,210611417,202625,1145729.0,within floor,212278958,212334417,-1813875,-1162000,1954541.5,within floor
+casts-date,cast_strings,native,control,847503709,844150708,-3530876,6145146.0,within floor,847503709,844150708,0,0,6145146.0,within floor
+casts-date,cast_strings,spark-off,control,844310625,844129041,143667,14882083.5,within floor,847503709,844150708,-2715000,156208,6145146.0,within floor
+casts-date,cast_strings,spark-on,control,844589875,843761833,-747459,9052250.0,within floor,847503709,844150708,-1713542,-211000,6145146.0,within floor
