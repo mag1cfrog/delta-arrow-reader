@@ -1,0 +1,290 @@
+{
+  "scalar.math.op_2a": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    }
+  },
+  "scalar.math.try_multiply": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "da823b7c83431d8e48f2a52fba3d1c1442fa30358c11bcac9f13126782425481"
+    }
+  },
+  "scalar.math.try_add": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    }
+  },
+  "scalar.math.op_2b": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "d929a13690d675f1ee79f659d3cf826a046fee2954e2929bd684ef8989469c02"
+    }
+  },
+  "scalar.math.try_subtract": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    }
+  },
+  "scalar.math.op_2d": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "82f0c1941ef863a9ce822809cfff2323c8836aed7f50030a54cbe5164803986d"
+    }
+  },
+  "scalar.array.sequence": {
+    "native": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int32 })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "1bc777e8c032c1fb37e6e4b001600005e5c62b418b1c76e126de44f8a9c858ac"
+    }
+  },
+  "scalar.lambda.transform": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "7635b11bfa4ab1278f3750d93de93c91c87ac0e4c05a51db4d1903f056804674"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "7635b11bfa4ab1278f3750d93de93c91c87ac0e4c05a51db4d1903f056804674"
+    }
+  },
+  "scalar.lambda.aggregate": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a7825cca5ae926bdfe40769326b802506cc7a267fff712ede11bbbd494fb56ac"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a7825cca5ae926bdfe40769326b802506cc7a267fff712ede11bbbd494fb56ac"
+    }
+  },
+  "scalar.lambda.reduce": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a7825cca5ae926bdfe40769326b802506cc7a267fff712ede11bbbd494fb56ac"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a7825cca5ae926bdfe40769326b802506cc7a267fff712ede11bbbd494fb56ac"
+    }
+  },
+  "scalar.map.map": {
+    "native": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    }
+  },
+  "scalar.map.map_from_arrays": {
+    "native": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Map(Field { name: \"entries\", data_type: Struct([Field { name: \"key\", data_type: Int64 }, Field { name: \"value\", data_type: Int64, nullable: true }]) }, false)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "74a00e8701a792bc1a6aef84146ae4b68b369e512da71eb0518c18c23e3fc6b8"
+    }
+  }
+}
