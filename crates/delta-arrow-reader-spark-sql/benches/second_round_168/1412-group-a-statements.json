@@ -1,0 +1,40 @@
+{
+  "functions": [
+    {
+      "id": "scalar.math.op_2a",
+      "native_sql": "SELECT id,i * CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,i * CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_multiply",
+      "native_sql": "SELECT id,i*CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,try_multiply(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_add",
+      "native_sql": "SELECT id,i+CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,try_add(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.op_2b",
+      "native_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_subtract",
+      "native_sql": "SELECT id,i-CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,try_subtract(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.op_2d",
+      "native_sql": "SELECT id,i - CAST(p AS BIGINT) AS value FROM bench",
+      "spark_sql": "SELECT id,i - CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    }
+  ]
+}

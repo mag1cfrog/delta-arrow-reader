@@ -1,0 +1,49 @@
+{
+  "source": "9092e8e841f29e1763972b4be6b6451a43fbb2fd",
+  "ordinary": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "manifest": "second_round_168/1412-group-a-statements.json",
+  "manifest_sha256": "c158fc0b325f317b548a64517bf73b7ca8e3f01fab9496afb4403cb137719b61",
+  "frozen_manifest_sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+  "reference": "reports/closing-168-macos-function-proof.jsonl.gz",
+  "reference_sha256": "89fb951e63638dc2284fe47d625409c1ad50c4e91d7d2e5e10ccc59f3c46cff6",
+  "cases": [
+    "scalar.math.op_2a",
+    "scalar.math.try_multiply",
+    "scalar.math.try_add",
+    "scalar.math.op_2b",
+    "scalar.math.try_subtract",
+    "scalar.math.op_2d"
+  ],
+  "output_rows": {
+    "scalar.math.op_2a": 1000000,
+    "scalar.math.op_2b": 1000000,
+    "scalar.math.op_2d": 1000000,
+    "scalar.math.try_add": 1000000,
+    "scalar.math.try_multiply": 1000000,
+    "scalar.math.try_subtract": 1000000
+  },
+  "phases": [
+    "Project",
+    "EmptyClock",
+    "ScalarExpr",
+    "ArgumentFields",
+    "Column",
+    "Cast",
+    "Widen",
+    "Binary",
+    "NativeWrap",
+    "Checked",
+    "Batch",
+    "Collect",
+    "Validity",
+    "Invert",
+    "ClearNulls",
+    "BuildArray",
+    "Fallback",
+    "Metadata"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 18000
+}
