@@ -1,0 +1,13 @@
+case,configuration,build,spark,native,paired_difference,native_floor,decision
+generator.generator.inline,spark-off,observed,2.157437,1.7487705,0.4069375000000002,0.04860450000000005,slower
+generator.generator.inline,spark-off,ordinary,2.1154789999999997,1.7000419999999998,0.41593699999999956,0.06756250000000008,slower
+generator.generator.inline,spark-on,observed,2.18475,1.7487705,0.44125000000000014,0.04860450000000005,slower
+generator.generator.inline,spark-on,ordinary,2.114979,1.7000419999999998,0.41502050000000024,0.06756250000000008,slower
+generator.generator.inline_outer,spark-off,observed,0.8808745,0.0711035,0.809771,0.003708999999999997,slower
+generator.generator.inline_outer,spark-off,ordinary,0.813833,0.0461665,0.767605,0.001416500000000001,slower
+generator.generator.inline_outer,spark-on,observed,0.8821465,0.0711035,0.810854,0.003708999999999997,slower
+generator.generator.inline_outer,spark-on,ordinary,0.8080835,0.0461665,0.7613544999999999,0.001416500000000001,slower
+scalar.string.encode,spark-off,observed,0.1266875,0.10727049999999999,0.019750000000000018,0.004666500000000004,slower
+scalar.string.encode,spark-off,ordinary,0.091312,0.0721665,0.018874500000000016,0.0014790000000000011,slower
+scalar.string.encode,spark-on,observed,0.1247085,0.10727049999999999,0.017875500000000002,0.004666500000000004,slower
+scalar.string.encode,spark-on,ordinary,0.09256349999999999,0.0721665,0.020313499999999998,0.0014790000000000011,slower
