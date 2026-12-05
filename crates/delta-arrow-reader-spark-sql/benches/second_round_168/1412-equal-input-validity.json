@@ -1,0 +1,103 @@
+{
+  "before": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "after": "68122620947eb383f75b3deb088a1d312548418a",
+  "staging": "fe073c02232251f4ff73c9dc030494de93dc0645",
+  "manifest": "second_round_168/1412-equal-input-validity-statements.json",
+  "manifest_sha256": "a008f4dc6a6ceddbce33937d362baaa2b2b06703c3514777f7086ba0d00b99bf",
+  "references": "second_round_168/1412-equal-input-validity-references.json",
+  "references_sha256": "7f27a0b94524d41d59e193e2ea9a9424e8149929c793d6c05f5513b0bbafa10d",
+  "modes": {
+    "scalar.math.op_2a": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_multiply": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2b": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_subtract": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2d": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.array.sequence": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.transform": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.aggregate": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.lambda.reduce": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.map.map": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.map.map_from_arrays": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.math.op_2a",
+    "scalar.math.try_multiply",
+    "scalar.math.try_add",
+    "scalar.math.op_2b",
+    "scalar.math.try_subtract",
+    "scalar.math.op_2d"
+  ],
+  "target_modes": {
+    "scalar.math.op_2a": [
+      "spark-on"
+    ],
+    "scalar.math.try_multiply": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.try_add": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2b": [
+      "spark-on"
+    ],
+    "scalar.math.try_subtract": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.math.op_2d": [
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}
