@@ -40,7 +40,7 @@ Times are ns per input row above projection. Only ordinary releases decide the s
 
 Each entry gives the observed median in ns per input row. Parent clocks include their children. A dash marks a routine with no calls. The phase table includes all 33 clocks, their A/A floors, call counts and visited rows.
 
-The native streaming FilterExec bypassed the instrumented helper. Its zero call count leaves the native filter cost open. The [supplemental protocol](../second_round_168/1411-group-a-filter.md) measures the call in the actual streaming loop.
+The [streaming filter supplement](second-round-1411-group-a-filter.md) measured 1.5774 ns per input row in the native Arrow filter (floor 0.0172). The first observer clocked a helper the stream bypasses. The supplement retains 972 samples separately from the original 2,916.
 
 ## Registered causes
 
