@@ -15,7 +15,7 @@ Build each stock CLI from its unmodified source only for the untimed
 adapter check. Both releases check the SF1 snapshot and twelve adapters.
 Use separate function binaries for complete row exports. Compare both
 releases across the 633 original cases and the extra statement-manifest
-cases. Check successful full outputs, types and projections against the
+cases. Check full outputs, failures, types and projections against the
 committed closing proof as well. Keep the native registry and source
 counts. The statement preflight checks SF1, NULLIF, planning and the
 additional function cases. A difference in values or executed types

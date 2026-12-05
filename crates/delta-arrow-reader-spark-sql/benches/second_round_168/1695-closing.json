@@ -25,7 +25,7 @@
     "macos_closing/table.py": "aab591d3ee964c1be7ed737fc06c0358d50b9aebc25cddd28167ed086b4deec0",
     "macos_closing/differences.py": "29d4fdfdbd36c24ad0f987e9944333a5360e8bc475d38d853ffb4e8fefb754c6",
     "second_round_168/closing_repeat.py": "f7e9b79f17d5ae0979eab9275efb3e20e9909cf173134be2030cd8f085b71bcd",
-    "second_round_168/closing_reference.py": "42bb772ee140d9885ef8be6d8c232834834d4887fa68cd385c9550250f511168",
+    "second_round_168/closing_reference.py": "4bbad9b67e01c7a7575afddcd8c9c18847913892c33aa15a834892ef17d10729",
     "macos_baseline/build.py": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
     "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
     "macos_baseline/native.py": "7ed603fe3ee7ab07f2aea2d2fb7376febe3b402834fe2a513cbf45834e9a52e4"

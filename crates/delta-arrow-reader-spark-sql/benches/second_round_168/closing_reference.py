@@ -33,9 +33,9 @@ def check(args):
             continue
         failures = []
         for role in ("original", "final"):
-            for mode, outcome in previous["outcomes"].items():
-                if outcome.get("status") == "ok" and outcome != record[role]["outcomes"].get(mode):
-                    failures.append([role, mode, "frozen output, executed type or row count"])
+            for mode in previous["outcomes"].keys() | record[role]["outcomes"].keys():
+                if previous["outcomes"].get(mode) != record[role]["outcomes"].get(mode):
+                    failures.append([role, mode, "frozen outcome, executed type or row count"])
             if previous.get("projections") != record[role].get("projections"):
                 failures.append([role, "projection", "frozen projection rows or executed types"])
         if failures:
