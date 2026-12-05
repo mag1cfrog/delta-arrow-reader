@@ -50,7 +50,7 @@ def overlay(workspace, targets):
     cast = deps / "datafusion-physical-expr/src/expressions/cast.rs"
     text = clocks.INSTRUMENT["add_import"](cast.read_text(), clocks.IMPORT)
     expr = "value.cast_to(self.cast_type(), Some(&self.cast_options))"
-    paths[cast] = build.replace(text, expr, "if self.cast_type() == &DataType::Date32 {\n"
+    paths[cast] = build.replace(text, expr, "if self.cast_type() == &Date32 {\n"
                                 f"            probe::time(Phase::NativeDateCast, batch.num_rows(), || {expr})\n"
                                 f"        }} else {{ {expr} }}")
     return paths
