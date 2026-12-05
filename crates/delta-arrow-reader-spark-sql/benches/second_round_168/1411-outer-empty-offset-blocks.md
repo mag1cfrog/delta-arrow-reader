@@ -2,7 +2,7 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB. Apple Silicon, native macOS 26.7.3 (25G342).
 
-INLINE_OUTER spends about 0.34 ns per input row looking for an empty list before projection. Compare adjacent offsets in blocks and retain the existing validity mask when an empty list is present.
+INLINE_OUTER spends about 0.34 ns per input row looking for an empty list before projection. Compare adjacent offsets in blocks and use the original mask builder to combine empty-list and parent validity.
 
 Both generator references, both ANSI modes of INLINE and all three STACK cells are controls. The change applies to List and LargeList outer field projection.
 
