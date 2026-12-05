@@ -58,6 +58,22 @@ plain projection as reference. Keep value/type exclusions and incomplete
 cells visible with their reasons. No result from another machine enters
 a decision.
 
+Four group B rows, window MAX_BY and MIN_BY in both ANSI modes, have
+historical FIRST_VALUE and LAST_VALUE controls. Those controls agree on
+the frozen input but differ on tied or NULL ordering inputs. Label them
+as workload controls. Keep the native-equivalence field open. For these
+four rows and the twelve group C rows also report the current Spark
+increment above its own projection. The increment already subtracts the
+projection. For its floor use the larger of the A/A floor of those
+increments and the A/A floor of the corresponding projection. Keep a
+separate count for rows with an equivalent native statement.
+
+For the merged-change count, map the actual inventory row to its
+candidate trial. Identify direct targets and separately mark controls
+that demonstrably executed a shared change. An owner match alone
+supplies no evidence about the row. Derive the two logical planning
+medians within each block and arm from their 25 constituent statements.
+
 Preserve sweep, repeat and statement results and their compressed raw
 samples. Join the 342 rows by suite, case, configuration and metric.
 Report baseline, staging, paired change, floor, decision and state
