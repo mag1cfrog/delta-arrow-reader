@@ -1,0 +1,22 @@
+{
+  "functions": [
+    {
+      "id": "generator.generator.inline_outer",
+      "spark_sql": "SELECT id,inline_outer(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "generator.generator.inline",
+      "spark_sql": "SELECT id,inline(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench WHERE records IS NOT NULL",
+      "projection_sql": "SELECT id,i,records FROM bench"
+    },
+    {
+      "id": "generator.generator.stack",
+      "spark_sql": "SELECT id,stack(2,i,CAST(p AS BIGINT)) FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    }
+  ]
+}
