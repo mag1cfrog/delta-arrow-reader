@@ -1,0 +1,133 @@
+{
+  "before": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+  "after": "011b49e13bff890690a54849572c9b8fa8e6eb68",
+  "staging": "75c4e94552de5af69fe16fb8b9157e4a8541faf1",
+  "manifest": "second_round_168/1409-utc-array-session-parse-statements.json",
+  "manifest_sha256": "68ddc1a4b377384e83a8d94905e15dc92ff6437cbe978b47dde27acebd2f32d9",
+  "references": "second_round_168/1409-utc-array-session-parse-references.json",
+  "references_sha256": "d77c8898b159101349229f4cc38d666cdd1c0ad6250c8ee311aca09a0b374cea",
+  "modes": {
+    "scalar.conversion.time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.convert_timezone.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_unixtime": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.from_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.make_time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_unix_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.los_angeles": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_utc_timestamp.offset": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_to_time": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.unix_timestamp": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.make_timestamp": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.make_timestamp_ltz": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.make_timestamp_ntz": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.to_timestamp_ntz": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_make_timestamp": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_make_timestamp_ltz": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.try_make_timestamp_ntz": [
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.timezone_projection_proof": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.datetime.session_timestamp_to_ntz": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.datetime.convert_timezone.los_angeles",
+    "scalar.datetime.convert_timezone.offset",
+    "scalar.datetime.convert_timezone"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 14400
+}

@@ -1,0 +1,556 @@
+{
+  "scalar.conversion.time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.convert_timezone": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    }
+  },
+  "scalar.datetime.convert_timezone.los_angeles": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "fa6a93e09080be21d0682805d325abcade06879cce30bdcbb764fea5d578a644"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "fa6a93e09080be21d0682805d325abcade06879cce30bdcbb764fea5d578a644"
+    }
+  },
+  "scalar.datetime.convert_timezone.offset": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "683788eb5c71d0c6352615bd3427f0f69c5fde4495f50e60948e01116e759356"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "683788eb5c71d0c6352615bd3427f0f69c5fde4495f50e60948e01116e759356"
+    }
+  },
+  "scalar.datetime.from_unixtime": {
+    "native": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "57df75cdede99819b2a58887d7bd08bec437678d2135eccdfab605c7a2b25eff"
+    }
+  },
+  "scalar.datetime.from_utc_timestamp": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    }
+  },
+  "scalar.datetime.from_utc_timestamp.los_angeles": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "53b0def4adf5e76ec9f951dd2404fc9daee379090b244a20c0a63480329e5bcf"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "53b0def4adf5e76ec9f951dd2404fc9daee379090b244a20c0a63480329e5bcf"
+    }
+  },
+  "scalar.datetime.from_utc_timestamp.offset": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4c7c3a145d0e749ca82ed10d977c414a28ec24ea199d8923acf24ea1bd49c040"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4c7c3a145d0e749ca82ed10d977c414a28ec24ea199d8923acf24ea1bd49c040"
+    }
+  },
+  "scalar.datetime.make_time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "ec7df6904246cb679817b87e67725710efd401fb93c573af1e7c3bd9beb7e5df"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "ec7df6904246cb679817b87e67725710efd401fb93c573af1e7c3bd9beb7e5df"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "ec7df6904246cb679817b87e67725710efd401fb93c573af1e7c3bd9beb7e5df"
+    }
+  },
+  "scalar.datetime.to_time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.to_unix_timestamp": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    }
+  },
+  "scalar.datetime.to_utc_timestamp": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    }
+  },
+  "scalar.datetime.to_utc_timestamp.los_angeles": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "2949eae4fff1c788c34e4b26f38d444674262e7e70a8a44481dc10163fec10d3"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "2949eae4fff1c788c34e4b26f38d444674262e7e70a8a44481dc10163fec10d3"
+    }
+  },
+  "scalar.datetime.to_utc_timestamp.offset": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "f670999e8eaa65f265d8397c45b61fd2ef48a681b2817bde79761411ebf063f5"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "f670999e8eaa65f265d8397c45b61fd2ef48a681b2817bde79761411ebf063f5"
+    }
+  },
+  "scalar.datetime.try_to_time": {
+    "native": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Time64(Microsecond)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "9e1fb932ca14524a7aeb908ccef88de3d8e1723f89feac809997ba481bd7c204"
+    }
+  },
+  "scalar.datetime.unix_timestamp": {
+    "native": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Int64"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "31559fb33f5f303873d9bad2d250a9b2ea30bb28219c784c747014d5c3140da8"
+    }
+  },
+  "scalar.datetime.make_timestamp": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    }
+  },
+  "scalar.datetime.make_timestamp_ltz": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    }
+  },
+  "scalar.datetime.make_timestamp_ntz": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8e2c891fdd29fdbe803a4a6c9ed43c5eed84445e1eca21b4e9fafa78e9dade9c"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8e2c891fdd29fdbe803a4a6c9ed43c5eed84445e1eca21b4e9fafa78e9dade9c"
+    }
+  },
+  "scalar.datetime.to_timestamp_ntz": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "f469259fd6da9cc2301b9c3e530f5ed2c8b046957739ef990ced82ffa001c696"
+    }
+  },
+  "scalar.datetime.try_make_timestamp": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    }
+  },
+  "scalar.datetime.try_make_timestamp_ltz": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "506318ddce93d051a69e0660fee271e5b47e60bc593634284250fe5d8adfafa5"
+    }
+  },
+  "scalar.datetime.try_make_timestamp_ntz": {
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8e2c891fdd29fdbe803a4a6c9ed43c5eed84445e1eca21b4e9fafa78e9dade9c"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "8e2c891fdd29fdbe803a4a6c9ed43c5eed84445e1eca21b4e9fafa78e9dade9c"
+    }
+  },
+  "scalar.datetime.timezone_projection_proof": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, Some(\"UTC\"))"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "a644494356996bb959976eb906c3c2bee22ca379b38976a1abafee26d320fb56"
+    }
+  },
+  "scalar.datetime.session_timestamp_to_ntz": {
+    "native": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Timestamp(Microsecond, None)"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "4ee0e4a4336670df8c735f5f0ef1cdf4d42b4c89267adf5659d85e73c74c720a"
+    }
+  }
+}
