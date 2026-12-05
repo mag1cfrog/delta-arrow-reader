@@ -1,0 +1,32 @@
+{
+  "functions": [
+    {
+      "kind": "window",
+      "category": "window",
+      "name": "approx_count_distinct",
+      "registration": "F::custom(approx_count_distinct)",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/window.rs:675",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/aggregate/bitmap_and_agg.rs:22",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/aggregate/bitmap_construct_agg.rs:28",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/aggregate/bitmap_or_agg.rs:19",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/aggregate/histogram_numeric.rs:128",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/window.rs:624",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/window.rs:675"
+      ],
+      "id": "window.window.approx_count_distinct",
+      "aliases": [],
+      "spark_sql": "SELECT id,approx_count_distinct(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "input_columns": [
+        "id",
+        "grp",
+        "i"
+      ],
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    }
+  ]
+}
