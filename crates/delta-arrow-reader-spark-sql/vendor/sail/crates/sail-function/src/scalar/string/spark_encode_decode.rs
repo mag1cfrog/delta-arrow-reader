@@ -7,7 +7,10 @@ use datafusion::arrow::array::{
 use datafusion::arrow::compute::{CastOptions, cast, cast_with_options};
 use datafusion::arrow::datatypes::{ByteArrayType, DataType, Field, FieldRef};
 use datafusion_common::{Result, ScalarValue, exec_datafusion_err, exec_err, internal_err};
-use datafusion_expr::{ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl};
+use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
+use datafusion_expr::{
+    Expr, ExprSchemable, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, lit,
+};
 use datafusion_expr_common::columnar_value::ColumnarValue;
 use datafusion_expr_common::signature::{Signature, Volatility};
 
@@ -74,6 +77,22 @@ impl ScalarUDFImpl for SparkEncode {
         Ok(Arc::new(Field::new(self.name(), data_type, true)))
     }
 
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+        if let [
+            value @ Expr::Column(_),
+            Expr::Literal(ScalarValue::Utf8(Some(charset)), None),
+        ] = args.as_slice()
+            && charset.trim().eq_ignore_ascii_case("UTF-8")
+            && matches!(value.get_type(info.schema().as_ref()), Ok(DataType::Utf8))
+        {
+            let bound = EncodeUtf8Column::new(charset.clone());
+            return Ok(ExprSimplifyResult::Simplified(
+                ScalarUDF::from(bound).call(vec![value.clone()]),
+            ));
+        }
+        Ok(ExprSimplifyResult::Original(args))
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs { args, .. } = args;
         let [first, second] = args.as_slice() else {
@@ -131,29 +150,10 @@ impl ScalarUDFImpl for SparkEncode {
                         | ScalarValue::LargeUtf8(Some(char_set))
                         | ScalarValue::Utf8View(Some(char_set)),
                     ) => {
-                        if char_set.trim().eq_ignore_ascii_case("UTF-8") {
-                            let binary_type = match string_array.data_type() {
-                                DataType::Utf8
-                                    if null_byte_ranges_are_empty(
-                                        string_array.as_string::<i32>(),
-                                    ) =>
-                                {
-                                    Some(DataType::Binary)
-                                }
-                                DataType::LargeUtf8
-                                    if null_byte_ranges_are_empty(
-                                        string_array.as_string::<i64>(),
-                                    ) =>
-                                {
-                                    Some(DataType::LargeBinary)
-                                }
-                                _ => None,
-                            };
-                            if let Some(binary_type) = binary_type
-                                && let Ok(encoded) = cast(string_array.as_ref(), &binary_type)
-                            {
-                                return Ok(ColumnarValue::Array(encoded));
-                            }
+                        if char_set.trim().eq_ignore_ascii_case("UTF-8")
+                            && let Some(encoded) = try_encode_utf8_buffers(string_array)
+                        {
+                            return Ok(ColumnarValue::Array(encoded));
                         }
 
                         let result = match string_array.data_type() {
@@ -287,6 +287,70 @@ impl ScalarUDFImpl for SparkEncode {
                 }
             })
             .collect::<Result<Vec<_>>>()
+    }
+}
+
+fn try_encode_utf8_buffers(array: &ArrayRef) -> Option<ArrayRef> {
+    let output = match array.data_type() {
+        DataType::Utf8 if null_byte_ranges_are_empty(array.as_string::<i32>()) => DataType::Binary,
+        DataType::LargeUtf8 if null_byte_ranges_are_empty(array.as_string::<i64>()) => {
+            DataType::LargeBinary
+        }
+        _ => return None,
+    };
+    cast(array.as_ref(), &output).ok()
+}
+
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct EncodeUtf8Column {
+    charset: String,
+    signature: Signature,
+}
+
+impl EncodeUtf8Column {
+    fn new(charset: String) -> Self {
+        Self {
+            charset,
+            signature: Signature::exact(vec![DataType::Utf8], Volatility::Immutable),
+        }
+    }
+}
+
+impl ScalarUDFImpl for EncodeUtf8Column {
+    fn name(&self) -> &str {
+        "spark_encode_utf8_column"
+    }
+
+    fn signature(&self) -> &Signature {
+        &self.signature
+    }
+
+    fn schema_name(&self, args: &[Expr]) -> Result<String> {
+        let mut original = args.to_vec();
+        original.push(lit(self.charset.clone()));
+        SparkEncode::new().schema_name(&original)
+    }
+
+    fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
+        Ok(DataType::Binary)
+    }
+
+    fn return_field_from_args(&self, _args: ReturnFieldArgs) -> Result<FieldRef> {
+        Ok(Arc::new(Field::new("spark_encode", DataType::Binary, true)))
+    }
+
+    fn invoke_with_args(&self, mut args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let [ColumnarValue::Array(strings)] = args.args.as_slice()
+            && let Some(encoded) = try_encode_utf8_buffers(strings)
+        {
+            return Ok(ColumnarValue::Array(encoded));
+        }
+        args.args.push(ColumnarValue::Scalar(ScalarValue::Utf8(Some(
+            self.charset.clone(),
+        ))));
+        args.arg_fields
+            .push(Arc::new(Field::new("charset", DataType::Utf8, false)));
+        SparkEncode::new().invoke_with_args(args)
     }
 }
 
@@ -944,6 +1008,54 @@ mod tests {
     fn scalar_decode_matches_per_row_conversion() -> Result<()> {
         check_decode_charsets::<i32>()?;
         check_decode_charsets::<i64>()
+    }
+
+    #[test]
+    fn bound_utf8_column_matches_literal_encode_on_slices() -> Result<()> {
+        let texts = StringArray::new(
+            OffsetBuffer::from_lengths([2, 1, 0, 1]),
+            Buffer::from("abcd".as_bytes()),
+            Some(NullBuffer::from(vec![false, true, false, true])),
+        );
+        let bound = EncodeUtf8Column::new("  uTf-8  ".into());
+        let charset = ScalarValue::Utf8(Some(bound.charset.clone()));
+        let field = Arc::new(Field::new("s", DataType::Utf8, true));
+        let charset_field = Arc::new(Field::new("charset", DataType::Utf8, false));
+        let original = SparkEncode::new();
+        let column = datafusion_expr::col("s");
+        assert_eq!(
+            bound.schema_name(std::slice::from_ref(&column))?,
+            original.schema_name(&[column, lit(bound.charset.clone())])?
+        );
+        for (start, rows) in [(0, 4), (0, 1), (1, 3), (2, 1), (4, 0)] {
+            let values: ArrayRef = Arc::new(texts.slice(start, rows));
+            let call = |literal| ScalarFunctionArgs {
+                args: if literal {
+                    vec![
+                        ColumnarValue::Array(values.clone()),
+                        ColumnarValue::Scalar(charset.clone()),
+                    ]
+                } else {
+                    vec![ColumnarValue::Array(values.clone())]
+                },
+                arg_fields: if literal {
+                    vec![field.clone(), charset_field.clone()]
+                } else {
+                    vec![field.clone()]
+                },
+                number_rows: rows,
+                return_field: Arc::new(Field::new("spark_encode", DataType::Binary, true)),
+                config_options: Arc::new(ConfigOptions::default()),
+            };
+            let actual = bound.invoke_with_args(call(false))?.into_array(rows)?;
+            let expected = original.invoke_with_args(call(true))?.into_array(rows)?;
+            assert_eq!(actual.as_ref(), expected.as_ref());
+            assert_eq!(
+                actual.as_binary::<i32>().value_offsets(),
+                expected.as_binary::<i32>().value_offsets()
+            );
+        }
+        Ok(())
     }
 
     fn compare_scalar_encode<O: OffsetSizeTrait>(

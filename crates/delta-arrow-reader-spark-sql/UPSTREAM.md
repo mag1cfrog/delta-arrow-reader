@@ -3616,3 +3616,12 @@ repair paths still handle all batches without a complete guarantee.
 ### Check outer list emptiness in offset blocks (#1411)
 
 INLINE_OUTER spends about 0.34 ns per input row looking for an empty list before projection. Compare adjacent offsets in blocks and use the original mask builder to combine empty-list and parent validity. The [native macOS attribution](benches/reports/second-round-1411-group-a.md) names the scan.
+
+### Bind ENCODE's UTF-8 literal for Utf8 columns (#1411)
+
+The optimizer can retain the constant charset in the ENCODE function when
+the input is a Utf8 column. Each batch prepares one argument field. The
+shared buffer check still verifies the offsets of NULL values. Other
+storage takes the original encoder with its literal charset. The default
+field name and nullability follow the two-argument function.
+[Attribution](benches/reports/second-round-1411-group-a.md).
