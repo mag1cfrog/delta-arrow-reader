@@ -1,0 +1,69 @@
+{
+  "before": "08da30e0d7b46961803a7d3847afa8a94687d575",
+  "after": "08da30e0d7b46961803a7d3847afa8a94687d575",
+  "reference": "reports/closing-168-macos-sf1-proof.json.gz",
+  "reference_sha256": "5c6ad2e056005bb0ec2d52eb3965d41cd605e27c05bbb2b08d79f9968252f483",
+  "fixture_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "inputs": {
+    "parsers/queries.json": "4f3d9a0a5f7755b1524fcb2ca9641b97c0b3f0b232ab9923141176869c5c2359",
+    "reports/macos-baseline-1560-noise.json": "e317b6fc4dcd463a155a55b32b8c9b036eaa7419176ff0ed06a2b3e7252d4102",
+    "second_round_168/date_fallback_session.py": "e72a7dceb8002f23229c02e8ee6540599410d3624cda62d5252551ab8c4b3290"
+  },
+  "observer": {
+    "date_fallback_profile.py": "df18221905fc491c6c7c000b3e227f563a369b2c18444fa74691f63cdd9aef96",
+    "date_fallback_probe.rs": "0a17f58d3c15a53c1b12b7333cbcc2ce9a7a597f34f10719bce85ed89aca0209"
+  },
+  "phases": [
+    "SparkDate",
+    "NativeDateCast",
+    "ScalarExpr",
+    "ArgumentFields",
+    "Projection",
+    "EmptyClock",
+    "OriginalRows",
+    "ArrowRows",
+    "CachedRows",
+    "CacheHits",
+    "Append",
+    "ReuseValidity",
+    "EpochDuration",
+    "EpochOffset",
+    "Diagnostics"
+  ],
+  "arms": [
+    "ordinary-a",
+    "observed-a",
+    "ordinary-b",
+    "observed-b"
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 3600,
+  "session_seconds": 10800,
+  "cells": [
+    {
+      "suite": "parsers",
+      "id": "date_fallback",
+      "configuration": "native",
+      "expected_rows": 6001215,
+      "metric": "query_complete_ns",
+      "process_timeout_seconds": 300
+    },
+    {
+      "suite": "parsers",
+      "id": "date_fallback",
+      "configuration": "spark-off",
+      "expected_rows": 6001215,
+      "metric": "query_complete_ns",
+      "process_timeout_seconds": 300
+    },
+    {
+      "suite": "parsers",
+      "id": "date_fallback",
+      "configuration": "spark-on",
+      "expected_rows": 6001215,
+      "metric": "query_complete_ns",
+      "process_timeout_seconds": 300
+    }
+  ]
+}
