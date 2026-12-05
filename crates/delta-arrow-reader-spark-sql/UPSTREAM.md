@@ -3612,3 +3612,7 @@ values. A successful Los Angeles transition-span shift establishes the range
 of its valid values. Before reusing that guarantee, the converter checks any
 stored values under NULLs. The ordinary UTC tag, strict conversion and range
 repair paths still handle all batches without a complete guarantee.
+
+### Remove a redundant operand annotation in checked BIGINT arithmetic (#1412)
+
+The existing checked scan rewrite passes a bare INT-to-BIGINT cast to the checked kernel when the annotation carries default field metadata, has permanent lifetime and no hidden sort declaration, and the operands agree in type and nullability. The checked call consumes only those two field properties. Annotations outside that operand and other casts keep their existing evaluation. The second-round group A arithmetic report records the measured cost.

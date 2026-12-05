@@ -2152,6 +2152,25 @@ pub(crate) fn guard_cast_arithmetic(
     {
         // The checked kernel already combines the operand validity masks.
         let checked = ScalarUDF::from(checked.with_infallible_right());
+        let value = without_inherited_column_metadata(right);
+        if matches!(right, Expr::ScalarFunction(_))
+            && let Expr::Cast(cast) = value
+            && cast.field.data_type() == &DataType::Int64
+            && matches!(cast.expr.as_ref(), Expr::Column(_))
+            && cast
+                .expr
+                .get_type(schema)
+                .is_ok_and(|ty| ty == DataType::Int32)
+            && let (Ok((_, original)), Ok((_, widened))) =
+                (right.to_field(schema), value.to_field(schema))
+            && original.data_type() == widened.data_type()
+            && original.is_nullable() == widened.is_nullable()
+        {
+            // Checked integer arithmetic uses only its operand types and nullability.
+            return Ok(Transformed::yes(
+                checked.call(vec![left.clone(), value.clone()]),
+            ));
+        }
         return Ok(Transformed::yes(checked.call(function.args.clone())));
     }
     let args = match &expr {

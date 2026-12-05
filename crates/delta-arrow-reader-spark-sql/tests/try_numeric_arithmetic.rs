@@ -781,3 +781,92 @@ async fn bigint_column_complement_matches_negate_then_subtract() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn checked_widening_matches_computed_operand() -> TestResult {
+    use std::sync::Arc;
+
+    use arrow::array::{ArrayRef, AsArray, Int32Array, Int64Array, RecordBatch};
+    use arrow::datatypes::Int64Type;
+
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    session.register_batch(
+        "widened_inputs",
+        RecordBatch::try_from_iter([
+            (
+                "i",
+                Arc::new(Int64Array::from(vec![
+                    Some(i64::MIN),
+                    Some(i64::MAX),
+                    None,
+                    Some(-7),
+                    Some(2),
+                    Some(7),
+                ])) as ArrayRef,
+            ),
+            (
+                "p",
+                Arc::new(Int32Array::from(vec![
+                    Some(0),
+                    Some(0),
+                    Some(i32::MAX),
+                    None,
+                    Some(i32::MIN),
+                    Some(i32::MAX),
+                ])) as ArrayRef,
+            ),
+        ])?,
+    )?;
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            session_timezone: "UTC".into(),
+            ..Default::default()
+        };
+        for operation in ["+", "-", "*", "try_add", "try_subtract", "try_multiply"] {
+            let mut outcomes = Vec::new();
+            for input in ["p", "coalesce(p,p)"] {
+                let right = format!("CAST({input} AS BIGINT)");
+                let expr = if operation.starts_with("try_") {
+                    format!("{operation}(i,{right})")
+                } else {
+                    format!("i {operation} {right}")
+                };
+                let query = plan_query(
+                    &session,
+                    &format!("SELECT {expr} AS r FROM widened_inputs"),
+                    &options,
+                )
+                .await?;
+                let plan = query.create_physical_plan(&session).await?;
+                if ansi_mode || operation.starts_with("try_") {
+                    let display = datafusion::physical_plan::displayable(plan.as_ref())
+                        .indent(false)
+                        .to_string();
+                    if input == "p" {
+                        assert!(display.contains("CAST(p@"), "{display}");
+                        assert!(
+                            !display.contains("spark_result_metadata(CAST(p@"),
+                            "{display}"
+                        );
+                    } else {
+                        assert!(display.contains("coalesce("), "{display}");
+                    }
+                }
+                let field = plan.schema().field(0).clone();
+                let mut rows = Vec::new();
+                for batch in collect(plan, session.task_ctx()).await? {
+                    rows.extend(batch.column(0).as_primitive::<Int64Type>().iter());
+                }
+                outcomes.push((field, rows));
+            }
+            assert_eq!(
+                outcomes[0], outcomes[1],
+                "operation {operation}, ANSI {ansi_mode}"
+            );
+        }
+    }
+    Ok(())
+}
