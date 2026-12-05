@@ -1,0 +1,76 @@
+{
+  "functions": [
+    {
+      "id": "scalar.math.op_2a",
+      "spark_sql": "SELECT id,i * CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,i * CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_multiply",
+      "spark_sql": "SELECT id,try_multiply(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,i*CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_add",
+      "spark_sql": "SELECT id,try_add(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,i+CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.op_2b",
+      "spark_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.try_subtract",
+      "spark_sql": "SELECT id,try_subtract(i,CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,i-CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.math.op_2d",
+      "spark_sql": "SELECT id,i - CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,i - CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.array.sequence",
+      "spark_sql": "SELECT id,sequence(p,p+2) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(range(p,p+3),'List(non-null Int32)') AS value FROM bench",
+      "projection_sql": "SELECT id,p FROM bench"
+    },
+    {
+      "id": "scalar.lambda.transform",
+      "spark_sql": "SELECT id,transform(arr,x -> x+1) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "scalar.lambda.aggregate",
+      "spark_sql": "SELECT id,aggregate(arr,CAST(0 AS BIGINT),(a,x) -> a+coalesce(x,0)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "scalar.lambda.reduce",
+      "spark_sql": "SELECT id,reduce(arr,CAST(0 AS BIGINT),(a,x) -> a+coalesce(x,0)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench"
+    },
+    {
+      "id": "scalar.map.map",
+      "spark_sql": "SELECT id,map(id,i,id-1000000,CAST(p AS BIGINT)) AS value FROM bench",
+      "native_sql": "SELECT id,map(id,i,id-1000000,CAST(p AS BIGINT)) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    },
+    {
+      "id": "scalar.map.map_from_arrays",
+      "spark_sql": "SELECT id,map_from_arrays(array(id,id-1000000),array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "native_sql": "SELECT id,map(make_array(id,id-1000000),make_array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench"
+    }
+  ]
+}
