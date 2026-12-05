@@ -1,0 +1,106 @@
+{
+  "scalar.string.encode": {
+    "native": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    }
+  },
+  "scalar.string.decode": {
+    "native": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Utf8"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "b8c2d952b65cbdc5a65a466de464035fba047dd66858c502403bfada120b2cb6"
+    }
+  },
+  "second_round.encode_mixed_literal": {
+    "native": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    }
+  },
+  "second_round.encode_dynamic_charset": {
+    "native": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-off": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    },
+    "spark-on": {
+      "types": [
+        "Int64",
+        "Binary"
+      ],
+      "rows": 1000000,
+      "rows_sha256": "df31b481d6fcc4e2b986d4b7298e4d23fadde5013471e6aa6b366b49de49ea04"
+    }
+  }
+}

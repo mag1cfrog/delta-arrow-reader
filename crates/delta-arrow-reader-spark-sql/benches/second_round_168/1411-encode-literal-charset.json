@@ -1,0 +1,49 @@
+{
+  "before": "67a5870b2070cb6f85760b3023618d498d55bbd3",
+  "after": "d556edf19d7bd206b7bc89bbbcebe68601c0af1f",
+  "staging": "88908c675d4acc8c0322e5abd0156b1284807427",
+  "manifest": "second_round_168/1411-encode-literal-charset-statements.json",
+  "manifest_sha256": "4d5697c9e3ef79ef4328f033365ad677dbd67c13912b3b5ff1b1c7224e67a292",
+  "references": "second_round_168/1411-encode-literal-charset-references.json",
+  "references_sha256": "14bc2de64e836ed80d0aced9c84ab6ec78d5183fc5298e9b85b463e46536cb8d",
+  "modes": {
+    "scalar.string.encode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "scalar.string.decode": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "second_round.encode_mixed_literal": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ],
+    "second_round.encode_dynamic_charset": [
+      "native",
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "targets": [
+    "scalar.string.encode",
+    "second_round.encode_mixed_literal"
+  ],
+  "target_modes": {
+    "scalar.string.encode": [
+      "spark-off",
+      "spark-on"
+    ],
+    "second_round.encode_mixed_literal": [
+      "spark-off",
+      "spark-on"
+    ]
+  },
+  "blocks": 9,
+  "samples": 9,
+  "process_seconds": 240,
+  "session_seconds": 21600
+}
