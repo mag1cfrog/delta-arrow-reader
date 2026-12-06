@@ -1,0 +1,106 @@
+cell,before_source,after_source,before,after,delta,floor,decision
+functions/scalar.string.to_varchar/spark-off/primary,original,start,183.363584,186.907208,3.53204199999999,21.3459165,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,start,183.936791,187.27975,3.3429590000000076,2.989499500000008,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,start,612.013625,616.74975,5.31533300000001,6.0644795000000045,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,start,693.428084,698.827416,4.322250000000054,6.639749999999992,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,start,933.26925,937.743458,2.941332999999986,31.060208500000044,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1709,183.363584,186.218042,2.7334180000000003,4.211271499999995,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1709,183.936791,186.382042,2.619209000000012,2.237666500000003,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1709,612.013625,623.1805,10.09620899999993,4.183249999999987,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1709,693.428084,705.166292,10.56704000000002,7.87685399999998,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1709,933.26925,937.654999,2.8842500000000655,53.773832500000026,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1711,183.363584,183.758917,-0.226664999999997,1.8744370000000004,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1711,183.936791,184.177,0.1496259999999836,2.734062999999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1711,612.013625,616.018375,4.0047499999999445,6.856499999999983,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1711,693.428084,698.275125,5.296460000000025,6.811104,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1711,933.26925,935.4615,0.7866249999999582,63.458103999999935,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1752,183.363584,185.864583,2.8240010000000098,1.0070620000000048,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1752,183.936791,186.309542,2.6864590000000135,1.3696670000000069,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1752,612.013625,618.386458,7.0921659999999065,7.9908340000000635,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1752,693.428084,700.702583,6.76199900000006,5.386291500000027,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1752,933.26925,939.556292,4.917583000000036,21.36874949999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1783,183.363584,185.400875,1.8631670000000042,2.727936999999997,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1783,183.936791,185.429709,1.1800010000000043,2.575020000000009,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1783,612.013625,618.755874,5.978334000000018,6.0109994999999685,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1783,693.428084,702.684999,8.538124999999923,5.407353999999998,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1783,933.26925,942.170167,6.723250000000007,22.067542500000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1788,183.363584,185.38125,2.1654589999999985,1.4460000000000122,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1788,183.936791,185.96375,2.4195410000000095,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1788,612.013625,620.757708,10.166874000000007,10.00177050000002,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1788,693.428084,703.593501,8.117208000000005,6.208458500000006,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1788,933.26925,940.870084,5.554791000000023,33.003750000000025,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1709,186.907208,186.218042,-0.8062500000000057,4.211271499999995,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1709,187.27975,186.382042,-0.8357090000000085,2.237666500000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1709,616.74975,623.1805,5.072624999999903,4.183249999999987,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1709,698.827416,705.166292,5.576958999999988,7.87685399999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1709,937.743458,937.654999,-0.4572089999999207,53.773832500000026,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1711,186.907208,183.758917,-3.3260410000000036,1.8744370000000004,faster
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1711,187.27975,184.177,-3.802500000000009,2.734062999999992,faster
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1711,616.74975,616.018375,-1.94237499999997,6.856499999999983,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1711,698.827416,698.275125,0.6709580000000415,6.811104,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1711,937.743458,935.4615,-3.4387499999999136,63.458103999999935,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1752,186.907208,185.864583,-1.0785419999999988,1.0070620000000048,faster
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1752,187.27975,186.309542,-0.6564999999999941,1.3696670000000069,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1752,616.74975,618.386458,1.5931659999999965,7.9908340000000635,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1752,698.827416,700.702583,3.733833000000004,5.386291500000027,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1752,937.743458,939.556292,0.0487510000000384,21.36874949999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1783,186.907208,185.400875,-0.8797500000000014,2.727936999999997,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1783,187.27975,185.429709,-1.7306659999999852,2.575020000000009,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1783,616.74975,618.755874,3.6044149999999036,6.0109994999999685,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1783,698.827416,702.684999,4.570542000000046,5.407353999999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1783,937.743458,942.170167,5.124541000000022,22.067542500000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1788,186.907208,185.38125,-1.5259580000000028,1.4460000000000122,faster
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1788,187.27975,185.96375,0.23429000000001565,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1788,616.74975,620.757708,4.127875000000017,10.00177050000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1788,698.827416,703.593501,4.004167999999936,6.208458500000006,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1788,937.743458,940.870084,2.8250840000000608,33.003750000000025,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1711,186.218042,183.758917,-3.039541000000014,1.8744370000000004,faster
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1711,186.382042,184.177,-2.458334000000008,2.734062999999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1711,623.1805,616.018375,-7.317166999999927,6.856499999999983,faster
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1711,705.166292,698.275125,-4.790040999999974,6.811104,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1711,937.654999,935.4615,-2.8423759999999447,63.458103999999935,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1752,186.218042,185.864583,-0.35799800000000914,1.0070620000000048,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1752,186.382042,186.309542,-0.2830419999999947,1.3696670000000069,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1752,623.1805,618.386458,-4.794042000000104,7.9908340000000635,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1752,705.166292,700.702583,-2.889499999999998,5.386291500000027,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1752,937.654999,939.556292,0.11696000000006279,21.36874949999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1783,186.218042,185.400875,-1.1386670000000265,2.727936999999997,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1783,186.382042,185.429709,-0.8987079999999992,2.575020000000009,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1783,623.1805,618.755874,-4.424626000000103,6.0109994999999685,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1783,705.166292,702.684999,1.1097500000000764,5.407353999999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1783,937.654999,942.170167,2.503582999999935,22.067542500000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1788,186.218042,185.38125,-1.153209000000004,1.4460000000000122,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1788,186.382042,185.96375,-0.015124999999983402,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1788,623.1805,620.757708,-1.3241259999999784,10.00177050000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1788,705.166292,703.593501,-2.405791000000022,6.208458500000006,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1788,937.654999,940.870084,-0.3258339999999862,33.003750000000025,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1711,pr1752,183.758917,185.864583,2.259793000000002,1.0070620000000048,slower
+functions/scalar.string.to_varchar/spark-on/primary,pr1711,pr1752,184.177,186.309542,2.373917000000006,1.3696670000000069,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1711,pr1752,616.018375,618.386458,3.2094999999999345,7.9908340000000635,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1711,pr1752,698.275125,700.702583,3.4465410000000247,5.386291500000027,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1711,pr1752,935.4615,939.556292,2.3945830000000115,21.36874949999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1711,pr1783,183.758917,185.400875,2.310292000000004,2.727936999999997,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1711,pr1783,184.177,185.429709,1.5231250000000216,2.575020000000009,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1711,pr1783,616.018375,618.755874,3.556502000000023,6.0109994999999685,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1711,pr1783,698.275125,702.684999,4.149124999999913,5.407353999999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1711,pr1783,935.4615,942.170167,6.812290999999959,22.067542500000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1711,pr1788,183.758917,185.38125,1.8000830000000008,1.4460000000000122,slower
+functions/scalar.string.to_varchar/spark-on/primary,pr1711,pr1788,184.177,185.96375,2.481707,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1711,pr1788,616.018375,620.757708,6.070249999999987,10.00177050000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1711,pr1788,698.275125,703.593501,4.035000999999966,6.208458500000006,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1711,pr1788,935.4615,940.870084,5.920416999999929,33.003750000000025,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1752,pr1783,185.864583,185.400875,-0.3919569999999908,2.727936999999997,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1752,pr1783,186.309542,185.429709,-0.7732910000000004,2.575020000000009,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1752,pr1783,618.386458,618.755874,1.7879599999999982,6.0109994999999685,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1752,pr1783,700.702583,702.684999,1.8203340000000026,5.407353999999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1752,pr1783,939.556292,942.170167,2.6138750000000073,22.067542500000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1752,pr1788,185.864583,185.38125,-0.44741600000000403,1.4460000000000122,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1752,pr1788,186.309542,185.96375,-0.4999180000000081,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1752,pr1788,618.386458,620.757708,2.348541999999952,10.00177050000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1752,pr1788,700.702583,703.593501,1.0243340000000671,6.208458500000006,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1752,pr1788,939.556292,940.870084,0.35445800000002237,33.003750000000025,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1783,pr1788,185.400875,185.38125,-0.049666000000001986,1.4460000000000122,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1783,pr1788,185.429709,185.96375,0.056457999999992126,5.247104499999992,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1783,pr1788,618.755874,620.757708,1.6302089999999225,10.00177050000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1783,pr1788,702.684999,703.593501,-0.07612400000004982,6.208458500000006,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1783,pr1788,942.170167,940.870084,-1.1684589999999844,33.003750000000025,within floor
