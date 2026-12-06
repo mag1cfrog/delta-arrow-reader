@@ -532,7 +532,6 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
     let to_tz_strs_arr = cast::cast(&args[1], &DataType::Utf8)?;
     let ts_arr = &args[2];
 
-    let mut utc_range_proven = false;
     let (results, input_micros) = {
         let (from_tz_strs, to_tz_strs) = match (
             from_tz_strs_arr.as_string_opt::<i32>(),
@@ -625,16 +624,8 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
                 (true, true) => {
                     let from_tz = first(&mut from_tzs)?;
                     let to_tz = first(&mut to_tzs)?;
-                    let output_range = (time_unit == TimeUnit::Microsecond
-                        && conversion.output_zone.as_deref() == Some("UTC"))
-                    .then_some(&mut utc_range_proven);
-                    convert_singleton_with_output_range(
-                        &micros_arr,
-                        from_tz,
-                        to_tz,
-                        convert,
-                        output_range,
-                    )
+
+                    convert_singleton_zones(&micros_arr, from_tz, to_tz, convert)
                 }
                 (true, false) => {
                     let from_tz = first(&mut from_tzs)?;
@@ -673,15 +664,11 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
     let Some(zone) = &conversion.output_zone else {
         return microseconds_to_timestamp(results, time_unit);
     };
-    if time_unit == TimeUnit::Microsecond && zone.as_ref() == "UTC" {
-        let tagged = if utc_range_proven {
-            Some(tag_utc_microseconds(&results, zone))
-        } else {
-            tag_in_range_utc_microseconds(&results, zone)
-        };
-        if let Some(tagged) = tagged {
-            return Ok(Arc::new(tagged));
-        }
+    if time_unit == TimeUnit::Microsecond
+        && zone.as_ref() == "UTC"
+        && let Some(tagged) = tag_in_range_utc_microseconds(&results, zone)
+    {
+        return Ok(Arc::new(tagged));
     }
     let data_type = DataType::Timestamp(time_unit, Some(Arc::clone(zone)));
     let local = microseconds_to_timestamp(results.clone(), time_unit)?;
