@@ -1,0 +1,169 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "start": "3977787d444923a5c4b63b4d984f56289d926b76",
+    "pr1709": "3d2668857942f83de9fc306b94de9eefcb1064a6",
+    "pr1711": "8f28464680cd7020025afcbf55d6185e8300c15e",
+    "pr1752": "9fb95ba8fb1dc2048b1197cec9420a28ea98b022",
+    "pr1783": "67a5870b2070cb6f85760b3023618d498d55bbd3",
+    "pr1788": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "order": [
+    "original",
+    "start",
+    "pr1709",
+    "pr1711",
+    "pr1752",
+    "pr1783",
+    "pr1788"
+  ],
+  "pairs": [
+    [
+      "original",
+      "start"
+    ],
+    [
+      "original",
+      "pr1709"
+    ],
+    [
+      "original",
+      "pr1711"
+    ],
+    [
+      "original",
+      "pr1752"
+    ],
+    [
+      "original",
+      "pr1783"
+    ],
+    [
+      "original",
+      "pr1788"
+    ],
+    [
+      "start",
+      "pr1709"
+    ],
+    [
+      "start",
+      "pr1711"
+    ],
+    [
+      "start",
+      "pr1752"
+    ],
+    [
+      "start",
+      "pr1783"
+    ],
+    [
+      "start",
+      "pr1788"
+    ],
+    [
+      "pr1709",
+      "pr1711"
+    ],
+    [
+      "pr1709",
+      "pr1752"
+    ],
+    [
+      "pr1709",
+      "pr1783"
+    ],
+    [
+      "pr1709",
+      "pr1788"
+    ],
+    [
+      "pr1711",
+      "pr1752"
+    ],
+    [
+      "pr1711",
+      "pr1783"
+    ],
+    [
+      "pr1711",
+      "pr1788"
+    ],
+    [
+      "pr1752",
+      "pr1783"
+    ],
+    [
+      "pr1752",
+      "pr1788"
+    ],
+    [
+      "pr1783",
+      "pr1788"
+    ]
+  ],
+  "groups": [
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.string.to_varchar"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.try_parse_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_get"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_to_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    }
+  ],
+  "blocks": 9,
+  "session_seconds": 28800,
+  "preflight_seconds": 14400,
+  "inputs": {
+    "reports/second-round-1695-closing-function-history-proof.json.gz": "11d319f0134983769cbaead0e55ed3b80f941019524845e86be1c40af8a1c529",
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "macos_closing/function_history.py": "2c6c493a3b2fbd32780d22d7292141cb8abd75baf5d2c82760f502b8dfed1c0b",
+    "macos_closing/timeline.py": "4b71584803fea973e780e9c86046029ffbbeac909fd2287b49e9cf59ddcaa401",
+    "second_round_168/closing_ordinary_history.py": "86179e9c3b196f2bc5318adb022254d20ad12149b7be6c87c04e5057abaa490e"
+  },
+  "reference": "reports/second-round-1695-closing-function-history-proof.json.gz",
+  "functions_overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6"
+}
