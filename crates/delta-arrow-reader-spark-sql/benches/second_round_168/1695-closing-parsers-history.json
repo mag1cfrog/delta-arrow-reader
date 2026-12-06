@@ -1,0 +1,148 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "start": "3977787d444923a5c4b63b4d984f56289d926b76",
+    "pr1709": "3d2668857942f83de9fc306b94de9eefcb1064a6",
+    "pr1711": "8f28464680cd7020025afcbf55d6185e8300c15e",
+    "pr1783": "08da30e0d7b46961803a7d3847afa8a94687d575",
+    "final": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "binary": "execution",
+  "order": [
+    "original",
+    "start",
+    "pr1709",
+    "pr1711",
+    "pr1783",
+    "final"
+  ],
+  "pairs": [
+    [
+      "original",
+      "start"
+    ],
+    [
+      "original",
+      "pr1709"
+    ],
+    [
+      "original",
+      "pr1711"
+    ],
+    [
+      "original",
+      "pr1783"
+    ],
+    [
+      "original",
+      "final"
+    ],
+    [
+      "start",
+      "pr1709"
+    ],
+    [
+      "start",
+      "pr1711"
+    ],
+    [
+      "start",
+      "pr1783"
+    ],
+    [
+      "start",
+      "final"
+    ],
+    [
+      "pr1709",
+      "pr1711"
+    ],
+    [
+      "pr1709",
+      "pr1783"
+    ],
+    [
+      "pr1709",
+      "final"
+    ],
+    [
+      "pr1711",
+      "pr1783"
+    ],
+    [
+      "pr1711",
+      "final"
+    ],
+    [
+      "pr1783",
+      "final"
+    ]
+  ],
+  "cells": [
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "native",
+      "label": "parsers/timestamp_ltz/native",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "spark-off",
+      "label": "parsers/timestamp_ltz/spark-off",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "spark-on",
+      "label": "parsers/timestamp_ltz/spark-on",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "native",
+      "label": "parsers/timestamp_ntz/native",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "spark-off",
+      "label": "parsers/timestamp_ntz/spark-off",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "spark-on",
+      "label": "parsers/timestamp_ntz/spark-on",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    }
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "session_seconds": 21600,
+  "preflight_seconds": 7200,
+  "reference": "reports/second-round-1695-closing-sf1-proof.json.gz",
+  "inputs": {
+    "reports/second-round-1695-closing-sf1-proof.json.gz": "714395965ea4bd617d94c1d19d8d32cdecfccfda0ff1ed0642f3026fc2d6c2c4",
+    "second_round_168/closing_statement_history.py": "3ab3c31cec60a81f1365cc2b19aac993a8c281136920fb1ba4cdc286e720cba2",
+    "macos_closing/statements.py": "2d24e7e48a73ad018b2844832d432e6deeed1744ea0f1ab2a4a21371d9491b27",
+    "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
+    "second_round_168/date_fallback_session.py": "e72a7dceb8002f23229c02e8ee6540599410d3624cda62d5252551ab8c4b3290"
+  },
+  "drivers": {
+    "benches/execution.rs": "848d88eee299b81b7620dbe64abe0e340180aad1dec5fe049d604d2c69e708cd",
+    "benches/macos_1560_parsers.json": "e1dad860654f5ca67ea020efa2e0e7f88ec2f3e4cf30119eadafa69e3854b573"
+  },
+  "fixture_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87"
+}

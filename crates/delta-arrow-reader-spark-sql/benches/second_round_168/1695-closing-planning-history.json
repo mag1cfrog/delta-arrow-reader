@@ -1,0 +1,76 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "pr1711": "9d101a55b1ba757b60ac6e34fc378d626412536e",
+    "pr1752": "3b871a14012f7ad01e9356191f86806f1e0190ff",
+    "final": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "binary": "planning_attribution",
+  "order": [
+    "original",
+    "pr1711",
+    "pr1752",
+    "final"
+  ],
+  "pairs": [
+    [
+      "original",
+      "pr1711"
+    ],
+    [
+      "original",
+      "pr1752"
+    ],
+    [
+      "original",
+      "final"
+    ],
+    [
+      "pr1711",
+      "pr1752"
+    ],
+    [
+      "pr1711",
+      "final"
+    ],
+    [
+      "pr1752",
+      "final"
+    ]
+  ],
+  "cells": [
+    {
+      "suite": "planning_attribution",
+      "id": "paired/struct_access",
+      "configuration": "spark-off",
+      "label": "planning_attribution/paired/struct_access/spark-off",
+      "process_timeout_seconds": 120
+    },
+    {
+      "suite": "planning_attribution",
+      "id": "paired/array_projection",
+      "configuration": "native-configured",
+      "label": "planning_attribution/paired/array_projection/native-configured",
+      "process_timeout_seconds": 120
+    }
+  ],
+  "blocks": 9,
+  "samples": 9,
+  "session_seconds": 21600,
+  "preflight_seconds": 7200,
+  "reference": "reports/second-round-1695-closing-statement-proof.json.gz",
+  "inputs": {
+    "reports/second-round-1695-closing-statement-proof.json.gz": "24a127b92d73bf128b121ef9684c1ae1ac575077c720cba3335caa5ca56ed939",
+    "second_round_168/closing_statement_history.py": "3ab3c31cec60a81f1365cc2b19aac993a8c281136920fb1ba4cdc286e720cba2",
+    "macos_closing/statements.py": "2d24e7e48a73ad018b2844832d432e6deeed1744ea0f1ab2a4a21371d9491b27",
+    "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
+    "second_round_168/date_fallback_session.py": "e72a7dceb8002f23229c02e8ee6540599410d3624cda62d5252551ab8c4b3290"
+  },
+  "drivers": {
+    "benches/planning.rs": "3943375027b4923aab4645aec54432644ba8df2eed942b8998fbcd9d0b5f89bd",
+    "benches/planning_attribution/driver.rs": "7c69c5d7aa05ec3a93b21cc7e732f6fe1f82d627d26994c6e774eabe85f441c9",
+    "benches/planning_attribution_fixture.rs": "60dab719c9e28e1236b3c5c5cd40e7df382dd1409235fb5f55fad4ffa9073694",
+    "benches/planning_attribution_entry.rs": "1beb885c8c2e141bed74b4a418e4783e1412bcf13e71225a8a101c355f6715df"
+  },
+  "fixture_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87"
+}

@@ -1,0 +1,17 @@
+# Trace the planning and timestamp statement differences
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB. Apple Silicon, native macOS 26.7.3 (25G342).
+
+The initial closing comparison found three slower planning phases and five slower SF1 timestamp configurations. Compare the preserved local release binaries in two sessions. The [planning schedule](1695-closing-planning-history.json) covers the original, #1711, #1752 and final products. The [parser schedule](1695-closing-parsers-history.json) covers the original, start of #1695, #1709, #1711, #1783 and final products. Each manifest pins the source, receipt inputs and measured driver. The planning builds have the same four planning driver files. Some Cargo manifest overlays register additional benchmark targets. The SF1 builds have the same execution driver and parser SQL manifest.
+
+## Apple Silicon, native macOS
+
+Verify each release and every protocol input. Compare the planning driver results, including executed schema and data access, with the [frozen planning proof](../reports/second-round-1695-closing-statement-proof.json.gz). For each parser build, replay both timestamps in all three modes. Compare all 6,001,215 decoded rows per statement with the original verified Arrow exports by matching the [frozen output receipt](../reports/second-round-1695-closing-sf1-proof.json.gz). Check the SQL schema, executed Arrow type, partition count and scanned files and bytes. Exclude any statement whose rows, executed types or scans differ. Bound preflight to two hours per session.
+
+Run nine blocks per session. Reverse cells, builds and arms on even blocks. Each process retains nine observations after the existing warmup. Run the original once per cell per block and each later build in turn with a measured arm and two A/A arms. Planning covers 180 processes and 1,620 observations, each recording three phases. The parser session covers 864 processes and 7,776 observations, including LTZ ANSI on as a control. Bound each process to 120 seconds and each complete session to six hours. Keep the Mac on mains in High Power mode, lid open, with sleep inhibited and other builds and benchmarks idle. Verify user-interactive QoS on main and worker threads. macOS schedules the cores. Leave out Linux CPU pinning, address-space limits and RSS. Record starting and ending power and check intervening transitions. Keep an interrupted session separate and restart at block one.
+
+## Decision
+
+Report logical, physical and total planning ns for the two planning statements, and query completion ns for the parsers. For every source pair, compute the median of the nine within-block differences of process medians. The later product supplies the floor, the maximum of the absolute difference between the two A/A medians and the half-range of either arm. A difference strictly above the floor is slower, strictly below minus the floor is faster and otherwise is within the floor.
+
+Check adjacent retained versions and the final product against every earlier one. A slower interval is a candidate source range if the final product retains the increase against the earlier endpoint. Inspect changes to the routines and state reached by the frozen statement before naming a cause. If an interval includes multiple changes to an executed path, compare their product boundaries. When only code addresses move, retain the normalized instruction and state comparison. When this session cannot resolve a difference, record its floor and keep the initial closing evidence.
