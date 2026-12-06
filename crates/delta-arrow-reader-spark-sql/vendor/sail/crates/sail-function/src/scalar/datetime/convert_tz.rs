@@ -628,13 +628,20 @@ fn convert_tz_inner(args: &[ArrayRef], conversion: &ConvertTz) -> Result<ArrayRe
                     let output_range = (time_unit == TimeUnit::Microsecond
                         && conversion.output_zone.as_deref() == Some("UTC"))
                     .then_some(&mut utc_range_proven);
-                    convert_singleton_with_output_range(
-                        &micros_arr,
-                        from_tz,
-                        to_tz,
-                        convert,
-                        output_range,
-                    )
+                    if output_range.is_some()
+                        && from_tz == Some(ResolvedTimeZone::Region(Tz::UTC))
+                        && to_tz == from_tz
+                    {
+                        Ok(micros_arr.clone())
+                    } else {
+                        convert_singleton_with_output_range(
+                            &micros_arr,
+                            from_tz,
+                            to_tz,
+                            convert,
+                            output_range,
+                        )
+                    }
                 }
                 (true, false) => {
                     let from_tz = first(&mut from_tzs)?;
@@ -1052,6 +1059,57 @@ fn microseconds_to_timestamp(array: Int64Array, time_unit: TimeUnit) -> Result<A
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn eager_utc_identity_matches_the_fixed_zero_offset_path() {
+        use datafusion::arrow::array::StringArray;
+
+        let convert = ConvertTz::new(false).with_output_zone("UTC".into());
+        let convert_in = |zone: &str, input: ArrayRef| {
+            let zone: ArrayRef = Arc::new(StringArray::from(vec![zone]));
+            convert_tz_inner(&[Arc::clone(&zone), zone, input], &convert)
+        };
+        let slice = TimestampMicrosecondArray::new(
+            vec![0, MIN_CHRONO_MICROS, i64::MAX, MAX_CHRONO_MICROS, 0].into(),
+            Some(vec![true, true, false, true, true].into()),
+        )
+        .slice(1, 3);
+        for input in [
+            slice,
+            TimestampMicrosecondArray::new(
+                vec![-1, 77, 0].into(),
+                Some(vec![true, false, true].into()),
+            ),
+            TimestampMicrosecondArray::from(vec![Some(-1), None, Some(0)]),
+            TimestampMicrosecondArray::from(vec![Some(MIN_CHRONO_MICROS - 1)]),
+            TimestampMicrosecondArray::from(vec![Some(MAX_CHRONO_MICROS + 1)]),
+            TimestampMicrosecondArray::new_null(2),
+            TimestampMicrosecondArray::from(Vec::<i64>::new()),
+        ] {
+            let input: ArrayRef = Arc::new(input);
+            let regular = convert_in("+00:00", Arc::clone(&input));
+            let utc = convert_in("UTC", input);
+            match (regular, utc) {
+                (Ok(regular), Ok(utc)) => {
+                    assert_eq!(regular.data_type(), utc.data_type());
+                    let regular = regular
+                        .as_any()
+                        .downcast_ref::<TimestampMicrosecondArray>()
+                        .unwrap();
+                    let utc = utc
+                        .as_any()
+                        .downcast_ref::<TimestampMicrosecondArray>()
+                        .unwrap();
+                    assert_eq!(regular.values(), utc.values());
+                    assert_eq!(regular.nulls(), utc.nulls());
+                }
+                (Err(regular), Err(utc)) => {
+                    assert_eq!(regular.find_root().to_string(), utc.find_root().to_string());
+                }
+                _ => panic!("UTC and the fixed zero offset produced different outcomes"),
+            }
+        }
+    }
 
     #[test]
     fn singleton_output_range_matches_the_original_tag() -> Result<()> {

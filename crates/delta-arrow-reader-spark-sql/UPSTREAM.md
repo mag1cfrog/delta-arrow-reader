@@ -3624,3 +3624,10 @@ repair paths still handle all batches without a complete guarantee.
 ### Check outer list emptiness in offset blocks (#1411)
 
 INLINE_OUTER spends about 0.34 ns per input row looking for an empty list before projection. Compare adjacent offsets in blocks and use the original mask builder to combine empty-list and parent validity. The [native macOS attribution](benches/reports/second-round-1411-group-a.md) names the scan.
+
+### Keep eager UTC identities on the original range check (#1409, #1695)
+
+After parsing both singleton zones, the converter can reuse its microsecond
+input for UTC to UTC. The output tag checks the entire stored buffer, including
+masked values. Fixed shifts and Los Angeles transition spans still establish
+their output bounds in the singleton converter.
