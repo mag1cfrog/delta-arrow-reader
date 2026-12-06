@@ -1,0 +1,91 @@
+cell,before_source,after_source,before,after,delta,floor,decision
+parsers/timestamp_ltz/native/query_complete_ns,original,start,342357041,342120542,-421916,5232771.0,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,original,start,296732917,298200417,1805291,1840771.0,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,original,start,296048000,297596917,797001,3878229.0,within floor
+parsers/timestamp_ntz/native/query_complete_ns,original,start,312685583,313208917,715583,5222583.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,original,start,298115584,300274125,1491792,4647437.5,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,original,start,297242500,299028042,1136418,4971770.5,within floor
+parsers/timestamp_ltz/native/query_complete_ns,original,pr1709,342357041,363695541,21383459,2274771.0,slower
+parsers/timestamp_ltz/spark-off/query_complete_ns,original,pr1709,296732917,304173583,7721042,3355437.0,slower
+parsers/timestamp_ltz/spark-on/query_complete_ns,original,pr1709,296048000,305880167,9517083,4946604.5,slower
+parsers/timestamp_ntz/native/query_complete_ns,original,pr1709,312685583,333904708,21848417,35109979.0,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,original,pr1709,298115584,306151583,9264501,7252750.0,slower
+parsers/timestamp_ntz/spark-on/query_complete_ns,original,pr1709,297242500,307201250,9335459,6992833.0,slower
+parsers/timestamp_ltz/native/query_complete_ns,original,pr1711,342357041,363798750,21431917,3749812.5,slower
+parsers/timestamp_ltz/spark-off/query_complete_ns,original,pr1711,296732917,305163291,8908916,2787874.5,slower
+parsers/timestamp_ltz/spark-on/query_complete_ns,original,pr1711,296048000,307335292,9734624,6185375.5,slower
+parsers/timestamp_ntz/native/query_complete_ns,original,pr1711,312685583,333831167,20563083,6611812.5,slower
+parsers/timestamp_ntz/spark-off/query_complete_ns,original,pr1711,298115584,308859292,10314084,6022687.0,slower
+parsers/timestamp_ntz/spark-on/query_complete_ns,original,pr1711,297242500,308061958,10043208,3664541.5,slower
+parsers/timestamp_ltz/native/query_complete_ns,original,pr1783,342357041,342157875,-427041,1352375.0,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,original,pr1783,296732917,297396625,1418666,2839583.5,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,original,pr1783,296048000,297345250,545334,4276542.0,within floor
+parsers/timestamp_ntz/native/query_complete_ns,original,pr1783,312685583,312677334,921334,5743187.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,original,pr1783,298115584,299387125,1861542,5581750.0,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,original,pr1783,297242500,298144125,612000,5828541.5,within floor
+parsers/timestamp_ltz/native/query_complete_ns,original,final,342357041,344214583,1851375,2475916.5,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,original,final,296732917,299176083,3058625,3006729.5,slower
+parsers/timestamp_ltz/spark-on/query_complete_ns,original,final,296048000,299464125,3451375,5580791.5,within floor
+parsers/timestamp_ntz/native/query_complete_ns,original,final,312685583,315252167,2765250,5045083.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,original,final,298115584,301751042,3669084,5000062.5,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,original,final,297242500,300435458,2874917,5194104.0,within floor
+parsers/timestamp_ltz/native/query_complete_ns,start,pr1709,342120542,363695541,21359542,2274771.0,slower
+parsers/timestamp_ltz/spark-off/query_complete_ns,start,pr1709,298200417,304173583,6683250,3355437.0,slower
+parsers/timestamp_ltz/spark-on/query_complete_ns,start,pr1709,297596917,305880167,8544376,4946604.5,slower
+parsers/timestamp_ntz/native/query_complete_ns,start,pr1709,313208917,333904708,20835000,35109979.0,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,start,pr1709,300274125,306151583,5877458,7252750.0,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,start,pr1709,299028042,307201250,8715834,6992833.0,slower
+parsers/timestamp_ltz/native/query_complete_ns,start,pr1711,342120542,363798750,21698833,3749812.5,slower
+parsers/timestamp_ltz/spark-off/query_complete_ns,start,pr1711,298200417,305163291,6527334,2787874.5,slower
+parsers/timestamp_ltz/spark-on/query_complete_ns,start,pr1711,297596917,307335292,9961792,6185375.5,slower
+parsers/timestamp_ntz/native/query_complete_ns,start,pr1711,313208917,333831167,20893916,6611812.5,slower
+parsers/timestamp_ntz/spark-off/query_complete_ns,start,pr1711,300274125,308859292,8836208,6022687.0,slower
+parsers/timestamp_ntz/spark-on/query_complete_ns,start,pr1711,299028042,308061958,8822542,3664541.5,slower
+parsers/timestamp_ltz/native/query_complete_ns,start,pr1783,342120542,342157875,-781542,1352375.0,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,start,pr1783,298200417,297396625,-803792,2839583.5,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,start,pr1783,297596917,297345250,-251667,4276542.0,within floor
+parsers/timestamp_ntz/native/query_complete_ns,start,pr1783,313208917,312677334,-397833,5743187.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,start,pr1783,300274125,299387125,-211958,5581750.0,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,start,pr1783,299028042,298144125,-152334,5828541.5,within floor
+parsers/timestamp_ltz/native/query_complete_ns,start,final,342120542,344214583,2163541,2475916.5,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,start,final,298200417,299176083,797166,3006729.5,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,start,final,297596917,299464125,2223083,5580791.5,within floor
+parsers/timestamp_ntz/native/query_complete_ns,start,final,313208917,315252167,2802333,5045083.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,start,final,300274125,301751042,1476917,5000062.5,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,start,final,299028042,300435458,2284375,5194104.0,within floor
+parsers/timestamp_ltz/native/query_complete_ns,pr1709,pr1711,363695541,363798750,547583,3749812.5,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1709,pr1711,304173583,305163291,-155916,2787874.5,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1709,pr1711,305880167,307335292,-1268251,6185375.5,within floor
+parsers/timestamp_ntz/native/query_complete_ns,pr1709,pr1711,333904708,333831167,-65041,6611812.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1709,pr1711,306151583,308859292,1049583,6022687.0,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1709,pr1711,307201250,308061958,1448125,3664541.5,within floor
+parsers/timestamp_ltz/native/query_complete_ns,pr1709,pr1783,363695541,342157875,-22032541,1352375.0,faster
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1709,pr1783,304173583,297396625,-7564083,2839583.5,faster
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1709,pr1783,305880167,297345250,-9359501,4276542.0,faster
+parsers/timestamp_ntz/native/query_complete_ns,pr1709,pr1783,333904708,312677334,-21328918,5743187.5,faster
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1709,pr1783,306151583,299387125,-7196250,5581750.0,faster
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1709,pr1783,307201250,298144125,-8723459,5828541.5,faster
+parsers/timestamp_ltz/native/query_complete_ns,pr1709,final,363695541,344214583,-19700375,2475916.5,faster
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1709,final,304173583,299176083,-5099208,3006729.5,faster
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1709,final,305880167,299464125,-7597709,5580791.5,faster
+parsers/timestamp_ntz/native/query_complete_ns,pr1709,final,333904708,315252167,-18653708,5045083.5,faster
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1709,final,306151583,301751042,-5479166,5000062.5,faster
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1709,final,307201250,300435458,-6360625,5194104.0,faster
+parsers/timestamp_ltz/native/query_complete_ns,pr1711,pr1783,363798750,342157875,-21452291,1352375.0,faster
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1711,pr1783,305163291,297396625,-7419250,2839583.5,faster
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1711,pr1783,307335292,297345250,-9534916,4276542.0,faster
+parsers/timestamp_ntz/native/query_complete_ns,pr1711,pr1783,333831167,312677334,-21131833,5743187.5,faster
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1711,pr1783,308859292,299387125,-8797125,5581750.0,faster
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1711,pr1783,308061958,298144125,-9077334,5828541.5,faster
+parsers/timestamp_ltz/native/query_complete_ns,pr1711,final,363798750,344214583,-19580542,2475916.5,faster
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1711,final,305163291,299176083,-5738084,3006729.5,faster
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1711,final,307335292,299464125,-6098209,5580791.5,faster
+parsers/timestamp_ntz/native/query_complete_ns,pr1711,final,333831167,315252167,-18757917,5045083.5,faster
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1711,final,308859292,301751042,-6787750,5000062.5,faster
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1711,final,308061958,300435458,-6326750,5194104.0,faster
+parsers/timestamp_ltz/native/query_complete_ns,pr1783,final,342157875,344214583,2278416,2475916.5,within floor
+parsers/timestamp_ltz/spark-off/query_complete_ns,pr1783,final,297396625,299176083,2398792,3006729.5,within floor
+parsers/timestamp_ltz/spark-on/query_complete_ns,pr1783,final,297345250,299464125,2928500,5580791.5,within floor
+parsers/timestamp_ntz/native/query_complete_ns,pr1783,final,312677334,315252167,2374042,5045083.5,within floor
+parsers/timestamp_ntz/spark-off/query_complete_ns,pr1783,final,299387125,301751042,1688875,5000062.5,within floor
+parsers/timestamp_ntz/spark-on/query_complete_ns,pr1783,final,298144125,300435458,2262917,5194104.0,within floor
