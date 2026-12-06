@@ -1,0 +1,388 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "start": "3977787d444923a5c4b63b4d984f56289d926b76",
+    "pr1709": "3d2668857942f83de9fc306b94de9eefcb1064a6",
+    "pr1711": "8f28464680cd7020025afcbf55d6185e8300c15e",
+    "pr1722": "9ff36131049c94a2a09d5e441b93da1e86cb7c93",
+    "pr1726": "f6cc71c997b6ef69c4f60fd0fa37ba021175ceca",
+    "pr1728": "ae8af0f4867ce19b093ddf13c37f50a5539d39a1",
+    "pr1731": "5ac37b0def2eaade3451084c78f397f7d86033d0",
+    "pr1733": "8defadaa2608637c791d9a04fbed4b8fbb72de56",
+    "pr1739": "1603578ef853fafb0ba5932532c25751febe1a4d",
+    "pr1743": "65ba431b857ea36bd5da0a23788d52d98f72e4f9",
+    "pr1749": "65e169ac85a6c7bb5043b4b8d8082b9b4acdfb3b",
+    "pr1752": "9fb95ba8fb1dc2048b1197cec9420a28ea98b022",
+    "pr1769": "f613df55fc9db91a5268f5b8b5659c3853c2c331",
+    "pr1771": "580b2edaa2c26e0807de7a60010f82c85ac3dc10",
+    "pr1783": "67a5870b2070cb6f85760b3023618d498d55bbd3",
+    "pr1788": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "order": [
+    "original",
+    "start",
+    "pr1709",
+    "pr1711",
+    "pr1722",
+    "pr1726",
+    "pr1728",
+    "pr1731",
+    "pr1733",
+    "pr1739",
+    "pr1743",
+    "pr1749",
+    "pr1752",
+    "pr1769",
+    "pr1771",
+    "pr1783",
+    "pr1788"
+  ],
+  "pairs": [
+    [
+      "original",
+      "start"
+    ],
+    [
+      "start",
+      "pr1709"
+    ],
+    [
+      "pr1709",
+      "pr1711"
+    ],
+    [
+      "pr1711",
+      "pr1722"
+    ],
+    [
+      "pr1722",
+      "pr1726"
+    ],
+    [
+      "pr1726",
+      "pr1728"
+    ],
+    [
+      "pr1728",
+      "pr1731"
+    ],
+    [
+      "pr1731",
+      "pr1733"
+    ],
+    [
+      "pr1733",
+      "pr1739"
+    ],
+    [
+      "pr1739",
+      "pr1743"
+    ],
+    [
+      "pr1743",
+      "pr1749"
+    ],
+    [
+      "pr1749",
+      "pr1752"
+    ],
+    [
+      "pr1752",
+      "pr1769"
+    ],
+    [
+      "pr1769",
+      "pr1771"
+    ],
+    [
+      "pr1771",
+      "pr1783"
+    ],
+    [
+      "pr1783",
+      "pr1788"
+    ],
+    [
+      "original",
+      "pr1709"
+    ],
+    [
+      "original",
+      "pr1711"
+    ],
+    [
+      "original",
+      "pr1722"
+    ],
+    [
+      "original",
+      "pr1726"
+    ],
+    [
+      "original",
+      "pr1728"
+    ],
+    [
+      "original",
+      "pr1731"
+    ],
+    [
+      "original",
+      "pr1733"
+    ],
+    [
+      "original",
+      "pr1739"
+    ],
+    [
+      "original",
+      "pr1743"
+    ],
+    [
+      "original",
+      "pr1749"
+    ],
+    [
+      "original",
+      "pr1752"
+    ],
+    [
+      "original",
+      "pr1769"
+    ],
+    [
+      "original",
+      "pr1771"
+    ],
+    [
+      "original",
+      "pr1783"
+    ],
+    [
+      "original",
+      "pr1788"
+    ],
+    [
+      "start",
+      "pr1711"
+    ],
+    [
+      "start",
+      "pr1722"
+    ],
+    [
+      "start",
+      "pr1726"
+    ],
+    [
+      "start",
+      "pr1728"
+    ],
+    [
+      "start",
+      "pr1731"
+    ],
+    [
+      "start",
+      "pr1733"
+    ],
+    [
+      "start",
+      "pr1739"
+    ],
+    [
+      "start",
+      "pr1743"
+    ],
+    [
+      "start",
+      "pr1749"
+    ],
+    [
+      "start",
+      "pr1752"
+    ],
+    [
+      "start",
+      "pr1769"
+    ],
+    [
+      "start",
+      "pr1771"
+    ],
+    [
+      "start",
+      "pr1783"
+    ],
+    [
+      "start",
+      "pr1788"
+    ],
+    [
+      "pr1709",
+      "pr1788"
+    ],
+    [
+      "pr1711",
+      "pr1788"
+    ],
+    [
+      "pr1722",
+      "pr1788"
+    ],
+    [
+      "pr1726",
+      "pr1788"
+    ],
+    [
+      "pr1728",
+      "pr1788"
+    ],
+    [
+      "pr1731",
+      "pr1788"
+    ],
+    [
+      "pr1733",
+      "pr1788"
+    ],
+    [
+      "pr1739",
+      "pr1788"
+    ],
+    [
+      "pr1743",
+      "pr1788"
+    ],
+    [
+      "pr1749",
+      "pr1788"
+    ],
+    [
+      "pr1752",
+      "pr1788"
+    ],
+    [
+      "pr1769",
+      "pr1788"
+    ],
+    [
+      "pr1771",
+      "pr1788"
+    ]
+  ],
+  "groups": [
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.string.find_in_set"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "native"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.string.split_part"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "native",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.string.to_varchar"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.try_parse_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 3,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_get"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 3,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_to_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 3,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.datetime.to_utc_timestamp"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.math.log2"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ]
+    }
+  ],
+  "blocks": 9,
+  "session_seconds": 108000,
+  "preflight_seconds": 14400,
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "reports/second-round-1695-closing-function-proof.jsonl.gz": "3f0483aa31253814523ee8de4702df2185ed7281aec57f7bbb26e4896a745ba3",
+    "macos_closing/timeline.py": "4b71584803fea973e780e9c86046029ffbbeac909fd2287b49e9cf59ddcaa401",
+    "macos_closing/function_history.py": "2c6c493a3b2fbd32780d22d7292141cb8abd75baf5d2c82760f502b8dfed1c0b",
+    "second_round_168/closing_function_history.py": "ec18672a39b09087ccefa7f78fa2ae7879fd52de81e2d525d2989d4bb646a906"
+  },
+  "reference": "reports/second-round-1695-closing-function-proof.jsonl.gz",
+  "functions_overlay_sha256": "61a7660ea2a175db82a509e63d91df621d7639fa5c5b228d6057646b6c6e0d9f"
+}
