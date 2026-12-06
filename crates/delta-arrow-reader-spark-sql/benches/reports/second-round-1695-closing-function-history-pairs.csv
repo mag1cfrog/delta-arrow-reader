@@ -1,0 +1,697 @@
+cell,before_source,after_source,before,after,delta,floor,decision
+functions/scalar.string.find_in_set/native/primary,original,start,30.8905,31.680208,-0.13662499999999866,3.0992504999999984,within floor
+functions/scalar.string.split_part/native/primary,original,start,14.2435,14.235916,-0.004291999999999518,0.09733349999999952,within floor
+functions/scalar.string.split_part/spark-on/primary,original,start,14.589292,14.166334,-0.4490420000000004,0.1073959999999996,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,start,182.678708,185.828583,3.4085409999999854,1.6111039999999974,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,start,182.808125,185.951501,2.6214589999999873,2.776854,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,start,611.825833,611.942625,-0.2235409999999547,6.3929374999999595,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,start,695.599333,694.134583,-0.2661249999999882,3.4444164999999884,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,start,936.161749,933.974166,-2.7750409999999874,22.123166500000025,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,start,0.564334,0.566375,0.0027080000000000437,0.016271499999999994,within floor
+functions/scalar.math.log2/native/primary,original,start,3.420082,3.393292,-0.028706999999999816,0.035519999999999996,within floor
+functions/scalar.math.log2/spark-off/primary,original,start,3.67375,3.654041,-0.02124999999999977,0.11416650000000006,within floor
+functions/scalar.math.log2/spark-on/primary,original,start,3.672583,3.664584,-0.010416000000000203,0.03339549999999991,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1709,31.680208,28.689959,-2.9902489999999986,0.7598965,faster
+functions/scalar.string.split_part/native/primary,start,pr1709,14.235916,14.2575,0.031458999999999904,0.04962450000000018,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1709,14.166334,14.192542,0.044790000000000774,0.3681460000000003,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1709,185.828583,187.175125,0.9447910000000093,2.454937000000001,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1709,185.951501,185.37075,0.5604999999999905,3.266834000000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1709,611.942625,619.110667,7.4279169999999795,10.86583300000001,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1709,694.134583,700.150125,7.657916999999998,6.521311999999966,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1709,933.974166,937.867624,4.142501000000038,13.85118749999998,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1709,0.566375,0.571417,0.005708000000000046,0.005937999999999999,within floor
+functions/scalar.math.log2/native/primary,start,pr1709,3.393292,3.427708,0.03095900000000018,0.030916500000000013,slower
+functions/scalar.math.log2/spark-off/primary,start,pr1709,3.654041,3.701291,0.04887599999999992,0.0864999999999998,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1709,3.664584,3.699084,0.03391600000000006,0.22729200000000005,within floor
+functions/scalar.string.find_in_set/native/primary,pr1709,pr1711,28.689959,27.850542,-0.22654300000000305,1.097334,within floor
+functions/scalar.string.split_part/native/primary,pr1709,pr1711,14.2575,14.249167,-0.014414999999999623,0.15656249999999972,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1709,pr1711,14.192542,14.198667,0.007792000000000243,0.3170415000000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1711,187.175125,186.010291,-1.89333400000001,2.0415624999999977,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1711,185.37075,185.437333,0.15250100000000089,1.0077289999999977,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1711,619.110667,616.969291,-1.3534169999999222,3.313562499999989,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1711,700.150125,695.235001,-4.15258300000005,4.194103499999983,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1711,937.867624,933.4,-5.397040999999945,21.73947899999996,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1709,pr1711,0.571417,0.56925,-0.0028759999999999897,0.00854100000000002,within floor
+functions/scalar.math.log2/native/primary,pr1709,pr1711,3.427708,3.414334,-0.00866599999999984,0.27914550000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1709,pr1711,3.701291,3.701875,-0.003874999999999851,0.034958000000000045,within floor
+functions/scalar.math.log2/spark-on/primary,pr1709,pr1711,3.699084,3.691625,-0.006584000000000145,0.0847715,within floor
+functions/scalar.string.find_in_set/native/primary,pr1711,pr1722,27.850542,28.78825,0.9447079999999985,0.947000000000001,within floor
+functions/scalar.string.split_part/native/primary,pr1711,pr1722,14.249167,14.254125,-0.010166999999999149,0.41312450000000034,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1711,pr1722,14.198667,14.181875,-0.01633399999999874,0.21677049999999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1711,pr1722,186.010291,186.017542,1.3740009999999927,4.306895999999995,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1711,pr1722,185.437333,186.076083,0.6006240000000105,1.4817919999999987,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1711,pr1722,616.969291,622.723667,5.491167000000019,9.611249999999984,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1711,pr1722,695.235001,701.730292,5.975627000000031,4.65300000000002,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1711,pr1722,933.4,936.447583,4.279165999999918,25.309957999999995,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1711,pr1722,0.56925,0.568875,-0.0014170000000000016,0.0305415,within floor
+functions/scalar.math.log2/native/primary,pr1711,pr1722,3.414334,3.418374,0.005166000000000004,0.13797900000000007,within floor
+functions/scalar.math.log2/spark-off/primary,pr1711,pr1722,3.701875,3.69275,-0.02120899999999981,0.04299949999999986,within floor
+functions/scalar.math.log2/spark-on/primary,pr1711,pr1722,3.691625,3.694001,0.004583000000000226,0.022645499999999874,within floor
+functions/scalar.string.find_in_set/native/primary,pr1722,pr1726,28.78825,28.050875,-0.18529200000000046,0.5780405000000002,within floor
+functions/scalar.string.split_part/native/primary,pr1722,pr1726,14.254125,14.220291,-0.033834000000000586,0.14708349999999992,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1722,pr1726,14.181875,14.468334,0.10883399999999988,0.3330010000000012,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1722,pr1726,186.017542,181.459708,-4.759874999999994,4.542916500000004,faster
+functions/scalar.string.to_varchar/spark-on/primary,pr1722,pr1726,186.076083,181.713834,-4.36224900000002,3.048500500000003,faster
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1722,pr1726,622.723667,625.008875,1.9860410000000002,5.65691750000002,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1722,pr1726,701.730292,702.389501,1.7379989999999452,4.708103999999992,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1722,pr1726,936.447583,940.831416,4.015083000000004,38.723521500000004,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1722,pr1726,0.568875,0.567458,0.000168000000000057,0.016333000000000042,within floor
+functions/scalar.math.log2/native/primary,pr1722,pr1726,3.418374,3.396666,-0.019289999999999807,0.10818700000000003,within floor
+functions/scalar.math.log2/spark-off/primary,pr1722,pr1726,3.69275,3.667459,-0.02591600000000005,0.050729500000000094,within floor
+functions/scalar.math.log2/spark-on/primary,pr1722,pr1726,3.694001,3.664792,-0.026126000000000094,0.09401999999999999,within floor
+functions/scalar.string.find_in_set/native/primary,pr1726,pr1728,28.050875,32.456791,4.5453740000000025,2.133167499999999,slower
+functions/scalar.string.split_part/native/primary,pr1726,pr1728,14.220291,14.219625,-0.013666999999999874,0.12349999999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1726,pr1728,14.468334,14.560667,0.016666999999999987,0.5133544999999993,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1726,pr1728,181.459708,183.463375,1.4389579999999853,4.420645499999992,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1726,pr1728,181.713834,182.278125,0.9082909999999913,3.3462710000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1726,pr1728,625.008875,617.517792,-9.64129099999991,4.941041499999983,faster
+functions/scalar.variant.variant_get/spark-on/primary,pr1726,pr1728,702.389501,699.564792,-2.8507509999999456,5.1515210000000025,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1726,pr1728,940.831416,939.94225,-0.10345800000004601,7.130333000000007,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1726,pr1728,0.567458,0.5725,0.007415999999999978,0.023104000000000013,within floor
+functions/scalar.math.log2/native/primary,pr1726,pr1728,3.396666,3.420792,0.022708999999999868,0.09937450000000014,within floor
+functions/scalar.math.log2/spark-off/primary,pr1726,pr1728,3.667459,3.692667,0.027791999999999817,0.091229,within floor
+functions/scalar.math.log2/spark-on/primary,pr1726,pr1728,3.664792,3.686958,0.02458399999999994,0.011937499999999934,slower
+functions/scalar.string.find_in_set/native/primary,pr1728,pr1731,32.456791,31.553959,-0.44604,2.843167000000001,within floor
+functions/scalar.string.split_part/native/primary,pr1728,pr1731,14.219625,14.223833,0.0015839999999993637,0.1942705,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1728,pr1731,14.560667,14.567582,0.030708999999999875,0.5913965000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1728,pr1731,183.463375,183.976124,0.2246669999999824,2.468166999999994,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1728,pr1731,182.278125,183.39925,1.0630409999999983,1.7288750000000022,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1728,pr1731,617.517792,616.608125,-0.9651249999999436,3.558270499999992,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1728,pr1731,699.564792,698.564,-0.25445799999999963,3.106375500000013,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1728,pr1731,939.94225,939.733957,-0.8596249999999372,8.103583000000015,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1728,pr1731,0.5725,0.568417,-0.005001000000000033,0.018416500000000002,within floor
+functions/scalar.math.log2/native/primary,pr1728,pr1731,3.420792,3.400958,-0.021415000000000184,0.028562999999999894,within floor
+functions/scalar.math.log2/spark-off/primary,pr1728,pr1731,3.692667,3.665958,-0.02491600000000016,0.05904149999999997,within floor
+functions/scalar.math.log2/spark-on/primary,pr1728,pr1731,3.686958,3.671584,-0.017457999999999974,0.1039994999999998,within floor
+functions/scalar.string.find_in_set/native/primary,pr1731,pr1733,31.553959,33.203458,-0.06941600000000392,2.196187,within floor
+functions/scalar.string.split_part/native/primary,pr1731,pr1733,14.223833,14.216333,-0.01270900000000097,0.32618749999999963,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1731,pr1733,14.567582,14.570417,0.00137499999999946,0.6490005000000005,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1731,pr1733,183.976124,187.0135,3.0373759999999947,3.545771000000002,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1731,pr1733,183.39925,186.923417,3.645748999999995,10.8075415,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1731,pr1733,616.608125,620.309834,1.979208999999969,11.180437499999982,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1731,pr1733,698.564,700.491542,1.843958999999927,20.986500000000035,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1731,pr1733,939.733957,942.612376,1.6575000000000273,3.611562499999991,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1731,pr1733,0.568417,0.567332,-0.002958000000000016,0.005520999999999998,within floor
+functions/scalar.math.log2/native/primary,pr1731,pr1733,3.400958,3.395084,0.003042000000000211,0.009770500000000126,within floor
+functions/scalar.math.log2/spark-off/primary,pr1731,pr1733,3.665958,3.665584,0.00766700000000009,0.11189549999999993,within floor
+functions/scalar.math.log2/spark-on/primary,pr1731,pr1733,3.671584,3.665459,-0.0006669999999999732,0.06672900000000004,within floor
+functions/scalar.string.find_in_set/native/primary,pr1733,pr1739,33.203458,33.346417,0.1377510000000015,3.0809789999999992,within floor
+functions/scalar.string.split_part/native/primary,pr1733,pr1739,14.216333,14.202542,-0.011791000000000551,0.07808300000000035,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1733,pr1739,14.570417,14.535167,-0.01979099999999967,0.2713124999999996,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1733,pr1739,187.0135,185.030709,-1.8965420000000108,2.140999999999991,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1733,pr1739,186.923417,185.012208,-2.1871260000000063,2.2773954999999972,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1733,pr1739,620.309834,614.470084,-4.919959000000063,5.657833499999981,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1733,pr1739,700.491542,696.333667,-4.180790999999999,50.27129150000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1733,pr1739,942.612376,935.835875,-6.129750999999942,5.998978500000021,faster
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1733,pr1739,0.567332,0.567084,0.0006249999999999867,0.019499500000000003,within floor
+functions/scalar.math.log2/native/primary,pr1733,pr1739,3.395084,3.41875,0.018292999999999893,0.029333500000000123,within floor
+functions/scalar.math.log2/spark-off/primary,pr1733,pr1739,3.665584,3.684833,0.020499000000000045,0.044624499999999845,within floor
+functions/scalar.math.log2/spark-on/primary,pr1733,pr1739,3.665459,3.68725,0.021917000000000186,0.05527100000000007,within floor
+functions/scalar.string.find_in_set/native/primary,pr1739,pr1743,33.346417,33.309834,-0.7592909999999975,2.3869380000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1739,pr1743,14.202542,14.214708,0.016041000000001304,0.07008349999999997,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1739,pr1743,14.535167,14.184958,-0.34229099999999946,0.39564600000000016,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1739,pr1743,185.030709,186.316166,2.1765000000000043,8.163354500000011,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1739,pr1743,185.012208,186.896834,1.9093340000000012,4.264561999999998,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1739,pr1743,614.470084,623.55275,9.265373999999952,5.024250500000051,slower
+functions/scalar.variant.variant_get/spark-on/primary,pr1739,pr1743,696.333667,702.261874,7.71591699999999,55.52187550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1739,pr1743,935.835875,943.338041,6.983667999999966,5.456687499999987,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1739,pr1743,0.567084,0.568126,0.0008340000000000014,0.0036249999999999893,within floor
+functions/scalar.math.log2/native/primary,pr1739,pr1743,3.41875,3.403083,-0.011333000000000037,0.06935449999999999,within floor
+functions/scalar.math.log2/spark-off/primary,pr1739,pr1743,3.684833,3.673043,-0.011789999999999967,0.1686255000000001,within floor
+functions/scalar.math.log2/spark-on/primary,pr1739,pr1743,3.68725,3.674,-0.01854200000000006,0.02168750000000008,within floor
+functions/scalar.string.find_in_set/native/primary,pr1743,pr1749,33.309834,30.875292,-1.4265830000000008,2.8526249999999997,within floor
+functions/scalar.string.split_part/native/primary,pr1743,pr1749,14.214708,14.222875,-0.010209999999998942,0.12797900000000073,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1743,pr1749,14.184958,14.564542,0.3984159999999992,0.5265205000000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1743,pr1749,186.316166,187.256041,0.6138329999999996,4.9883545,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1743,pr1749,186.896834,186.806542,0.03929099999999153,3.7141255000000086,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1743,pr1749,623.55275,620.813501,-3.3262099999999464,2.913188000000048,faster
+functions/scalar.variant.variant_get/spark-on/primary,pr1743,pr1749,702.261874,699.980084,-1.7596649999999272,46.54064599999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1743,pr1749,943.338041,940.276792,-2.3748339999999644,8.078958,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1743,pr1749,0.568126,0.570374,0.0034159999999999746,0.01941599999999999,within floor
+functions/scalar.math.log2/native/primary,pr1743,pr1749,3.403083,3.428959,0.016999999999999904,0.09345899999999996,within floor
+functions/scalar.math.log2/spark-off/primary,pr1743,pr1749,3.673043,3.691,0.021166999999999714,0.19864550000000003,within floor
+functions/scalar.math.log2/spark-on/primary,pr1743,pr1749,3.674,3.689667,0.01650000000000018,0.12374949999999996,within floor
+functions/scalar.string.find_in_set/native/primary,pr1749,pr1752,30.875292,31.480334,0.220125000000003,2.2113119999999995,within floor
+functions/scalar.string.split_part/native/primary,pr1749,pr1752,14.222875,14.240876,0.032417999999999836,0.047812500000000036,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1749,pr1752,14.564542,14.536792,-0.3699999999999992,0.2095419999999999,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1749,pr1752,187.256041,186.086583,-1.2388329999999996,3.4260620000000017,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1749,pr1752,186.806542,185.766292,-0.8893740000000037,1.408437499999991,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1749,pr1752,620.813501,620.458251,-0.08537499999999909,4.306500000000028,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1749,pr1752,699.980084,705.472667,3.720790999999963,51.721833000000004,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1749,pr1752,940.276792,943.910333,0.5768310000000838,10.04593749999998,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1749,pr1752,0.570374,0.568917,-0.0023329999999999185,0.030853999999999993,within floor
+functions/scalar.math.log2/native/primary,pr1749,pr1752,3.428959,3.392291,-0.03337499999999993,0.11914649999999982,within floor
+functions/scalar.math.log2/spark-off/primary,pr1749,pr1752,3.691,3.658667,-0.032166999999999835,0.11725050000000015,within floor
+functions/scalar.math.log2/spark-on/primary,pr1749,pr1752,3.689667,3.663833,-0.026834000000000024,0.06393749999999998,within floor
+functions/scalar.string.find_in_set/native/primary,pr1752,pr1769,31.480334,34.314208,0.7134590000000003,2.5170625000000015,within floor
+functions/scalar.string.split_part/native/primary,pr1752,pr1769,14.240876,14.253083,0.021126000000000644,0.3831049999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1752,pr1769,14.536792,14.653834,0.4212910000000001,0.6353539999999995,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1752,pr1769,186.086583,184.018458,-2.4248750000000143,5.816709000000003,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1752,pr1769,185.766292,183.159667,-2.600875000000002,2.432208000000003,faster
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1752,pr1769,620.458251,619.511166,-2.357876000000033,6.272186999999974,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1752,pr1769,705.472667,705.44325,1.5448330000000396,49.766458,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1752,pr1769,943.910333,940.352374,-4.8307929999999715,4.994874999999979,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1752,pr1769,0.568917,0.566083,-0.004083000000000059,0.014416499999999999,within floor
+functions/scalar.math.log2/native/primary,pr1752,pr1769,3.392291,3.405417,0.01391700000000018,0.08191649999999995,within floor
+functions/scalar.math.log2/spark-off/primary,pr1752,pr1769,3.658667,3.671124,0.012332999999999927,0.05754149999999991,within floor
+functions/scalar.math.log2/spark-on/primary,pr1752,pr1769,3.663833,3.693167,0.03033399999999986,0.06697949999999997,within floor
+functions/scalar.string.find_in_set/native/primary,pr1769,pr1771,34.314208,28.487958,-5.784041000000002,0.7118535000000001,faster
+functions/scalar.string.split_part/native/primary,pr1769,pr1771,14.253083,14.263126,0.015084999999999127,0.7140629999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1769,pr1771,14.653834,14.496875,-0.4237490000000008,0.4875625000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1769,pr1771,184.018458,184.32375,0.254792000000009,1.2149585000000087,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1769,pr1771,183.159667,184.468334,1.0692499999999825,1.1621250000000032,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1769,pr1771,619.511166,622.150459,3.2325839999999744,6.388187500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1769,pr1771,705.44325,704.297791,4.621125000000006,17.801708500000018,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1769,pr1771,940.352374,937.730916,-1.3920419999999467,5.177937999999983,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1769,pr1771,0.566083,0.577167,0.012499999999999956,0.01737500000000003,within floor
+functions/scalar.math.log2/native/primary,pr1769,pr1771,3.405417,3.408876,0.0010829999999999451,0.02950000000000008,within floor
+functions/scalar.math.log2/spark-off/primary,pr1769,pr1771,3.671124,3.691125,0.009082999999999952,0.20710399999999995,within floor
+functions/scalar.math.log2/spark-on/primary,pr1769,pr1771,3.693167,3.681082,-0.007833999999999897,0.03470800000000018,within floor
+functions/scalar.string.find_in_set/native/primary,pr1771,pr1783,28.487958,31.932624,3.5253750000000004,2.1419580000000007,slower
+functions/scalar.string.split_part/native/primary,pr1771,pr1783,14.263126,14.224125,-0.041375999999999635,0.12406249999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,pr1771,pr1783,14.496875,14.160375,-0.38216699999999904,0.10931200000000008,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1771,pr1783,184.32375,185.564459,1.2987919999999917,2.938563000000002,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1771,pr1783,184.468334,185.605375,0.9680010000000152,3.3731870000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1771,pr1783,622.150459,620.004667,0.3963740000000371,5.900000000000034,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1771,pr1783,704.297791,703.099,-1.1987909999999147,15.05589550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1771,pr1783,937.730916,943.828625,9.142791999999986,11.972812500000032,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1771,pr1783,0.577167,0.57825,0.00020900000000001473,0.01677099999999998,within floor
+functions/scalar.math.log2/native/primary,pr1771,pr1783,3.408876,3.397834,-0.013334999999999653,0.11031250000000004,within floor
+functions/scalar.math.log2/spark-off/primary,pr1771,pr1783,3.691125,3.687167,0.0015420000000001544,0.06895849999999992,within floor
+functions/scalar.math.log2/spark-on/primary,pr1771,pr1783,3.681082,3.700166,0.014123999999999803,0.030561999999999978,within floor
+functions/scalar.string.find_in_set/native/primary,pr1783,pr1788,31.932624,31.010376,-0.7815429999999992,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1783,pr1788,14.224125,14.471458,0.24733299999999936,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1783,pr1788,14.160375,14.419583,0.2731659999999998,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,pr1783,pr1788,185.564459,185.728375,0.20516699999998878,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1783,pr1788,185.605375,184.704583,-0.8471670000000131,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1783,pr1788,620.004667,620.347959,0.9416259999999284,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1783,pr1788,703.099,702.87675,0.24737499999991996,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1783,pr1788,943.828625,940.598916,-6.797374999999988,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1783,pr1788,0.57825,0.576791,-0.0009179999999999744,0.0066669999999999785,within floor
+functions/scalar.math.log2/native/primary,pr1783,pr1788,3.397834,3.406584,0.005041999999999991,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1783,pr1788,3.687167,3.672583,-0.014584000000000152,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1783,pr1788,3.700166,3.676999,-0.027998999999999885,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1709,30.8905,28.689959,-2.995875999999999,0.7598965,faster
+functions/scalar.string.split_part/native/primary,original,pr1709,14.2435,14.2575,0.006459000000001325,0.04962450000000018,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1709,14.589292,14.192542,-0.3967500000000008,0.3681460000000003,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1709,182.678708,187.175125,4.261956999999995,2.454937000000001,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1709,182.808125,185.37075,2.8640419999999835,3.266834000000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1709,611.825833,619.110667,6.956792000000064,10.86583300000001,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1709,695.599333,700.150125,1.3811249999999973,6.521311999999966,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1709,936.161749,937.867624,1.594293000000107,13.85118749999998,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1709,0.564334,0.571417,0.0068749999999999645,0.005937999999999999,slower
+functions/scalar.math.log2/native/primary,original,pr1709,3.420082,3.427708,-0.005415999999999865,0.030916500000000013,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1709,3.67375,3.701291,0.03237500000000004,0.0864999999999998,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1709,3.672583,3.699084,0.02187500000000009,0.22729200000000005,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1711,30.8905,27.850542,-2.7288330000000016,1.097334,faster
+functions/scalar.string.split_part/native/primary,original,pr1711,14.2435,14.249167,-0.009876000000000218,0.15656249999999972,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1711,14.589292,14.198667,-0.3983340000000002,0.3170415000000002,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1711,182.678708,186.010291,3.07541599999999,2.0415624999999977,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1711,182.808125,185.437333,2.403125999999986,1.0077289999999977,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1711,611.825833,616.969291,5.743248999999992,3.313562499999989,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1711,695.599333,695.235001,0.8342930000000024,4.194103499999983,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1711,936.161749,933.4,-2.6948319999999057,21.73947899999996,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1711,0.564334,0.56925,0.006956999999999991,0.00854100000000002,within floor
+functions/scalar.math.log2/native/primary,original,pr1711,3.420082,3.414334,-0.0092920000000003,0.27914550000000005,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1711,3.67375,3.701875,0.024166000000000132,0.034958000000000045,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1711,3.672583,3.691625,0.01462600000000025,0.0847715,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1722,30.8905,28.78825,-2.648457999999998,0.947000000000001,faster
+functions/scalar.string.split_part/native/primary,original,pr1722,14.2435,14.254125,0.008207999999999771,0.41312450000000034,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1722,14.589292,14.181875,-0.39716600000000035,0.21677049999999998,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1722,182.678708,186.017542,3.267707999999999,4.306895999999995,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1722,182.808125,186.076083,3.0037499999999966,1.4817919999999987,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1722,611.825833,622.723667,10.581667000000039,9.611249999999984,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1722,695.599333,701.730292,5.6235000000000355,4.65300000000002,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1722,936.161749,936.447583,1.6382930000000897,25.309957999999995,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1722,0.564334,0.568875,0.005708000000000046,0.0305415,within floor
+functions/scalar.math.log2/native/primary,original,pr1722,3.420082,3.418374,-0.006748999999999672,0.13797900000000007,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1722,3.67375,3.69275,0.012957999999999803,0.04299949999999986,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1722,3.672583,3.694001,0.01691699999999985,0.022645499999999874,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1726,30.8905,28.050875,-2.728458,0.5780405000000002,faster
+functions/scalar.string.split_part/native/primary,original,pr1726,14.2435,14.220291,-0.025418000000000163,0.14708349999999992,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1726,14.589292,14.468334,-0.08245699999999978,0.3330010000000012,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1726,182.678708,181.459708,-1.8342099999999846,4.542916500000004,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1726,182.808125,181.713834,-1.2074180000000183,3.048500500000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1726,611.825833,625.008875,12.797041000000036,5.65691750000002,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1726,695.599333,702.389501,7.31087500000001,4.708103999999992,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1726,936.161749,940.831416,6.385334000000057,38.723521500000004,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1726,0.564334,0.567458,0.005041000000000073,0.016333000000000042,within floor
+functions/scalar.math.log2/native/primary,original,pr1726,3.420082,3.396666,-0.015207999999999888,0.10818700000000003,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1726,3.67375,3.667459,-0.005166000000000004,0.050729500000000094,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1726,3.672583,3.664792,-0.009209000000000245,0.09401999999999999,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1728,30.8905,32.456791,0.5696259999999995,2.133167499999999,within floor
+functions/scalar.string.split_part/native/primary,original,pr1728,14.2435,14.219625,-0.016416999999998794,0.12349999999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1728,14.589292,14.560667,-0.0395399999999988,0.5133544999999993,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1728,182.678708,183.463375,0.19770900000000324,4.420645499999992,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1728,182.808125,182.278125,-0.41350099999999657,3.3462710000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1728,611.825833,617.517792,5.154916999999955,4.941041499999983,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1728,695.599333,699.564792,4.871167000000014,5.1515210000000025,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1728,936.161749,939.94225,2.150207999999907,7.130333000000007,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1728,0.564334,0.5725,0.008333000000000035,0.023104000000000013,within floor
+functions/scalar.math.log2/native/primary,original,pr1728,3.420082,3.420792,-0.001706999999999681,0.09937450000000014,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1728,3.67375,3.692667,0.015582999999999902,0.091229,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1728,3.672583,3.686958,0.024749000000000354,0.011937499999999934,slower
+functions/scalar.string.find_in_set/native/primary,original,pr1731,30.8905,31.553959,-0.13604099999999875,2.843167000000001,within floor
+functions/scalar.string.split_part/native/primary,original,pr1731,14.2435,14.223833,-0.02008299999999963,0.1942705,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1731,14.589292,14.567582,-0.029208000000000567,0.5913965000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1731,182.678708,183.976124,1.3089569999999924,2.468166999999994,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1731,182.808125,183.39925,0.5911250000000052,1.7288750000000022,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1731,611.825833,616.608125,4.52154100000007,3.558270499999992,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1731,695.599333,698.564,2.9276250000000346,3.106375500000013,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1731,936.161749,939.733957,4.24066700000003,8.103583000000015,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1731,0.564334,0.568417,0.005706999999999907,0.018416500000000002,within floor
+functions/scalar.math.log2/native/primary,original,pr1731,3.420082,3.400958,-0.029498999999999942,0.028562999999999894,faster
+functions/scalar.math.log2/spark-off/primary,original,pr1731,3.67375,3.665958,-0.012500999999999873,0.05904149999999997,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1731,3.672583,3.671584,-0.016166000000000125,0.1039994999999998,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1733,30.8905,33.203458,0.24237499999999912,2.196187,within floor
+functions/scalar.string.split_part/native/primary,original,pr1733,14.2435,14.216333,-0.02504199999999912,0.32618749999999963,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1733,14.589292,14.570417,-0.029833,0.6490005000000005,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1733,182.678708,187.0135,4.452291000000002,3.545771000000002,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1733,182.808125,186.923417,4.219583999999998,10.8075415,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1733,611.825833,620.309834,6.514708999999925,11.180437499999982,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1733,695.599333,700.491542,5.141666999999984,20.986500000000035,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1733,936.161749,942.612376,6.5468759999999975,3.611562499999991,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1733,0.564334,0.567332,0.0034170000000000034,0.005520999999999998,within floor
+functions/scalar.math.log2/native/primary,original,pr1733,3.420082,3.395084,-0.008375000000000021,0.009770500000000126,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1733,3.67375,3.665584,-0.0017499999999999183,0.11189549999999993,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1733,3.672583,3.665459,-0.0007920000000001259,0.06672900000000004,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1739,30.8905,33.346417,0.6870839999999987,3.0809789999999992,within floor
+functions/scalar.string.split_part/native/primary,original,pr1739,14.2435,14.202542,-0.03683299999999967,0.07808300000000035,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1739,14.589292,14.535167,-0.053042000000001366,0.2713124999999996,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1739,182.678708,185.030709,1.9825419999999951,2.140999999999991,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1739,182.808125,185.012208,2.2434590000000014,2.2773954999999972,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1739,611.825833,614.470084,1.6449180000000752,5.657833499999981,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1739,695.599333,696.333667,-2.3756239999999025,50.27129150000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1739,936.161749,935.835875,0.9795840000000453,5.998978500000021,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1739,0.564334,0.567084,0.004667000000000088,0.019499500000000003,within floor
+functions/scalar.math.log2/native/primary,original,pr1739,3.420082,3.41875,-0.005665999999999727,0.029333500000000123,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1739,3.67375,3.684833,0.01129200000000008,0.044624499999999845,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1739,3.672583,3.68725,0.007376000000000271,0.05527100000000007,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1743,30.8905,33.309834,1.3563750000000034,2.3869380000000007,within floor
+functions/scalar.string.split_part/native/primary,original,pr1743,14.2435,14.214708,-0.020791999999998367,0.07008349999999997,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1743,14.589292,14.184958,-0.4292080000000009,0.39564600000000016,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1743,182.678708,186.316166,3.89433200000002,8.163354500000011,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1743,182.808125,186.896834,4.088709000000023,4.264561999999998,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1743,611.825833,623.55275,9.922290999999973,5.024250500000051,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1743,695.599333,702.261874,5.557000000000016,55.52187550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1743,936.161749,943.338041,7.963252000000011,5.456687499999987,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1743,0.564334,0.568126,0.005457999999999963,0.0036249999999999893,slower
+functions/scalar.math.log2/native/primary,original,pr1743,3.420082,3.403083,-0.027292000000000094,0.06935449999999999,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1743,3.67375,3.673043,0.0004990000000000272,0.1686255000000001,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1743,3.672583,3.674,0.006249000000000393,0.02168750000000008,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1749,30.8905,30.875292,-0.1521669999999986,2.8526249999999997,within floor
+functions/scalar.string.split_part/native/primary,original,pr1749,14.2435,14.222875,-0.033834000000000586,0.12797900000000073,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1749,14.589292,14.564542,-0.024750000000000938,0.5265205000000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1749,182.678708,187.256041,4.055542000000003,4.9883545,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1749,182.808125,186.806542,4.128000000000014,3.7141255000000086,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1749,611.825833,620.813501,8.241833999999926,2.913188000000048,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1749,695.599333,699.980084,4.670583000000079,46.54064599999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1749,936.161749,940.276792,5.341001000000006,8.078958,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1749,0.564334,0.570374,0.005791000000000102,0.01941599999999999,within floor
+functions/scalar.math.log2/native/primary,original,pr1749,3.420082,3.428959,-0.0028319999999997236,0.09345899999999996,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1749,3.67375,3.691,0.021332999999999824,0.19864550000000003,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1749,3.672583,3.689667,0.019874999999999865,0.12374949999999996,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1752,30.8905,31.480334,0.4647080000000017,2.2113119999999995,within floor
+functions/scalar.string.split_part/native/primary,original,pr1752,14.2435,14.240876,-0.004626000000000019,0.047812500000000036,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1752,14.589292,14.536792,-0.013999000000000095,0.2095419999999999,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1752,182.678708,186.086583,2.9917509999999936,3.4260620000000017,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1752,182.808125,185.766292,2.5983750000000043,1.408437499999991,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1752,611.825833,620.458251,8.460583999999926,4.306500000000028,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1752,695.599333,705.472667,10.867749000000003,51.721833000000004,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1752,936.161749,943.910333,6.105959999999982,10.04593749999998,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1752,0.564334,0.568917,0.005749000000000004,0.030853999999999993,within floor
+functions/scalar.math.log2/native/primary,original,pr1752,3.420082,3.392291,-0.021667000000000325,0.11914649999999982,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1752,3.67375,3.658667,-0.008291999999999966,0.11725050000000015,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1752,3.672583,3.663833,-0.01174900000000001,0.06393749999999998,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1769,30.8905,34.314208,1.4100000000000001,2.5170625000000015,within floor
+functions/scalar.string.split_part/native/primary,original,pr1769,14.2435,14.253083,0.015291000000001276,0.3831049999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1769,14.589292,14.653834,0.06679199999999952,0.6353539999999995,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1769,182.678708,184.018458,1.5802930000000117,5.816709000000003,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1769,182.808125,183.159667,0.38691700000001106,2.432208000000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1769,611.825833,619.511166,6.339375000000018,6.272186999999974,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1769,695.599333,705.44325,4.321792000000073,49.766458,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1769,936.161749,940.352374,4.193833000000041,4.994874999999979,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1769,0.564334,0.566083,0.0016659999999999453,0.014416499999999999,within floor
+functions/scalar.math.log2/native/primary,original,pr1769,3.420082,3.405417,-0.012208999999999914,0.08191649999999995,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1769,3.67375,3.671124,0.002959000000000156,0.05754149999999991,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1769,3.672583,3.693167,0.015542000000000389,0.06697949999999997,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1771,30.8905,28.487958,-2.5546679999999995,0.7118535000000001,faster
+functions/scalar.string.split_part/native/primary,original,pr1771,14.2435,14.263126,0.020334000000000074,0.7140629999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1771,14.589292,14.496875,-0.05391600000000096,0.4875625000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1771,182.678708,184.32375,1.596749999999986,1.2149585000000087,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1771,182.808125,184.468334,1.819375000000008,1.1621250000000032,slower
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1771,611.825833,622.150459,10.644458999999983,6.388187500000015,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1771,695.599333,704.297791,11.750042000000008,17.801708500000018,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1771,936.161749,937.730916,1.569166999999993,5.177937999999983,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1771,0.564334,0.577167,0.014084000000000096,0.01737500000000003,within floor
+functions/scalar.math.log2/native/primary,original,pr1771,3.420082,3.408876,-0.01120600000000005,0.02950000000000008,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1771,3.67375,3.691125,0.024332999999999938,0.20710399999999995,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1771,3.672583,3.681082,0.009083999999999648,0.03470800000000018,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1783,30.8905,31.932624,0.5278339999999986,2.1419580000000007,within floor
+functions/scalar.string.split_part/native/primary,original,pr1783,14.2435,14.224125,-0.02841699999999925,0.12406249999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,original,pr1783,14.589292,14.160375,-0.4388729999999992,0.10931200000000008,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1783,182.678708,185.564459,2.665374999999983,2.938563000000002,within floor
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1783,182.808125,185.605375,2.662666999999999,3.3731870000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1783,611.825833,620.004667,7.6417920000000095,5.900000000000034,slower
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1783,695.599333,703.099,7.499667000000045,15.05589550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1783,936.161749,943.828625,4.072626000000014,11.972812500000032,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1783,0.564334,0.57825,0.013749999999999929,0.01677099999999998,within floor
+functions/scalar.math.log2/native/primary,original,pr1783,3.420082,3.397834,-0.024540999999999702,0.11031250000000004,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1783,3.67375,3.687167,0.00820899999999991,0.06895849999999992,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1783,3.672583,3.700166,0.020042000000000115,0.030561999999999978,within floor
+functions/scalar.string.find_in_set/native/primary,original,pr1788,30.8905,31.010376,-0.03324999999999889,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,original,pr1788,14.2435,14.471458,0.21241600000000105,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,original,pr1788,14.589292,14.419583,-0.1686260000000015,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,original,pr1788,182.678708,185.728375,3.0612079999999935,2.0148544999999984,slower
+functions/scalar.string.to_varchar/spark-on/primary,original,pr1788,182.808125,184.704583,1.6840830000000153,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,original,pr1788,611.825833,620.347959,7.1761679999999615,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,original,pr1788,695.599333,702.87675,7.1712909999999965,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,original,pr1788,936.161749,940.598916,3.8195830000000797,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,original,pr1788,0.564334,0.576791,0.014374000000000109,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,original,pr1788,3.420082,3.406584,-0.017957,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,original,pr1788,3.67375,3.672583,-0.0013760000000000439,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,original,pr1788,3.672583,3.676999,-0.0014580000000004034,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1711,31.680208,27.850542,-4.104166000000003,1.097334,faster
+functions/scalar.string.split_part/native/primary,start,pr1711,14.235916,14.249167,0.018917000000000073,0.15656249999999972,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1711,14.166334,14.198667,0.06629100000000143,0.3170415000000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1711,185.828583,186.010291,-0.33312499999999545,2.0415624999999977,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1711,185.951501,185.437333,-0.5082919999999831,1.0077289999999977,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1711,611.942625,616.969291,5.026665999999977,3.313562499999989,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1711,694.134583,695.235001,3.9494580000000497,4.194103499999983,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1711,933.974166,933.4,-2.1242500000000746,21.73947899999996,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1711,0.566375,0.56925,0.003290999999999933,0.00854100000000002,within floor
+functions/scalar.math.log2/native/primary,start,pr1711,3.393292,3.414334,0.020501000000000325,0.27914550000000005,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1711,3.654041,3.701875,0.05166700000000013,0.034958000000000045,slower
+functions/scalar.math.log2/spark-on/primary,start,pr1711,3.664584,3.691625,0.029665999999999748,0.0847715,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1722,31.680208,28.78825,-2.995958999999999,0.947000000000001,faster
+functions/scalar.string.split_part/native/primary,start,pr1722,14.235916,14.254125,0.018209000000000586,0.41312450000000034,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1722,14.166334,14.181875,0.013417000000000456,0.21677049999999998,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1722,185.828583,186.017542,1.0844999999999914,4.306895999999995,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1722,185.951501,186.076083,0.03450000000000841,1.4817919999999987,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1722,611.942625,622.723667,10.78333299999997,9.611249999999984,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1722,694.134583,701.730292,6.882834000000003,4.65300000000002,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1722,933.974166,936.447583,4.319874999999911,25.309957999999995,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1722,0.566375,0.568875,0.004248999999999947,0.0305415,within floor
+functions/scalar.math.log2/native/primary,start,pr1722,3.393292,3.418374,0.02404300000000026,0.13797900000000007,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1722,3.654041,3.69275,0.02662500000000012,0.04299949999999986,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1722,3.664584,3.694001,0.029417000000000026,0.022645499999999874,slower
+functions/scalar.string.find_in_set/native/primary,start,pr1726,31.680208,28.050875,-3.831583000000002,0.5780405000000002,faster
+functions/scalar.string.split_part/native/primary,start,pr1726,14.235916,14.220291,-0.01883299999999899,0.14708349999999992,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1726,14.166334,14.468334,0.21779199999999932,0.3330010000000012,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1726,185.828583,181.459708,-4.153583999999995,4.542916500000004,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1726,185.951501,181.713834,-3.7337099999999737,3.048500500000003,faster
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1726,611.942625,625.008875,15.730125000000044,5.65691750000002,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1726,694.134583,702.389501,10.263458000000014,4.708103999999992,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1726,933.974166,940.831416,7.383624999999938,38.723521500000004,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1726,0.566375,0.567458,0.00020900000000001473,0.016333000000000042,within floor
+functions/scalar.math.log2/native/primary,start,pr1726,3.393292,3.396666,0.004375000000000018,0.10818700000000003,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1726,3.654041,3.667459,0.023708000000000062,0.050729500000000094,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1726,3.664584,3.664792,0.004124999999999712,0.09401999999999999,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1728,31.680208,32.456791,1.7014149999999972,2.133167499999999,within floor
+functions/scalar.string.split_part/native/primary,start,pr1728,14.235916,14.219625,-0.012918000000000873,0.12349999999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1728,14.166334,14.560667,0.4047080000000012,0.5133544999999993,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1728,185.828583,183.463375,-2.7669589999999857,4.420645499999992,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1728,185.951501,182.278125,-3.2117079999999874,3.3462710000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1728,611.942625,617.517792,4.590500999999904,4.941041499999983,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1728,694.134583,699.564792,6.529541999999992,5.1515210000000025,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1728,933.974166,939.94225,5.817999999999984,7.130333000000007,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1728,0.566375,0.5725,0.006749999999999923,0.023104000000000013,within floor
+functions/scalar.math.log2/native/primary,start,pr1728,3.393292,3.420792,0.027000000000000135,0.09937450000000014,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1728,3.654041,3.692667,0.040000000000000036,0.091229,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1728,3.664584,3.686958,0.030249999999999666,0.011937499999999934,slower
+functions/scalar.string.find_in_set/native/primary,start,pr1731,31.680208,31.553959,0.0005839999999999179,2.843167000000001,within floor
+functions/scalar.string.split_part/native/primary,start,pr1731,14.235916,14.223833,-0.01745799999999953,0.1942705,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1731,14.166334,14.567582,0.38904100000000064,0.5913965000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1731,185.828583,183.976124,-2.0187500000000114,2.468166999999994,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1731,185.951501,183.39925,-1.8745839999999987,1.7288750000000022,faster
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1731,611.942625,616.608125,4.392541999999935,3.558270499999992,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1731,694.134583,698.564,3.1937500000000227,3.106375500000013,slower
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1731,933.974166,939.733957,3.6743340000000444,8.103583000000015,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1731,0.566375,0.568417,0.0024600000000000177,0.018416500000000002,within floor
+functions/scalar.math.log2/native/primary,start,pr1731,3.393292,3.400958,0.014501999999999793,0.028562999999999894,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1731,3.654041,3.665958,0.01191600000000026,0.05904149999999997,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1731,3.664584,3.671584,-0.0055010000000002,0.1039994999999998,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1733,31.680208,33.203458,1.0308339999999987,2.196187,within floor
+functions/scalar.string.split_part/native/primary,start,pr1733,14.235916,14.216333,-0.029792999999999736,0.32618749999999963,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1733,14.166334,14.570417,0.4053740000000001,0.6490005000000005,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1733,185.828583,187.0135,1.6484170000000233,3.545771000000002,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1733,185.951501,186.923417,1.1166649999999834,10.8075415,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1733,611.942625,620.309834,7.7462920000000395,11.180437499999982,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1733,694.134583,700.491542,6.260415999999964,20.986500000000035,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1733,933.974166,942.612376,5.229165999999964,3.611562499999991,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1733,0.566375,0.567332,0.0009169999999999456,0.005520999999999998,within floor
+functions/scalar.math.log2/native/primary,start,pr1733,3.393292,3.395084,0.0062910000000000466,0.009770500000000126,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1733,3.654041,3.665584,0.01949999999999985,0.11189549999999993,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1733,3.664584,3.665459,-0.0006659999999998334,0.06672900000000004,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1739,31.680208,33.346417,1.8472909999999985,3.0809789999999992,within floor
+functions/scalar.string.split_part/native/primary,start,pr1739,14.235916,14.202542,-0.04158400000000029,0.07808300000000035,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1739,14.166334,14.535167,0.38537400000000055,0.2713124999999996,slower
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1739,185.828583,185.030709,-0.7495000000000118,2.140999999999991,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1739,185.951501,185.012208,-0.6497090000000014,2.2773954999999972,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1739,611.942625,614.470084,3.810331999999903,5.657833499999981,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1739,694.134583,696.333667,5.64183300000002,50.27129150000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1739,933.974166,935.835875,0.0441249999998945,5.998978500000021,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1739,0.566375,0.567084,0.0006669999999999732,0.019499500000000003,within floor
+functions/scalar.math.log2/native/primary,start,pr1739,3.393292,3.41875,0.02304100000000009,0.029333500000000123,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1739,3.654041,3.684833,0.032042000000000126,0.044624499999999845,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1739,3.664584,3.68725,0.030707999999999736,0.05527100000000007,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1743,31.680208,33.309834,0.5207079999999991,2.3869380000000007,within floor
+functions/scalar.string.split_part/native/primary,start,pr1743,14.235916,14.214708,-0.017042,0.07008349999999997,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1743,14.166334,14.184958,0.055333000000000965,0.39564600000000016,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1743,185.828583,186.316166,0.3331660000000056,8.163354500000011,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1743,185.951501,186.896834,1.2988320000000044,4.264561999999998,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1743,611.942625,623.55275,11.222749999999905,5.024250500000051,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1743,694.134583,702.261874,8.831458999999995,55.52187550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1743,933.974166,943.338041,11.099501000000032,5.456687499999987,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1743,0.566375,0.568126,0.002666999999999975,0.0036249999999999893,within floor
+functions/scalar.math.log2/native/primary,start,pr1743,3.393292,3.403083,0.011708000000000052,0.06935449999999999,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1743,3.654041,3.673043,0.01933499999999988,0.1686255000000001,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1743,3.664584,3.674,0.016791,0.02168750000000008,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1749,31.680208,30.875292,-0.8049159999999986,2.8526249999999997,within floor
+functions/scalar.string.split_part/native/primary,start,pr1749,14.235916,14.222875,-0.015957999999999473,0.12797900000000073,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1749,14.166334,14.564542,0.39604199999999956,0.5265205000000002,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1749,185.828583,187.256041,1.4618750000000205,4.9883545,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1749,185.951501,186.806542,0.8916240000000073,3.7141255000000086,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1749,611.942625,620.813501,10.350501000000008,2.913188000000048,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1749,694.134583,699.980084,9.562207999999941,46.54064599999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1749,933.974166,940.276792,7.393332999999984,8.078958,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1749,0.566375,0.570374,0.004417000000000004,0.01941599999999999,within floor
+functions/scalar.math.log2/native/primary,start,pr1749,3.393292,3.428959,0.030123999999999818,0.09345899999999996,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1749,3.654041,3.691,0.040375999999999745,0.19864550000000003,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1749,3.664584,3.689667,0.028957999999999817,0.12374949999999996,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1752,31.680208,31.480334,0.5678339999999977,2.2113119999999995,within floor
+functions/scalar.string.split_part/native/primary,start,pr1752,14.235916,14.240876,0.0059180000000012,0.047812500000000036,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1752,14.166334,14.536792,0.26924999999999955,0.2095419999999999,slower
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1752,185.828583,186.086583,0.22304200000002083,3.4260620000000017,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1752,185.951501,185.766292,-0.223542000000009,1.408437499999991,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1752,611.942625,620.458251,8.128250999999977,4.306500000000028,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1752,694.134583,705.472667,12.877959000000033,51.721833000000004,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1752,933.974166,943.910333,9.11183399999993,10.04593749999998,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1752,0.566375,0.568917,0.001583000000000001,0.030853999999999993,within floor
+functions/scalar.math.log2/native/primary,start,pr1752,3.393292,3.392291,0.0007920000000001259,0.11914649999999982,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1752,3.654041,3.658667,0.011918000000000095,0.11725050000000015,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1752,3.664584,3.663833,0.005707000000000129,0.06393749999999998,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1769,31.680208,34.314208,1.7750410000000016,2.5170625000000015,within floor
+functions/scalar.string.split_part/native/primary,start,pr1769,14.235916,14.253083,0.01629100000000072,0.3831049999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1769,14.166334,14.653834,0.4473330000000004,0.6353539999999995,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1769,185.828583,184.018458,-1.8769979999999862,5.816709000000003,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1769,185.951501,183.159667,-2.062084999999996,2.432208000000003,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1769,611.942625,619.511166,5.96570799999995,6.272186999999974,within floor
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1769,694.134583,705.44325,10.693666000000007,49.766458,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1769,933.974166,940.352374,6.378208000000086,4.994874999999979,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1769,0.566375,0.566083,-0.0011250000000000426,0.014416499999999999,within floor
+functions/scalar.math.log2/native/primary,start,pr1769,3.393292,3.405417,0.015249999999999986,0.08191649999999995,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1769,3.654041,3.671124,0.027957999999999927,0.05754149999999991,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1769,3.664584,3.693167,0.021040999999999865,0.06697949999999997,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1771,31.680208,28.487958,-2.881875000000001,0.7118535000000001,faster
+functions/scalar.string.split_part/native/primary,start,pr1771,14.235916,14.263126,0.03137599999999985,0.7140629999999994,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1771,14.166334,14.496875,0.3951259999999994,0.4875625000000001,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1771,185.828583,184.32375,-1.4910840000000007,1.2149585000000087,faster
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1771,185.951501,184.468334,-0.33320800000001327,1.1621250000000032,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1771,611.942625,622.150459,9.198291999999924,6.388187500000015,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1771,694.134583,704.297791,11.473582000000079,17.801708500000018,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1771,933.974166,937.730916,7.277168000000074,5.177937999999983,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1771,0.566375,0.577167,0.011209000000000024,0.01737500000000003,within floor
+functions/scalar.math.log2/native/primary,start,pr1771,3.393292,3.408876,0.020915000000000017,0.02950000000000008,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1771,3.654041,3.691125,0.04237599999999997,0.20710399999999995,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1771,3.664584,3.681082,0.0164979999999999,0.03470800000000018,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1783,31.680208,31.932624,0.9174170000000004,2.1419580000000007,within floor
+functions/scalar.string.split_part/native/primary,start,pr1783,14.235916,14.224125,-0.0055840000000006995,0.12406249999999996,within floor
+functions/scalar.string.split_part/spark-on/primary,start,pr1783,14.166334,14.160375,0.012959000000000387,0.10931200000000008,within floor
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1783,185.828583,185.564459,0.029875000000004093,2.938563000000002,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1783,185.951501,185.605375,-0.6402070000000037,3.3731870000000015,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1783,611.942625,620.004667,10.123876999999993,5.900000000000034,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1783,694.134583,703.099,11.925250000000005,15.05589550000002,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1783,933.974166,943.828625,7.078499999999963,11.972812500000032,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1783,0.566375,0.57825,0.012665999999999955,0.01677099999999998,within floor
+functions/scalar.math.log2/native/primary,start,pr1783,3.393292,3.397834,0.004166000000000114,0.11031250000000004,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1783,3.654041,3.687167,0.024541000000000146,0.06895849999999992,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1783,3.664584,3.700166,0.02529099999999973,0.030561999999999978,within floor
+functions/scalar.string.find_in_set/native/primary,start,pr1788,31.680208,31.010376,-0.14675000000000082,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,start,pr1788,14.235916,14.471458,0.2410830000000015,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,start,pr1788,14.166334,14.419583,0.27270799999999973,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,start,pr1788,185.828583,185.728375,0.00462500000000432,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,start,pr1788,185.951501,184.704583,-1.1235829999999964,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,start,pr1788,611.942625,620.347959,8.59912399999996,8.312291500000015,slower
+functions/scalar.variant.variant_get/spark-on/primary,start,pr1788,694.134583,702.87675,8.865376000000083,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,start,pr1788,933.974166,940.598916,7.817666999999915,7.3825840000000085,slower
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,start,pr1788,0.566375,0.576791,0.009874999999999967,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,start,pr1788,3.393292,3.406584,0.010583000000000009,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,start,pr1788,3.654041,3.672583,0.02429199999999998,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,start,pr1788,3.664584,3.676999,0.00416699999999981,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1709,pr1788,28.689959,31.010376,2.962626,2.2993330000000007,slower
+functions/scalar.string.split_part/native/primary,pr1709,pr1788,14.2575,14.471458,0.21333300000000044,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1709,pr1788,14.192542,14.419583,0.24062499999999964,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,pr1709,pr1788,187.175125,185.728375,-0.755250999999987,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1709,pr1788,185.37075,184.704583,-1.0485419999999976,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1709,pr1788,619.110667,620.347959,-0.8121260000000348,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1709,pr1788,700.150125,702.87675,1.6345420000000104,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1709,pr1788,937.867624,940.598916,1.5421249999999418,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1709,pr1788,0.571417,0.576791,0.00491599999999992,0.0066669999999999785,within floor
+functions/scalar.math.log2/native/primary,pr1709,pr1788,3.427708,3.406584,-0.02112399999999992,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1709,pr1788,3.701291,3.672583,-0.035248999999999864,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1709,pr1788,3.699084,3.676999,-0.01924999999999999,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1711,pr1788,27.850542,31.010376,3.2112499999999997,2.2993330000000007,slower
+functions/scalar.string.split_part/native/primary,pr1711,pr1788,14.249167,14.471458,0.22337399999999974,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1711,pr1788,14.198667,14.419583,0.17125099999999982,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,pr1711,pr1788,186.010291,185.728375,0.37179199999999923,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1711,pr1788,185.437333,184.704583,-0.026958000000007587,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1711,pr1788,616.969291,620.347959,5.579583000000071,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1711,pr1788,695.235001,702.87675,7.847251000000028,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1711,pr1788,933.4,940.598916,7.220040999999924,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1711,pr1788,0.56925,0.576791,0.00824999999999998,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1711,pr1788,3.414334,3.406584,-0.01245800000000008,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1711,pr1788,3.701875,3.672583,-0.02312499999999984,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1711,pr1788,3.691625,3.676999,-0.015500999999999987,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1722,pr1788,28.78825,31.010376,2.620084000000002,2.2993330000000007,slower
+functions/scalar.string.split_part/native/primary,pr1722,pr1788,14.254125,14.471458,0.21070800000000034,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1722,pr1788,14.181875,14.419583,0.2223740000000003,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,pr1722,pr1788,186.017542,185.728375,-0.8703759999999932,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1722,pr1788,186.076083,184.704583,-1.5816669999999817,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1722,pr1788,622.723667,620.347959,-3.55600000000004,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1722,pr1788,701.730292,702.87675,1.3056239999999661,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1722,pr1788,936.447583,940.598916,3.016124999999988,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1722,pr1788,0.568875,0.576791,0.009792000000000023,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1722,pr1788,3.418374,3.406584,-0.01400200000000007,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1722,pr1788,3.69275,3.672583,-0.019333000000000045,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1722,pr1788,3.694001,3.676999,-0.018375000000000252,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1726,pr1788,28.050875,31.010376,2.939834000000001,2.2993330000000007,slower
+functions/scalar.string.split_part/native/primary,pr1726,pr1788,14.220291,14.471458,0.2256260000000001,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1726,pr1788,14.468334,14.419583,-0.04795900000000053,0.09077050000000053,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1726,pr1788,181.459708,185.728375,4.2413740000000075,2.0148544999999984,slower
+functions/scalar.string.to_varchar/spark-on/primary,pr1726,pr1788,181.713834,184.704583,3.559123999999997,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1726,pr1788,625.008875,620.347959,-3.803916000000072,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1726,pr1788,702.389501,702.87675,1.1968739999999798,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1726,pr1788,940.831416,940.598916,-0.10662400000001071,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1726,pr1788,0.567458,0.576791,0.011415999999999982,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1726,pr1788,3.396666,3.406584,0.007872999999999575,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1726,pr1788,3.667459,3.672583,-0.0014170000000000016,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1726,pr1788,3.664792,3.676999,0.007750999999999841,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1728,pr1788,32.456791,31.010376,-0.5933740000000007,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1728,pr1788,14.219625,14.471458,0.24058400000000013,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1728,pr1788,14.560667,14.419583,-0.14487500000000075,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1728,pr1788,183.463375,185.728375,2.537083999999993,2.0148544999999984,slower
+functions/scalar.string.to_varchar/spark-on/primary,pr1728,pr1788,182.278125,184.704583,2.5705000000000098,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1728,pr1788,617.517792,620.347959,0.9966660000000047,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1728,pr1788,699.564792,702.87675,3.2628330000000005,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1728,pr1788,939.94225,940.598916,-0.9707500000000664,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1728,pr1788,0.5725,0.576791,0.004457999999999962,0.0066669999999999785,within floor
+functions/scalar.math.log2/native/primary,pr1728,pr1788,3.420792,3.406584,-0.01625000000000032,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1728,pr1788,3.692667,3.672583,-0.018749000000000127,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1728,pr1788,3.686958,3.676999,-0.01479100000000022,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1731,pr1788,31.553959,31.010376,-0.006292999999999438,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1731,pr1788,14.223833,14.471458,0.23249900000000068,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1731,pr1788,14.567582,14.419583,-0.16833399999999976,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1731,pr1788,183.976124,185.728375,2.0233750000000157,2.0148544999999984,slower
+functions/scalar.string.to_varchar/spark-on/primary,pr1731,pr1788,183.39925,184.704583,1.2785420000000158,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1731,pr1788,616.608125,620.347959,4.207249999999931,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1731,pr1788,698.564,702.87675,5.006791000000021,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1731,pr1788,939.733957,940.598916,-0.8399580000000242,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1731,pr1788,0.568417,0.576791,0.00725000000000009,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1731,pr1788,3.400958,3.406584,0.006915999999999922,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1731,pr1788,3.665958,3.672583,0.0061670000000000336,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1731,pr1788,3.671584,3.676999,0.004582000000000086,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1733,pr1788,33.203458,31.010376,-2.137958000000001,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1733,pr1788,14.216333,14.471458,0.2559160000000009,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1733,pr1788,14.570417,14.419583,-0.16970899999999922,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1733,pr1788,187.0135,185.728375,-1.336416999999983,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1733,pr1788,186.923417,184.704583,-2.338583,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1733,pr1788,620.309834,620.347959,0.15812400000004345,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1733,pr1788,700.491542,702.87675,1.4739170000000286,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1733,pr1788,942.612376,940.598916,-2.827874999999949,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1733,pr1788,0.567332,0.576791,0.010708999999999969,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1733,pr1788,3.395084,3.406584,0.010749999999999815,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1733,pr1788,3.665584,3.672583,0.0019580000000001263,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1733,pr1788,3.665459,3.676999,0.011540000000000106,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1739,pr1788,33.346417,31.010376,-2.0987079999999985,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1739,pr1788,14.202542,14.471458,0.26512400000000014,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1739,pr1788,14.535167,14.419583,-0.08625100000000074,0.09077050000000053,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1739,pr1788,185.030709,185.728375,0.6208749999999839,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1739,pr1788,185.012208,184.704583,-0.30762499999997317,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1739,pr1788,614.470084,620.347959,4.788792000000058,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1739,pr1788,696.333667,702.87675,8.440165999999977,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1739,pr1788,935.835875,940.598916,3.7297909999999774,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1739,pr1788,0.567084,0.576791,0.009707000000000021,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1739,pr1788,3.41875,3.406584,-0.012291000000000274,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1739,pr1788,3.684833,3.672583,-0.012249999999999872,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1739,pr1788,3.68725,3.676999,-0.023168000000000077,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1743,pr1788,33.309834,31.010376,-0.9834989999999983,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1743,pr1788,14.214708,14.471458,0.24137499999999967,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1743,pr1788,14.184958,14.419583,0.21929100000000012,0.09077050000000053,slower
+functions/scalar.string.to_varchar/spark-off/primary,pr1743,pr1788,186.316166,185.728375,-0.5020409999999913,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1743,pr1788,186.896834,184.704583,-2.3463740000000257,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1743,pr1788,623.55275,620.347959,-3.638249000000087,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1743,pr1788,702.261874,702.87675,-0.16674999999997908,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1743,pr1788,943.338041,940.598916,-3.974833999999987,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1743,pr1788,0.568126,0.576791,0.00924999999999998,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1743,pr1788,3.403083,3.406584,-0.003957999999999906,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1743,pr1788,3.673043,3.672583,-0.0028320000000001677,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1743,pr1788,3.674,3.676999,-0.0010409999999998476,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1749,pr1788,30.875292,31.010376,-0.007542000000000826,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1749,pr1788,14.222875,14.471458,0.2371660000000002,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1749,pr1788,14.564542,14.419583,-0.15312500000000107,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1749,pr1788,187.256041,185.728375,-1.361124999999987,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1749,pr1788,186.806542,184.704583,-2.3130000000000166,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1749,pr1788,620.813501,620.347959,-0.6507080000000087,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1749,pr1788,699.980084,702.87675,1.8464160000000902,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1749,pr1788,940.276792,940.598916,-0.8130840000000035,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1749,pr1788,0.570374,0.576791,0.007125000000000048,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1749,pr1788,3.428959,3.406584,-0.023165000000000102,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1749,pr1788,3.691,3.672583,-0.023249999999999993,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1749,pr1788,3.689667,3.676999,-0.012668000000000124,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1752,pr1788,31.480334,31.010376,0.01841500000000096,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1752,pr1788,14.240876,14.471458,0.23199999999999932,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1752,pr1788,14.536792,14.419583,-0.11641700000000021,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1752,pr1788,186.086583,185.728375,-0.8499160000000074,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1752,pr1788,185.766292,184.704583,-0.914291999999989,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1752,pr1788,620.458251,620.347959,0.1988339999999198,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1752,pr1788,705.472667,702.87675,-2.837376000000063,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1752,pr1788,943.910333,940.598916,-3.0551249999999754,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1752,pr1788,0.568917,0.576791,0.008417000000000008,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1752,pr1788,3.392291,3.406584,0.014292999999999889,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1752,pr1788,3.658667,3.672583,0.008249999999999869,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1752,pr1788,3.663833,3.676999,0.0042919999999999625,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1769,pr1788,34.314208,31.010376,-1.443249999999999,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1769,pr1788,14.253083,14.471458,0.20991599999999977,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1769,pr1788,14.653834,14.419583,-0.23345899999999986,0.09077050000000053,faster
+functions/scalar.string.to_varchar/spark-off/primary,pr1769,pr1788,184.018458,185.728375,1.5749590000000069,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1769,pr1788,183.159667,184.704583,1.5042500000000132,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1769,pr1788,619.511166,620.347959,2.633416000000011,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1769,pr1788,705.44325,702.87675,-1.3183339999999362,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1769,pr1788,940.352374,940.598916,1.6509990000000698,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1769,pr1788,0.566083,0.576791,0.01258300000000001,0.0066669999999999785,slower
+functions/scalar.math.log2/native/primary,pr1769,pr1788,3.405417,3.406584,0.0004569999999999297,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1769,pr1788,3.671124,3.672583,0.007334000000000174,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1769,pr1788,3.693167,3.676999,-0.01308200000000026,0.051124499999999795,within floor
+functions/scalar.string.find_in_set/native/primary,pr1771,pr1788,28.487958,31.010376,2.076249999999998,2.2993330000000007,within floor
+functions/scalar.string.split_part/native/primary,pr1771,pr1788,14.263126,14.471458,0.1995830000000005,0.11281250000000043,slower
+functions/scalar.string.split_part/spark-on/primary,pr1771,pr1788,14.496875,14.419583,-0.07649999999999935,0.09077050000000053,within floor
+functions/scalar.string.to_varchar/spark-off/primary,pr1771,pr1788,184.32375,185.728375,1.694625000000002,2.0148544999999984,within floor
+functions/scalar.string.to_varchar/spark-on/primary,pr1771,pr1788,184.468334,184.704583,-0.13529199999999264,5.235624999999999,within floor
+functions/scalar.variant.try_parse_json/spark-off/primary,pr1771,pr1788,622.150459,620.347959,-0.2996249999999918,8.312291500000015,within floor
+functions/scalar.variant.variant_get/spark-on/primary,pr1771,pr1788,704.297791,702.87675,-3.3082079999999223,17.47116699999998,within floor
+functions/scalar.variant.variant_to_json/spark-off/primary,pr1771,pr1788,937.730916,940.598916,2.8242910000000165,7.3825840000000085,within floor
+functions/scalar.datetime.to_utc_timestamp/spark-on/primary,pr1771,pr1788,0.577167,0.576791,-0.0005419999999999314,0.0066669999999999785,within floor
+functions/scalar.math.log2/native/primary,pr1771,pr1788,3.408876,3.406584,-0.00937700000000019,0.04818750000000005,within floor
+functions/scalar.math.log2/spark-off/primary,pr1771,pr1788,3.691125,3.672583,-0.01808399999999999,0.12814550000000002,within floor
+functions/scalar.math.log2/spark-on/primary,pr1771,pr1788,3.681082,3.676999,-0.008334000000000064,0.051124499999999795,within floor
