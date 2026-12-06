@@ -1,0 +1,21 @@
+session,cell,original,final,paired_change,floor
+function sweep,scalar.string.find_in_set/native,30.810834,34.776209,3.601708999999996,2.7811664999999994
+function sweep,scalar.string.split_part/native,14.251,14.535584,0.263541,0.22333349999999985
+function sweep,scalar.string.split_part/spark-on,14.191083,14.427542,0.2403739999999992,0.1438739999999994
+function sweep,scalar.string.to_varchar/spark-off,218.69975,221.254834,2.6634599999999864,1.440334000000007
+function sweep,scalar.string.to_varchar/spark-on,218.777209,221.125041,2.760374999999982,1.5250000000000057
+function sweep,scalar.variant.try_parse_json/spark-off,681.821666,685.453625,5.637916000000018,5.246311999999989
+function sweep,scalar.variant.variant_get/spark-on,764.664666,773.582,9.504750000000058,9.458791500000018
+function sweep,scalar.variant.variant_to_json/spark-off,1029.682125,1031.338333,4.942749999999933,3.0448955000000524
+function repeat,scalar.datetime.to_utc_timestamp/spark-on,0.571917,0.588625,0.013958999999999944,0.009645999999999988
+function repeat,scalar.math.log2/native,3.398958,3.541,0.13787499999999975,0.056645499999999904
+function repeat,scalar.math.log2/spark-off,3.660958,3.807918,0.14825100000000013,0.09922950000000008
+function repeat,scalar.math.log2/spark-on,3.692583,3.817084,0.1287079999999996,0.06808349999999996
+statements,planning_attribution/paired/struct_access/spark-off/physical_ns,297042,470583,120500,95729.0
+statements,planning_attribution/paired/struct_access/spark-off/total_ns,371500,593042,120167,118604.0
+statements,planning_attribution/paired/array_projection/native-configured/logical_ns,33334,62166,18625,17812.5
+statements,parsers/timestamp_ltz/spark-off/primary,296856333,299179917,2077999,1220645.5
+statements,parsers/timestamp_ltz/native/primary,341286167,344459250,3080792,1559333.5
+statements,parsers/timestamp_ntz/spark-off/primary,297637167,300540791,2614000,2205146.5
+statements,parsers/timestamp_ntz/native/primary,312264459,314668083,2541333,1087729.5
+statements,parsers/timestamp_ntz/spark-on/primary,297026792,299930875,3094167,2964229.5
