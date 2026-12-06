@@ -34,7 +34,7 @@ def preflight(args, cfg, paths, builds):
             for name in dict.fromkeys(c["id"] for c in selections):
                 with TemporaryDirectory(dir=args.output) as temporary:
                     actual = observe(paths[role]["timing"] / "functions", cases[name], manifest,
-                                     Path(temporary), deadline, runner)
+                                     Path(temporary) / "observed", deadline, runner)
                 functions[name] = actual
                 assert expected[name]["time"] and expected[name]["equal"]
                 if actual != expected[name]["original"]:
