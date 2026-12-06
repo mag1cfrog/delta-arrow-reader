@@ -61,3 +61,7 @@ Fourteen held branches came from group B and seventeen from groups A and C. Each
 | `perf/1412-checked-widening-annotation` | `6addb5271e79f3ac0380601799c9088825d9d561` | [#1778 measurements and disposition](second-round-1412-checked-widening-annotation.md) |
 | `perf/1411-aligned-offset-blocks` | `9f081631003dec366f2ade4fdb34158a8cc28ef7` | [#1781 measurements and disposition](second-round-1411-aligned-offset-blocks.md) |
 | `perf/1411-encode-literal-charset` | `d556edf19d7bd206b7bc89bbbcebe68601c0af1f` | [#1784 measurements and disposition](second-round-1411-encode-literal-charset.md) |
+| `perf/1409-eager-utc-identity` | `1409de40091affac70f13078fe193f6ba046ad2c` | [#1795 measurements and disposition](second-round-1409-eager-utc-identity.md) |
+| `perf/1409-revert-eager-output-proof` | `96d15c581d3e1abfb649ed5c6eb82c629038da0f` | [#1796 measurements and disposition](second-round-1409-revert-eager-output-proof.md) |
+
+Two additional branches from the closing comparison bring the total held to 33. All 15 product changes and the 237 comparisons above still apply. The [closing report](second-round-1695-final.md) records the UTC trial decisions.
