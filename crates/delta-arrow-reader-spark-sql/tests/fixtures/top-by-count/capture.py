@@ -45,6 +45,19 @@ def statements():
             order = " ORDER BY i" if window else ""
             yield name, function, f"SELECT {function}({val}, k, {count}){window} AS result {source}{order}"
 
+    duplicate = "FROM VALUES (1, 9), (1, 9), (2, 5), (3, 6) AS t(v,k)"
+    for function in ("max_by", "min_by"):
+        for case, query in [
+            ("distinct", f"SELECT {function}(DISTINCT v, k, 2) AS result {duplicate}"),
+            ("filtered", f"SELECT {function}(v, k, 2) FILTER (WHERE k < 9) AS result {duplicate}"),
+            ("grouped", f"SELECT {function}(v, k, 2) AS result {duplicate} GROUP BY k ORDER BY k"),
+            ("partition_by", f"SELECT {function}(v, k, 2) OVER (PARTITION BY k) AS result {duplicate} ORDER BY k,v"),
+            ("two_counts", f"SELECT array({function}(v,k,1), {function}(v,k,2)) AS result {duplicate}"),
+            ("null_value_type", f"SELECT {function}(NULL, k, 2) AS result {duplicate}"),
+            ("negative_zero", f"SELECT {function}(v, k, 1) AS result FROM VALUES ('a', -0.0D), ('b', 0D) AS t(v,k)"),
+        ]:
+            yield case, function, query
+
 
 def main():
     spark = (SparkSession.builder.master("local[1]").appName("top-by-count")
