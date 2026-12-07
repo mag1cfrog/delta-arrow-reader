@@ -10,7 +10,7 @@ use datafusion_expr_common::signature::{Signature, Volatility};
 
 use crate::functions_utils::make_scalar_function;
 use crate::scalar::url::parse_url::{
-    ParseUrl, parse_url_return_type, parse_url_with_literal_part, spark_handled_parse_url,
+    ParseUrl, parse_url_arrays, parse_url_return_type, parse_url_with_literal_part,
 };
 
 #[derive(Debug, PartialEq, Eq, Hash)]
@@ -67,15 +67,18 @@ impl ScalarUDFImpl for SparkTryParseUrl {
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs { args, .. } = args;
-        parse_url_with_literal_part(&args, null_on_parse_error)
+        parse_url_with_literal_part(&args, try_parse)
             .unwrap_or_else(|| make_scalar_function(spark_try_parse_url, vec![])(&args))
     }
 }
 
 fn spark_try_parse_url(args: &[ArrayRef]) -> Result<ArrayRef> {
-    spark_handled_parse_url(args, null_on_parse_error)
+    parse_url_arrays(args, try_parse)
 }
 
-fn null_on_parse_error(result: Result<Option<String>>) -> Result<Option<String>> {
-    Ok(result.unwrap_or_default())
+fn try_parse(url: &str, part: &str, key: Option<&str>) -> Result<Option<String>> {
+    if !super::uri_syntax::valid(url) {
+        return Ok(None);
+    }
+    Ok(ParseUrl::parse(url, part, key).unwrap_or_default())
 }

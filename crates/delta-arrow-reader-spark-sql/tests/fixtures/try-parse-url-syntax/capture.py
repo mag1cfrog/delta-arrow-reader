@@ -34,17 +34,19 @@ def capture(spark):
     rows=[]
     for mode in (False, True):
         spark.conf.set("spark.sql.ansi.enabled", str(mode).lower())
-        for group, uris in groups.items():
+        chunks = [(kind, values[start:start + 16]) for kind, values in groups.items()
+                  for start in range(0, len(values), 16)]
+        for group, uris in chunks:
             values=", ".join(f"({i}, {literal(v)})" for i,v in enumerate(uris))
             for part in ["HOST","PATH","QUERY","REF","PROTOCOL","FILE","AUTHORITY","USERINFO","UNKNOWN"]:
                 for lookup in ["", ", 'q'"]:
                     sql=f"SELECT try_parse_url(CAST(v AS STRING), '{part}'{lookup}) AS result FROM VALUES {values} AS t(i,v) ORDER BY i"
                     df=spark.sql(sql)
-                    rows.append(dict(ansi=mode,group=group,sql=sql,type=df.schema[0].dataType.simpleString(),
+                    rows.append(dict(ansi=mode,group=group,uris=uris,sql=sql,type=df.schema[0].dataType.simpleString(),
                                      rows=[row[0] for row in df.collect()]))
         sql="SELECT try_parse_url('inva lid://spark.apache.org/path?query=1', 'QUERY')"
         df=spark.sql(sql)
-        rows.append(dict(ansi=mode,group="invalid",sql=sql,type=df.schema[0].dataType.simpleString(),rows=[r[0] for r in df.collect()]))
+        rows.append(dict(ansi=mode,group="invalid",uris=["inva lid://spark.apache.org/path?query=1"],sql=sql,type=df.schema[0].dataType.simpleString(),rows=[r[0] for r in df.collect()]))
     return {"uris":groups, "cases":rows}
 
 if __name__=="__main__":
