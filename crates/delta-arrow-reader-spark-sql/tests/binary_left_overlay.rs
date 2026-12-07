@@ -1,4 +1,8 @@
 //! Byte-oriented Spark string functions retain arbitrary binary data.
+#[expect(
+    dead_code,
+    reason = "These literal cases use the capture helper without its input tables."
+)]
 #[path = "support/string_binary.rs"]
 mod string_binary;
 
