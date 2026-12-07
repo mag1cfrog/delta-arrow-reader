@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Sail's BINARY OVERLAY evaluates each argument once. It joins the source
+prefix, replacement bytes and source suffix using Spark's signed 32-bit
+substring offsets. A negative removal length uses the replacement byte
+length. The STRING overload keeps its existing planner and evaluator.
+The [Spark capture](tests/fixtures/binary-string-signatures/spark.json.gz)
+includes all four documented binary forms.
+
 For BINARY input, the Sail LEFT planner calls Spark SUBSTRING with start 1
 and the requested length. The existing substring kernel counts bytes and
 accepts invalid UTF-8. LEFT on other input types keeps DataFusion's

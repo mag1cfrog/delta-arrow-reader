@@ -43,3 +43,8 @@ async fn compare(function: &str) -> TestResult {
 async fn binary_left_matches_spark() -> TestResult {
     compare("left").await
 }
+
+#[tokio::test]
+async fn binary_overlay_matches_spark() -> TestResult {
+    compare("overlay").await
+}

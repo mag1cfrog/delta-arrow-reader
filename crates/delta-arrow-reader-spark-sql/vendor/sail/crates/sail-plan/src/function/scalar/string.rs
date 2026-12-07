@@ -793,6 +793,48 @@ fn overlay(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
         arguments: mut args,
         function_context,
     } = input;
+    let schema = function_context.schema;
+    if let [source, replacement, positions @ ..] = args.as_slice()
+        && matches!(positions.len(), 1 | 2)
+    {
+        let kinds = [source.get_type(schema)?, replacement.get_type(schema)?];
+        if kinds.iter().all(|t| {
+            matches!(
+                t,
+                DataType::Binary
+                    | DataType::LargeBinary
+                    | DataType::BinaryView
+                    | DataType::FixedSizeBinary(_)
+            )
+        }) {
+            let large = kinds
+                .iter()
+                .any(|t| matches!(t, DataType::LargeBinary | DataType::BinaryView));
+            let binary = if large {
+                DataType::LargeBinary
+            } else {
+                DataType::Binary
+            };
+            let mut operands = vec![
+                cast(source.clone(), binary.clone()),
+                cast(replacement.clone(), binary),
+            ];
+            for position in positions {
+                operands.push(cast_string_function_int(
+                    position.clone(),
+                    schema,
+                    function_context.plan_config.ansi_mode,
+                    "overlay position or length",
+                )?);
+            }
+            if operands.len() == 3 {
+                operands.push(lit(-1i32));
+            }
+            return Ok(
+                sail_function::scalar::string::binary_overlay::binary_overlay(large).call(operands),
+            );
+        }
+    }
     if args.len() == 4
         && matches!(
             args[3],
@@ -802,7 +844,6 @@ fn overlay(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     {
         args.pop();
     }
-    let schema = function_context.schema;
     if let [text, replacement, positions @ ..] = args.as_mut_slice()
         && matches!(positions.len(), 1 | 2)
         && positions.iter().all(|position| {
