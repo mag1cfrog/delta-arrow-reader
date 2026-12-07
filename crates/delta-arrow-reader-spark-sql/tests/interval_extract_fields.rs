@@ -21,13 +21,6 @@ async fn accepted_interval_fields_match_spark() -> TestResult {
         let Some(rows) = case["rows"].as_array() else {
             continue;
         };
-        // Month extraction is covered by cause 3 of #1804.
-        if matches!(
-            case["field"].as_str(),
-            Some("MON" | "MONS" | "MONTH" | "MONTHS")
-        ) {
-            continue;
-        }
         let expected: Vec<_> = rows
             .iter()
             .map(|value| {

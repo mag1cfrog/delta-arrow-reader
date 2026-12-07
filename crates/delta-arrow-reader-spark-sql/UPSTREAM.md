@@ -8,7 +8,8 @@ are excluded from this selection.
 
 For interval extraction, the Spark DATE_PART adapter reads HOUR and MINUTE
 from the clock portion of a microsecond duration or calendar interval. Both
-fields return TINYINT. For calendar intervals, DAY includes complete days
+fields return TINYINT. MONTH returns the signed month remainder as TINYINT
+for year-month and calendar intervals. For calendar intervals, DAY includes complete days
 carried by the clock portion and SECOND retains six fractional digits.
 The resolver passes the known qualifier so calls outside its field range keep
 their previous execution path. EXTRACT and DATEPART use the same adapter.
