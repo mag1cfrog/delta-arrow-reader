@@ -1,0 +1,74 @@
+{
+  "binary": "execution",
+  "fixture_sha256": "5566c3ea99b3ada9817cd640d0deea31832906fccea21ac7bfaf09e68de62b87",
+  "reference": "reports/second-round-1695-closing-sf1-proof.json.gz",
+  "blocks": 9,
+  "samples": 9,
+  "preflight_seconds": 7200,
+  "cells": [
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "native",
+      "label": "parsers/timestamp_ltz/native",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "spark-off",
+      "label": "parsers/timestamp_ltz/spark-off",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ltz",
+      "configuration": "spark-on",
+      "label": "parsers/timestamp_ltz/spark-on",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "native",
+      "label": "parsers/timestamp_ntz/native",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "spark-off",
+      "label": "parsers/timestamp_ntz/spark-off",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    },
+    {
+      "suite": "parsers",
+      "id": "timestamp_ntz",
+      "configuration": "spark-on",
+      "label": "parsers/timestamp_ntz/spark-on",
+      "process_timeout_seconds": 120,
+      "expected_rows": 6001215
+    }
+  ],
+  "session_seconds": 10800,
+  "inputs": {
+    "reports/second-round-1695-closing-sf1-proof.json.gz": "714395965ea4bd617d94c1d19d8d32cdecfccfda0ff1ed0642f3026fc2d6c2c4",
+    "second_round_168/closing_statement_history.py": "3ab3c31cec60a81f1365cc2b19aac993a8c281136920fb1ba4cdc286e720cba2",
+    "macos_closing/statements.py": "2d24e7e48a73ad018b2844832d432e6deeed1744ea0f1ab2a4a21371d9491b27",
+    "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
+    "second_round_168/date_fallback_session.py": "e72a7dceb8002f23229c02e8ee6540599410d3624cda62d5252551ab8c4b3290",
+    "second_round_168/closing_timestamp_observer.py": "52234d4375abfa3c15604e4e87ecd97837855272131d026bd1022c93815bc41a",
+    "second_round_168/closing_timestamp_session.py": "7060f1ff2892f8b9fbf6d12207e673baca785d3cf5bae4233af2788027caebe1"
+  },
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "final": "8c9e33f1284aa73d72323f85c55f764e83d31c29",
+    "original-profile": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "final-profile": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  }
+}
