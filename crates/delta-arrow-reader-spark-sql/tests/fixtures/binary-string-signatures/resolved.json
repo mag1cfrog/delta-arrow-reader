@@ -1,0 +1,299 @@
+[
+  {
+    "name": "base64",
+    "expression": "Base64",
+    "inputs": [
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT base64(X'4142') AS result"
+  },
+  {
+    "name": "bit_length",
+    "expression": "BitLength",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT bit_length(X'4142') AS result"
+  },
+  {
+    "name": "char_length",
+    "expression": "Length",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT char_length(X'4142') AS result"
+  },
+  {
+    "name": "character_length",
+    "expression": "Length",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT character_length(X'4142') AS result"
+  },
+  {
+    "name": "concat",
+    "expression": "Concat",
+    "inputs": [
+      "binary",
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT concat(X'4142', X'4142') AS result"
+  },
+  {
+    "name": "contains",
+    "expression": "BinaryPredicate",
+    "inputs": [
+      "binary",
+      "binary"
+    ],
+    "output": "boolean",
+    "sql": "SELECT contains(X'4142', X'4142') AS result"
+  },
+  {
+    "name": "decode",
+    "expression": "Decode",
+    "inputs": [
+      "binary",
+      "string"
+    ],
+    "output": "string",
+    "sql": "SELECT decode(X'4142', 'UTF-8') AS result",
+    "nodes": [
+      [
+        "decode",
+        "string"
+      ],
+      [
+        "decode",
+        "string"
+      ],
+      [
+        "literal",
+        "string"
+      ],
+      [
+        "literal",
+        "binary"
+      ]
+    ]
+  },
+  {
+    "name": "elt",
+    "expression": "Elt",
+    "inputs": [
+      "int",
+      "binary",
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT elt(CAST(NULL AS int), X'4142', X'4142') AS result"
+  },
+  {
+    "name": "endswith",
+    "expression": "BinaryPredicate",
+    "inputs": [
+      "binary",
+      "binary"
+    ],
+    "output": "boolean",
+    "sql": "SELECT endswith(X'4142', X'4142') AS result"
+  },
+  {
+    "name": "format_string",
+    "expression": "FormatString",
+    "inputs": [
+      "string",
+      "binary",
+      "string"
+    ],
+    "output": "string",
+    "sql": "SELECT format_string('%s', X'4142', 'AB') AS result"
+  },
+  {
+    "name": "format_string",
+    "expression": "FormatString",
+    "inputs": [
+      "string",
+      "int",
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT format_string('%s', CAST(NULL AS int), X'4142') AS result"
+  },
+  {
+    "name": "hex",
+    "expression": "Hex",
+    "inputs": [
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT hex(X'4142') AS result"
+  },
+  {
+    "name": "left",
+    "expression": "Left",
+    "inputs": [
+      "binary",
+      "int"
+    ],
+    "output": "binary",
+    "sql": "SELECT left(X'4142', CAST(NULL AS int)) AS result"
+  },
+  {
+    "name": "len",
+    "expression": "Length",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT len(X'4142') AS result"
+  },
+  {
+    "name": "length",
+    "expression": "Length",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT length(X'4142') AS result"
+  },
+  {
+    "name": "lpad",
+    "expression": "BinaryPad",
+    "inputs": [
+      "binary",
+      "int",
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT lpad(X'4142', CAST(NULL AS int), X'4142') AS result"
+  },
+  {
+    "name": "octet_length",
+    "expression": "OctetLength",
+    "inputs": [
+      "binary"
+    ],
+    "output": "int",
+    "sql": "SELECT octet_length(X'4142') AS result"
+  },
+  {
+    "name": "overlay",
+    "expression": "Overlay",
+    "inputs": [
+      "binary",
+      "binary",
+      "int",
+      "int"
+    ],
+    "output": "binary",
+    "sql": "SELECT overlay(X'4142', X'4142', CAST(NULL AS int), CAST(NULL AS int)) AS result"
+  },
+  {
+    "name": "printf",
+    "expression": "FormatString",
+    "inputs": [
+      "string",
+      "binary",
+      "string"
+    ],
+    "output": "string",
+    "sql": "SELECT printf('%s', X'4142', 'AB') AS result"
+  },
+  {
+    "name": "printf",
+    "expression": "FormatString",
+    "inputs": [
+      "string",
+      "int",
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT printf('%s', CAST(NULL AS int), X'4142') AS result"
+  },
+  {
+    "name": "reverse",
+    "expression": "Reverse",
+    "inputs": [
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT reverse(X'4142') AS result"
+  },
+  {
+    "name": "rpad",
+    "expression": "BinaryPad",
+    "inputs": [
+      "binary",
+      "int",
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT rpad(X'4142', CAST(NULL AS int), X'4142') AS result"
+  },
+  {
+    "name": "startswith",
+    "expression": "BinaryPredicate",
+    "inputs": [
+      "binary",
+      "binary"
+    ],
+    "output": "boolean",
+    "sql": "SELECT startswith(X'4142', X'4142') AS result"
+  },
+  {
+    "name": "substr",
+    "expression": "Substring",
+    "inputs": [
+      "binary",
+      "int",
+      "int"
+    ],
+    "output": "binary",
+    "sql": "SELECT substr(X'4142', CAST(NULL AS int), CAST(NULL AS int)) AS result"
+  },
+  {
+    "name": "substring",
+    "expression": "Substring",
+    "inputs": [
+      "binary",
+      "int",
+      "int"
+    ],
+    "output": "binary",
+    "sql": "SELECT substring(X'4142', CAST(NULL AS int), CAST(NULL AS int)) AS result"
+  },
+  {
+    "name": "to_char",
+    "expression": "Hex",
+    "inputs": [
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT to_char(X'4142', 'hex') AS result"
+  },
+  {
+    "name": "to_varchar",
+    "expression": "Hex",
+    "inputs": [
+      "binary"
+    ],
+    "output": "string",
+    "sql": "SELECT to_varchar(X'4142', 'hex') AS result"
+  },
+  {
+    "name": "try_to_binary",
+    "expression": "TryToBinary",
+    "inputs": [
+      "binary"
+    ],
+    "output": "binary",
+    "sql": "SELECT try_to_binary(X'4142', X'4142') AS result"
+  }
+]

@@ -1,0 +1,572 @@
+{
+  "ascii": [
+    [
+      "string"
+    ]
+  ],
+  "base64": [
+    [
+      "binary"
+    ]
+  ],
+  "bit_length": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "btrim": [
+    [
+      "string"
+    ]
+  ],
+  "char": [
+    [
+      "bigint"
+    ]
+  ],
+  "char_length": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "character_length": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "chr": [
+    [
+      "bigint"
+    ]
+  ],
+  "collate": [
+    [
+      "string",
+      "string collate UTF8_BINARY"
+    ]
+  ],
+  "collation": [
+    [
+      "string"
+    ]
+  ],
+  "concat": [
+    [
+      "array<int>",
+      "array<int>",
+      "array<int>"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "concat_ws": [
+    [
+      "string"
+    ],
+    [
+      "string",
+      "string",
+      "array<string>",
+      "string"
+    ],
+    [
+      "string",
+      "string",
+      "string"
+    ]
+  ],
+  "contains": [
+    [
+      "binary",
+      "binary"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "decode": [
+    [
+      "binary",
+      "string"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "elt": [
+    [
+      "int",
+      "string",
+      "string"
+    ]
+  ],
+  "encode": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "endswith": [
+    [
+      "binary",
+      "binary"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "find_in_set": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "format_number": [
+    [
+      "decimal(11,6)",
+      "int"
+    ],
+    [
+      "decimal(11,6)",
+      "string"
+    ]
+  ],
+  "format_string": [
+    [
+      "string",
+      "int",
+      "string"
+    ]
+  ],
+  "hex": [
+    [
+      "bigint"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "initcap": [
+    [
+      "string"
+    ]
+  ],
+  "instr": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "is_valid_utf8": [
+    [
+      "string"
+    ]
+  ],
+  "lcase": [
+    [
+      "string"
+    ]
+  ],
+  "left": [
+    [
+      "binary",
+      "int"
+    ],
+    [
+      "string",
+      "int"
+    ]
+  ],
+  "len": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "length": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "levenshtein": [
+    [
+      "string",
+      "string"
+    ],
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "locate": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "lower": [
+    [
+      "string"
+    ]
+  ],
+  "lpad": [
+    [
+      "binary",
+      "int",
+      "binary"
+    ],
+    [
+      "string",
+      "int",
+      "string"
+    ]
+  ],
+  "ltrim": [
+    [
+      "string"
+    ]
+  ],
+  "luhn_check": [
+    [
+      "string"
+    ]
+  ],
+  "make_valid_utf8": [
+    [
+      "string"
+    ]
+  ],
+  "mask": [
+    [
+      "string",
+      "string",
+      "string",
+      "string",
+      "string"
+    ]
+  ],
+  "octet_length": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "overlay": [
+    [
+      "binary",
+      "binary",
+      "int",
+      "int"
+    ],
+    [
+      "string",
+      "string",
+      "int",
+      "int"
+    ]
+  ],
+  "position": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "printf": [
+    [
+      "string",
+      "int",
+      "string"
+    ]
+  ],
+  "quote": [
+    [
+      "string"
+    ]
+  ],
+  "randstr": [
+    [
+      "int",
+      "bigint"
+    ],
+    [
+      "int",
+      "int"
+    ]
+  ],
+  "regexp_count": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "regexp_extract": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "regexp_extract_all": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "regexp_instr": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "regexp_replace": [
+    [
+      "string",
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "regexp_substr": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "repeat": [
+    [
+      "string",
+      "int"
+    ]
+  ],
+  "replace": [
+    [
+      "string",
+      "string",
+      "string"
+    ]
+  ],
+  "reverse": [
+    [
+      "array<int>"
+    ],
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "right": [
+    [
+      "string",
+      "int"
+    ]
+  ],
+  "rpad": [
+    [
+      "binary",
+      "int",
+      "binary"
+    ],
+    [
+      "string",
+      "int",
+      "string"
+    ]
+  ],
+  "rtrim": [
+    [
+      "string"
+    ]
+  ],
+  "sentences": [
+    [
+      "string",
+      "string",
+      "string"
+    ]
+  ],
+  "soundex": [
+    [
+      "string"
+    ]
+  ],
+  "space": [
+    [
+      "int"
+    ]
+  ],
+  "split": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "split_part": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "startswith": [
+    [
+      "binary",
+      "binary"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "substr": [
+    [
+      "binary",
+      "int",
+      "int"
+    ],
+    [
+      "string",
+      "int",
+      "int"
+    ]
+  ],
+  "substring": [
+    [
+      "binary",
+      "int",
+      "int"
+    ],
+    [
+      "string",
+      "int",
+      "int"
+    ]
+  ],
+  "substring_index": [
+    [
+      "string",
+      "string",
+      "int"
+    ]
+  ],
+  "to_binary": [
+    [
+      "string"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "to_char": [
+    [
+      "decimal(10,0)",
+      "string"
+    ],
+    [
+      "decimal(4,2)",
+      "string"
+    ],
+    [
+      "decimal(5,2)",
+      "string"
+    ],
+    [
+      "decimal(6,1)",
+      "string"
+    ]
+  ],
+  "to_number": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "to_varchar": [
+    [
+      "binary"
+    ],
+    [
+      "string"
+    ]
+  ],
+  "translate": [
+    [
+      "string",
+      "string",
+      "string"
+    ]
+  ],
+  "trim": [
+    [
+      "string"
+    ],
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "try_to_binary": [
+    [
+      "binary"
+    ]
+  ],
+  "try_to_number": [
+    [
+      "string",
+      "string"
+    ]
+  ],
+  "try_validate_utf8": [
+    [
+      "string"
+    ]
+  ],
+  "ucase": [
+    [
+      "string"
+    ]
+  ],
+  "unbase64": [
+    [
+      "string"
+    ]
+  ],
+  "upper": [
+    [
+      "string"
+    ]
+  ],
+  "validate_utf8": [
+    [
+      "string"
+    ]
+  ]
+}
