@@ -339,6 +339,23 @@ fn regexp_substr(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     Ok(array_element(matches, lit(1i64)))
 }
 
+fn left(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
+    let (value, length) = input.arguments.two()?;
+    if matches!(
+        value.get_type(input.function_context.schema)?,
+        DataType::Binary
+            | DataType::LargeBinary
+            | DataType::BinaryView
+            | DataType::FixedSizeBinary(_)
+    ) {
+        return substr(ScalarFunctionInput {
+            arguments: vec![value, lit(1i32), length],
+            function_context: input.function_context,
+        });
+    }
+    Ok(expr_fn::left(value, length))
+}
+
 fn substr(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     let ScalarFunctionInput {
         mut arguments,
@@ -1364,7 +1381,7 @@ pub(super) fn list_built_in_string_functions() -> Vec<(&'static str, ScalarFunct
         ("instr", F::binary(expr_fn::instr)),
         ("is_valid_utf8", F::custom(is_valid_utf8)),
         ("lcase", F::custom(lower)),
-        ("left", F::binary(expr_fn::left)),
+        ("left", F::custom(left)),
         ("len", F::custom(length)),
         ("length", F::custom(length)),
         ("levenshtein", F::udf(Levenshtein::new())),
