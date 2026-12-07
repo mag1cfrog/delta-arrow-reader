@@ -1358,7 +1358,13 @@ pub(super) fn list_built_in_array_functions() -> Vec<(&'static str, ScalarFuncti
         ("array_compact", F::custom(array_compact)),
         ("array_contains", F::custom(array_contains)),
         ("array_contains_all", F::binary(array_contains_all)),
-        ("array_distinct", F::unary(expr_fn::array_distinct)),
+        (
+            "array_distinct",
+            F::typed_null_result(
+                F::unary(expr_fn::array_distinct),
+                DataType::new_list(DataType::Null, true),
+            ),
+        ),
         ("array_except", F::binary(expr_fn::array_except)),
         ("array_insert", F::custom(array_insert)),
         ("array_intersect", F::udf(ArrayIntersect::new())),
@@ -1376,8 +1382,17 @@ pub(super) fn list_built_in_array_functions() -> Vec<(&'static str, ScalarFuncti
         ("flatten", F::custom(flatten)),
         ("get", F::binary(array_element)),
         ("sequence", F::custom(sequence)),
-        ("shuffle", F::unary(array_fn::shuffle)),
-        ("slice", F::custom(slice)),
+        (
+            "shuffle",
+            F::typed_null_result(
+                F::unary(array_fn::shuffle),
+                DataType::new_list(DataType::Null, true),
+            ),
+        ),
+        (
+            "slice",
+            F::typed_null_result(F::custom(slice), DataType::new_list(DataType::Null, true)),
+        ),
         ("sort_array", F::custom(sort_array)),
     ]
 }

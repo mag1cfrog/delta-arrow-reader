@@ -214,7 +214,10 @@ pub(super) fn list_built_in_collection_functions() -> Vec<(&'static str, ScalarF
                 })
             }),
         ),
-        ("reverse", F::udf(SparkReverse::new())),
+        (
+            "reverse",
+            F::typed_null_result(F::udf(SparkReverse::new()), DataType::Utf8),
+        ),
         ("try_element_at", F::custom(|input| element_at(input, true))),
     ]
 }

@@ -367,7 +367,10 @@ fn spark_plus(input: ScalarFunctionInput) -> PlanResult<Expr> {
         function_context,
     } = input;
     if arguments.len() < 2 {
-        Ok(arguments.one()?)
+        positive(ScalarFunctionInput {
+            arguments,
+            function_context,
+        })
     } else {
         let (left, right) = arguments.two()?;
         let (left_type, right_type) = (
@@ -2484,8 +2487,18 @@ fn hypot(expr1: Expr, expr2: Expr) -> Expr {
     cast(expr_fn::sqrt(sum_squared), DataType::Float64)
 }
 
-fn positive(expr: Expr) -> Expr {
-    expr
+fn positive(input: ScalarFunctionInput) -> PlanResult<Expr> {
+    let value = input.arguments.one()?;
+    Ok(
+        if matches!(
+            value.get_type(input.function_context.schema),
+            Ok(DataType::Null)
+        ) {
+            cast(value, DataType::Float64)
+        } else {
+            value
+        },
+    )
 }
 
 fn rint(expr: Expr) -> Expr {
@@ -3250,7 +3263,7 @@ pub(super) fn list_built_in_math_functions() -> Vec<(&'static str, ScalarFunctio
         ("negative", F::custom(spark_negative)),
         ("pi", F::nullary(expr_fn::pi)),
         ("pmod", F::custom(spark_pmod)),
-        ("positive", F::unary(positive)),
+        ("positive", F::custom(positive)),
         ("pow", F::binary(power)),
         ("power", F::binary(power)),
         ("radians", F::unary(double(expr_fn::radians))),
