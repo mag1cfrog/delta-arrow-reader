@@ -195,7 +195,24 @@ impl PlanResolver<'_> {
                     schema,
                 },
             };
-            func(input)?
+            if matches!(
+                canonical_function_name.as_str(),
+                "date_part" | "datepart" | "extract"
+            ) && let [
+                _,
+                IntervalOperand::Interval {
+                    qualifier: Some(q), ..
+                },
+            ] = interval_operands.as_slice()
+                && q.is_exact()
+            {
+                crate::function::scalar::datetime::extract_part_with_qualifier(
+                    input,
+                    Some((q.start(), q.end())),
+                )?
+            } else {
+                func(input)?
+            }
         } else if let Ok(func) = get_built_in_aggregate_function(&canonical_function_name) {
             let filter = match filter {
                 Some(x) => Some(Box::new(self.resolve_expression(*x, schema, state).await?)),

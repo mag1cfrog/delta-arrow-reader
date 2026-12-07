@@ -6,6 +6,15 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+For interval extraction, the Spark DATE_PART adapter reads HOUR and MINUTE
+from the clock portion of a microsecond duration or calendar interval. Both
+fields return TINYINT. For calendar intervals, DAY includes complete days
+carried by the clock portion and SECOND retains six fractional digits.
+The resolver passes the known qualifier so calls outside its field range keep
+their previous execution path. EXTRACT and DATEPART use the same adapter.
+The [interval field capture](tests/fixtures/interval-extract-fields/spark.json.gz)
+covers every ANSI interval qualifier and the calendar interval.
+
 Three-argument `max_by` and `min_by` share a bounded aggregate for grouped
 queries and windows. The planner folds and checks the count. The accumulator
 keeps the selected values and their encoded ordering keys, skips NULL keys,
