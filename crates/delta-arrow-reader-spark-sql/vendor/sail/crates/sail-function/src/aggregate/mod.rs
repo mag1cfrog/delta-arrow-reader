@@ -93,6 +93,7 @@ pub mod regr;
 pub mod schema_of_variant_agg;
 pub mod skewness;
 pub mod theta_sketch;
+pub mod top_by_count;
 pub mod try_avg;
 pub mod try_sum;
 pub mod utils;

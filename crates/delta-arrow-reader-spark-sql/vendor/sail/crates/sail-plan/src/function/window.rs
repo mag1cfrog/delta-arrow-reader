@@ -31,7 +31,7 @@ use sail_function::aggregate::count_min_sketch::CountMinSketchFunction;
 use sail_function::aggregate::histogram_numeric::HistogramNumericFunction;
 use sail_function::aggregate::hll_sketch::{HllSketchAggFunction, HllUnionAggFunction};
 use sail_function::aggregate::kurtosis::KurtosisFunction;
-use sail_function::aggregate::max_min_by::{MaxByFunction, MinByFunction, TrailingInt64ByKey};
+use sail_function::aggregate::max_min_by::TrailingInt64ByKey;
 use sail_function::aggregate::mode::ModeFunction;
 use sail_function::aggregate::percentile::PercentileFunction;
 use sail_function::aggregate::product::ProductFunction;
@@ -265,7 +265,7 @@ fn kurtosis(input: WinFunctionInput) -> PlanResult<expr::Expr> {
     })))
 }
 
-fn extrema_by_key(input: WinFunctionInput, is_max: bool) -> PlanResult<expr::Expr> {
+fn extrema_by_key(mut input: WinFunctionInput, is_max: bool) -> PlanResult<expr::Expr> {
     let eligible = input.window_frame.units == WindowFrameUnits::Rows
         && matches!(
             input.window_frame.start_bound,
@@ -289,11 +289,11 @@ fn extrema_by_key(input: WinFunctionInput, is_max: bool) -> PlanResult<expr::Exp
             TrailingInt64ByKey::new(is_max),
         )))
     } else {
-        let aggregate = if is_max {
-            AggregateUDF::from(MaxByFunction::new())
-        } else {
-            AggregateUDF::from(MinByFunction::new())
-        };
+        let aggregate = super::aggregate::extrema_aggregate(
+            &mut input.arguments,
+            &input.function_context,
+            is_max,
+        )?;
         WindowFunctionDefinition::AggregateUDF(Arc::new(aggregate))
     };
     Ok(build_window(fun, input))
