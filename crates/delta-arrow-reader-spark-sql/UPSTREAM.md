@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+For BINARY input, the Sail LEFT planner calls Spark SUBSTRING with start 1
+and the requested length. The existing substring kernel counts bytes and
+accepts invalid UTF-8. LEFT on other input types keeps DataFusion's
+implementation. The [Spark capture](tests/fixtures/binary-string-signatures/)
+includes the string-function signatures resolved with binary operands.
+
 Spark CONV accepts a constant negative destination base from -36 through -2.
 The Sail adapter parses the input digits as an unsigned 64-bit magnitude,
 formats the signed result and applies Spark's ANSI overflow rule. Positive
