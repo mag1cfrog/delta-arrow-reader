@@ -1835,10 +1835,6 @@ fn make_timestamp(input: ScalarFunctionInput, is_try: bool) -> PlanResult<Expr> 
     }
 }
 
-fn date_part(part: Expr, date: Expr) -> Expr {
-    ScalarUDF::from(SparkDatePart::new()).call(vec![part, date])
-}
-
 /// The fields Spark's EXTRACT, DATE_PART and DATEPART read from a DATE, to which it casts a
 /// STRING, TIMESTAMP_NTZ or NULL source as for any implicit DATE argument. Other fields parse
 /// STRING as a session TIMESTAMP and keep non-STRING sources unchanged.
@@ -1884,6 +1880,20 @@ fn datafusion_week_part(field: &str) -> Option<(&'static str, i32)> {
 /// EXTRACT, DATE_PART and DATEPART. Spark matches the field name exactly, ignoring case, without
 /// trimming it.
 fn extract_part(input: ScalarFunctionInput) -> PlanResult<Expr> {
+    extract_part_with_qualifier(input, None)
+}
+
+pub(crate) fn extract_part_with_qualifier(
+    input: ScalarFunctionInput,
+    qualifier: Option<(
+        sail_common::spec::IntervalFieldType,
+        sail_common::spec::IntervalFieldType,
+    )>,
+) -> PlanResult<Expr> {
+    let date_part = |part, source| {
+        ScalarUDF::from(SparkDatePart::new().with_interval_qualifier(qualifier))
+            .call(vec![part, source])
+    };
     let schema = input.function_context.schema;
     let ansi_mode = input.function_context.plan_config.ansi_mode;
     let (part, source) = input.arguments.two()?;
