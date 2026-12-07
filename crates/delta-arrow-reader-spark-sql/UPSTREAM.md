@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Spark CONV accepts a constant negative destination base from -36 through -2.
+The Sail adapter parses the input digits as an unsigned 64-bit magnitude,
+formats the signed result and applies Spark's ANSI overflow rule. Positive
+destination bases and column bases keep their existing evaluator.
+The [Spark capture](tests/fixtures/conv-signed-bases/spark.json.gz) covers
+the signed destination range and the 64-bit boundaries.
+
 For interval extraction, the Spark DATE_PART adapter reads HOUR and MINUTE
 from the clock portion of a microsecond duration or calendar interval. Both
 fields return TINYINT. MONTH returns the signed month remainder as TINYINT

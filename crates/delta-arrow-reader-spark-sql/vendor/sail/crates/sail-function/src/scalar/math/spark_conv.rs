@@ -1,8 +1,11 @@
+// Modified from Sail v0.7.1 for Spark radix conversion. See the Spark SQL crate's UPSTREAM.md.
 use std::sync::Arc;
 
-use datafusion::arrow::array::{ArrayRef, StringArray, as_primitive_array};
+use datafusion::arrow::array::{
+    ArrayRef, LargeStringArray, StringArray, StringViewArray, as_primitive_array,
+};
 use datafusion::arrow::datatypes::{DataType, Int32Type};
-use datafusion_common::cast::as_generic_string_array;
+use datafusion_common::cast::{as_generic_string_array, as_string_view_array};
 use datafusion_common::{Result, ScalarValue, exec_err};
 use datafusion_expr::{ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility};
 
@@ -13,6 +16,7 @@ use crate::error::{
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkConv {
     signature: Signature,
+    ansi: bool,
 }
 
 impl Default for SparkConv {
@@ -23,7 +27,12 @@ impl Default for SparkConv {
 
 impl SparkConv {
     pub fn new() -> Self {
+        Self::with_ansi_mode(false)
+    }
+
+    pub fn with_ansi_mode(ansi: bool) -> Self {
         Self {
+            ansi,
             signature: Signature::user_defined(Volatility::Immutable),
         }
     }
@@ -53,6 +62,16 @@ impl ScalarUDFImpl for SparkConv {
         let [num, from_base, to_base] = args.as_slice() else {
             return Err(invalid_arg_count_exec_err("spark_conv", (3, 3), args.len()));
         };
+
+        if let (
+            ColumnarValue::Scalar(ScalarValue::Int32(Some(from))),
+            ColumnarValue::Scalar(ScalarValue::Int32(Some(to))),
+        ) = (from_base, to_base)
+            && (2..=36).contains(from)
+            && (-36..=-2).contains(to)
+        {
+            return signed_destination(num, *from as u32, to.unsigned_abs(), self.ansi);
+        }
 
         if matches!(num, ColumnarValue::Array(_)) {
             return invoke_vectorized(num, from_base, to_base);
@@ -218,6 +237,102 @@ fn invoke_vectorized(
     Ok(ColumnarValue::Array(Arc::new(result)))
 }
 
+fn signed_destination(
+    num: &ColumnarValue,
+    from: u32,
+    radix: u32,
+    ansi: bool,
+) -> Result<ColumnarValue> {
+    let convert_value = |value: Option<&str>| convert_signed(value, from, radix, ansi);
+    match num {
+        ColumnarValue::Scalar(value) => {
+            let text = (!value.is_null()).then(|| value.to_string());
+            let result = ColumnarValue::Scalar(ScalarValue::Utf8(convert_value(text.as_deref())?));
+            match value.data_type() {
+                DataType::LargeUtf8 | DataType::Utf8View => {
+                    result.cast_to(&value.data_type(), None)
+                }
+                _ => Ok(result),
+            }
+        }
+        ColumnarValue::Array(array) => {
+            let result: ArrayRef = match array.data_type() {
+                DataType::Utf8 => Arc::new(
+                    as_generic_string_array::<i32>(array)?
+                        .iter()
+                        .map(convert_value)
+                        .collect::<Result<StringArray>>()?,
+                ),
+                DataType::LargeUtf8 => Arc::new(
+                    as_generic_string_array::<i64>(array)?
+                        .iter()
+                        .map(convert_value)
+                        .collect::<Result<LargeStringArray>>()?,
+                ),
+                DataType::Utf8View => Arc::new(
+                    as_string_view_array(array)?
+                        .iter()
+                        .map(convert_value)
+                        .collect::<Result<StringViewArray>>()?,
+                ),
+                DataType::Int32 => Arc::new(
+                    as_primitive_array::<Int32Type>(array)
+                        .iter()
+                        .map(|value| convert_value(value.map(|v| v.to_string()).as_deref()))
+                        .collect::<Result<StringArray>>()?,
+                ),
+                other => {
+                    return Err(unsupported_data_type_exec_err(
+                        "spark_conv",
+                        "String or Int",
+                        other,
+                    ));
+                }
+            };
+            Ok(ColumnarValue::Array(result))
+        }
+    }
+}
+
+fn convert_signed(
+    value: Option<&str>,
+    from: u32,
+    radix: u32,
+    ansi: bool,
+) -> Result<Option<String>> {
+    let Some(text) = value.map(|v| v.trim_matches(' ')) else {
+        return Ok(None);
+    };
+    if text.is_empty() {
+        return Ok(None);
+    }
+    let negative = text.starts_with('-');
+    let digits = text.strip_prefix('-').unwrap_or(text);
+    let mut magnitude = 0u64;
+    for byte in digits.bytes() {
+        let Some(digit) = char::from(byte).to_digit(from) else {
+            break;
+        };
+        if let Some(value) = magnitude
+            .checked_mul(u64::from(from))
+            .and_then(|v| v.checked_add(u64::from(digit)))
+        {
+            magnitude = value;
+        } else if ansi {
+            return exec_err!("[ARITHMETIC_OVERFLOW] Overflow in CONV");
+        } else {
+            magnitude = u64::MAX;
+            break;
+        }
+    }
+    let signed = magnitude as i64;
+    let mut result = unsigned_radix_string(signed.unsigned_abs(), radix);
+    if negative || signed < 0 {
+        result.insert(0, '-');
+    }
+    Ok(Some(result))
+}
+
 fn to_radix_string(mut n: i64, radix: u32) -> String {
     if n == 0 {
         return "0".to_string();
@@ -247,6 +362,20 @@ fn to_radix_string(mut n: i64, radix: u32) -> String {
     }
 
     digits.iter().rev().collect()
+}
+
+fn unsigned_radix_string(mut n: u64, radix: u32) -> String {
+    const DIGITS: &[u8; 36] = b"0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    let radix = u64::from(radix);
+    let mut digits = Vec::new();
+    loop {
+        digits.push(char::from(DIGITS[(n % radix) as usize]));
+        n /= radix;
+        if n == 0 {
+            break;
+        }
+    }
+    digits.into_iter().rev().collect()
 }
 
 #[cfg(test)]
