@@ -26,6 +26,37 @@ def emit_gzip(path, data):
     safe(payload)
     path.write_bytes(gzip.compress(payload, mtime=0))
 
+def unfinished_processes(directory, archived):
+    """Recover samples flushed by a child before the session wrote its process record."""
+    for file in sorted(directory.glob("*/stdout.jsonl")):
+        match = re.fullmatch(r"(\d{2})-\d{3}-(before|after)-(measured|a|b)", file.parent.name)
+        if not match:
+            continue
+        block, source, arm = int(match[1]), match[2], match[3]
+        records = []
+        with file.open("rb") as stream:
+            for line in stream:
+                if not line.endswith(b"\n") or not line.startswith(b"{"):
+                    continue
+                row = json.loads(line)
+                if row.get("kind") == "retained_sample" or isinstance(row.get("samples"), list):
+                    safe(line)
+                    records.append(row)
+        if not records:
+            continue
+        identity, = {(r["id"], r["configuration"]) for r in records}
+        if (block, source, arm, *identity) in archived:
+            continue
+        yield dict(block=block, source=source, arm=arm, id=identity[0],
+                   configuration=identity[1], records=records)
+
+
+def sample_count(records):
+    totals = [len(row["samples"]) for row in records if isinstance(row.get("samples"), list)]
+    assert len(totals) <= 1
+    return totals[0] if totals else sum(row.get("kind") == "retained_sample" for row in records)
+
+
 def archive(work, cause, attempt):
     pair = work / f"cause-{cause:02}"
     directory = pair / f"attempt-{attempt:02}"
@@ -39,7 +70,8 @@ def archive(work, cause, attempt):
     destination = BENCHES / "reports"
     evidence = dict(cause=cause, attempt=attempt, power=power, proof=proof)
     medians = defaultdict(dict)
-    sample_count = 0
+    retained = 0
+    archived = set()
     if source.is_file():
         with source.open("rb") as stream:
             checksum = hashlib.file_digest(stream, "sha256").hexdigest()
@@ -50,13 +82,12 @@ def archive(work, cause, attempt):
                 row = json.loads(line)
                 if row.get("kind") != "process":
                     continue
-                samples = [r for r in row["records"] if r.get("kind") == "retained_sample"]
-                finals = [r["samples"] for r in row["records"] if isinstance(r.get("samples"), list)]
-                recorded = len(finals[0]) if len(finals) == 1 else len(samples)
-                sample_count += recorded
+                recorded = sample_count(row["records"])
+                retained += recorded
+                cell = row["cell"]
+                archived.add((row["block"], row["source"], row["arm"], cell["id"], cell["configuration"]))
                 if power["status"] != "complete" or row["status"] != "ok":
                     continue
-                cell = row["cell"]
                 if recorded != cell["samples"]:
                     continue
                 observed = metric(cell, row["records"], cell["samples"])
@@ -72,7 +103,14 @@ def archive(work, cause, attempt):
         else:
             shutil.copyfile(source, output)
         evidence["sample_archive"] = output.name
-    evidence["retained_sample_events"] = sample_count
+    if power["status"] != "complete":
+        pending = list(unfinished_processes(directory / "session", archived))
+        if pending:
+            output = destination / (prefix + "-unfinished.json.gz")
+            emit_gzip(output, pending)
+            evidence["unfinished_samples"] = output.name
+            retained += sum(sample_count(row["records"]) for row in pending)
+    evidence["retained_sample_events"] = retained
     if power["status"] == "complete":
         comparison = json.loads((directory / "session/comparisons.json").read_bytes())
         for label, result in comparison["pairs"]["before-to-after"].items():
@@ -83,7 +121,7 @@ def archive(work, cause, attempt):
             assert all(result[k] == v for k, v in calculated.items())
         evidence["comparisons"] = comparison
     emit_gzip(destination / (prefix + "-receipt.json.gz"), evidence)
-    print("Archived cause", cause, "attempt", attempt, power["status"], "retained sample events", sample_count)
+    print("Archived cause", cause, "attempt", attempt, power["status"], "retained sample events", retained)
 
 if __name__ == "__main__":
     cli = argparse.ArgumentParser(description=__doc__)
