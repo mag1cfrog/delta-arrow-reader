@@ -22,6 +22,7 @@ use datafusion_expr::{
 use lazy_static::lazy_static;
 use sail_common::spec::SAIL_LIST_FIELD_NAME;
 use sail_common_datafusion::utils::items::ItemTaker;
+use sail_common_datafusion::variant::is_variant_storage_field;
 use sail_function::aggregate::approx_percentile::approx_percentile_udaf;
 use sail_function::aggregate::bitmap_and_agg::BitmapAndAggFunction;
 use sail_function::aggregate::bitmap_construct_agg::BitmapConstructAggFunction;
@@ -42,10 +43,15 @@ use sail_function::aggregate::skewness::SkewnessFunc;
 use sail_function::aggregate::theta_sketch::{
     ThetaIntersectionAggFunction, ThetaSketchAggFunction, ThetaUnionAggFunction,
 };
+use sail_function::aggregate::top_by_count::TopByCount;
 use sail_function::aggregate::try_avg::TryAvgFunction;
 use sail_function::aggregate::try_sum::TrySumWithBatchReduction;
+use sail_function::scalar::spark_cast_numeric_to_integer::SparkCastNumericToInteger;
 use sail_function::scalar::spark_cast_string_to_boolean::SparkCastStringToBoolean;
 use sail_function::scalar::spark_cast_string_to_float::SparkCastStringToFloat;
+use sail_function::scalar::spark_cast_string_to_integer::{
+    SparkCastStringToInteger, StringIntegerCastMode,
+};
 use sail_function::scalar::struct_function::StructFunction;
 use sail_logical_plan::monotonic_id::{MonotonicIdNode, MonotonicIdPurpose};
 use sail_logical_plan::spark_partition_id::SparkPartitionIdNode;
@@ -358,22 +364,96 @@ fn product(input: AggFunctionInput) -> PlanResult<expr::Expr> {
     }))
 }
 
-fn max_by(input: AggFunctionInput) -> PlanResult<expr::Expr> {
-    Ok(expr::Expr::AggregateFunction(AggregateFunction {
-        func: Arc::new(AggregateUDF::from(MaxByFunction::new())),
-        params: AggregateFunctionParams {
-            args: input.arguments,
-            distinct: input.distinct,
-            filter: input.filter,
-            order_by: input.order_by,
-            null_treatment: get_null_treatment(input.ignore_nulls),
-        },
-    }))
+pub(super) fn extrema_aggregate(
+    arguments: &mut [expr::Expr],
+    context: &FunctionContextInput,
+    is_max: bool,
+) -> PlanResult<AggregateUDF> {
+    let [_, ordering, count_expr] = arguments else {
+        return Ok(if is_max {
+            AggregateUDF::from(MaxByFunction::new())
+        } else {
+            AggregateUDF::from(MinByFunction::new())
+        });
+    };
+    let schema = context.schema;
+    let (_, key_field) = ordering.to_field(schema)?;
+    if !top_by_key_is_orderable(&key_field) {
+        return Err(PlanError::analysis(
+            "[DATATYPE_MISMATCH.INVALID_ORDERING_TYPE] The ordering argument must be orderable",
+        ));
+    }
+    *ordering = super::float_keys::normalize_spark_float_key(ordering.clone(), schema)?;
+    let ansi = context.plan_config.ansi_mode;
+    let count_type = count_expr.get_type(schema)?;
+    let state = context.session_context.state();
+    let simplifier = ExprSimplifier::new(
+        SimplifyContext::builder()
+            .with_schema(schema.clone())
+            .with_query_execution_start_time(state.execution_props().query_execution_start_time)
+            .with_config_options(state.config_options().clone())
+            .build(),
+    );
+    let coerced = match count_type {
+        DataType::Int32 | DataType::Null => count_expr.clone(),
+        DataType::Int8 | DataType::Int16 => cast(count_expr.clone(), DataType::Int32),
+        t if t.is_decimal() => cast(count_expr.clone(), DataType::Int32),
+        t if t.is_numeric() => ScalarUDF::from(SparkCastNumericToInteger::try_new(
+            DataType::Int32,
+            ansi,
+            false,
+        )?)
+        .call(vec![count_expr.clone()]),
+        t if t.is_string() => {
+            let mode = if ansi {
+                StringIntegerCastMode::Ansi
+            } else {
+                StringIntegerCastMode::Legacy
+            };
+            ScalarUDF::from(SparkCastStringToInteger::try_new(DataType::Int32, mode)?)
+                .call(vec![count_expr.clone()])
+        }
+        _ => {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] The count must be coercible to INT",
+            ));
+        }
+    };
+    let expr::Expr::Literal(value, _) = simplifier.simplify(coerced)? else {
+        return Err(PlanError::analysis(
+            "[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] The count must be a constant INT",
+        ));
+    };
+    let ScalarValue::Int32(Some(count @ 1..=100_000)) = value else {
+        return Err(PlanError::analysis(
+            "[DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE] The count must be between 1 and 100000",
+        ));
+    };
+    *count_expr = lit(count);
+    Ok(AggregateUDF::from(TopByCount::new(is_max, count as usize)))
 }
 
-fn min_by(input: AggFunctionInput) -> PlanResult<expr::Expr> {
+fn top_by_key_is_orderable(field: &Field) -> bool {
+    if is_variant_storage_field(field) || super::common::holds_calendar_interval(field.data_type())
+    {
+        return false;
+    }
+    match field.data_type() {
+        DataType::Map(_, _) => false,
+        DataType::List(field)
+        | DataType::LargeList(field)
+        | DataType::FixedSizeList(field, _)
+        | DataType::ListView(field)
+        | DataType::LargeListView(field) => top_by_key_is_orderable(field),
+        DataType::Struct(fields) => fields.iter().all(|field| top_by_key_is_orderable(field)),
+        _ => true,
+    }
+}
+
+fn extrema_by(mut input: AggFunctionInput, is_max: bool) -> PlanResult<expr::Expr> {
+    let func = extrema_aggregate(&mut input.arguments, &input.function_context, is_max)?;
     Ok(expr::Expr::AggregateFunction(AggregateFunction {
-        func: Arc::new(AggregateUDF::from(MinByFunction::new())),
+        func: Arc::new(func),
         params: AggregateFunctionParams {
             args: input.arguments,
             distinct: input.distinct,
@@ -1246,12 +1326,12 @@ fn list_built_in_aggregate_functions() -> Vec<(&'static str, AggFunction)> {
         ("last_value", F::custom(last_value)),
         ("listagg", F::custom(listagg)),
         ("max", F::custom(max_value)),
-        ("max_by", F::custom(max_by)),
+        ("max_by", F::custom(|input| extrema_by(input, true))),
         ("mean", F::default(average::avg_udaf)),
         ("measure", F::unknown("measure")),
         ("median", F::custom(median)),
         ("min", F::custom(min_value)),
-        ("min_by", F::custom(min_by)),
+        ("min_by", F::custom(|input| extrema_by(input, false))),
         ("mode", F::custom(mode)),
         ("percentile", F::custom(percentile_exact)),
         ("percentile_approx", F::default(approx_percentile_udaf)),

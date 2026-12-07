@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Three-argument `max_by` and `min_by` share a bounded aggregate for grouped
+queries and windows. The planner folds and checks the count. The accumulator
+keeps the selected values and their encoded ordering keys, skips NULL keys,
+and returns the values in rank order. The two-argument forms keep their
+existing aggregate and sliding-window implementations. The
+[Spark 4.2.0 capture](tests/fixtures/top-by-count/spark.json) covers both ANSI modes.
+
 SELECT construction expands LATERAL VIEW clauses before applying WHERE, so
 predicates can resolve every preceding generator's outputs. Existing generator
 resolution and filtering build the resulting plan without changing native SQL.
