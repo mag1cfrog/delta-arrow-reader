@@ -1,0 +1,169 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "xml": "2ce4d679afafb8da3accba0e64aea567cbab8f54",
+    "tuple": "560a672b829277c0f998fa174cb0445bb5b149e3",
+    "generator": "b627da53d9ea95e313331a637db5084488d96b09",
+    "map": "13303eaa52e2dda2cd881b01e675105da5973d61",
+    "start": "3977787d444923a5c4b63b4d984f56289d926b76",
+    "final": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "order": [
+    "original",
+    "xml",
+    "tuple",
+    "generator",
+    "map",
+    "start",
+    "final"
+  ],
+  "pairs": [
+    [
+      "original",
+      "xml"
+    ],
+    [
+      "original",
+      "tuple"
+    ],
+    [
+      "original",
+      "generator"
+    ],
+    [
+      "original",
+      "map"
+    ],
+    [
+      "original",
+      "start"
+    ],
+    [
+      "original",
+      "final"
+    ],
+    [
+      "xml",
+      "tuple"
+    ],
+    [
+      "xml",
+      "generator"
+    ],
+    [
+      "xml",
+      "map"
+    ],
+    [
+      "xml",
+      "start"
+    ],
+    [
+      "xml",
+      "final"
+    ],
+    [
+      "tuple",
+      "generator"
+    ],
+    [
+      "tuple",
+      "map"
+    ],
+    [
+      "tuple",
+      "start"
+    ],
+    [
+      "tuple",
+      "final"
+    ],
+    [
+      "generator",
+      "map"
+    ],
+    [
+      "generator",
+      "start"
+    ],
+    [
+      "generator",
+      "final"
+    ],
+    [
+      "map",
+      "start"
+    ],
+    [
+      "map",
+      "final"
+    ],
+    [
+      "start",
+      "final"
+    ]
+  ],
+  "groups": [
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.string.to_varchar"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off",
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.try_parse_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_get"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-on"
+      ]
+    },
+    {
+      "suite": "functions",
+      "ids": [
+        "scalar.variant.variant_to_json"
+      ],
+      "function_manifest": "functions/manifest.json",
+      "samples": 9,
+      "process_timeout_seconds": 120,
+      "modes": [
+        "spark-off"
+      ]
+    }
+  ],
+  "blocks": 9,
+  "session_seconds": 28800,
+  "preflight_seconds": 14400,
+  "inputs": {
+    "functions/manifest.json": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06",
+    "macos_closing/function_history.py": "2c6c493a3b2fbd32780d22d7292141cb8abd75baf5d2c82760f502b8dfed1c0b",
+    "macos_closing/timeline.py": "4b71584803fea973e780e9c86046029ffbbeac909fd2287b49e9cf59ddcaa401",
+    "second_round_168/closing_ordinary_history.py": "86179e9c3b196f2bc5318adb022254d20ad12149b7be6c87c04e5057abaa490e",
+    "reports/1695-pre-round-row-proof.json.gz": "23fbed82ebd608b0213bfb5564421a4a2c566f0139ca1967460721bb3854e3fd"
+  },
+  "reference": "reports/1695-pre-round-row-proof.json.gz",
+  "functions_overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6"
+}
