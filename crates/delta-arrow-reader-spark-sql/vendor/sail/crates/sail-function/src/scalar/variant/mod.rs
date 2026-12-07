@@ -1,3 +1,6 @@
+// Modified from Sail v0.7.1 for Spark VARIANT numbers. See UPSTREAM.md.
+mod decimal_get;
+mod json_numbers;
 pub mod spark_cast_to_variant;
 pub mod spark_is_variant_null;
 pub mod spark_parse_json;

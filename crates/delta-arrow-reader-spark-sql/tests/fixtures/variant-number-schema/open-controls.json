@@ -1,0 +1,12 @@
+{
+  "grouped": [
+    "SELECT schema_of_variant_agg(parse_json(v)) AS result FROM VALUES (0, '{\"x\":1}'), (1, '{\"x\":1e0}') AS t(i,v)",
+    "SELECT schema_of_variant_agg(parse_json(v)) AS result FROM VALUES (0, '{\"3.14\":\"123.45\",\"z\":[0.125, \"0.6\"]}'), (1, '{\"z\":[null,1.000]}') AS t(i,v)"
+  ],
+  "consumers": [
+    "SELECT to_json(v) AS result FROM (SELECT i, try_parse_json(s) AS v FROM VALUES (0, '1.23'), (1, '1.2300'), (2, '0.0001'), (3, '-0'), (4, '-0.00'), (5, '1.20e3'), (6, '-5'), (7, '12345678901234567890123456789012345678'), (8, '1.000000000000000000000000000000000000000'), (9, '\"1.23\"'), (10, '{\"amount\":\"8.90\",\"n\":1.23}'), (11, '[false,1.230,1e2]'), (12, 'null'), (13, '{\"v\":1,\"v\":2}'), (14, '[1'), (15, '{\"n\":1.23} trailing'), (16, CAST(NULL AS STRING)) AS t(i,s)) ORDER BY i",
+    "SELECT try_variant_get(v, '$', 'decimal(38,6)') AS result FROM (SELECT i, try_parse_json(s) AS v FROM VALUES (0, '1.23'), (1, '1.2300'), (2, '0.0001'), (3, '-0'), (4, '-0.00'), (5, '1.20e3'), (6, '-5'), (7, '12345678901234567890123456789012345678'), (8, '1.000000000000000000000000000000000000000'), (9, '\"1.23\"'), (10, '{\"amount\":\"8.90\",\"n\":1.23}'), (11, '[false,1.230,1e2]'), (12, 'null'), (13, '{\"v\":1,\"v\":2}'), (14, '[1'), (15, '{\"n\":1.23} trailing'), (16, CAST(NULL AS STRING)) AS t(i,s)) ORDER BY i",
+    "SELECT try_variant_get(v, '$', 'string') AS result FROM (SELECT i, try_parse_json(s) AS v FROM VALUES (0, '1.23'), (1, '1.2300'), (2, '0.0001'), (3, '-0'), (4, '-0.00'), (5, '1.20e3'), (6, '-5'), (7, '12345678901234567890123456789012345678'), (8, '0.00000000000000000000000000000000000001'), (9, CAST(NULL AS STRING)) AS t(i,s)) ORDER BY i",
+    "SELECT try_variant_get(v, '$', 'timestamp') AS result FROM (SELECT i, try_parse_json(s) AS v FROM VALUES (0, '1.23'), (1, '1.2300'), (2, '0.0001'), (3, '-0'), (4, '-0.00'), (5, '1.20e3'), (6, '-5'), (7, '12345678901234567890123456789012345678'), (8, '0.00000000000000000000000000000000000001'), (9, CAST(NULL AS STRING)) AS t(i,s)) ORDER BY i"
+  ]
+}

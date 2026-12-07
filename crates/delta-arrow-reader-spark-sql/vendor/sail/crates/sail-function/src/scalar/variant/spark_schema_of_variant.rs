@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for Spark VARIANT numbers. See UPSTREAM.md.
 use std::sync::Arc;
 
 use arrow::array::ArrayRef;
@@ -165,8 +166,21 @@ pub(crate) fn merge_variant_types(left: InferredType, right: InferredType) -> In
 struct VariantTypeMerger;
 
 impl TypeMerger for VariantTypeMerger {
-    fn merge_atomic(&self, _left: InferredType, _right: InferredType) -> InferredType {
-        InferredType::Variant
+    fn merge_atomic(&self, left: InferredType, right: InferredType) -> InferredType {
+        use InferredType::{Decimal, Double, Float, Long, Variant};
+        let ((p1, s1), (p2, s2)) = match (left, right) {
+            (Decimal(p1, s1), Decimal(p2, s2)) => ((p1, s1), (p2, s2)),
+            (Decimal(p, s), Long) | (Long, Decimal(p, s)) => ((p, s), (20, 0)),
+            (Decimal(..), Float | Double) | (Float | Double, Decimal(..)) => return Double,
+            _ => return Variant,
+        };
+        let scale = s1.max(s2);
+        let precision = (p1 - s1).max(p2 - s2) + scale;
+        if precision <= 38 {
+            Decimal(precision, scale)
+        } else {
+            Double
+        }
     }
 }
 

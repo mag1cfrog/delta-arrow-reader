@@ -155,6 +155,16 @@ fn invoke_variant_get(args: ScalarFunctionArgs, name: &str, safe: bool) -> Resul
         ColumnarValue::Scalar(s) => s.to_array()?,
     };
 
+    let decimals = match final_type.as_ref() {
+        Some(target) => {
+            super::decimal_get::numeric_decimals(&variant_arr, &variant_path, target, safe)?
+        }
+        None => None,
+    };
+    let variant_arr = match &decimals {
+        Some((mask, _)) => arrow::compute::nullif(variant_arr.as_ref(), mask)?,
+        None => variant_arr,
+    };
     // Execute
     let result = variant_get(&variant_arr, options)
         .map_err(|e| datafusion_common::DataFusionError::Execution(format!("{name}: {e}")))?;
@@ -231,6 +241,11 @@ fn invoke_variant_get(args: ScalarFunctionArgs, name: &str, safe: bool) -> Resul
     };
 
     // If input was scalar, return scalar
+    let result = if let Some((mask, values)) = decimals {
+        arrow::compute::kernels::zip::zip(&mask, &values, &result)?
+    } else {
+        result
+    };
     if matches!(&args.args[0], ColumnarValue::Scalar(_)) {
         let scalar = ScalarValue::try_from_array(&result, 0)?;
         Ok(ColumnarValue::Scalar(scalar))
