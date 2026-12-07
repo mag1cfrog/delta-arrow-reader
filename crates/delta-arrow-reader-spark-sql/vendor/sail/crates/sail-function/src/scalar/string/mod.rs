@@ -1,3 +1,4 @@
+pub mod binary_overlay;
 pub mod decimal_format;
 pub mod format_number;
 pub mod levenshtein;
