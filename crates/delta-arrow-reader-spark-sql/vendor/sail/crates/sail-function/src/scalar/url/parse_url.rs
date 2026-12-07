@@ -60,7 +60,7 @@ impl ParseUrl {
     /// * `Ok(None)` - If the requested component doesn't exist or is empty
     /// * `Err(DataFusionError)` - If the URL is malformed and cannot be parsed
     ///
-    fn parse(value: &str, part: &str, key: Option<&str>) -> Result<Option<String>> {
+    pub(super) fn parse(value: &str, part: &str, key: Option<&str>) -> Result<Option<String>> {
         match Url::parse(value) {
             Ok(url) => Ok(match part {
                 "HOST" => url.host_str().map(String::from),
@@ -196,7 +196,7 @@ impl ScalarUDFImpl for ParseUrl {
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs { args, .. } = args;
-        parse_url_with_literal_part(&args, std::convert::identity)
+        parse_url_with_literal_part(&args, ParseUrl::parse)
             .unwrap_or_else(|| make_scalar_function(spark_parse_url, vec![])(&args))
     }
 }
@@ -235,7 +235,7 @@ fn is_string_type(dt: &DataType) -> bool {
 /// Borrow the literal part and pass the absent key directly to the parser.
 pub(super) fn parse_url_with_literal_part(
     args: &[ColumnarValue],
-    handle_parse_result: impl Fn(Result<Option<String>>) -> Result<Option<String>>,
+    parse: impl Fn(&str, &str, Option<&str>) -> Result<Option<String>>,
 ) -> Option<Result<ColumnarValue>> {
     let [
         ColumnarValue::Array(urls),
@@ -254,7 +254,7 @@ pub(super) fn parse_url_with_literal_part(
     Some(as_string_array(urls).and_then(|urls| {
         urls.iter()
             .map(|url| match url {
-                Some(url) => handle_parse_result(ParseUrl::parse(url, part, None)),
+                Some(url) => parse(url, part, None),
                 None => Ok(None),
             })
             .collect::<Result<StringArray>>()
@@ -286,6 +286,15 @@ pub fn spark_handled_parse_url(
     args: &[ArrayRef],
     handler_err: impl Fn(Result<Option<String>>) -> Result<Option<String>>,
 ) -> Result<ArrayRef> {
+    parse_url_arrays(args, |url, part, key| {
+        handler_err(ParseUrl::parse(url, part, key))
+    })
+}
+
+pub(super) fn parse_url_arrays(
+    args: &[ArrayRef],
+    parse: impl Fn(&str, &str, Option<&str>) -> Result<Option<String>>,
+) -> Result<ArrayRef> {
     if args.len() < 2 || args.len() > 3 {
         return exec_err!(
             "{} expects 2 or 3 arguments, but got {}",
@@ -310,7 +319,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::Utf8, DataType::Utf8View) => {
@@ -318,7 +327,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::Utf8, DataType::LargeUtf8) => {
@@ -326,7 +335,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::Utf8View, DataType::Utf8) => {
@@ -334,7 +343,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_view_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::Utf8View, DataType::Utf8View) => {
@@ -342,7 +351,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_view_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::Utf8View, DataType::LargeUtf8) => {
@@ -350,7 +359,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_string_view_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::LargeUtf8, DataType::Utf8) => {
@@ -358,7 +367,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_large_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::LargeUtf8, DataType::Utf8View) => {
@@ -366,7 +375,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_large_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8, DataType::LargeUtf8, DataType::LargeUtf8) => {
@@ -374,7 +383,7 @@ pub fn spark_handled_parse_url(
                     as_string_array(url)?,
                     as_large_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8, DataType::Utf8) => {
@@ -382,7 +391,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8, DataType::Utf8View) => {
@@ -390,7 +399,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8, DataType::LargeUtf8) => {
@@ -398,7 +407,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8View, DataType::Utf8) => {
@@ -406,7 +415,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_view_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8View, DataType::Utf8View) => {
@@ -414,7 +423,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_view_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8View, DataType::LargeUtf8) => {
@@ -422,7 +431,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_string_view_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::LargeUtf8, DataType::Utf8) => {
@@ -430,7 +439,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_large_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::LargeUtf8, DataType::Utf8View) => {
@@ -438,7 +447,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_large_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::LargeUtf8, DataType::LargeUtf8) => {
@@ -446,7 +455,7 @@ pub fn spark_handled_parse_url(
                     as_string_view_array(url)?,
                     as_large_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8, DataType::Utf8) => {
@@ -454,7 +463,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8, DataType::Utf8View) => {
@@ -462,7 +471,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8, DataType::LargeUtf8) => {
@@ -470,7 +479,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8View, DataType::Utf8) => {
@@ -478,7 +487,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_view_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8View, DataType::Utf8View) => {
@@ -486,7 +495,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_view_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8View, DataType::LargeUtf8) => {
@@ -494,7 +503,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_view_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::LargeUtf8, DataType::Utf8) => {
@@ -502,7 +511,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_large_string_array(part)?,
                     as_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::LargeUtf8, DataType::Utf8View) => {
@@ -510,7 +519,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_large_string_array(part)?,
                     as_string_view_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::LargeUtf8, DataType::LargeUtf8) => {
@@ -518,7 +527,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_large_string_array(part)?,
                     as_large_string_array(key)?,
-                    handler_err,
+                    parse,
                 )
             }
             _ => exec_err!("{} expects STRING arguments, got {:?}", "`parse_url`", args),
@@ -540,40 +549,40 @@ pub fn spark_handled_parse_url(
                 as_string_array(url)?,
                 as_string_array(part)?,
                 &key,
-                handler_err,
+                parse,
             ),
             (DataType::Utf8, DataType::Utf8View) => process_parse_url::<_, _, _, StringArray>(
                 as_string_array(url)?,
                 as_string_view_array(part)?,
                 &key,
-                handler_err,
+                parse,
             ),
             (DataType::Utf8, DataType::LargeUtf8) => {
                 process_parse_url::<_, _, _, LargeStringArray>(
                     as_string_array(url)?,
                     as_large_string_array(part)?,
                     &key,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::Utf8View, DataType::Utf8) => process_parse_url::<_, _, _, StringArray>(
                 as_string_view_array(url)?,
                 as_string_array(part)?,
                 &key,
-                handler_err,
+                parse,
             ),
             (DataType::Utf8View, DataType::Utf8View) => process_parse_url::<_, _, _, StringArray>(
                 as_string_view_array(url)?,
                 as_string_view_array(part)?,
                 &key,
-                handler_err,
+                parse,
             ),
             (DataType::Utf8View, DataType::LargeUtf8) => {
                 process_parse_url::<_, _, _, LargeStringArray>(
                     as_string_view_array(url)?,
                     as_large_string_array(part)?,
                     &key,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8) => {
@@ -581,7 +590,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_array(part)?,
                     &key,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::Utf8View) => {
@@ -589,7 +598,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_string_view_array(part)?,
                     &key,
-                    handler_err,
+                    parse,
                 )
             }
             (DataType::LargeUtf8, DataType::LargeUtf8) => {
@@ -597,7 +606,7 @@ pub fn spark_handled_parse_url(
                     as_large_string_array(url)?,
                     as_large_string_array(part)?,
                     &key,
-                    handler_err,
+                    parse,
                 )
             }
             _ => exec_err!("{} expects STRING arguments, got {:?}", "`parse_url`", args),
@@ -609,7 +618,7 @@ fn process_parse_url<'a, A, B, C, T>(
     url_array: &'a A,
     part_array: &'a B,
     key_array: &'a C,
-    handle: impl Fn(Result<Option<String>>) -> Result<Option<String>>,
+    parse: impl Fn(&str, &str, Option<&str>) -> Result<Option<String>>,
 ) -> Result<ArrayRef>
 where
     &'a A: StringArrayType<'a>,
@@ -623,7 +632,7 @@ where
         .zip(key_array.iter())
         .map(|((url, part), key)| {
             if let (Some(url), Some(part), key) = (url, part, key) {
-                handle(ParseUrl::parse(url, part, key))
+                parse(url, part, key)
             } else {
                 Ok(None)
             }

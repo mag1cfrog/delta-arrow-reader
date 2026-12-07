@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+TRY_PARSE_URL checks URI syntax before Sail's URL parser normalizes spaces
+or treats malformed schemes as relative paths. The check covers the original
+spelling of the scheme, escapes, bracketed authorities, path, query and
+fragment. Valid references and strict PARSE_URL retain the existing component
+extractor. The [Spark capture](tests/fixtures/try-parse-url-syntax/spark.json.gz)
+includes accepted URI controls and every requested component.
+
 Sail's BINARY OVERLAY evaluates each argument once. It joins the source
 prefix, replacement bytes and source suffix using Spark's signed 32-bit
 substring offsets. A negative removal length uses the replacement byte
