@@ -3209,7 +3209,15 @@ pub(super) fn list_built_in_math_functions() -> Vec<(&'static str, ScalarFunctio
         ("cbrt", F::unary(double(expr_fn::cbrt))),
         ("ceil", F::custom(|arg| ceil_floor(arg, "ceil"))),
         ("ceiling", F::custom(|arg| ceil_floor(arg, "ceil"))),
-        ("conv", F::udf(SparkConv::new())),
+        (
+            "conv",
+            F::custom(|input| {
+                Ok(ScalarUDF::from(SparkConv::with_ansi_mode(
+                    input.function_context.plan_config.ansi_mode,
+                ))
+                .call(input.arguments))
+            }),
+        ),
         ("cos", F::unary(double(expr_fn::cos))),
         ("cosh", F::unary(double(expr_fn::cosh))),
         ("cot", F::unary(double(expr_fn::cot))),
