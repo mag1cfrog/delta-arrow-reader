@@ -1,0 +1,13 @@
+{
+  "versions": {
+    "original": "67936c03c0e8874a0c6da32cb08feb803d35b2fe",
+    "final": "8c9e33f1284aa73d72323f85c55f764e83d31c29"
+  },
+  "blocks": 9,
+  "samples_per_process": 9,
+  "max_seconds": 3600,
+  "statements": [
+    "paired/struct_access"
+  ],
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d"
+}
