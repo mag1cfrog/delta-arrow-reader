@@ -14,7 +14,7 @@ untyped. The fixes preserve evaluation of the existing expression.
 | --- | ---: | ---: |
 | Results with Arrow's Null type where Spark returned a typed NULL, out of 2,108 | 36 | 0 |
 | Targeted neighbors with matching values and executed types, out of 114 measured | 58 | 112 |
-| MAKE_DATE observations matching Spark, out of 18 | 0 | 18 |
+| MAKE_DATE observations matching Spark, out of 18 | 8 | 18 |
 
 The survey ran 1,578 distinct statements across 435 scalar functions and
 operator spellings in each mode. Another 22 forms take no operand.
