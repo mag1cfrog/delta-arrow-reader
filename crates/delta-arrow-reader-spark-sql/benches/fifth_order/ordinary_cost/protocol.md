@@ -56,7 +56,8 @@ For each cell, take the median of its nine within-block differences
 difference of the two A/A arm medians and half the range of each A/A arm.
 Below minus the floor is faster. Above the floor is slower. Both endpoints
 and the interval between them are within the floor. Record the measured
-floor for each decision. For an unintended slower control, compare the
+floor for each decision. A difference inside its floor is not resolvable
+on Apple Silicon. For an unintended slower control, compare the
 normalized instructions and state layouts of its executed routines in the
 two timed executables. Equal code and layout give a build-layout shift.
 A changed routine leaves the slower judgment in force. An unresolved
@@ -71,14 +72,14 @@ session enters the calculation.
 
 Use AC power, High Power mode and an open lid. Prevent sleep. The driver
 sets and verifies user-interactive QoS on its main thread and workers.
-macOS schedules those threads; there is no hard core binding. Omit Linux
+macOS schedules those threads without hard core binding. Omit Linux
 CPU pinning, the address-space limit and the Linux peak RSS reading.
 Check for another build or benchmark before starting. Record the power,
 lid and mode at both ends, monitor during the session and check power
 history for intervening transitions. A transition invalidates that entire
 session. Preserve its samples separately and restart at block one after
 conditions recover. Commit the compressed samples from every run with its
-report; label timing tables "Apple Silicon, native macOS".
+report. Label timing tables "Apple Silicon, native macOS".
 
 ## Reproduction
 

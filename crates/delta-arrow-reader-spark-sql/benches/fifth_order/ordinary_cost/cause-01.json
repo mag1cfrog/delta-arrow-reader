@@ -46,7 +46,7 @@
     "fifth_order/ordinary_cost/statements.json": "973fbf7044f14a4c76e900a713049a9e9c56fc5404cbf73f10f9d73671b29f25",
     "fifth_order/ordinary_cost/source-cases.json": "e4456fa70064df0bb8996eed7820e60f8c2b8fac9b08d0127a9863015776a0fa",
     "fifth_order/ordinary_cost/spark-4.2.0.json.gz": "0ed3da59dd5cd2b2dcdc57ba477883c7a8d9332dae737558b95c340ef314097b",
-    "fifth_order/ordinary_cost/protocol.md": "9d8c4fd426c05176caf16c2a289b1ea36b421ac6029e5968549d34024483e567",
+    "fifth_order/ordinary_cost/protocol.md": "bf9c6357d9abd8b6b122b0797f8dce70fdc70877df62461821a67949baa7dc2a",
     "fifth_order/ordinary_cost/prepare_pair.py": "f97c58159728363bd703e6313810c90a502b7a957fff27a635a878308183fbae",
     "fifth_order/ordinary_cost/prove.py": "26f802a5ab75ae1850a14b57eb4325f44e7859079ace2cf631b5542a0b9062d7",
     "fifth_order/ordinary_cost/run_pair.py": "0a97257d063a8669d8e23ac889d7e10d12b5846a2b12b198d5c61842237e797d",
