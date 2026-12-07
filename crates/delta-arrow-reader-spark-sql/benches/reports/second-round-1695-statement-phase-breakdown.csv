@@ -1,0 +1,126 @@
+session,before_release,after_release,case,mode,metric,before,after,delta,floor,decision,slower_blocks
+statements,original,final,paired/struct_access,spark-off,logical_ns,83333,123375,17500,27791.5,within floor,6
+statements,original,final,paired/struct_access,spark-off,physical_ns,297042,470583,120500,95729.0,slower,7
+statements,original,final,paired/struct_access,spark-off,physical_over_logical,3.739626010298267,3.7358206804632483,-0.022604406644765707,0.08875255637608026,within floor,4
+statements,original,final,paired/struct_access,spark-off,total_ns,371500,593042,120167,118604.0,slower,6
+statements,original,final,timestamp_ltz,spark-off,after_first_batch_ns,292368542,294909917,1826542,1315687.0,slower,9
+statements,original,final,timestamp_ltz,spark-off,execution_complete_ns,294825250,297110916,1849083,1303520.5,slower,9
+statements,original,final,timestamp_ltz,spark-off,execution_first_batch_ns,2251084,2323292,57875,89646.0,within floor,7
+statements,original,final,timestamp_ltz,spark-off,inner_expression_2_partition_ns,511940938,516440991,4551158,2426296.0,slower,9
+statements,original,final,timestamp_ltz,spark-off,outer_expression_2_partition_ns,20699,20674,-178,403.0,within floor,4
+statements,original,final,timestamp_ltz,spark-off,planning_ns,2030583,2030000,-6583,141666.5,within floor,3
+statements,original,final,timestamp_ltz,spark-off,query_complete_ns,296856333,299179917,2077999,1220645.5,slower,9
+statements,original,final,timestamp_ntz,spark-off,after_first_batch_ns,293224167,296156416,2786125,2284667.0,slower,9
+statements,original,final,timestamp_ntz,spark-off,execution_complete_ns,295660917,298433416,2639583,2233208.5,slower,9
+statements,original,final,timestamp_ntz,spark-off,execution_first_batch_ns,2348250,2336458,-28167,80708.0,within floor,4
+statements,original,final,timestamp_ntz,spark-off,inner_expression_2_partition_ns,513081871,519581572,5210907,4470211.5,slower,9
+statements,original,final,timestamp_ntz,spark-off,outer_expression_2_partition_ns,20464,20893,119,547.5,within floor,6
+statements,original,final,timestamp_ntz,spark-off,planning_ns,2018542,2055208,54999,141417.0,within floor,6
+statements,original,final,timestamp_ntz,spark-off,query_complete_ns,297637167,300540791,2614000,2205146.5,slower,9
+statements,original,final,timestamp_ntz,spark-on,after_first_batch_ns,292669084,295991792,3254333,2818270.5,slower,9
+statements,original,final,timestamp_ntz,spark-on,execution_complete_ns,295119959,298172167,3082042,2798437.0,slower,9
+statements,original,final,timestamp_ntz,spark-on,execution_first_batch_ns,2312208,2322542,10875,101520.5,within floor,5
+statements,original,final,timestamp_ntz,spark-on,inner_expression_2_partition_ns,512954837,519719890,6332408,4563762.0,slower,9
+statements,original,final,timestamp_ntz,spark-on,outer_expression_2_partition_ns,20631,20701,91,536.0,within floor,5
+statements,original,final,timestamp_ntz,spark-on,planning_ns,1738792,1757459,2541,175042.0,within floor,6
+statements,original,final,timestamp_ntz,spark-on,query_complete_ns,297026792,299930875,3094167,2964229.5,slower,9
+planning-history,original,final,paired/struct_access,spark-off,logical_ns,122625,94500,-9917,48333,within floor,3
+planning-history,original,final,paired/struct_access,spark-off,physical_ns,468459,343042,-55334,189249,within floor,3
+planning-history,original,final,paired/struct_access,spark-off,physical_over_logical,3.6727447216890594,3.6916907331796143,0.012687518363164951,0.08692264281155793,within floor,6
+planning-history,original,final,paired/struct_access,spark-off,total_ns,592084,437125,-74291,235791,within floor,3
+planning-history,original,pr1711,paired/struct_access,spark-off,logical_ns,122625,119208,-4709,36146.0,within floor,3
+planning-history,original,pr1711,paired/struct_access,spark-off,physical_ns,468459,464666,-3293,133146.0,within floor,2
+planning-history,original,pr1711,paired/struct_access,spark-off,physical_over_logical,3.6727447216890594,3.7481532103224966,0.06607449092032569,0.07202083018614847,within floor,8
+planning-history,original,pr1711,paired/struct_access,spark-off,total_ns,592084,587624,-1500,168562.5,within floor,3
+planning-history,pr1711,pr1752,paired/struct_access,spark-off,logical_ns,119208,88708,-167,33541.5,within floor,4
+planning-history,pr1711,pr1752,paired/struct_access,spark-off,physical_ns,464666,464000,-5041,124083.5,within floor,4
+planning-history,pr1711,pr1752,paired/struct_access,spark-off,physical_over_logical,3.7481532103224966,3.722441785528492,-0.003032152133791932,0.13158131668614104,within floor,4
+planning-history,pr1711,pr1752,paired/struct_access,spark-off,total_ns,587624,541292,-10917,160312.5,within floor,4
+planning-history,pr1752,final,paired/struct_access,spark-off,logical_ns,88708,94500,-125,48333,within floor,4
+planning-history,pr1752,final,paired/struct_access,spark-off,physical_ns,464000,343042,-1126,189249,within floor,4
+planning-history,pr1752,final,paired/struct_access,spark-off,physical_over_logical,3.722441785528492,3.6916907331796143,-0.052236534839924964,0.08692264281155793,within floor,2
+planning-history,pr1752,final,paired/struct_access,spark-off,total_ns,541292,437125,-1251,235791,within floor,4
+parsers-history,original,final,timestamp_ltz,spark-off,after_first_batch_ns,292186791,294934250,3145792,2782229.5,slower,9
+parsers-history,original,final,timestamp_ltz,spark-off,execution_complete_ns,294570041,297083042,2972292,2871709.0,slower,9
+parsers-history,original,final,timestamp_ltz,spark-off,execution_first_batch_ns,2347458,2354583,-833,108937.0,within floor,4
+parsers-history,original,final,timestamp_ltz,spark-off,inner_expression_2_partition_ns,512182364,517547497,5549683,6373010.5,within floor,9
+parsers-history,original,final,timestamp_ltz,spark-off,outer_expression_2_partition_ns,20610,20844,164,478,within floor,5
+parsers-history,original,final,timestamp_ltz,spark-off,planning_ns,2078375,2112166,-7125,186104.5,within floor,4
+parsers-history,original,final,timestamp_ltz,spark-off,query_complete_ns,296732917,299176083,3058625,3006729.5,slower,9
+parsers-history,original,final,timestamp_ntz,spark-off,after_first_batch_ns,293624083,297163584,3828000,4933687.0,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-off,execution_complete_ns,295872792,299431042,3588792,4884708.0,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-off,execution_first_batch_ns,2369167,2342584,-2375,96208.0,within floor,4
+parsers-history,original,final,timestamp_ntz,spark-off,inner_expression_2_partition_ns,515004280,521112378,6110201,8886344.0,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-off,outer_expression_2_partition_ns,20421,20787,162,548.0,within floor,7
+parsers-history,original,final,timestamp_ntz,spark-off,planning_ns,2121584,2145959,1501,166875.5,within floor,5
+parsers-history,original,final,timestamp_ntz,spark-off,query_complete_ns,298115584,301751042,3669084,5000062.5,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-on,after_first_batch_ns,293230542,296377416,3065625,4952895.5,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-on,execution_complete_ns,295411542,298744916,3105792,5073895.5,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-on,execution_first_batch_ns,2342292,2304667,-25667,102082,within floor,3
+parsers-history,original,final,timestamp_ntz,spark-on,inner_expression_2_partition_ns,514442534,520490767,4934294,9781339.0,within floor,9
+parsers-history,original,final,timestamp_ntz,spark-on,outer_expression_2_partition_ns,20539,20997,409,325.5,slower,7
+parsers-history,original,final,timestamp_ntz,spark-on,planning_ns,1808583,1796834,-8625,163979.5,within floor,4
+parsers-history,original,final,timestamp_ntz,spark-on,query_complete_ns,297242500,300435458,2874917,5194104.0,within floor,9
+parsers-history,start,final,timestamp_ltz,spark-off,after_first_batch_ns,293754333,294934250,844750,2782229.5,within floor,8
+parsers-history,start,final,timestamp_ltz,spark-off,execution_complete_ns,296095958,297083042,828166,2871709.0,within floor,8
+parsers-history,start,final,timestamp_ltz,spark-off,execution_first_batch_ns,2341625,2354583,-7333,108937.0,within floor,4
+parsers-history,start,final,timestamp_ltz,spark-off,inner_expression_2_partition_ns,514724977,517547497,1603362,6373010.5,within floor,8
+parsers-history,start,final,timestamp_ltz,spark-off,outer_expression_2_partition_ns,20857,20844,-193,478,within floor,3
+parsers-history,start,final,timestamp_ltz,spark-off,planning_ns,2109042,2112166,-2251,186104.5,within floor,4
+parsers-history,start,final,timestamp_ltz,spark-off,query_complete_ns,298200417,299176083,797166,3006729.5,within floor,8
+parsers-history,start,final,timestamp_ntz,spark-off,after_first_batch_ns,295620333,297163584,1543251,4933687.0,within floor,7
+parsers-history,start,final,timestamp_ntz,spark-off,execution_complete_ns,297878583,299431042,1443667,4884708.0,within floor,7
+parsers-history,start,final,timestamp_ntz,spark-off,execution_first_batch_ns,2349833,2342584,-1667,96208.0,within floor,4
+parsers-history,start,final,timestamp_ntz,spark-off,inner_expression_2_partition_ns,518801458,521112378,2776212,8886344.0,within floor,7
+parsers-history,start,final,timestamp_ntz,spark-off,outer_expression_2_partition_ns,20831,20787,-116,548.0,within floor,2
+parsers-history,start,final,timestamp_ntz,spark-off,planning_ns,2215500,2145959,-6917,166875.5,within floor,4
+parsers-history,start,final,timestamp_ntz,spark-off,query_complete_ns,300274125,301751042,1476917,5000062.5,within floor,7
+parsers-history,start,final,timestamp_ntz,spark-on,after_first_batch_ns,295025083,296377416,2040166,4952895.5,within floor,9
+parsers-history,start,final,timestamp_ntz,spark-on,execution_complete_ns,297359750,298744916,2151292,5073895.5,within floor,9
+parsers-history,start,final,timestamp_ntz,spark-on,execution_first_batch_ns,2357250,2304667,-52499,102082,within floor,3
+parsers-history,start,final,timestamp_ntz,spark-on,inner_expression_2_partition_ns,517524702,520490767,4228247,9781339.0,within floor,9
+parsers-history,start,final,timestamp_ntz,spark-on,outer_expression_2_partition_ns,20703,20997,71,325.5,within floor,6
+parsers-history,start,final,timestamp_ntz,spark-on,planning_ns,1748584,1796834,63791,163979.5,within floor,6
+parsers-history,start,final,timestamp_ntz,spark-on,query_complete_ns,299028042,300435458,2284375,5194104.0,within floor,9
+parsers-history,start,pr1709,timestamp_ltz,spark-off,after_first_batch_ns,293754333,299895459,6606000,3435249.5,slower,9
+parsers-history,start,pr1709,timestamp_ltz,spark-off,execution_complete_ns,296095958,302138333,6552416,3233208.0,slower,9
+parsers-history,start,pr1709,timestamp_ltz,spark-off,execution_first_batch_ns,2341625,2338834,13417,111292.0,within floor,5
+parsers-history,start,pr1709,timestamp_ltz,spark-off,inner_expression_2_partition_ns,514724977,526881180,12319597,5916090.5,slower,9
+parsers-history,start,pr1709,timestamp_ltz,spark-off,outer_expression_2_partition_ns,20857,20607,-250,482.0,within floor,3
+parsers-history,start,pr1709,timestamp_ltz,spark-off,planning_ns,2109042,2116500,-6750,141791.5,within floor,4
+parsers-history,start,pr1709,timestamp_ltz,spark-off,query_complete_ns,298200417,304173583,6683250,3355437.0,slower,9
+parsers-history,start,pr1709,timestamp_ntz,spark-off,after_first_batch_ns,295620333,301676917,6056584,6990083.5,within floor,9
+parsers-history,start,pr1709,timestamp_ntz,spark-off,execution_complete_ns,297878583,304042625,6164042,7067250.0,within floor,9
+parsers-history,start,pr1709,timestamp_ntz,spark-off,execution_first_batch_ns,2349833,2355417,6708,159812.5,within floor,5
+parsers-history,start,pr1709,timestamp_ntz,spark-off,inner_expression_2_partition_ns,518801458,529225675,11324023,13453543.0,within floor,9
+parsers-history,start,pr1709,timestamp_ntz,spark-off,outer_expression_2_partition_ns,20831,20494,-270,426.0,within floor,1
+parsers-history,start,pr1709,timestamp_ntz,spark-off,planning_ns,2215500,2127333,-2334,217417.0,within floor,4
+parsers-history,start,pr1709,timestamp_ntz,spark-off,query_complete_ns,300274125,306151583,5877458,7252750.0,within floor,9
+parsers-history,start,pr1709,timestamp_ntz,spark-on,after_first_batch_ns,295025083,303154958,8495708,6657458.0,slower,9
+parsers-history,start,pr1709,timestamp_ntz,spark-on,execution_complete_ns,297359750,305392125,8528792,6779499.5,slower,9
+parsers-history,start,pr1709,timestamp_ntz,spark-on,execution_first_batch_ns,2357250,2386500,-28001,128188.0,within floor,4
+parsers-history,start,pr1709,timestamp_ntz,spark-on,inner_expression_2_partition_ns,517524702,532469507,15739240,11909652.0,slower,9
+parsers-history,start,pr1709,timestamp_ntz,spark-on,outer_expression_2_partition_ns,20703,20518,-102,366.0,within floor,4
+parsers-history,start,pr1709,timestamp_ntz,spark-on,planning_ns,1748584,1793208,-5750,212875.5,within floor,4
+parsers-history,start,pr1709,timestamp_ntz,spark-on,query_complete_ns,299028042,307201250,8715834,6992833.0,slower,9
+parsers-history,pr1709,final,timestamp_ltz,spark-off,after_first_batch_ns,299895459,294934250,-4859583,2782229.5,faster,0
+parsers-history,pr1709,final,timestamp_ltz,spark-off,execution_complete_ns,302138333,297083042,-4861167,2871709.0,faster,0
+parsers-history,pr1709,final,timestamp_ltz,spark-off,execution_first_batch_ns,2338834,2354583,-1584,108937.0,within floor,4
+parsers-history,pr1709,final,timestamp_ltz,spark-off,inner_expression_2_partition_ns,526881180,517547497,-9613305,6373010.5,faster,0
+parsers-history,pr1709,final,timestamp_ltz,spark-off,outer_expression_2_partition_ns,20607,20844,97,478,within floor,6
+parsers-history,pr1709,final,timestamp_ltz,spark-off,planning_ns,2116500,2112166,-4334,186104.5,within floor,4
+parsers-history,pr1709,final,timestamp_ltz,spark-off,query_complete_ns,304173583,299176083,-5099208,3006729.5,faster,0
+parsers-history,pr1709,final,timestamp_ntz,spark-off,after_first_batch_ns,301676917,297163584,-5462833,4933687.0,faster,1
+parsers-history,pr1709,final,timestamp_ntz,spark-off,execution_complete_ns,304042625,299431042,-5460416,4884708.0,faster,1
+parsers-history,pr1709,final,timestamp_ntz,spark-off,execution_first_batch_ns,2355417,2342584,-8375,96208.0,within floor,3
+parsers-history,pr1709,final,timestamp_ntz,spark-off,inner_expression_2_partition_ns,529225675,521112378,-9667550,8886344.0,faster,1
+parsers-history,pr1709,final,timestamp_ntz,spark-off,outer_expression_2_partition_ns,20494,20787,58,548.0,within floor,7
+parsers-history,pr1709,final,timestamp_ntz,spark-off,planning_ns,2127333,2145959,-33584,166875.5,within floor,3
+parsers-history,pr1709,final,timestamp_ntz,spark-off,query_complete_ns,306151583,301751042,-5479166,5000062.5,faster,1
+parsers-history,pr1709,final,timestamp_ntz,spark-on,after_first_batch_ns,303154958,296377416,-6321792,4952895.5,faster,0
+parsers-history,pr1709,final,timestamp_ntz,spark-on,execution_complete_ns,305392125,298744916,-6377500,5073895.5,faster,0
+parsers-history,pr1709,final,timestamp_ntz,spark-on,execution_first_batch_ns,2386500,2304667,-44667,102082,within floor,3
+parsers-history,pr1709,final,timestamp_ntz,spark-on,inner_expression_2_partition_ns,532469507,520490767,-11857913,9781339.0,faster,0
+parsers-history,pr1709,final,timestamp_ntz,spark-on,outer_expression_2_partition_ns,20518,20997,540,325.5,slower,6
+parsers-history,pr1709,final,timestamp_ntz,spark-on,planning_ns,1793208,1796834,31126,163979.5,within floor,6
+parsers-history,pr1709,final,timestamp_ntz,spark-on,query_complete_ns,307201250,300435458,-6360625,5194104.0,faster,0
