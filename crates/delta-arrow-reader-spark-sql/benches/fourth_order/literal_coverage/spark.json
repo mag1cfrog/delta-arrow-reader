@@ -1,0 +1,799 @@
+{
+  "spark_version": "4.2.0",
+  "rows": 8192,
+  "literal_bytes": 262144,
+  "cases": [
+    {
+      "name": "length",
+      "input": "string",
+      "position": 1,
+      "expression": "length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "length",
+      "input": "binary",
+      "position": 1,
+      "expression": "length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "len",
+      "input": "string",
+      "position": 1,
+      "expression": "len({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "len",
+      "input": "binary",
+      "position": 1,
+      "expression": "len({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "char_length",
+      "input": "string",
+      "position": 1,
+      "expression": "char_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "char_length",
+      "input": "binary",
+      "position": 1,
+      "expression": "char_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "character_length",
+      "input": "string",
+      "position": 1,
+      "expression": "character_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "character_length",
+      "input": "binary",
+      "position": 1,
+      "expression": "character_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "octet_length",
+      "input": "string",
+      "position": 1,
+      "expression": "octet_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "octet_length",
+      "input": "binary",
+      "position": 1,
+      "expression": "octet_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 262144
+        }
+      ]
+    },
+    {
+      "name": "bit_length",
+      "input": "string",
+      "position": 1,
+      "expression": "bit_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 2097152
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 2097152
+        }
+      ]
+    },
+    {
+      "name": "bit_length",
+      "input": "binary",
+      "position": 1,
+      "expression": "bit_length({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 2097152
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 2097152
+        }
+      ]
+    },
+    {
+      "name": "crc32",
+      "input": "string",
+      "position": 1,
+      "expression": "crc32({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "bigint"
+          ],
+          "value": 3129839044
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "bigint"
+          ],
+          "value": 3129839044
+        }
+      ]
+    },
+    {
+      "name": "crc32",
+      "input": "binary",
+      "position": 1,
+      "expression": "crc32({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "bigint"
+          ],
+          "value": 3129839044
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "bigint"
+          ],
+          "value": 3129839044
+        }
+      ]
+    },
+    {
+      "name": "ascii",
+      "input": "string",
+      "position": 1,
+      "expression": "ascii({literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 97
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 97
+        }
+      ]
+    },
+    {
+      "name": "instr",
+      "input": "string",
+      "position": 1,
+      "expression": "instr({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 1
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "instr",
+      "input": "string",
+      "position": 2,
+      "expression": "instr('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "locate",
+      "input": "string",
+      "position": 1,
+      "expression": "locate({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "locate",
+      "input": "string",
+      "position": 2,
+      "expression": "locate('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 1
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 1
+        }
+      ]
+    },
+    {
+      "name": "find_in_set",
+      "input": "string",
+      "position": 1,
+      "expression": "find_in_set({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "find_in_set",
+      "input": "string",
+      "position": 2,
+      "expression": "find_in_set('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "int"
+          ],
+          "value": 0
+        }
+      ]
+    },
+    {
+      "name": "startswith",
+      "input": "string",
+      "position": 1,
+      "expression": "startswith({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "startswith",
+      "input": "string",
+      "position": 2,
+      "expression": "startswith('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "endswith",
+      "input": "string",
+      "position": 1,
+      "expression": "endswith({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "endswith",
+      "input": "string",
+      "position": 2,
+      "expression": "endswith('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "contains",
+      "input": "string",
+      "position": 1,
+      "expression": "contains({literal}, 'a')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "contains",
+      "input": "string",
+      "position": 2,
+      "expression": "contains('a', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "startswith",
+      "input": "binary",
+      "position": 1,
+      "expression": "startswith({literal}, X'61')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "startswith",
+      "input": "binary",
+      "position": 2,
+      "expression": "startswith(X'61', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "endswith",
+      "input": "binary",
+      "position": 1,
+      "expression": "endswith({literal}, X'61')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "endswith",
+      "input": "binary",
+      "position": 2,
+      "expression": "endswith(X'61', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    },
+    {
+      "name": "contains",
+      "input": "binary",
+      "position": 1,
+      "expression": "contains({literal}, X'61')",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": true
+        }
+      ]
+    },
+    {
+      "name": "contains",
+      "input": "binary",
+      "position": 2,
+      "expression": "contains(X'61', {literal})",
+      "modes": [
+        {
+          "ansi": false,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        },
+        {
+          "ansi": true,
+          "types": [
+            "bigint",
+            "boolean"
+          ],
+          "value": false
+        }
+      ]
+    }
+  ]
+}
