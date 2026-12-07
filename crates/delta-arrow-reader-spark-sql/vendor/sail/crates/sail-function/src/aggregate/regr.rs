@@ -113,7 +113,7 @@ impl AggregateUDFImpl for Regr {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         if self.regr_type == RegrType::Count {
-            Ok(DataType::UInt64)
+            Ok(DataType::Int64)
         } else {
             Ok(DataType::Float64)
         }
@@ -316,7 +316,7 @@ impl Accumulator for RegrAccumulator {
                     self.mean_y - self.ck / self.m2_x * self.mean_x,
                 )
             }
-            RegrType::Count => Ok(ScalarValue::UInt64(Some(self.count))),
+            RegrType::Count => Ok(ScalarValue::Int64(Some(self.count as i64))),
             RegrType::R2 => {
                 // Spark windows check the independent variance first in REGR_R2(y, x).
                 let (null_if_zero, one_if_zero) = if self.spark_window_semantics {

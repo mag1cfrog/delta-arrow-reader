@@ -6,6 +6,11 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The Sail REGR_COUNT accumulator emits signed BIGINT for grouped and window
+results. Its internal count and merge state keep their unsigned representation.
+The [Spark capture](tests/fixtures/ordinary-integer-types/regr-count/) includes
+NULL pairs, empty groups, filters and sliding windows.
+
 Spark PARSE_JSON and TRY_PARSE_JSON retain decimal VARIANT values when a
 JSON number without an exponent fits Spark's decimal precision and scale.
 The Sail adapter reads the number's original spelling from validated JSON.
