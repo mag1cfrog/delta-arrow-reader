@@ -1,0 +1,81 @@
+{
+  "corr": {
+    "update": [
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), n, (n + 1.0D)))",
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), xAvg, (xAvg + ((CAST(tab.c1 AS DOUBLE) - xAvg) / (n + 1.0D)))))",
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), yAvg, (yAvg + ((CAST(tab.c2 AS DOUBLE) - yAvg) / (n + 1.0D)))))",
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), ck, (ck + ((CAST(tab.c1 AS DOUBLE) - xAvg) * (CAST(tab.c2 AS DOUBLE) - (yAvg + ((CAST(tab.c2 AS DOUBLE) - yAvg) / (n + 1.0D))))))))",
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), xMk, (xMk + ((CAST(tab.c1 AS DOUBLE) - xAvg) * (CAST(tab.c1 AS DOUBLE) - (xAvg + ((CAST(tab.c1 AS DOUBLE) - xAvg) / (n + 1.0D))))))))",
+      "(IF(((CAST(tab.c1 AS DOUBLE) IS NULL) OR (CAST(tab.c2 AS DOUBLE) IS NULL)), yMk, (yMk + ((CAST(tab.c2 AS DOUBLE) - yAvg) * (CAST(tab.c2 AS DOUBLE) - (yAvg + ((CAST(tab.c2 AS DOUBLE) - yAvg) / (n + 1.0D))))))))"
+    ],
+    "merge": [
+      "(n + n)",
+      "(xAvg + ((IF(((n + n) = 0.0D), 0.0D, ((xAvg - xAvg) / (n + n)))) * n))",
+      "(yAvg + ((IF(((n + n) = 0.0D), 0.0D, ((yAvg - yAvg) / (n + n)))) * n))",
+      "((ck + ck) + ((((xAvg - xAvg) * (IF(((n + n) = 0.0D), 0.0D, ((yAvg - yAvg) / (n + n))))) * n) * n))",
+      "((xMk + xMk) + ((((xAvg - xAvg) * (IF(((n + n) = 0.0D), 0.0D, ((xAvg - xAvg) / (n + n))))) * n) * n))",
+      "((yMk + yMk) + ((((yAvg - yAvg) * (IF(((n + n) = 0.0D), 0.0D, ((yAvg - yAvg) / (n + n))))) * n) * n))"
+    ],
+    "evaluate": "(IF((n = 0.0D), CAST(NULL AS DOUBLE), (IF((n = 1.0D), CAST(NULL AS DOUBLE), (ck / SQRT((xMk * yMk)))))))",
+    "initial": [
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D"
+    ]
+  },
+  "kurtosis": {
+    "update": [
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), n, (n + 1.0D)))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), avg, (avg + ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), m2, (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), m3, ((m3 - ((3.0D * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))) * (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))) + ((CAST(tab.col AS DOUBLE) - avg) * (((CAST(tab.col AS DOUBLE) - avg) * (CAST(tab.col AS DOUBLE) - avg)) - (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), m4, (((m4 - ((4.0D * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))) * ((m3 - ((3.0D * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))) * (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))) + ((CAST(tab.col AS DOUBLE) - avg) * (((CAST(tab.col AS DOUBLE) - avg) * (CAST(tab.col AS DOUBLE) - avg)) - (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))))) - ((6.0D * (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))) * (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))) + ((CAST(tab.col AS DOUBLE) - avg) * (((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) * (CAST(tab.col AS DOUBLE) - avg))) - (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))))))"
+    ],
+    "merge": [
+      "(n + n)",
+      "(avg + ((IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n)))) * n))",
+      "((m2 + m2) + ((((avg - avg) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * n) * n))",
+      "(((m3 + m3) + ((((((IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n)))) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (avg - avg)) * n) * n) * (n - n))) + ((3.0D * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * ((n * m2) - (n * m2))))",
+      "((((m4 + m4) + (((((((IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n)))) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (avg - avg)) * n) * n) * (((n * n) - (n * n)) + (n * n)))) + (((6.0D * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (((n * n) * m2) + ((n * n) * m2)))) + ((4.0D * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * ((n * m3) - (n * m3))))"
+    ],
+    "evaluate": "(IF((n = 0.0D), CAST(NULL AS DOUBLE), (IF((m2 = 0.0D), CAST(NULL AS DOUBLE), (((n * m4) / (m2 * m2)) - 3.0D)))))",
+    "initial": [
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D"
+    ]
+  },
+  "skewness": {
+    "update": [
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), n, (n + 1.0D)))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), avg, (avg + ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), m2, (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)))))))",
+      "(IF((CAST(tab.col AS DOUBLE) IS NULL), m3, ((m3 - ((3.0D * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))) * (m2 + ((CAST(tab.col AS DOUBLE) - avg) * ((CAST(tab.col AS DOUBLE) - avg) - ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))) + ((CAST(tab.col AS DOUBLE) - avg) * (((CAST(tab.col AS DOUBLE) - avg) * (CAST(tab.col AS DOUBLE) - avg)) - (((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D)) * ((CAST(tab.col AS DOUBLE) - avg) / (n + 1.0D))))))))"
+    ],
+    "merge": [
+      "(n + n)",
+      "(avg + ((IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n)))) * n))",
+      "((m2 + m2) + ((((avg - avg) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * n) * n))",
+      "(((m3 + m3) + ((((((IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n)))) * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * (avg - avg)) * n) * n) * (n - n))) + ((3.0D * (IF(((n + n) = 0.0D), 0.0D, ((avg - avg) / (n + n))))) * ((n * m2) - (n * m2))))"
+    ],
+    "evaluate": "(IF((n = 0.0D), CAST(NULL AS DOUBLE), (IF((m2 = 0.0D), CAST(NULL AS DOUBLE), ((SQRT(n) * m3) / SQRT(((m2 * m2) * m2)))))))",
+    "initial": [
+      "0.0D",
+      "0.0D",
+      "0.0D",
+      "0.0D"
+    ]
+  },
+  "cot": {
+    "math_tan": "3ff8eb245cbee3a6",
+    "strict_tan": "3ff8eb245cbee3a6",
+    "math_cot": "3fe48c05d04e1cfd",
+    "strict_cot": "3fe48c05d04e1cfd",
+    "spark_cot": "3fe48c05d04e1cfd"
+  }
+}
