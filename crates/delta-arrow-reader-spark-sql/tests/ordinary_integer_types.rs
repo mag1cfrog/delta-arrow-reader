@@ -79,3 +79,11 @@ async fn regression_count_returns_bigint() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn bitmap_coordinates_return_bigint() -> TestResult {
+    compare(include_bytes!(
+        "fixtures/ordinary-integer-types/bitmap-integers/spark.json.gz"
+    ))
+    .await
+}

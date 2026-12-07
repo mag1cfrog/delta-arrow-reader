@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The Sail planner widens narrow signed integers and untyped NULL to BIGINT
+before computing a bitmap bucket or bit position. In particular, negating
+TINYINT -128 now produces the bit position 128. The
+[Spark capture](tests/fixtures/ordinary-integer-types/bitmap-integers/)
+includes the lower and upper bound of every signed integer width.
+
 The Sail REGR_COUNT accumulator emits signed BIGINT for grouped and window
 results. Its internal count and merge state keep their unsigned representation.
 The [Spark capture](tests/fixtures/ordinary-integer-types/regr-count/) includes
