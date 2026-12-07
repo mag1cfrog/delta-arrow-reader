@@ -1,0 +1,65 @@
+{
+  "machine": "Linux x86, AMD Ryzen 7 8845HS, mains-powered NucBox K8 Plus",
+  "kernel": "7.2.14-100.fc43.x86_64",
+  "governors": {
+    "2": "powersave",
+    "3": "powersave",
+    "4": "powersave",
+    "5": "powersave"
+  },
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "before": "e2e4afdac639542b4fe16a7652c89412c73f65a4",
+  "after": "ced1c29dbd34b939aca7456ec2a6a432b7507357",
+  "runner_commit": "7811de9acafa0cd603ab69a463bffc6e1f31057a",
+  "noise_commit": "7caab099ef8de0070941d0aad7fdb09b85b8a4c4",
+  "noise_sha256": "eec02915c90886fa26138820b89729618e83220c5fa03aee2c19548b94d377b7",
+  "function_manifests": [
+    {
+      "path": "functions/manifest.json",
+      "ids": "all",
+      "count": 633,
+      "sha256": "ec6528b17cb072224aec6ea0ea3c1e910b9aa8cf6f5cadb0296f85b3f86f1f06"
+    },
+    {
+      "path": "time_conversions_1409/manifest.json",
+      "ids": [
+        "scalar.datetime.convert_timezone.los_angeles",
+        "scalar.datetime.convert_timezone.offset",
+        "scalar.datetime.from_utc_timestamp.los_angeles",
+        "scalar.datetime.from_utc_timestamp.offset",
+        "scalar.datetime.to_utc_timestamp.los_angeles",
+        "scalar.datetime.to_utc_timestamp.offset"
+      ],
+      "count": 6,
+      "sha256": "f79bbdb2e8920f590a13ccaa153d8dd9244fd5856253130b29cc0db38d4f46f6"
+    }
+  ],
+  "blocks": 9,
+  "retained_samples": 9,
+  "preflight_seconds": 129600,
+  "timing_seconds": 345600,
+  "statement_manifest": "macos_baseline/baseline-cells.json",
+  "statement_manifest_sha256": "edec91c39ef60e9710d6d33b1b407d8b4765522bf7e95e73f73d3ed3b5e05c81",
+  "statement_selections": 274,
+  "unique_statement_arms": 394,
+  "statement_preflight_seconds": 43200,
+  "statement_session_seconds": 129600,
+  "samples": {
+    "functions": 9,
+    "execution": 3,
+    "planning": 3,
+    "planning_attribution": 9,
+    "parsers": 9,
+    "casts-date": 3,
+    "strings": 9,
+    "nullif_620": 9,
+    "nullif_620_recheck": 3,
+    "functions_1406": 3,
+    "regression_windows_1512": 3,
+    "pending_range_1099": 7,
+    "pending_range_1099_isolated": 7,
+    "footprint": 1
+  },
+  "controls": "Before, After, After A, After B. Alternate cell and arm order by block. Use the frozen 16-case sharding and mode rotation for the full function sweep. Distinct statements retain their measured units and bounds.",
+  "pass_rule": "Exclude a cell from timing if outcomes, full typed rows or output eligibility differ. Check SHUFFLE repeatability on both builds before other function preflight. Keep bounded failures and the two observed outcomes. Use the median of within-block process-median changes. Floor = max(abs(median(A)-median(B)), half-range(A), half-range(B)). Strictly below -floor is faster; strictly above floor is slower. For slower unintended controls, inspect normalized instructions from the actual executing routines of both builds. Equal instructions mean build-layout shift; changed instructions mean slower. If equivalence cannot be demonstrated, keep that cell unresolved with the evidence. Report the 25-statement planning median, all three planning phases, matched projections and full per-cell records. Interrupted sessions supply no decisions and restart at block one."
+}

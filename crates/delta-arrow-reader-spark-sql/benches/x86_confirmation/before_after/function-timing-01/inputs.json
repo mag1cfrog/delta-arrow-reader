@@ -1,0 +1,19 @@
+{
+  "sources": {
+    "before": "e2e4afdac639542b4fe16a7652c89412c73f65a4",
+    "after": "ced1c29dbd34b939aca7456ec2a6a432b7507357"
+  },
+  "compiler": "rustc 1.98.1 (48a229cea 2026-09-01)",
+  "protocol_sha256": "1dbe9cfa0b425ee17b3b866697dc2f57b91b87caa8a3e075e9077861aee992b6",
+  "function_proof_sha256": "eb6f54e80d860c0146009c9674dd33a6cd66ef3789ce67dfba23e8af6ea69edf",
+  "proof_drivers": {
+    "before": "2ea3ec080e0ab40c4e394900c2d3b50fa046f3e80203b9d33008a01d0a337325",
+    "after": "fb951be738534a389d9dd6b97f58c2354b9cc9618ce9efbe7faa8f9beb555cce"
+  },
+  "registry_sha256": "409c41f843587c461f35c2ea92a061d5f6f5aa85f86dc7fef11743263aa6c172",
+  "driver_sources_sha256": {
+    "functions": "a6f5a5ba955f1b37b45040355fda61642b8948364559d1cbc4908702a86cc29b",
+    "functions_proof": "fe5c01a090f2175af88735207a2f040abd35aea47c1e723b687ef1b405e164a6"
+  },
+  "fixture_sha256": "2723201443ea6f48a7e5804266dd6661ab2603aff77a544e8dadafe8f1c16fe4"
+}

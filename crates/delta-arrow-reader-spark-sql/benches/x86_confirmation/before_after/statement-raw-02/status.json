@@ -1,0 +1,17 @@
+{
+  "status": "interrupted",
+  "source_session": "comparison-statements-02",
+  "exit_code": 73,
+  "reason": "another build or benchmark is active (cargo)",
+  "protocol_sha256": "1dbe9cfa0b425ee17b3b866697dc2f57b91b87caa8a3e075e9077861aee992b6",
+  "proof_sha256": "036dc79f543ce7462c108b190b488c4845749d7a40b2e8e965fe5fbf36657923",
+  "successful_process_records_by_block": {
+    "1": 1558
+  },
+  "completed_processes": 1558,
+  "retained_samples": 13950,
+  "expected_processes_per_block": 1576,
+  "uncompressed_samples_sha256": "e5c5873233a17ee1e25be34357f92219f79cea1ee5abea15df089dedd3978062",
+  "raw_samples": "samples.jsonl.gz",
+  "decision": "No performance decision."
+}
