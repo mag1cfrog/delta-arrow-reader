@@ -1,0 +1,47 @@
+[
+  {
+    "id": "aggregate.aggregate.corr/01",
+    "registration": "aggregate.aggregate.corr",
+    "sql": "SELECT corr(c1, c2) FROM VALUES (3, 2), (3, 3), (6, 4) as tab(c1, c2)"
+  },
+  {
+    "id": "aggregate.aggregate.kurtosis/01",
+    "registration": "aggregate.aggregate.kurtosis",
+    "sql": "SELECT kurtosis(col) FROM VALUES (-10), (-20), (100), (1000) AS tab(col)"
+  },
+  {
+    "id": "aggregate.aggregate.skewness/01",
+    "registration": "aggregate.aggregate.skewness",
+    "sql": "SELECT skewness(col) FROM VALUES (-10), (-20), (100), (1000) AS tab(col)"
+  },
+  {
+    "id": "aggregate.aggregate.skewness/02",
+    "registration": "aggregate.aggregate.skewness",
+    "sql": "SELECT skewness(col) FROM VALUES (-1000), (-100), (10), (20) AS tab(col)"
+  },
+  {
+    "id": "scalar.math.cot/01",
+    "registration": "scalar.math.cot",
+    "sql": "SELECT cot(1)"
+  },
+  {
+    "id": "window.window.corr/01",
+    "registration": "window.window.corr",
+    "sql": "SELECT corr(c1, c2) OVER () FROM VALUES (3, 2), (3, 3), (6, 4) as tab(c1, c2)"
+  },
+  {
+    "id": "window.window.kurtosis/01",
+    "registration": "window.window.kurtosis",
+    "sql": "SELECT kurtosis(col) OVER () FROM VALUES (-10), (-20), (100), (1000) AS tab(col)"
+  },
+  {
+    "id": "window.window.skewness/01",
+    "registration": "window.window.skewness",
+    "sql": "SELECT skewness(col) OVER () FROM VALUES (-10), (-20), (100), (1000) AS tab(col)"
+  },
+  {
+    "id": "window.window.skewness/02",
+    "registration": "window.window.skewness",
+    "sql": "SELECT skewness(col) OVER () FROM VALUES (-1000), (-100), (10), (20) AS tab(col)"
+  }
+]

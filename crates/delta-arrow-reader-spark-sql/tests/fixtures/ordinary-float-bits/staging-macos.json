@@ -1,0 +1,150 @@
+[
+  {
+    "id": "aggregate.aggregate.corr/01",
+    "ansi": false,
+    "bits": [
+      "3febb67ae8584caa"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.kurtosis/01",
+    "ansi": false,
+    "bits": [
+      "bfe6722b9913fd9c"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.skewness/01",
+    "ansi": false,
+    "bits": [
+      "3ff1d12a510e4096"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.skewness/02",
+    "ansi": false,
+    "bits": [
+      "bff1d12a510e4095"
+    ]
+  },
+  {
+    "id": "scalar.math.cot/01",
+    "ansi": false,
+    "bits": [
+      "3fe48c05d04e1cfe"
+    ]
+  },
+  {
+    "id": "window.window.corr/01",
+    "ansi": false,
+    "bits": [
+      "3febb67ae8584caa",
+      "3febb67ae8584caa",
+      "3febb67ae8584caa"
+    ]
+  },
+  {
+    "id": "window.window.kurtosis/01",
+    "ansi": false,
+    "bits": [
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c"
+    ]
+  },
+  {
+    "id": "window.window.skewness/01",
+    "ansi": false,
+    "bits": [
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096"
+    ]
+  },
+  {
+    "id": "window.window.skewness/02",
+    "ansi": false,
+    "bits": [
+      "bff1d12a510e4095",
+      "bff1d12a510e4095",
+      "bff1d12a510e4095",
+      "bff1d12a510e4095"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.corr/01",
+    "ansi": true,
+    "bits": [
+      "3febb67ae8584caa"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.kurtosis/01",
+    "ansi": true,
+    "bits": [
+      "bfe6722b9913fd9c"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.skewness/01",
+    "ansi": true,
+    "bits": [
+      "3ff1d12a510e4096"
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.skewness/02",
+    "ansi": true,
+    "bits": [
+      "bff1d12a510e4095"
+    ]
+  },
+  {
+    "id": "scalar.math.cot/01",
+    "ansi": true,
+    "bits": [
+      "3fe48c05d04e1cfe"
+    ]
+  },
+  {
+    "id": "window.window.corr/01",
+    "ansi": true,
+    "bits": [
+      "3febb67ae8584caa",
+      "3febb67ae8584caa",
+      "3febb67ae8584caa"
+    ]
+  },
+  {
+    "id": "window.window.kurtosis/01",
+    "ansi": true,
+    "bits": [
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c",
+      "bfe6722b9913fd9c"
+    ]
+  },
+  {
+    "id": "window.window.skewness/01",
+    "ansi": true,
+    "bits": [
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096",
+      "3ff1d12a510e4096"
+    ]
+  },
+  {
+    "id": "window.window.skewness/02",
+    "ansi": true,
+    "bits": [
+      "bff1d12a510e4095",
+      "bff1d12a510e4095",
+      "bff1d12a510e4095",
+      "bff1d12a510e4095"
+    ]
+  }
+]
