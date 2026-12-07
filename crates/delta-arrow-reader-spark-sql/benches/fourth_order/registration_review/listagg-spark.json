@@ -1,0 +1,26 @@
+{
+  "spark": "4.2.0",
+  "input_rows": 8192,
+  "nonnull_rows": 1,
+  "delimiter_bytes": 262144,
+  "modes": [
+    {
+      "ansi": false,
+      "rows": [
+        "kept"
+      ],
+      "executed_types": [
+        "string"
+      ]
+    },
+    {
+      "ansi": true,
+      "rows": [
+        "kept"
+      ],
+      "executed_types": [
+        "string"
+      ]
+    }
+  ]
+}

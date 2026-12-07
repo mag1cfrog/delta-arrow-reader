@@ -1,0 +1,3 @@
+case,uncorrected_product,ansi_off,ansi_on,evidence
+FROM_XML,482672e6,exit 101,unobserved because the process stopped in ANSI off,../../reports/functions-1414-macos-from-xml-boundary.json
+JSON_TUPLE,a0d2ebdd,exit 101,unobserved because the process stopped in ANSI off,../../reports/functions-1414-macos-json-tuple-fields-boundary.json
