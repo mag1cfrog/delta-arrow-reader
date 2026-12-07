@@ -39,35 +39,64 @@ async fn execute(ctx: &SessionContext, sql: &str, ansi_mode: bool) -> Result<(St
         json.write(&batch)?;
     }
     json.finish()?;
-    let rows: Vec<Value> = serde_json::from_slice(&json.into_inner()).unwrap();
+    let rows: Vec<Value> = serde_json::from_slice(&json.into_inner())
+        .map_err(|err| datafusion::common::DataFusionError::External(Box::new(err)))?;
     Ok((
         result_type,
         rows.into_iter().map(|r| r["result"].clone()).collect(),
     ))
 }
 
+#[derive(serde::Deserialize)]
+struct Capture {
+    cases: Vec<Case>,
+}
+
+#[derive(serde::Deserialize)]
+struct Case {
+    sql: String,
+    ansi: bool,
+    error: Option<String>,
+    #[serde(rename = "type")]
+    result_type: Option<String>,
+    #[serde(default)]
+    rows: Vec<Value>,
+}
+
 #[tokio::test]
-async fn three_argument_extrema_match_spark() {
+async fn three_argument_extrema_match_spark() -> Result<(), Box<dyn std::error::Error>> {
     let ctx = SessionContext::new_with_state(
         configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
     );
-    let capture: Value =
-        serde_json::from_str(include_str!("fixtures/top-by-count/spark.json")).unwrap();
-    for case in capture["cases"].as_array().unwrap() {
-        let sql = case["sql"].as_str().unwrap();
-        let ansi = case["ansi"].as_bool().unwrap();
-        let result = execute(&ctx, sql, ansi).await;
-        if let Some(condition) = case["error"].as_str() {
-            let err = result.expect_err(sql).to_string();
+    let capture: Capture = serde_json::from_str(include_str!("fixtures/top-by-count/spark.json"))?;
+    for Case {
+        sql,
+        ansi,
+        error,
+        result_type,
+        rows,
+    } in capture.cases
+    {
+        let result = execute(&ctx, &sql, ansi).await;
+        if let Some(condition) = error {
+            let err = result
+                .err()
+                .ok_or_else(|| format!("{sql}, ANSI={ansi}: expected {condition}"))?
+                .to_string();
             assert!(
-                err.contains(condition),
+                err.contains(&condition),
                 "{sql}, ANSI={ansi}: expected {condition}, got {err}"
             );
         } else {
-            let (data_type, rows) =
-                result.unwrap_or_else(|err| panic!("{sql}, ANSI={ansi}: {err}"));
-            assert_eq!(case["type"], data_type, "{sql}, ANSI={ansi}");
-            assert_eq!(case["rows"], Value::Array(rows), "{sql}, ANSI={ansi}");
+            let (actual_type, actual_rows) =
+                result.map_err(|err| format!("{sql}, ANSI={ansi}: {err}"))?;
+            assert_eq!(
+                result_type.as_deref(),
+                Some(actual_type.as_str()),
+                "{sql}, ANSI={ansi}"
+            );
+            assert_eq!(rows, actual_rows, "{sql}, ANSI={ansi}");
         }
     }
+    Ok(())
 }
