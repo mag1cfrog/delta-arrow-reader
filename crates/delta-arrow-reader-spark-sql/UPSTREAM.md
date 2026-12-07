@@ -6,6 +6,15 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Spark PARSE_JSON and TRY_PARSE_JSON retain decimal VARIANT values when a
+JSON number without an exponent fits Spark's decimal precision and scale.
+The Sail adapter reads the number's original spelling from validated JSON.
+An integer that fits BIGINT retains its integer encoding. The schema merger
+combines the integer and fractional widths of compatible decimals, including
+decimals nested in arrays and objects. Typed VARIANT_GET uses the stored
+integer and scale for numeric targets. The [Spark captures](tests/fixtures/variant-number-schema/)
+cover grouped schemas, numeric readers, NULLs and strict conversion failures.
+
 TRY_PARSE_URL checks URI syntax before Sail's URL parser normalizes spaces
 or treats malformed schemes as relative paths. The check covers the original
 spelling of the scheme, escapes, bracketed authorities, path, query and
