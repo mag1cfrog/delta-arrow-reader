@@ -6,6 +6,7 @@ from pathlib import Path
 import sys
 import time
 from types import SimpleNamespace
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 import planning_group_b as group
@@ -14,6 +15,24 @@ from native import archive, check_host, emit, session
 CASE = "paired/struct_access"
 MODES = ("spark-off", "native-configured")
 ARMS = (("original", "before"), ("final", "after"), ("final", "a"), ("final", "b"))
+
+
+def build_observer(source, worktree, target, output):
+    hooks = group.observer.snapshot_hooks
+
+    def with_clock(workspace, driver):
+        sources, driver = hooks(workspace, driver)
+        anchor = "    scan_evidence(physical.as_ref())?;"
+        assert driver.count(anchor) == 1
+        return sources, driver.replace(anchor, """    let start = Instant::now();
+    let elapsed = start.elapsed().as_nanos() as u64;
+    events.push(("clock/empty".to_owned(), elapsed));
+""" + anchor)
+
+    with patch.object(group.observer, "snapshot_hooks", with_clock):
+        group.build_profile(SimpleNamespace(source=source, worktree=worktree, target=target, output=output))
+    receipt = output / "receipt.json"
+    group.cells.write(receipt, dict(group.cells.read(receipt), clock_overlay_sha256=group.digest(Path(__file__))))
 
 
 def releases(roots, cfg):
@@ -28,6 +47,7 @@ def releases(roots, cfg):
                 assert receipt["binaries"][binary] == group.digest(directory / binary)
             if build == "profile":
                 assert receipt["observer_sha256"] == group.digest(Path(group.observer.__file__))
+                assert receipt["clock_overlay_sha256"] == group.digest(Path(__file__))
             result[role][build] = receipt
     return result
 
@@ -73,6 +93,10 @@ def measure(protocol, cfg, roots, proof_file, output, builds):
 
 
 def main():
+    if sys.argv[1:2] == ["build-profile"]:
+        source, worktree, target, output = sys.argv[2:]
+        build_observer(source, Path(worktree), Path(target), Path(output))
+        return
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["preflight", "measure"])
     for name in ("protocol", "binding", "proof", "output"):
