@@ -1,0 +1,31 @@
+cell,build,metric,before,after,delta,floor,decision
+parsers/timestamp_ltz/native,ordinary,wall,342384250,345031459,2647209,6967354.0,within floor
+parsers/timestamp_ltz/native,profile,calls,0,0,0,0,within floor
+parsers/timestamp_ltz/native,profile,empty_ns,0,0,0,0,within floor
+parsers/timestamp_ltz/native,profile,timestamp_ns,0,0,0,0,within floor
+parsers/timestamp_ltz/native,profile,wall,341142084,347293959,6117374,3241437.5,slower
+parsers/timestamp_ltz/spark-off,ordinary,wall,296103667,299637167,3756542,3650896.0,slower
+parsers/timestamp_ltz/spark-off,profile,calls,733,733,0,0,within floor
+parsers/timestamp_ltz/spark-off,profile,empty_ns,13535,13587,-81,450.0,within floor
+parsers/timestamp_ltz/spark-off,profile,timestamp_ns,98042708,98928728,1290589,3409656.5,within floor
+parsers/timestamp_ltz/spark-off,profile,wall,296259125,304448708,7688875,3581437.5,slower
+parsers/timestamp_ltz/spark-on,ordinary,wall,295954583,299762000,2365333,3781041.5,within floor
+parsers/timestamp_ltz/spark-on,profile,calls,733,733,0,0,within floor
+parsers/timestamp_ltz/spark-on,profile,empty_ns,13573,13374,-199,532.5,within floor
+parsers/timestamp_ltz/spark-on,profile,timestamp_ns,98138854,99012415,-31814,4791909.5,within floor
+parsers/timestamp_ltz/spark-on,profile,wall,296044000,303105208,6741958,5830333.0,slower
+parsers/timestamp_ntz/native,ordinary,wall,312927709,315463917,1736334,3477395.5,within floor
+parsers/timestamp_ntz/native,profile,calls,0,0,0,0,within floor
+parsers/timestamp_ntz/native,profile,empty_ns,0,0,0,0,within floor
+parsers/timestamp_ntz/native,profile,timestamp_ns,0,0,0,0,within floor
+parsers/timestamp_ntz/native,profile,wall,311342167,317476292,5286750,3801333.0,slower
+parsers/timestamp_ntz/spark-off,ordinary,wall,298218500,300521125,2364458,4526375.0,within floor
+parsers/timestamp_ntz/spark-off,profile,calls,733,733,0,0,within floor
+parsers/timestamp_ntz/spark-off,profile,empty_ns,13506,13696,86,581.0,within floor
+parsers/timestamp_ntz/spark-off,profile,timestamp_ns,100076574,101590456,732278,3863276.0,within floor
+parsers/timestamp_ntz/spark-off,profile,wall,297009750,306784166,6596000,4888333.5,slower
+parsers/timestamp_ntz/spark-on,ordinary,wall,297572417,299830042,2848292,7841395.5,within floor
+parsers/timestamp_ntz/spark-on,profile,calls,733,733,0,0,within floor
+parsers/timestamp_ntz/spark-on,profile,empty_ns,13723,13668,-42,787.5,within floor
+parsers/timestamp_ntz/spark-on,profile,timestamp_ns,100366224,100860302,532113,5135628.0,within floor
+parsers/timestamp_ntz/spark-on,profile,wall,297217625,306008500,8557958,8532770.5,slower
