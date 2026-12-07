@@ -8,7 +8,7 @@ use datafusion::arrow::array::{
 use datafusion::arrow::compute::kernels::cast_utils::IntervalUnit;
 use datafusion::arrow::datatypes::{
     DataType, Decimal128Type, DurationMicrosecondType, Field, FieldRef, Int8Type,
-    IntervalMonthDayNanoType, IntervalUnit as ArrowIntervalUnit, TimeUnit,
+    IntervalMonthDayNanoType, IntervalUnit as ArrowIntervalUnit, IntervalYearMonthType, TimeUnit,
 };
 use datafusion::arrow::temporal_conversions::MICROSECONDS;
 use datafusion_common::utils::take_function_args;
@@ -24,6 +24,7 @@ use sail_common::spec::IntervalFieldType;
 // a qualifier such as MINUTE that stores a total number of minutes.
 #[derive(Clone, Copy)]
 enum IntervalComponent {
+    Month,
     Day,
     Hour,
     Minute,
@@ -32,6 +33,10 @@ enum IntervalComponent {
 
 impl IntervalComponent {
     fn resolve(part: &str, data_type: &DataType) -> Option<Self> {
+        if matches!(data_type, DataType::Interval(ArrowIntervalUnit::YearMonth)) {
+            return matches!(IntervalUnit::from_str(part), Ok(IntervalUnit::Month))
+                .then_some(Self::Month);
+        }
         let calendar = matches!(
             data_type,
             DataType::Interval(ArrowIntervalUnit::MonthDayNano)
@@ -40,6 +45,7 @@ impl IntervalComponent {
             return None;
         }
         match IntervalUnit::from_str(part).ok()? {
+            IntervalUnit::Month if calendar => Some(Self::Month),
             IntervalUnit::Day if calendar => Some(Self::Day),
             IntervalUnit::Hour => Some(Self::Hour),
             IntervalUnit::Minute => Some(Self::Minute),
@@ -50,7 +56,7 @@ impl IntervalComponent {
 
     fn result_type(self) -> DataType {
         match self {
-            Self::Hour | Self::Minute => DataType::Int8,
+            Self::Month | Self::Hour | Self::Minute => DataType::Int8,
             Self::Day => DataType::Int32,
             Self::Second => DataType::Decimal128(8, 6),
         }
@@ -60,6 +66,17 @@ impl IntervalComponent {
         const MINUTE: i64 = 60_000_000;
         const HOUR: i64 = 60 * MINUTE;
         const DAY: i64 = 24 * HOUR;
+        if matches!(self, Self::Month) {
+            let months = match array.data_type() {
+                DataType::Interval(ArrowIntervalUnit::YearMonth) => array
+                    .as_primitive::<IntervalYearMonthType>()
+                    .unary::<_, Int8Type>(|months| (months % 12) as i8),
+                _ => array
+                    .as_primitive::<IntervalMonthDayNanoType>()
+                    .unary::<_, Int8Type>(|i| (i.months % 12) as i8),
+            };
+            return Ok(Arc::new(months));
+        }
         if matches!(self, Self::Hour | Self::Minute) {
             let component = |micros: i64| match self {
                 Self::Hour => (micros % DAY / HOUR) as i8,
@@ -136,6 +153,7 @@ impl SparkDatePart {
         let component = IntervalComponent::resolve(part, data_type)?;
         if let Some((start, end)) = self.qualifier {
             let field = match component {
+                IntervalComponent::Month => IntervalFieldType::Month,
                 IntervalComponent::Day => IntervalFieldType::Day,
                 IntervalComponent::Hour => IntervalFieldType::Hour,
                 IntervalComponent::Minute => IntervalFieldType::Minute,
