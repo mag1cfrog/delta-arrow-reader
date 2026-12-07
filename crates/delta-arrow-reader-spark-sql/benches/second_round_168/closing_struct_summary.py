@@ -64,14 +64,15 @@ def summarize(raw):
             for name in sorted(names):
                 values = by_arm(lambda _, plan: median(t[name] for t, c in plan))
                 calls = by_arm(lambda _, plan: median(c[name] for t, c in plan))
-                present = sum(c[name] > 0 for arm in ARMS for block in range(1, 10)
-                              for _, c in lookup(arm, block)[1])
+                presence = {arm: sum(count[name] > 0 for block in range(1, 10)
+                                     for _, count in lookup(arm, block)[1]) for arm in ARMS}
                 n = max(median(calls["before"]), median(calls["after"]))
                 row = dict(mode=mode, build=build, metric=name, **paired(values, 9),
-                           present_plans=present, calls_before=median(calls["before"]),
+                           present_plans=sum(presence.values()), before_plans=presence["before"],
+                           after_plans=presence["after"], calls_before=median(calls["before"]),
                            calls_after=median(calls["after"]), empty_ns=empty, overhead_ns=empty*n)
                 physical = [r for r in results if r["metric"] == "physical_ns" and r["mode"] == mode]
-                row["qualifies"] = (name.startswith("physical/") and present == 324
+                row["qualifies"] = (name.startswith("physical/")
                                     and all(r["decision"] == "slower" for r in physical)
                                     and row["delta"] > max(row["overhead_ns"], row["floor"]))
                 results.append(row)
