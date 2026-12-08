@@ -1,0 +1,43 @@
+{
+  "functions": [
+    {
+      "kind": "scalar",
+      "category": "collection",
+      "name": "reverse",
+      "registration": "F::udf(SparkReverse::new())",
+      "anchor": "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/collection.rs:197",
+      "implementation_anchors": [
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/collection/spark_reverse.rs:10",
+        "crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-plan/src/function/scalar/collection.rs:197"
+      ],
+      "id": "scalar.collection.reverse",
+      "aliases": [],
+      "spark_sql": "SELECT id,reverse(arr) AS value FROM bench",
+      "native_sql": "SELECT id,array_reverse(arr) AS value FROM bench",
+      "input_columns": [
+        "id",
+        "arr"
+      ],
+      "projection_sql": "SELECT id,arr FROM bench",
+      "exclusion": null,
+      "class": "paired",
+      "class_evidence": "Explicit native reference candidate; both ANSI comparisons and native registry/physical evidence must pass before any timing. Same spelling alone supplies no equivalence evidence."
+    },
+    {
+      "id": "reverse.string",
+      "spark_sql": "SELECT id,reverse(s) AS value FROM bench",
+      "native_sql": "SELECT id,reverse(s) AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "reverse.binary",
+      "spark_sql": "SELECT id,hex(reverse(CAST(s AS BINARY))) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    }
+  ]
+}

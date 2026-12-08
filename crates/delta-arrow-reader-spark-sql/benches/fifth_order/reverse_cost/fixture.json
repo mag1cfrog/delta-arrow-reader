@@ -1,0 +1,23 @@
+{
+  "driver": "benches/functions.rs",
+  "driver_sha256": "c1853fefa469607d87857bacfe512af3473e34e341491e40d3dbab549fc5ac9b",
+  "rows": 1000000,
+  "columns": [
+    "arr",
+    "d",
+    "grp",
+    "hex_s",
+    "i",
+    "id",
+    "json_s",
+    "p",
+    "s",
+    "s2",
+    "ts",
+    "url_s"
+  ],
+  "batches": 123,
+  "arrow_sha256": "8ce218688c3b8574d5f5312ce58f0254639dd9e719063a780af1a6b980fee253",
+  "parquet_sha256": "61daac5f212f060b49a9ecca808cba1725b0b83fbc62ca263b301949b50f2292",
+  "spark_version": "4.2.0"
+}
