@@ -1079,3 +1079,15 @@ stress/cte_eight,native-plain,physical_ns,144,216781.0,13625.0,6.28514491583672,
 stress/cte_eight,native-plain,total_ns,9,717958.5,265020.5,36.91306670232333,B half-range,611042,1076542,631584,1161625,False
 stress/cte_eight,native-plain,total_ns,36,662041.75,123125.25,18.597807464559448,A half-range,611104.0,857354.5,601479.0,846792.0,False
 stress/cte_eight,native-plain,total_ns,144,613676.75,30812.25,5.020925104299617,A half-range,593125.0,654749.5,595188.0,626937.5,True
+paired/logical_median,native-configured,logical_ns,9,64625.0,17041.5,26.36982591876209,B half-range,52000,83625,55125,89208,False
+paired/logical_median,native-configured,logical_ns,36,57145.75,12770.75,22.34768114864185,A half-range,44979.5,70521.0,44729.0,67270.5,False
+paired/logical_median,native-configured,logical_ns,144,51416.25,6312.25,12.276760751707874,A half-range,42146.0,54770.5,42500.0,54833.0,True
+paired/logical_median,spark-off,logical_ns,9,118041.0,23917.0,20.26160401894257,B half-range,95583,137583,94333,142167,False
+paired/logical_median,spark-off,logical_ns,36,100145.5,18552.25,18.525295694764118,B half-range,82145.5,115500.0,80458.0,117562.5,False
+paired/logical_median,spark-off,logical_ns,144,82468.75,5604.0,6.795301250473664,A half-range,75625.0,86833.0,75500.0,83875.0,True
+paired/logical_median,spark-on,logical_ns,9,113187.5,24666.5,21.79260077305356,A half-range,94542,143875,89000,135083,False
+paired/logical_median,spark-on,logical_ns,36,96864.25,17833.75,18.411075293516443,B half-range,80750.0,116229.0,80854.0,116521.5,False
+paired/logical_median,spark-on,logical_ns,144,83052.25,8385.5,10.096656020758017,B half-range,76437.5,86771.0,75479.5,92250.5,True
+paired/logical_median,native-plain,logical_ns,9,61646.0,16625.5,26.969308633163546,A half-range,54041,87292,53750,83625,False
+paired/logical_median,native-plain,logical_ns,36,58885.5,14562.5,24.730196737736794,B half-range,44354.0,68395.5,43958.5,73083.5,False
+paired/logical_median,native-plain,logical_ns,144,50729.25,6323.0,12.464209504378637,A half-range,42292.0,54938.0,42250.0,54541.5,True
