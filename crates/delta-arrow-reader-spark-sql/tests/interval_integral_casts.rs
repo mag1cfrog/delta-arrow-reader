@@ -123,7 +123,6 @@ fn current_expectation(case: &Value, difference: RetainedDifference) -> TestResu
                 .collect::<TestResult<Vec<_>>>()?;
             rows.sort_by_key(|row| row.to_string());
             current["expected"]["rows"] = json!(rows);
-            current["schema_stages"]["executed"]["fields"][0]["nullable"] = json!(true);
         }
         RetainedDifference::SharedCteSetOperation => {
             let (spark, dar) = if case["id"] == "tracking_shared_cte_coerced_chain" {
