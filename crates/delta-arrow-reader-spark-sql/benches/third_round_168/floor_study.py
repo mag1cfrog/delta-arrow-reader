@@ -15,7 +15,8 @@ HERE = Path(__file__).resolve().parent
 BENCHES = HERE.parent
 sys.path.insert(0, str(BENCHES / "macos_closing"))
 import statements
-from native import archive, bounded_timeout, call, check_host, emit, session
+from native import (BENCHMARK_PROCESSES, BUILD_PROCESSES, archive, bounded_timeout,
+                    call, check_host, emit, session)
 
 sys.path.insert(0, str(BENCHES / "fifth_order/ordinary_cost"))
 from run_pair import history, power
@@ -116,6 +117,7 @@ def measure(args):
     watcher = threading.Thread(target=watch)
     status = "incomplete"
     bad = set()
+    failure = None
     try:
         with session(PROTOCOL) as host, archive(args.output / "samples.jsonl.gz") as stream:
             watcher.start()
@@ -147,6 +149,19 @@ def measure(args):
                                 break
                     print(f"{suite}: block {block}/9, {count} samples", flush=True)
         status = "complete"
+    except Exception as error:
+        frame = error.__traceback__
+        while frame.tb_next is not None:
+            frame = frame.tb_next
+        failure = dict(kind=type(error).__name__, routine=frame.tb_frame.f_code.co_name,
+                       line=frame.tb_lineno)
+        # Only predefined process names can enter a receipt.
+        if failure["routine"] == "check_host":
+            message = str(error)
+            if message.startswith("build, benchmark or VM processes are active:"):
+                failure["competing"] = sorted(name for name in BUILD_PROCESSES | BENCHMARK_PROCESSES
+                                              if repr(name) in message)
+        raise
     finally:
         stop.set()
         if watcher.ident is not None:
@@ -159,7 +174,7 @@ def measure(args):
         raw = args.output / "samples.jsonl.gz"
         cells.write(args.output / "receipt.json", dict(status=status, suite=suite, start=start.isoformat(),
                     end=finish.isoformat(), initial=initial, final=last, events=events,
-                    failed=sorted(bad), samples_sha256=statements.digest(raw) if raw.exists() else None))
+                    failed=sorted(bad), failure=failure, samples_sha256=statements.digest(raw) if raw.exists() else None))
     assert status == "complete", status
 
 

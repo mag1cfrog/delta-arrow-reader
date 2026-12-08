@@ -1,0 +1,19 @@
+{
+  "status": "incomplete",
+  "suite": "nullif_620",
+  "start": "2026-12-08T21:07:20.284664+00:00",
+  "end": "2026-12-08T22:38:16.640752+00:00",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "events": [],
+  "failed": [],
+  "samples_sha256": "94fa02a572d967a585b525499a1c55867dcabc2e9cd81444bf569c3804443a4b"
+}
