@@ -233,7 +233,18 @@ fn clock_agrees(id: &str, text: &str, start: i64, end: i64) -> bool {
         .any(|t| (start - 1..=end + 1).contains(&t))
 }
 
-fn normalize(id: &str, result: &mut Value, start: i64, end: i64) -> TestResult<()> {
+fn normalize(id: &str, result: &mut Value, spark: &Value, start: i64, end: i64) -> TestResult<()> {
+    // The Spark capture encodes a scalar DOUBLE NaN as "nan", with no sign or payload.
+    if spark["types"] == json!(["double"])
+        && spark["rows"] == json!([["nan"]])
+        && let Some(bits) = result["rows"][0][0]
+            .as_str()
+            .and_then(|s| u64::from_str_radix(s, 16).ok())
+        && f64::from_bits(bits).is_nan()
+    {
+        result["rows"][0][0] = json!("nan");
+    }
+
     match id {
         "scalar.datetime.unix_timestamp/01" | "scalar.datetime.current_time/01" => {
             let rows = result["rows"]
@@ -324,7 +335,8 @@ async fn replay_documented_spark_examples() -> TestResult<()> {
             let start = epoch_seconds()?;
             let mut actual = observed(&ctx, &example.case, mode.ansi).await?;
             let end = epoch_seconds()?;
-            if normalize(id, &mut actual, start, end).is_err() || actual != mode.native {
+            if normalize(id, &mut actual, &mode.spark, start, end).is_err() || actual != mode.native
+            {
                 differences.push(format!("{id} (ANSI {})", mode.ansi));
             }
         }
