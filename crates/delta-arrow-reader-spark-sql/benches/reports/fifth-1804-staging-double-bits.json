@@ -1,0 +1,504 @@
+{
+  "run": "https://github.com/mag1cfrog/delta-arrow-reader/actions/runs/47943296746",
+  "head": "8bdde1500b0d2008ccfc93140297eda751b6ac22",
+  "records": [
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfd"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": false,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfd"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "linux",
+      "ansi": true,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfe"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": false,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfe"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "macos",
+      "ansi": true,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfd"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": false,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "aggregate.aggregate.corr/01",
+      "bits": [
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "aggregate.aggregate.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "aggregate.aggregate.skewness/02",
+      "bits": [
+        "bff1d12a510e4095"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "scalar.math.cot/01",
+      "bits": [
+        "3fe48c05d04e1cfd"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "window.window.corr/01",
+      "bits": [
+        "3febb67ae8584caa",
+        "3febb67ae8584caa",
+        "3febb67ae8584caa"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "window.window.kurtosis/01",
+      "bits": [
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c",
+        "bfe6722b9913fd9c"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "window.window.skewness/01",
+      "bits": [
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096",
+        "3ff1d12a510e4096"
+      ]
+    },
+    {
+      "platform": "windows",
+      "ansi": true,
+      "id": "window.window.skewness/02",
+      "bits": [
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095",
+        "bff1d12a510e4095"
+      ]
+    }
+  ]
+}
