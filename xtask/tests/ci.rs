@@ -736,17 +736,19 @@ fn manual_spark_checkpoints_validate_the_source_and_run_all_platforms() -> Resul
         spark["strategy"]["matrix"]["os"],
         json!(["ubuntu-latest", "macos-latest", "windows-2022"])
     );
+    let format_command =
+        "${{ runner.os == 'Windows' && 'python' || 'python3' }} ci/check-rustfmt.py";
     let commands: Vec<_> = spark["steps"]
         .as_array()
         .unwrap()
         .iter()
         .filter_map(|step| step["run"].as_str())
-        .filter(|command| command.starts_with("cargo "))
+        .filter(|command| *command == format_command || command.starts_with("cargo "))
         .collect();
     assert_eq!(
         commands,
         [
-            "cargo fmt --all -- --check",
+            format_command,
             "cargo clippy --locked -p delta-arrow-reader-spark-sql --all-targets --no-deps -- -D warnings",
             "cargo test --locked --workspace",
         ]
