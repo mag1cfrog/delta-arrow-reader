@@ -1,0 +1,85 @@
+{
+  "rows": 1000000,
+  "columns": [
+    "arr",
+    "i",
+    "id",
+    "json_s",
+    "m",
+    "p",
+    "records"
+  ],
+  "spark_schema": {
+    "type": "struct",
+    "fields": [
+      {
+        "name": "arr",
+        "type": {
+          "type": "array",
+          "elementType": "long",
+          "containsNull": true
+        },
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "i",
+        "type": "long",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "id",
+        "type": "long",
+        "nullable": false,
+        "metadata": {}
+      },
+      {
+        "name": "json_s",
+        "type": "string",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "m",
+        "type": {
+          "type": "map",
+          "keyType": "string",
+          "valueType": "long",
+          "valueContainsNull": true
+        },
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "p",
+        "type": "integer",
+        "nullable": true,
+        "metadata": {}
+      },
+      {
+        "name": "records",
+        "type": {
+          "type": "array",
+          "elementType": {
+            "type": "struct",
+            "fields": [
+              {
+                "name": "x",
+                "type": "long",
+                "nullable": true,
+                "metadata": {}
+              }
+            ]
+          },
+          "containsNull": true
+        },
+        "nullable": true,
+        "metadata": {}
+      }
+    ]
+  },
+  "driver_sha256": "c1853fefa469607d87857bacfe512af3473e34e341491e40d3dbab549fc5ac9b",
+  "arrow_sha256": "efdac5eb3e78ac78dac4ecdee6e5811da53af01b8247112579d4a4b2b09f5736",
+  "parquet_sha256": "ffa990e4a4b12b41834bcaa14772220b242b3518a6df31b31cfd20d80ec087a5"
+}

@@ -1,0 +1,16 @@
+[
+  {
+    "ansi": "off",
+    "spark": 1937500,
+    "staging": 1875000,
+    "missing_null_input_rows": 62500,
+    "remaining_rows_sha256": "d9912cbf5590a3f42fc51b5c2849b05f381b2ae3884acae97383f448b0112837"
+  },
+  {
+    "ansi": "on",
+    "spark": 1937500,
+    "staging": 1875000,
+    "missing_null_input_rows": 62500,
+    "remaining_rows_sha256": "d9912cbf5590a3f42fc51b5c2849b05f381b2ae3884acae97383f448b0112837"
+  }
+]

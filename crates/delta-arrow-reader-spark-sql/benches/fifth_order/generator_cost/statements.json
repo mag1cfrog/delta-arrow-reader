@@ -1,0 +1,180 @@
+{
+  "functions": [
+    {
+      "id": "generator.generator.explode",
+      "spark_sql": "SELECT id,explode(arr) FROM bench",
+      "native_sql": "SELECT id,unnest(arr) AS value FROM bench",
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.explode_outer",
+      "spark_sql": "SELECT id,explode_outer(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.inline",
+      "spark_sql": "SELECT id,inline(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench WHERE records IS NOT NULL",
+      "projection_sql": "SELECT id,i,records FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.inline_outer",
+      "spark_sql": "SELECT id,inline_outer(records) FROM bench",
+      "native_sql": "SELECT id,i AS value FROM bench",
+      "projection_sql": "SELECT id,i,records FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.posexplode",
+      "spark_sql": "SELECT id,posexplode(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.posexplode_outer",
+      "spark_sql": "SELECT id,posexplode_outer(arr) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.stack",
+      "spark_sql": "SELECT id,stack(2,i,CAST(p AS BIGINT)) FROM bench",
+      "native_sql": "SELECT id,unnest(make_array(i,CAST(p AS BIGINT))) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.variant_explode",
+      "spark_sql": "SELECT id,variant_explode(parse_json(json_s)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.variant_explode_outer",
+      "spark_sql": "SELECT id,variant_explode_outer(parse_json(json_s)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.json.json_tuple",
+      "spark_sql": "SELECT id,json_tuple(json_s,'x') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.explode_map",
+      "spark_sql": "SELECT id,explode(m) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.explode_outer_map",
+      "spark_sql": "SELECT id,explode_outer(m) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.posexplode_map",
+      "spark_sql": "SELECT id,posexplode(m) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.posexplode_outer_map",
+      "spark_sql": "SELECT id,posexplode_outer(m) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.inline_map",
+      "spark_sql": "SELECT id,inline(map_entries(m)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.inline_outer_map",
+      "spark_sql": "SELECT id,inline_outer(map_entries(m)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,m FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.inline_nested",
+      "spark_sql": "SELECT id,inline(array(IF(i IS NULL,CAST(NULL AS STRUCT<detail:ARRAY<BIGINT>>),named_struct('detail',array(COALESCE(i,0L)))))) AS detail FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.variant_table",
+      "spark_sql": "SELECT id,t.pos,t.key,CAST(t.value AS BIGINT) AS v FROM bench CROSS JOIN variant_explode(parse_json('[3,4]')) AS t",
+      "native_sql": null,
+      "projection_sql": "SELECT id FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.variant_lateral",
+      "spark_sql": "SELECT id,t.pos,t.key,try_cast(t.value AS STRING) AS v FROM bench, LATERAL variant_explode(parse_json(json_s)) AS t",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.inline_outer_nested",
+      "spark_sql": "SELECT id,inline_outer(array(IF(i IS NULL,CAST(NULL AS STRUCT<detail:ARRAY<BIGINT>>),named_struct('detail',array(COALESCE(i,0L)))))) AS detail FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.variant_table_outer",
+      "spark_sql": "SELECT id,t.pos,t.key,CAST(t.value AS BIGINT) AS v FROM bench CROSS JOIN variant_explode_outer(parse_json('[3,4]')) AS t",
+      "native_sql": null,
+      "projection_sql": "SELECT id FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.ordinary.variant_lateral_outer",
+      "spark_sql": "SELECT id,t.pos,t.key,try_cast(t.value AS STRING) AS v FROM bench, LATERAL variant_explode_outer(parse_json(json_s)) AS t",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    }
+  ]
+}

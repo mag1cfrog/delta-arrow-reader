@@ -1,0 +1,59 @@
+{
+  "versions": {
+    "before": "9817f15a704a9f6bcdb8bea953e1fd53986dba63",
+    "after": "bfd831c03962c7dea611f59613031e0f6878f4dd"
+  },
+  "order": [
+    "before",
+    "after"
+  ],
+  "pairs": [
+    [
+      "before",
+      "after"
+    ]
+  ],
+  "blocks": 9,
+  "preflight_seconds": 14400,
+  "session_seconds": 43200,
+  "functions_overlay_sha256": "9ddbddc1ee5cef42ec4ac3b89f651e1966b1de8480413ee7607bf7be44d927d6",
+  "groups": [
+    {
+      "suite": "functions",
+      "function_manifest": "fifth_order/generator_cost/statements.json",
+      "ids": [
+        "generator.generator.inline",
+        "generator.generator.inline_outer",
+        "generator.ordinary.inline_map",
+        "generator.ordinary.inline_outer_map",
+        "generator.ordinary.inline_nested",
+        "generator.ordinary.inline_outer_nested"
+      ],
+      "modes": [
+        "native",
+        "spark-off",
+        "spark-on"
+      ],
+      "samples": 9,
+      "process_timeout_seconds": 300
+    }
+  ],
+  "inputs": {
+    "fifth_order/generator_cost/statements.json": "456ccc4d1a483f9f1c3f7d43ef6e169477969bf986ae252470592297ffa5d2dc",
+    "fifth_order/generator_cost/source-cases.json": "811d4c579e1a675525cd1068029c2877e06da752064bb8de000ebf70415aa3f5",
+    "fifth_order/generator_cost/spark-4.2.0.json.gz": "d8af9792df9e1ff1be166f071d88dda64e2c00744e9e3ec38e460192df0deaf5",
+    "fifth_order/generator_cost/fixture.json": "3a1a772c0a4f0a3c183406c1179e0e39d135b49c5afb6df2439f5c1580717c44",
+    "fifth_order/generator_cost/protocol.md": "d1f7ebe6c21202bdabac41e194bea80a5ee14ddde9f509cb7b74b3c5cfb40856",
+    "fifth_order/generator_cost/bind.py": "4a211680318bc823fd35cf178d66f8df911ee441feb8a845eb8efe10298fd5b3",
+    "fifth_order/generator_cost/run_pair.py": "96890a34501dbb81bf79305ba94a1d7d2745afac6f5e2ed608fc2b76d3b89317",
+    "fifth_order/generator_cost/prove-generator.py": "84a12674c0d216aa6add1376c95c41604a973a28bd6514bf7d8bf86bcb039cf8",
+    "functions.rs": "c1853fefa469607d87857bacfe512af3473e34e341491e40d3dbab549fc5ac9b",
+    "macos_closing/function_history.py": "2c6c493a3b2fbd32780d22d7292141cb8abd75baf5d2c82760f502b8dfed1c0b",
+    "macos_closing/function_proof.py": "8660498909c5a3fab9685032c8a37f753d8543ed12b2a5ea822231ae432f3af5",
+    "macos_closing/timeline.py": "4b71584803fea973e780e9c86046029ffbbeac909fd2287b49e9cf59ddcaa401",
+    "macos_baseline/native.py": "7ed603fe3ee7ab07f2aea2d2fb7376febe3b402834fe2a513cbf45834e9a52e4",
+    "macos_baseline/cells.py": "340b452bee4266b0ea33cfd75433129bfffe5fb864bcc6772d73720633199710",
+    "fifth_order/ordinary_cost/prepare_pair.py": "f97c58159728363bd703e6313810c90a502b7a957fff27a635a878308183fbae",
+    "fifth_order/ordinary_cost/run_pair.py": "0a97257d063a8669d8e23ac889d7e10d12b5846a2b12b198d5c61842237e797d"
+  }
+}

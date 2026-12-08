@@ -1,0 +1,160 @@
+[
+  {
+    "id": "generator.generator.explode",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.explode_outer",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.inline",
+    "causes": [
+      1,
+      2
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.inline_outer",
+    "causes": [
+      1,
+      2
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.posexplode",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.posexplode_outer",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.stack",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.variant_explode",
+    "causes": [
+      3
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.generator.variant_explode_outer",
+    "causes": [
+      3
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "scalar.json.json_tuple",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "generator.ordinary.explode_map",
+    "causes": [
+      1
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.explode_outer_map",
+    "causes": [
+      1
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.posexplode_map",
+    "causes": [
+      1
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.posexplode_outer_map",
+    "causes": [
+      1
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.inline_map",
+    "causes": [
+      1,
+      2
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.inline_outer_map",
+    "causes": [
+      1,
+      2
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.inline_nested",
+    "causes": [
+      2
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.variant_table",
+    "causes": [
+      3
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.variant_lateral",
+    "causes": [
+      3
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.inline_outer_nested",
+    "causes": [
+      2
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.variant_table_outer",
+    "causes": [
+      3
+    ],
+    "source": "generator-fields"
+  },
+  {
+    "id": "generator.ordinary.variant_lateral_outer",
+    "causes": [
+      3
+    ],
+    "source": "generator-fields"
+  }
+]
