@@ -18,6 +18,7 @@ use sail_function::scalar::array_struct_field::ArrayStructField;
 use sail_function::scalar::explode::{Explode, ExplodeKind};
 use sail_function::scalar::map::map_entries::SparkMapEntries;
 use sail_function::scalar::multi_expr::MultiExpr;
+use sail_function::scalar::spark_known_not_null::SparkKnownNotNull;
 
 use crate::resolver::state::PlanResolverState;
 use crate::resolver::tree::{
@@ -88,6 +89,12 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
         let inline_list_column = is_inline
             && matches!(arg, Expr::Column(_))
             && matches!(arg_type, DataType::List(_) | DataType::LargeList(_));
+        let nullable_element = match &arg_type {
+            DataType::List(field)
+            | DataType::LargeList(field)
+            | DataType::FixedSizeList(field, _) => field.is_nullable(),
+            _ => true,
+        };
         let return_type = func.return_type(&[arg_type])?;
         let data_type = ExplodeDataType::try_from_expr(&arg, self.plan.schema())?;
         let (arg, return_type) = match data_type {
@@ -130,6 +137,7 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
 
         let output_name = self.state.register_field_name("");
         let mut inline_projections = vec![];
+        let output = |expr: Expr, name: &str, nullable: bool| (expr, name.to_owned(), nullable);
         let out = match (data_type, with_position, is_inline) {
             (ExplodeDataType::List, false, false) => {
                 let field_name = if matches!(explode.kind(), ExplodeKind::StackSingleColumn) {
@@ -137,12 +145,16 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
                 } else {
                     "col"
                 };
-                vec![ident(&output_name).alias(field_name)]
+                vec![output(
+                    ident(&output_name),
+                    field_name,
+                    nullable_element || matches!(explode.kind(), ExplodeKind::StackSingleColumn),
+                )]
             }
             (ExplodeDataType::List, true, false) => {
                 vec![
-                    ident(&output_name).field("pos").alias("pos"),
-                    ident(&output_name).field("col").alias("col"),
+                    output(ident(&output_name).field("pos"), "pos", false),
+                    output(ident(&output_name).field("col"), "col", nullable_element),
                 ]
             }
             (ExplodeDataType::List, _, true) => match return_type {
@@ -162,7 +174,11 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
                                 .alias(&field_column),
                             Column::from_name(&field_column),
                         ));
-                        ident(&field_column).alias(field_name)
+                        output(
+                            ident(&field_column),
+                            &field_name,
+                            nullable_element || field.is_nullable(),
+                        )
                     })
                     .collect::<Vec<_>>()),
                 wrong_type => plan_err!(
@@ -179,11 +195,19 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
                 let mut entry = ident(&output_name);
                 let mut out = vec![];
                 if with_position {
-                    out.push(entry.clone().field("pos").alias("pos"));
+                    out.push(output(entry.clone().field("pos"), "pos", false));
                     entry = entry.field("col");
                 }
-                out.push(entry.clone().field(key.name().as_str()).alias("key"));
-                out.push(entry.field(value.name().as_str()).alias("value"));
+                out.push(output(
+                    entry.clone().field(key.name().as_str()),
+                    "key",
+                    is_inline || key.is_nullable(),
+                ));
+                out.push(output(
+                    entry.field(value.name().as_str()),
+                    "value",
+                    is_inline || value.is_nullable(),
+                ));
                 out
             }
         };
@@ -218,6 +242,24 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
             },
         )?;
 
+        // Native UNNEST allows NULL padding between independent lists. A plain
+        // generator expands one collection, including when INLINE projects its fields.
+        let out = out
+            .into_iter()
+            .map(|(expr, name, nullable)| {
+                if preserve_nulls || nullable {
+                    return Ok(expr.alias(name));
+                }
+                let (_, field) = expr.to_field(self.plan.schema())?;
+                if !field.is_nullable() {
+                    return Ok(expr.alias(name));
+                }
+                let metadata = (!field.metadata().is_empty()).then(|| field.as_ref().into());
+                Ok(ScalarUDF::from(SparkKnownNotNull::new())
+                    .call(vec![expr])
+                    .alias_with_metadata(name, metadata))
+            })
+            .collect::<Result<Vec<_>>>()?;
         let out = match out.one_or_more()? {
             Either::Left(node) => node,
             Either::Right(nodes) => ScalarUDF::from(MultiExpr::new()).call(nodes),

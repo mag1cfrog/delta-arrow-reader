@@ -3699,3 +3699,14 @@ repair paths still handle all batches without a complete guarantee.
 ### Check outer list emptiness in offset blocks (#1411)
 
 INLINE_OUTER spends about 0.34 ns per input row looking for an empty list before projection. Compare adjacent offsets in blocks and use the original mask builder to combine empty-list and parent validity. The [native macOS attribution](benches/reports/second-round-1411-group-a.md) names the scan.
+
+### Required fields from plain generators (#1803)
+
+In Sail v0.7.1's `sail-plan/src/resolver/tree/explode.rs`, the generator
+rewriter now retains the required fields of the input collection after
+UNNEST. Its shared native schema allows padding between independent lists.
+A plain Spark generator expands one list or map and supplies a position
+for each emitted entry. The rewriter uses the existing SparkKnownNotNull
+expression for a required output that UNNEST declared nullable. The
+reference covers required and optional elements, map values, and struct
+fields in both ANSI modes, including the outer forms.
