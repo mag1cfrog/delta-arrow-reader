@@ -21,15 +21,27 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 13 | 1 | complete | 2 | [samples](fifth-1804-ordinary-cost-13-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-13-01-receipt.json.gz) |
 | 14 | 1 | complete | 34 | [samples](fifth-1804-ordinary-cost-14-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-14-01-receipt.json.gz) |
 
+## Results
+
+The twelve release pairs completed nine blocks each and retained 37,260 samples. All 115 eligible configurations finished. Both endpoints and monitoring throughout each session recorded mains power, High Power mode and an open lid. The paired change exceeded the floor in 20 slower configurations. Three were build-layout shifts. Seventeen ordinary-path increases remain open. Another 93 configurations were within their floor. SEQUENCE was faster by 0.552 ns/row with ANSI off and 0.580 ns/row with ANSI on.
+
+The filtered two-argument MAX_BY window had the same physical plan in both releases. It used the 56-byte sliding accumulator, with the same queue fields and 32-byte entries. The comparison matched 25 distinct routines and 9,186 normalized instructions, including the sort, filter, update, retract and result paths. The two addresses in the factory refer to equal 24-byte Arrow type objects. The update routine refers to the same 36-byte panic message. All six window-operator tables and the concrete accumulator table matched through their invoked methods. [Window plan, routines and state layouts](fifth-1804-ordinary-cost-01-layout.json.gz)
+
+The three-argument STRING OVERLAY plan was also identical in the two releases. Its projection, scalar expression and UDF states matched in size, alignment and method slots. The comparison covered 25 distinct routines and 6,482 normalized instructions, including the result collectors. Two address pairs in the UDF referred to the same byte at the same string-section offset. The neighboring symbols, 406 bytes between them and 4,096 bytes at the target matched. [OVERLAY plans, routines and state layouts](fifth-1804-ordinary-cost-06-layout.json.gz)
+
+The valid URL now goes through URI syntax validation. All seven VARIANT queries now run the corrected number parser. The two typed readers also use the corrected numeric conversion. Their measurements cover the entire query. Sixteen slower configurations remain on #1414. [URL measurements](https://github.com/mag1cfrog/delta-arrow-reader/issues/1414#issuecomment-7505733688) and [VARIANT measurements](https://github.com/mag1cfrog/delta-arrow-reader/issues/1414#issuecomment-7507413612)
+
+REGEXP_INSTR now casts its BIGINT output to INT. Its ANSI-off cell remains open pending assignment of a performance owner. [Both physical plans](fifth-1804-ordinary-cost-13-plans.json.gz) and [tracking comment](https://github.com/mag1cfrog/delta-arrow-reader/issues/168#issuecomment-7507799023)
+
 ## Cells above their floor
 
 **Apple Silicon, native macOS**
 
 | Cause and configuration | Predecessor | Corrected | Paired change | Floor | Judgment |
 | --- | ---: | ---: | ---: | ---: | --- |
-| 1. window.window.max_by.filtered (spark-on) | 555.855709 | 556.674250 | +2.539041 | 1.751959 | slower, review pending |
-| 6. scalar.string.overlay (spark-off) | 35.530292 | 35.832166 | +0.304541 | 0.119146 | slower, review pending |
-| 6. scalar.string.overlay (spark-on) | 35.541292 | 35.793458 | +0.359669 | 0.281876 | slower, review pending |
+| 1. window.window.max_by.filtered (spark-on) | 555.855709 | 556.674250 | +2.539041 | 1.751959 | build-layout shift [review](fifth-1804-ordinary-cost-01-layout.json.gz) |
+| 6. scalar.string.overlay (spark-off) | 35.530292 | 35.832166 | +0.304541 | 0.119146 | build-layout shift [review](fifth-1804-ordinary-cost-06-layout.json.gz) |
+| 6. scalar.string.overlay (spark-on) | 35.541292 | 35.793458 | +0.359669 | 0.281876 | build-layout shift [review](fifth-1804-ordinary-cost-06-layout.json.gz) |
 | 7. scalar.url.try_parse_url (spark-off) | 181.047625 | 286.025958 | +104.978333 | 7.070313 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
 | 7. scalar.url.try_parse_url (spark-on) | 181.261792 | 287.604250 | +106.056209 | 9.716083 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
 | 8. aggregate.aggregate.schema_of_variant_agg (spark-off) | 842.809959 | 1054.998667 | +213.979166 | 19.594292 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
