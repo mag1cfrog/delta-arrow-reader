@@ -18,6 +18,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 8 | 1 | complete | 16 | [samples](fifth-1804-ordinary-cost-08-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-08-01-receipt.json.gz) |
 | 11 | 1 | complete | 4 | [samples](fifth-1804-ordinary-cost-11-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-11-01-receipt.json.gz) |
 | 12 | 1 | complete | 6 | [samples](fifth-1804-ordinary-cost-12-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-12-01-receipt.json.gz) |
+| 13 | 1 | complete | 2 | [samples](fifth-1804-ordinary-cost-13-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-13-01-receipt.json.gz) |
 
 ## Cells above their floor
 
@@ -44,6 +45,9 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 8. scalar.variant.try_variant_get (spark-on) | 696.952959 | 987.979876 | +292.263709 | 4.466042 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
 | 8. scalar.variant.variant_get (spark-off) | 696.719209 | 986.894500 | +291.679125 | 8.337271 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
 | 8. scalar.variant.variant_get (spark-on) | 695.746750 | 987.842875 | +292.006251 | 14.149375 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
+| 13. scalar.string.regexp_instr (spark-off) | 56.614791 | 56.856291 | +0.450250 | 0.281583 | slower, review pending |
+
+The [REGEXP_COUNT row comparison](fifth-1804-ordinary-cost-regexp-count.json) locates every value difference on the frozen fixture. All 62,500 SQL NULL string inputs return zero in both builds and NULL in Spark 4.2.0. The other 937,500 rows agree in value. This case was excluded from timing.
 
 ## Corrected integer widths
 
@@ -55,6 +59,10 @@ These ordinary statements exercise an executed type corrected by #1804. The row 
 | `aggregate.aggregate.regr_count` | spark-on | UInt64 | Int64 | 1 | yes |
 | `window.window.regr_count` | spark-off | UInt64 | Int64 | 1,000,000 | yes |
 | `window.window.regr_count` | spark-on | UInt64 | Int64 | 1,000,000 | yes |
+| `scalar.string.regexp_count` | spark-off | Int64 | Int32 | 1,000,000 | yes |
+| `scalar.string.regexp_count` | spark-on | Int64 | Int32 | 1,000,000 | yes |
+| `scalar.string.regexp_instr` | spark-off | Int64 | Int32 | 1,000,000 | yes |
+| `scalar.string.regexp_instr` | spark-on | Int64 | Int32 | 1,000,000 | yes |
 
 ## Exclusions and repeated controls
 
@@ -88,5 +96,9 @@ These ordinary statements exercise an executed type corrected by #1804. The row 
 | 8 | `functions/scalar.variant.variant_to_json/spark-on` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
 | 11 | `functions/aggregate.aggregate.regr_count/native` | preflight | Native SQL is not an equivalent Spark reference: Executed type differs from Spark |
 | 11 | `functions/window.window.regr_count/native` | preflight | Native SQL is not an equivalent Spark reference: Executed type differs from Spark |
+| 13 | `functions/scalar.string.regexp_count/native` | preflight | before spark-off: Complete row count or row hash differs from Spark  /  after spark-off: Complete row count or row hash differs from Spark  /  before spark-on: Complete row count or row hash differs from Spark  /  after spark-on: Complete row count or row hash differs from Spark  /  Native SQL is not an equivalent Spark reference: Complete row count or row hash differs from Spark |
+| 13 | `functions/scalar.string.regexp_count/spark-off` | preflight | before spark-off: Complete row count or row hash differs from Spark  /  after spark-off: Complete row count or row hash differs from Spark  /  before spark-on: Complete row count or row hash differs from Spark  /  after spark-on: Complete row count or row hash differs from Spark |
+| 13 | `functions/scalar.string.regexp_count/spark-on` | preflight | before spark-off: Complete row count or row hash differs from Spark  /  after spark-off: Complete row count or row hash differs from Spark  /  before spark-on: Complete row count or row hash differs from Spark  /  after spark-on: Complete row count or row hash differs from Spark |
+| 13 | `functions/scalar.string.regexp_instr/native` | preflight | Native SQL is not an equivalent Spark reference: Executed type differs from Spark |
 
 </details>
