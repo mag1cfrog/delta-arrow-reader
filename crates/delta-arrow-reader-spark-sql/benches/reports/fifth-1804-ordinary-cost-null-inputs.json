@@ -1,0 +1,455 @@
+{
+  "machine": "Apple Silicon, native macOS. Mac14,6, Apple M2 Max, macOS 26.7.3.",
+  "rows_per_statement": 1000000,
+  "shuffle_comparison": "Each unseeded result was checked against the input array, including SQL NULLs and repeated elements. The four comparisons use fresh staging evaluations and the captured Spark execution.",
+  "observations": [
+    {
+      "case": "scalar.array.shuffle",
+      "sql": "SELECT id,shuffle(arr) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 770659,
+      "permutation_violations": 0,
+      "first": {
+        "id": 1,
+        "input": [
+          4,
+          null,
+          3
+        ],
+        "spark": [
+          3,
+          null,
+          4
+        ],
+        "staging": [
+          4,
+          3,
+          null
+        ]
+      },
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ]
+    },
+    {
+      "case": "scalar.array.shuffle",
+      "sql": "SELECT id,shuffle(arr) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 771094,
+      "permutation_violations": 0,
+      "first": {
+        "id": 3,
+        "input": [
+          6,
+          null,
+          1
+        ],
+        "spark": [
+          null,
+          1,
+          6
+        ],
+        "staging": [
+          1,
+          6,
+          null
+        ]
+      },
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ]
+    },
+    {
+      "case": "scalar.array.shuffle",
+      "sql": "SELECT id,shuffle(arr) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 770865,
+      "permutation_violations": 0,
+      "first": {
+        "id": 2,
+        "input": [
+          7,
+          null,
+          4
+        ],
+        "spark": [
+          7,
+          4,
+          null
+        ],
+        "staging": [
+          7,
+          null,
+          4
+        ]
+      },
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ]
+    },
+    {
+      "case": "scalar.array.shuffle",
+      "sql": "SELECT id,shuffle(arr) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 771271,
+      "permutation_violations": 0,
+      "first": {
+        "id": 1,
+        "input": [
+          4,
+          null,
+          3
+        ],
+        "spark": [
+          3,
+          null,
+          4
+        ],
+        "staging": [
+          null,
+          4,
+          3
+        ]
+      },
+      "types": [
+        "Int64",
+        "List(Field { data_type: Int64, nullable: true })"
+      ]
+    },
+    {
+      "case": "scalar.math.acosh",
+      "sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 234297,
+      "permutation_violations": null,
+      "first": {
+        "id": 1,
+        "input": 0.1,
+        "spark": "3fdc636c1a882f2c",
+        "staging": "3fdc636c1a882f2b"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.acosh",
+      "sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 234297,
+      "permutation_violations": null,
+      "first": {
+        "id": 1,
+        "input": 0.1,
+        "spark": "3fdc636c1a882f2c",
+        "staging": "3fdc636c1a882f2b"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.acosh",
+      "sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 234297,
+      "permutation_violations": null,
+      "first": {
+        "id": 1,
+        "input": 0.1,
+        "spark": "3fdc636c1a882f2c",
+        "staging": "3fdc636c1a882f2b"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.acosh",
+      "sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 234297,
+      "permutation_violations": null,
+      "first": {
+        "id": 1,
+        "input": 0.1,
+        "spark": "3fdc636c1a882f2c",
+        "staging": "3fdc636c1a882f2b"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.hypot",
+      "sql": "SELECT id,hypot(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 117150,
+      "permutation_violations": null,
+      "first": {
+        "id": 7,
+        "input": 0.3,
+        "spark": "3ff558bedfaf6cf9",
+        "staging": "3ff558bedfaf6cfa"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.hypot",
+      "sql": "SELECT id,hypot(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 117150,
+      "permutation_violations": null,
+      "first": {
+        "id": 7,
+        "input": 0.3,
+        "spark": "3ff558bedfaf6cf9",
+        "staging": "3ff558bedfaf6cfa"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.hypot",
+      "sql": "SELECT id,hypot(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 117150,
+      "permutation_violations": null,
+      "first": {
+        "id": 7,
+        "input": 0.3,
+        "spark": "3ff558bedfaf6cf9",
+        "staging": "3ff558bedfaf6cfa"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.hypot",
+      "sql": "SELECT id,hypot(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 117150,
+      "permutation_violations": null,
+      "first": {
+        "id": 7,
+        "input": 0.3,
+        "spark": "3ff558bedfaf6cf9",
+        "staging": "3ff558bedfaf6cfa"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.pow",
+      "sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.pow",
+      "sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.pow",
+      "sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.pow",
+      "sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.power",
+      "sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.power",
+      "sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "before",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.power",
+      "sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": false,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    },
+    {
+      "case": "scalar.math.power",
+      "sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "source": "2cf39213f93288529bf042e29e474a488aebedda",
+      "role": "after",
+      "ansi": true,
+      "rows": 1000000,
+      "different": 116776,
+      "permutation_violations": null,
+      "first": {
+        "id": 4,
+        "input": 0.5,
+        "spark": "3fd6a09e667f3bcc",
+        "staging": "3fd6a09e667f3bcd"
+      },
+      "types": [
+        "Int64",
+        "Float64"
+      ]
+    }
+  ]
+}
