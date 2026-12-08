@@ -1,0 +1,85 @@
+{
+  "spark_version": "4.2.0",
+  "rows": [
+    {
+      "id": "scalar.math.acos/02",
+      "ansi": false,
+      "sql": "SELECT acos(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.acosh/02",
+      "ansi": false,
+      "sql": "SELECT acosh(0)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.asin/02",
+      "ansi": false,
+      "sql": "SELECT asin(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.atanh/02",
+      "ansi": false,
+      "sql": "SELECT atanh(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.acos/02",
+      "ansi": true,
+      "sql": "SELECT acos(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.acosh/02",
+      "ansi": true,
+      "sql": "SELECT acosh(0)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.asin/02",
+      "ansi": true,
+      "sql": "SELECT asin(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    },
+    {
+      "id": "scalar.math.atanh/02",
+      "ansi": true,
+      "sql": "SELECT atanh(2)",
+      "value_hex": "nan",
+      "raw_bits_on_macos": "7ff8000000000000",
+      "spark_isnan": true,
+      "spark_equals_nan": true,
+      "executed_type": "double"
+    }
+  ]
+}
