@@ -3722,3 +3722,11 @@ Map keys and the physical fields of Arrow extension types retain their
 storage requirements. The resolver selects this generator behavior for
 both direct columns and expressions. Ordinary array field selection
 continues to use the general projection.
+
+### Required fields of the VARIANT_EXPLODE table function (#1803)
+
+In Sail v0.7.1's `sail-plan/src/resolver/query/read.rs`, the table function
+now marks each emitted position and VARIANT value as required. An entry
+containing JSON null still holds a valid VARIANT. The projection preserves
+its Arrow storage metadata. The Spark capture checks object, array, empty,
+scalar and SQL NULL inputs in both ANSI modes, alongside the outer form.
