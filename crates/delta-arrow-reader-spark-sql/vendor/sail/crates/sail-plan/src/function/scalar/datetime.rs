@@ -787,7 +787,7 @@ fn make_date(year: Expr, month: Expr, day: Expr) -> Expr {
         (Expr::Literal(ScalarValue::Null, metadata), _, _)
         | (_, Expr::Literal(ScalarValue::Null, metadata), _)
         | (_, _, Expr::Literal(ScalarValue::Null, metadata)) => {
-            Expr::Literal(ScalarValue::Null, metadata.clone())
+            Expr::Literal(ScalarValue::Date32(None), metadata.clone())
         }
         _ => expr_fn::make_date(year, month, day),
     }

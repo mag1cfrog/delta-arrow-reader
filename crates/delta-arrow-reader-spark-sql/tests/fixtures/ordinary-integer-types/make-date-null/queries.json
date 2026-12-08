@@ -1,0 +1,11 @@
+[
+  "SELECT make_date(2019, 7, NULL)",
+  "SELECT make_date(NULL,7,1) AS result",
+  "SELECT make_date(2019,NULL,1) AS result",
+  "SELECT make_date(2019,7,NULL) AS result",
+  "SELECT make_date(NULL,NULL,NULL) AS result",
+  "SELECT make_date(CAST(NULL AS INT),7,1) AS result",
+  "SELECT make_date(2019,7,1) AS result",
+  "SELECT make_date(2020,2,29) AS result",
+  "SELECT make_date(y,7,1) AS result FROM VALUES (NULL),(2020) AS t(y) ORDER BY y NULLS FIRST"
+]

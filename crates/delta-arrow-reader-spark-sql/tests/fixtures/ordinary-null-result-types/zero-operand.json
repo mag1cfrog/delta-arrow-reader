@@ -1,0 +1,1 @@
+["curdate", "current_catalog", "current_database", "current_date", "current_path", "current_schema", "current_timestamp", "current_timezone", "current_user", "e", "input_file_block_length", "input_file_block_start", "input_file_name", "localtimestamp", "monotonically_increasing_id", "now", "pi", "session_user", "spark_partition_id", "user", "uuid", "version"]

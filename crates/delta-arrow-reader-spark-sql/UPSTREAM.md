@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Sail returns DATE for a literal NULL in MAKE_DATE. When the resolved
+result of ARRAY_DISTINCT, SHUFFLE, SLICE, REVERSE or unary positive is
+untyped, the planner supplies Spark's result type. The original
+expression still evaluates its arguments. The [NULL result fixtures](tests/fixtures/ordinary-null-result-types/)
+cover literals, inferred columns and typed neighbors in both ANSI modes.
+
 The Spark REGEXP_COUNT and REGEXP_INSTR planners convert their native
 BIGINT result to INT for the arities Spark accepts. The value evaluator
 continues to handle the regex. The [Spark arity and result fixtures](tests/fixtures/ordinary-integer-types/regexp-integers/)

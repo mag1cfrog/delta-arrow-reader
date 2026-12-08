@@ -639,6 +639,20 @@ impl ScalarFunctionBuilder {
         )
     }
 
+    /// Spark supplies a concrete result type even when an untyped NULL
+    /// is the only available input type. Preserve evaluation of the original expression.
+    pub fn typed_null_result(function: ScalarFunction, data_type: DataType) -> ScalarFunction {
+        Self::custom(move |input| {
+            let schema = input.function_context.schema;
+            let result = function(input)?;
+            Ok(if matches!(result.get_type(schema), Ok(DataType::Null)) {
+                cast(result, data_type.clone())
+            } else {
+                result
+            })
+        })
+    }
+
     pub fn udf<F>(f: F) -> ScalarFunction
     where
         F: ScalarUDFImpl + Send + Sync + 'static,

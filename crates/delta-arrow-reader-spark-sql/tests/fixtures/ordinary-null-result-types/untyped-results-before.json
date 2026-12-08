@@ -1,0 +1,542 @@
+[
+  {
+    "ansi": false,
+    "function": "+",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT +NULL AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "double"
+  },
+  {
+    "ansi": false,
+    "function": "array_distinct",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `array_distinct`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(1 AS int), CAST(1 AS int), NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(1 AS int), NULL, CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(NULL AS int), CAST(NULL AS int), NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(NULL AS int), NULL, CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(NULL, CAST(1 AS int), CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(NULL, CAST(NULL AS int), CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(2019, 7, NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(2019, NULL, 1) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(NULL, 7, 1) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": false,
+    "function": "positive",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `positive`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "double"
+  },
+  {
+    "ansi": false,
+    "function": "reverse",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `reverse`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "string"
+  },
+  {
+    "ansi": false,
+    "function": "reverse",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT reverse(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "string"
+  },
+  {
+    "ansi": false,
+    "function": "shuffle",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `shuffle`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": false,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `slice`(NULL, CAST(1 AS int), CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": false,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `slice`(NULL, CAST(NULL AS int), CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": false,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT slice(NULL, 1, 2) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": true,
+    "function": "+",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT +NULL AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "double"
+  },
+  {
+    "ansi": true,
+    "function": "array_distinct",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `array_distinct`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(1 AS int), CAST(1 AS int), NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(1 AS int), NULL, CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(NULL AS int), CAST(NULL AS int), NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(CAST(NULL AS int), NULL, CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(NULL, CAST(1 AS int), CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `make_date`(NULL, CAST(NULL AS int), CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(2019, 7, NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(2019, NULL, 1) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "make_date",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT make_date(NULL, 7, 1) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "date"
+  },
+  {
+    "ansi": true,
+    "function": "positive",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `positive`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "double"
+  },
+  {
+    "ansi": true,
+    "function": "reverse",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `reverse`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "string"
+  },
+  {
+    "ansi": true,
+    "function": "reverse",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT reverse(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "string"
+  },
+  {
+    "ansi": true,
+    "function": "shuffle",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `shuffle`(NULL) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": true,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `slice`(NULL, CAST(1 AS int), CAST(1 AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": true,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT `slice`(NULL, CAST(NULL AS int), CAST(NULL AS int)) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  },
+  {
+    "ansi": true,
+    "function": "slice",
+    "rows": [
+      null
+    ],
+    "sql": "SELECT slice(NULL, 1, 2) AS result",
+    "staging": {
+      "arrow": "null",
+      "count": 1,
+      "nulls": 1,
+      "status": "ok"
+    },
+    "type": "array<void>"
+  }
+]
