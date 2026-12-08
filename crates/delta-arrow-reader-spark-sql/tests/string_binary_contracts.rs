@@ -6,7 +6,7 @@ use serde_json::{Value, json};
 mod contracts;
 #[allow(
     dead_code,
-    reason = "These tests use capture_observation; the shared module also exports capture_result."
+    reason = "This target uses a subset of the shared string and binary test helpers."
 )]
 #[path = "support/string_binary.rs"]
 mod string_binary;
@@ -289,5 +289,32 @@ fn uncaptured_substring_errors_reject_the_review_counterexample() -> TestResult 
     changed["physical_schema"] = observed_native_fields;
     changed["error"] = json!("execute: [UNRELATED] arbitrary failure");
     assert!(open_contract_outcome(&case, &changed, 0, 1).is_none());
+    Ok(())
+}
+
+#[tokio::test]
+async fn documented_reverse_binary() -> TestResult {
+    use datafusion::execution::SessionStateBuilder;
+    use datafusion::prelude::SessionContext;
+    use delta_arrow_reader_spark_sql::configure_spark_sql;
+
+    let reference: Value = serde_json::from_str(include_str!(
+        "fixtures/documented-replay/reverse-binary.json"
+    ))?;
+    assert_eq!(reference["spark_version"], "4.2.0");
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    let cases = reference["cases"].as_array().ok_or("missing cases")?;
+    assert_eq!(cases.len(), 10);
+    for case in cases {
+        let actual = string_binary::capture_result(&session, case).await?;
+        assert_eq!(actual["rows"], case["rows"], "{}", case["id"]);
+        let fields = actual["physical_schema"]["fields"]
+            .as_array()
+            .ok_or("missing fields")?;
+        let types: Vec<_> = fields.iter().map(|field| &field["type"]).collect();
+        assert_eq!(json!(types), case["types"], "{}", case["id"]);
+    }
     Ok(())
 }

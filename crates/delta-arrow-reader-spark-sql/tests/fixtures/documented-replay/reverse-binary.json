@@ -1,0 +1,175 @@
+{
+  "spark_version": "4.2.0",
+  "cases": [
+    {
+      "id": "documented",
+      "ansi": false,
+      "sql": "SELECT hex(reverse(x'CAFE'))",
+      "types": [
+        "string"
+      ],
+      "rows": [
+        [
+          "FECA"
+        ]
+      ]
+    },
+    {
+      "id": "binary_values",
+      "ansi": false,
+      "sql": "SELECT hex(reverse(v)), typeof(reverse(v)) FROM VALUES (1, X'F080000102'), (2, X''), (3, CAST(NULL AS BINARY)), (4, X'00') AS t(i,v) ORDER BY i",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "02010080F0",
+          "binary"
+        ],
+        [
+          "",
+          "binary"
+        ],
+        [
+          null,
+          "binary"
+        ],
+        [
+          "00",
+          "binary"
+        ]
+      ]
+    },
+    {
+      "id": "string_neighbor",
+      "ansi": false,
+      "sql": "SELECT reverse('aé中'), typeof(reverse('aé中'))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "中éa",
+          "string"
+        ]
+      ]
+    },
+    {
+      "id": "array_neighbor",
+      "ansi": false,
+      "sql": "SELECT concat_ws(',', reverse(array('a','b'))), typeof(reverse(array('a','b')))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "b,a",
+          "array<string>"
+        ]
+      ]
+    },
+    {
+      "id": "typed_null",
+      "ansi": false,
+      "sql": "SELECT hex(reverse(CAST(NULL AS BINARY))), typeof(reverse(CAST(NULL AS BINARY)))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          null,
+          "binary"
+        ]
+      ]
+    },
+    {
+      "id": "documented",
+      "ansi": true,
+      "sql": "SELECT hex(reverse(x'CAFE'))",
+      "types": [
+        "string"
+      ],
+      "rows": [
+        [
+          "FECA"
+        ]
+      ]
+    },
+    {
+      "id": "binary_values",
+      "ansi": true,
+      "sql": "SELECT hex(reverse(v)), typeof(reverse(v)) FROM VALUES (1, X'F080000102'), (2, X''), (3, CAST(NULL AS BINARY)), (4, X'00') AS t(i,v) ORDER BY i",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "02010080F0",
+          "binary"
+        ],
+        [
+          "",
+          "binary"
+        ],
+        [
+          null,
+          "binary"
+        ],
+        [
+          "00",
+          "binary"
+        ]
+      ]
+    },
+    {
+      "id": "string_neighbor",
+      "ansi": true,
+      "sql": "SELECT reverse('aé中'), typeof(reverse('aé中'))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "中éa",
+          "string"
+        ]
+      ]
+    },
+    {
+      "id": "array_neighbor",
+      "ansi": true,
+      "sql": "SELECT concat_ws(',', reverse(array('a','b'))), typeof(reverse(array('a','b')))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          "b,a",
+          "array<string>"
+        ]
+      ]
+    },
+    {
+      "id": "typed_null",
+      "ansi": true,
+      "sql": "SELECT hex(reverse(CAST(NULL AS BINARY))), typeof(reverse(CAST(NULL AS BINARY)))",
+      "types": [
+        "string",
+        "string"
+      ],
+      "rows": [
+        [
+          null,
+          "binary"
+        ]
+      ]
+    }
+  ]
+}
