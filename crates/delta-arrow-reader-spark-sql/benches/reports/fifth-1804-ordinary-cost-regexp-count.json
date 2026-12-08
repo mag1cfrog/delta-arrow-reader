@@ -1,0 +1,85 @@
+{
+  "sql": "SELECT id,regexp_count(s,'[0-9]') AS value FROM bench",
+  "observations": [
+    {
+      "source": "8081f7380ace593e06f6324d72a97fe813980270",
+      "role": "before",
+      "mode": "spark-off",
+      "rows": 1000000,
+      "arrow_types": [
+        "Int64",
+        "Int64"
+      ],
+      "first_id": 0,
+      "first_input": null,
+      "classes": [
+        {
+          "input_is_null": true,
+          "spark": null,
+          "staging": 0,
+          "rows": 62500
+        }
+      ]
+    },
+    {
+      "source": "8081f7380ace593e06f6324d72a97fe813980270",
+      "role": "before",
+      "mode": "spark-on",
+      "rows": 1000000,
+      "arrow_types": [
+        "Int64",
+        "Int64"
+      ],
+      "first_id": 0,
+      "first_input": null,
+      "classes": [
+        {
+          "input_is_null": true,
+          "spark": null,
+          "staging": 0,
+          "rows": 62500
+        }
+      ]
+    },
+    {
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "after",
+      "mode": "spark-off",
+      "rows": 1000000,
+      "arrow_types": [
+        "Int64",
+        "Int32"
+      ],
+      "first_id": 0,
+      "first_input": null,
+      "classes": [
+        {
+          "input_is_null": true,
+          "spark": null,
+          "staging": 0,
+          "rows": 62500
+        }
+      ]
+    },
+    {
+      "source": "b279f362474d54aa76ccf345826462c5d59c3bdc",
+      "role": "after",
+      "mode": "spark-on",
+      "rows": 1000000,
+      "arrow_types": [
+        "Int64",
+        "Int32"
+      ],
+      "first_id": 0,
+      "first_input": null,
+      "classes": [
+        {
+          "input_is_null": true,
+          "spark": null,
+          "staging": 0,
+          "rows": 62500
+        }
+      ]
+    }
+  ]
+}
