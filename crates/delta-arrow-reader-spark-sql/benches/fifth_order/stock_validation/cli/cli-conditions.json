@@ -1,0 +1,119 @@
+{
+  "limits": {
+    "logical_cpus": 12,
+    "open_file_soft": 1048575,
+    "open_file_hard": 9223372036854775807,
+    "max_processes_per_user": 5333,
+    "soft_process_limit": 5333,
+    "default_test_scheduling_without_override": true
+  },
+  "stock-source-comparison": [
+    {
+      "path": "crates/delta-arrow-reader-cli/src",
+      "main": "1990e839af55e50b2e4e8d303083bc1d5d8e5d43",
+      "staging": "1990e839af55e50b2e4e8d303083bc1d5d8e5d43",
+      "identical": true
+    },
+    {
+      "path": "crates/delta-arrow-reader-cli/tests",
+      "main": "88b067ac5222847e9e11aa0e4c8bf1eefb6e3c2e",
+      "staging": "88b067ac5222847e9e11aa0e4c8bf1eefb6e3c2e",
+      "identical": true
+    },
+    {
+      "path": "crates/delta-arrow-reader-cli/Cargo.toml",
+      "main": "bc7131a5836aacb02bef3a6aad9dd4ccecbe13d7",
+      "staging": "bc7131a5836aacb02bef3a6aad9dd4ccecbe13d7",
+      "identical": true
+    },
+    {
+      "path": "Cargo.lock",
+      "main": "ec257172d1bf34c53aa4a3b77f0f7c86732ab678",
+      "staging": "ec257172d1bf34c53aa4a3b77f0f7c86732ab678",
+      "identical": true
+    }
+  ],
+  "test-source-facts": {
+    "fixture_subprocess_timeout": {
+      "file": "crates/delta-arrow-reader-cli/tests/cli.rs",
+      "lines": [
+        565,
+        577,
+        580,
+        593,
+        598,
+        601
+      ],
+      "timeout_seconds": 15,
+      "message": "CLI fixture timed out",
+      "drains_stdout_and_stderr": true
+    },
+    "renewal_fixture": {
+      "file": "crates/delta-arrow-reader-cli/tests/unity_catalog/mod.rs",
+      "line": 424,
+      "initial_validity_seconds": 3,
+      "start": "fixture setup before spawning the CLI"
+    },
+    "prior_suite": {
+      "commit": "a63e36daefdbe9215faa221ec1532557f339f4d5",
+      "passed": 332,
+      "failed": 21,
+      "single_thread_passed": 353,
+      "process_inventory_recorded": false
+    },
+    "mock_tcp_listeners": [
+      {
+        "path": "crates/delta-arrow-reader-cli/tests/mock_cloud_storage/mod.rs",
+        "line": 78,
+        "loopback_auto_port": true
+      },
+      {
+        "path": "crates/delta-arrow-reader-cli/tests/direct_credentials/azure_blob/mock_token_server.rs",
+        "line": 27,
+        "loopback_auto_port": true
+      }
+    ],
+    "test_source_process_wide_setting_mutations": 0,
+    "catalog_fixture_tempdir": {
+      "path": "crates/delta-arrow-reader-cli/tests/unity_catalog/mod.rs",
+      "line": 162
+    }
+  },
+  "staging-assertions": {
+    "crates/delta-arrow-reader-cli/tests/query/mod.rs:67:5": "The fixture expected the CLI subprocess to exit successfully.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/foreign_tables.rs:125:13": "An equality check failed at the recorded test location.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/foreign_tables.rs:129:13": "The fixture expected the CLI subprocess to exit successfully.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/mod.rs:1001:9": "The observed mock fixture count differed from the expected count.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/mod.rs:884:9": "The fixture expected the CLI subprocess to exit successfully.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/mod.rs:995:9": "The CLI terminal diagnostic differed from the expected diagnostic.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/queries.rs:333:5": "The CLI terminal diagnostic differed from the expected diagnostic.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/scans.rs:303:13": "The fixture expected the CLI subprocess to exit successfully.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/scans.rs:437:9": "The CLI terminal diagnostic differed from the expected diagnostic.",
+    "crates/delta-arrow-reader-cli/tests/unity_catalog/table_manifests.rs:339:5": "The CLI terminal diagnostic differed from the expected diagnostic."
+  },
+  "staging-command": {
+    "build_dir": "target",
+    "test_threads": "libtest default",
+    "build_jobs": 2,
+    "target": "aarch64-apple-darwin",
+    "profile": "release",
+    "package": "delta-arrow-reader-cli",
+    "toolchain": "1.96.0",
+    "command": [
+      "cargo",
+      "+1.96.0",
+      "test",
+      "--offline",
+      "--locked",
+      "--release",
+      "--target",
+      "aarch64-apple-darwin",
+      "--target-dir",
+      "<stock-build-root>/target",
+      "-j",
+      "2",
+      "-p",
+      "delta-arrow-reader-cli"
+    ]
+  }
+}
