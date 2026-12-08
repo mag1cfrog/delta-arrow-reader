@@ -10,6 +10,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | ---: | ---: | --- | ---: | --- | --- |
 | 1 | 1 | complete | 21 | [samples](fifth-1804-ordinary-cost-01-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-01-01-receipt.json.gz) |
 | 2 | 1 | complete | 9 | [samples](fifth-1804-ordinary-cost-02-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-02-01-receipt.json.gz) |
+| 3 | 1 | complete | 9 | [samples](fifth-1804-ordinary-cost-03-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-03-01-receipt.json.gz) |
 
 ## Cells above their floor
 
