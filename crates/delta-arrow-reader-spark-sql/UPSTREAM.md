@@ -3710,3 +3710,15 @@ for each emitted entry. The rewriter uses the existing SparkKnownNotNull
 expression for a required output that UNNEST declared nullable. The
 reference covers required and optional elements, map values, and struct
 fields in both ANSI modes, including the outer forms.
+
+### Nested fields from nullable INLINE elements (#1803)
+
+Sail v0.7.1's `sail-function/src/scalar/array_struct_field.rs` projects
+each struct child before unnesting it. Spark makes the nested fields
+of that child nullable when the list can contain a NULL struct. The
+INLINE projection now declares that type and applies it to the returned
+Arrow array. This includes struct fields, list elements and map values.
+Map keys and the physical fields of Arrow extension types retain their
+storage requirements. The resolver selects this generator behavior for
+both direct columns and expressions. Ordinary array field selection
+continues to use the general projection.
