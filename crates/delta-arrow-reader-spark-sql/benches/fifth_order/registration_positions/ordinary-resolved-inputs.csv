@@ -1,0 +1,963 @@
+registration,expression,resolved_input_types,child_ordinal,input_type,literal_in_example,reference,ansi,example_count,example_ids,staging_status
+aggregate.aggregate.bitmap_and_agg,BitmapAndAgg,"[""binary""]",1,binary,false,primary,false,2,aggregate.aggregate.bitmap_and_agg/01 aggregate.aggregate.bitmap_and_agg/02,ok
+aggregate.aggregate.bitmap_and_agg,BitmapAndAgg,"[""binary""]",1,binary,false,primary,true,2,aggregate.aggregate.bitmap_and_agg/01 aggregate.aggregate.bitmap_and_agg/02,ok
+aggregate.aggregate.bitmap_or_agg,BitmapOrAgg,"[""binary""]",1,binary,false,primary,false,2,aggregate.aggregate.bitmap_or_agg/01 aggregate.aggregate.bitmap_or_agg/02,ok
+aggregate.aggregate.bitmap_or_agg,BitmapOrAgg,"[""binary""]",1,binary,false,primary,true,2,aggregate.aggregate.bitmap_or_agg/01 aggregate.aggregate.bitmap_or_agg/02,ok
+aggregate.aggregate.hll_union_agg,HllUnionAgg,"[""binary"",""boolean""]",1,binary,false,primary,false,1,aggregate.aggregate.hll_union_agg/01,ok
+aggregate.aggregate.hll_union_agg,HllUnionAgg,"[""binary"",""boolean""]",1,binary,false,primary,true,1,aggregate.aggregate.hll_union_agg/01,ok
+aggregate.aggregate.kll_merge_agg_bigint,KllMergeAggBigint,"[""binary""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_bigint/01,analysis
+aggregate.aggregate.kll_merge_agg_bigint,KllMergeAggBigint,"[""binary""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_bigint/01,analysis
+aggregate.aggregate.kll_merge_agg_bigint,KllMergeAggBigint,"[""binary"",""int""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_bigint/arity-2,analysis
+aggregate.aggregate.kll_merge_agg_bigint,KllMergeAggBigint,"[""binary"",""int""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_bigint/arity-2,analysis
+aggregate.aggregate.kll_merge_agg_double,KllMergeAggDouble,"[""binary""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_double/01,analysis
+aggregate.aggregate.kll_merge_agg_double,KllMergeAggDouble,"[""binary""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_double/01,analysis
+aggregate.aggregate.kll_merge_agg_double,KllMergeAggDouble,"[""binary"",""int""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_double/arity-2,analysis
+aggregate.aggregate.kll_merge_agg_double,KllMergeAggDouble,"[""binary"",""int""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_double/arity-2,analysis
+aggregate.aggregate.kll_merge_agg_float,KllMergeAggFloat,"[""binary""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_float/01,analysis
+aggregate.aggregate.kll_merge_agg_float,KllMergeAggFloat,"[""binary""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_float/01,analysis
+aggregate.aggregate.kll_merge_agg_float,KllMergeAggFloat,"[""binary"",""int""]",1,binary,false,primary,false,1,aggregate.aggregate.kll_merge_agg_float/arity-2,analysis
+aggregate.aggregate.kll_merge_agg_float,KllMergeAggFloat,"[""binary"",""int""]",1,binary,false,primary,true,1,aggregate.aggregate.kll_merge_agg_float/arity-2,analysis
+aggregate.aggregate.listagg,ListAgg,"[""string"",""string""]",1,string,false,primary,false,1,aggregate.aggregate.listagg/06,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""string""]",1,string,false,primary,true,1,aggregate.aggregate.listagg/06,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""string""]",2,string,true,primary,false,1,aggregate.aggregate.listagg/06,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""string""]",2,string,true,primary,true,1,aggregate.aggregate.listagg/06,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void""]",1,string,false,primary,false,5,aggregate.aggregate.listagg/01 aggregate.aggregate.listagg/03 aggregate.aggregate.listagg/04 aggregate.aggregate.listagg/05 aggregate.aggregate.listagg/07,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void""]",1,string,false,primary,true,5,aggregate.aggregate.listagg/01 aggregate.aggregate.listagg/03 aggregate.aggregate.listagg/04 aggregate.aggregate.listagg/05 aggregate.aggregate.listagg/07,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void"",""string""]",1,string,false,primary,false,1,aggregate.aggregate.listagg/02,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void"",""string""]",1,string,false,primary,true,1,aggregate.aggregate.listagg/02,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void"",""string""]",3,string,false,primary,false,1,aggregate.aggregate.listagg/02,ok
+aggregate.aggregate.listagg,ListAgg,"[""string"",""void"",""string""]",3,string,false,primary,true,1,aggregate.aggregate.listagg/02,ok
+aggregate.aggregate.max_by,MaxBy,"[""string"",""int""]",1,string,false,primary,false,1,aggregate.aggregate.max_by/01,ok
+aggregate.aggregate.max_by,MaxBy,"[""string"",""int""]",1,string,false,primary,true,1,aggregate.aggregate.max_by/01,ok
+aggregate.aggregate.max_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,false,1,aggregate.aggregate.max_by/02,ok
+aggregate.aggregate.max_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,true,1,aggregate.aggregate.max_by/02,ok
+aggregate.aggregate.min_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,false,1,aggregate.aggregate.min_by/02,ok
+aggregate.aggregate.min_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,true,1,aggregate.aggregate.min_by/02,ok
+aggregate.aggregate.min_by,MinBy,"[""string"",""int""]",1,string,false,primary,false,1,aggregate.aggregate.min_by/01,ok
+aggregate.aggregate.min_by,MinBy,"[""string"",""int""]",1,string,false,primary,true,1,aggregate.aggregate.min_by/01,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""string""]",1,string,false,primary,false,1,aggregate.aggregate.string_agg/06,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""string""]",1,string,false,primary,true,1,aggregate.aggregate.string_agg/06,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""string""]",2,string,true,primary,false,1,aggregate.aggregate.string_agg/06,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""string""]",2,string,true,primary,true,1,aggregate.aggregate.string_agg/06,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void""]",1,string,false,primary,false,5,aggregate.aggregate.string_agg/01 aggregate.aggregate.string_agg/03 aggregate.aggregate.string_agg/04 aggregate.aggregate.string_agg/05 aggregate.aggregate.string_agg/07,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void""]",1,string,false,primary,true,5,aggregate.aggregate.string_agg/01 aggregate.aggregate.string_agg/03 aggregate.aggregate.string_agg/04 aggregate.aggregate.string_agg/05 aggregate.aggregate.string_agg/07,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void"",""string""]",1,string,false,primary,false,1,aggregate.aggregate.string_agg/02,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void"",""string""]",1,string,false,primary,true,1,aggregate.aggregate.string_agg/02,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void"",""string""]",3,string,false,primary,false,1,aggregate.aggregate.string_agg/02,ok
+aggregate.aggregate.string_agg,ListAgg,"[""string"",""void"",""string""]",3,string,false,primary,true,1,aggregate.aggregate.string_agg/02,ok
+aggregate.aggregate.theta_intersection_agg,ThetaIntersectionAgg,"[""binary""]",1,binary,false,primary,false,1,aggregate.aggregate.theta_intersection_agg/01,ok
+aggregate.aggregate.theta_intersection_agg,ThetaIntersectionAgg,"[""binary""]",1,binary,false,primary,true,1,aggregate.aggregate.theta_intersection_agg/01,ok
+aggregate.aggregate.theta_union_agg,ThetaUnionAgg,"[""binary"",""int""]",1,binary,false,primary,false,2,aggregate.aggregate.theta_union_agg/01 aggregate.aggregate.theta_union_agg/arity-2,ok
+aggregate.aggregate.theta_union_agg,ThetaUnionAgg,"[""binary"",""int""]",1,binary,false,primary,true,2,aggregate.aggregate.theta_union_agg/01 aggregate.aggregate.theta_union_agg/arity-2,ok
+aggregate.aggregate.tuple_intersection_agg_double,TupleIntersectionAggDouble,"[""binary"",""string""]",1,binary,false,primary,false,2,aggregate.aggregate.tuple_intersection_agg_double/01 aggregate.aggregate.tuple_intersection_agg_double/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_double,TupleIntersectionAggDouble,"[""binary"",""string""]",1,binary,false,primary,true,2,aggregate.aggregate.tuple_intersection_agg_double/01 aggregate.aggregate.tuple_intersection_agg_double/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_double,TupleIntersectionAggDouble,"[""binary"",""string""]",2,string,true,primary,false,2,aggregate.aggregate.tuple_intersection_agg_double/01 aggregate.aggregate.tuple_intersection_agg_double/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_double,TupleIntersectionAggDouble,"[""binary"",""string""]",2,string,true,primary,true,2,aggregate.aggregate.tuple_intersection_agg_double/01 aggregate.aggregate.tuple_intersection_agg_double/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_integer,TupleIntersectionAggInteger,"[""binary"",""string""]",1,binary,false,primary,false,2,aggregate.aggregate.tuple_intersection_agg_integer/01 aggregate.aggregate.tuple_intersection_agg_integer/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_integer,TupleIntersectionAggInteger,"[""binary"",""string""]",1,binary,false,primary,true,2,aggregate.aggregate.tuple_intersection_agg_integer/01 aggregate.aggregate.tuple_intersection_agg_integer/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_integer,TupleIntersectionAggInteger,"[""binary"",""string""]",2,string,true,primary,false,2,aggregate.aggregate.tuple_intersection_agg_integer/01 aggregate.aggregate.tuple_intersection_agg_integer/arity-2,analysis
+aggregate.aggregate.tuple_intersection_agg_integer,TupleIntersectionAggInteger,"[""binary"",""string""]",2,string,true,primary,true,2,aggregate.aggregate.tuple_intersection_agg_integer/01 aggregate.aggregate.tuple_intersection_agg_integer/arity-2,analysis
+aggregate.aggregate.tuple_sketch_agg_double,TupleSketchAggDouble,"[""int"",""double"",""int"",""string""]",4,string,true,primary,false,1,aggregate.aggregate.tuple_sketch_agg_double/01,analysis
+aggregate.aggregate.tuple_sketch_agg_double,TupleSketchAggDouble,"[""int"",""double"",""int"",""string""]",4,string,true,primary,true,1,aggregate.aggregate.tuple_sketch_agg_double/01,analysis
+aggregate.aggregate.tuple_sketch_agg_integer,TupleSketchAggInteger,"[""int"",""int"",""int"",""string""]",4,string,true,primary,false,1,aggregate.aggregate.tuple_sketch_agg_integer/01,analysis
+aggregate.aggregate.tuple_sketch_agg_integer,TupleSketchAggInteger,"[""int"",""int"",""int"",""string""]",4,string,true,primary,true,1,aggregate.aggregate.tuple_sketch_agg_integer/01,analysis
+aggregate.aggregate.tuple_union_agg_double,TupleUnionAggDouble,"[""binary"",""int"",""string""]",1,binary,false,primary,false,2,aggregate.aggregate.tuple_union_agg_double/01 aggregate.aggregate.tuple_union_agg_double/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_double,TupleUnionAggDouble,"[""binary"",""int"",""string""]",1,binary,false,primary,true,2,aggregate.aggregate.tuple_union_agg_double/01 aggregate.aggregate.tuple_union_agg_double/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_double,TupleUnionAggDouble,"[""binary"",""int"",""string""]",3,string,true,primary,false,2,aggregate.aggregate.tuple_union_agg_double/01 aggregate.aggregate.tuple_union_agg_double/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_double,TupleUnionAggDouble,"[""binary"",""int"",""string""]",3,string,true,primary,true,2,aggregate.aggregate.tuple_union_agg_double/01 aggregate.aggregate.tuple_union_agg_double/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_integer,TupleUnionAggInteger,"[""binary"",""int"",""string""]",1,binary,false,primary,false,2,aggregate.aggregate.tuple_union_agg_integer/01 aggregate.aggregate.tuple_union_agg_integer/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_integer,TupleUnionAggInteger,"[""binary"",""int"",""string""]",1,binary,false,primary,true,2,aggregate.aggregate.tuple_union_agg_integer/01 aggregate.aggregate.tuple_union_agg_integer/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_integer,TupleUnionAggInteger,"[""binary"",""int"",""string""]",3,string,true,primary,false,2,aggregate.aggregate.tuple_union_agg_integer/01 aggregate.aggregate.tuple_union_agg_integer/arity-3,analysis
+aggregate.aggregate.tuple_union_agg_integer,TupleUnionAggInteger,"[""binary"",""int"",""string""]",3,string,true,primary,true,2,aggregate.aggregate.tuple_union_agg_integer/01 aggregate.aggregate.tuple_union_agg_integer/arity-3,analysis
+scalar.array.array_append,ArrayAppend,"[""array<string>"",""string""]",2,string,true,primary,false,1,scalar.array.array_append/01,ok
+scalar.array.array_append,ArrayAppend,"[""array<string>"",""string""]",2,string,true,primary,true,1,scalar.array.array_append/01,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string""]",2,string,true,primary,false,2,scalar.array.array_join/01 scalar.array.array_join/02,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string""]",2,string,true,primary,true,2,scalar.array.array_join/01 scalar.array.array_join/02,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string"",""string""]",2,string,true,primary,false,1,scalar.array.array_join/03,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string"",""string""]",2,string,true,primary,true,1,scalar.array.array_join/03,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string"",""string""]",3,string,true,primary,false,1,scalar.array.array_join/03,ok
+scalar.array.array_join,ArrayJoin,"[""array<string>"",""string"",""string""]",3,string,true,primary,true,1,scalar.array.array_join/03,ok
+scalar.array.array_prepend,ArrayPrepend,"[""array<string>"",""string""]",2,string,true,primary,false,1,scalar.array.array_prepend/01,ok
+scalar.array.array_prepend,ArrayPrepend,"[""array<string>"",""string""]",2,string,true,primary,true,1,scalar.array.array_prepend/01,ok
+scalar.array.array_repeat,ArrayRepeat,"[""string"",""int""]",1,string,true,primary,false,1,scalar.array.array_repeat/01,ok
+scalar.array.array_repeat,ArrayRepeat,"[""string"",""int""]",1,string,true,primary,true,1,scalar.array.array_repeat/01,ok
+scalar.collection.concat,Concat,"[""string"",""string""]",1,string,true,primary,false,1,scalar.collection.concat/01,ok
+scalar.collection.concat,Concat,"[""string"",""string""]",1,string,true,primary,true,1,scalar.collection.concat/01,ok
+scalar.collection.concat,Concat,"[""string"",""string""]",2,string,true,primary,false,1,scalar.collection.concat/01,ok
+scalar.collection.concat,Concat,"[""string"",""string""]",2,string,true,primary,true,1,scalar.collection.concat/01,ok
+scalar.collection.reverse,Reverse,"[""binary""]",1,binary,true,primary,false,1,scalar.collection.reverse/03,execution
+scalar.collection.reverse,Reverse,"[""binary""]",1,binary,true,primary,true,1,scalar.collection.reverse/03,execution
+scalar.collection.reverse,Reverse,"[""string""]",1,string,true,primary,false,1,scalar.collection.reverse/01,ok
+scalar.collection.reverse,Reverse,"[""string""]",1,string,true,primary,true,1,scalar.collection.reverse/01,ok
+scalar.collection.try_element_at,TryElementAt,"[""string""]",1,string,false,primary,false,1,scalar.collection.try_element_at/02,ok
+scalar.collection.try_element_at,TryElementAt,"[""string""]",1,string,false,primary,true,1,scalar.collection.try_element_at/02,ok
+scalar.conditional.case,CaseWhen,"[""boolean"",""string"",""string""]",2,string,true,primary,false,1,scalar.conditional.case/ordinary-01,ok
+scalar.conditional.case,CaseWhen,"[""boolean"",""string"",""string""]",2,string,true,primary,true,1,scalar.conditional.case/ordinary-01,ok
+scalar.conditional.case,CaseWhen,"[""boolean"",""string"",""string""]",3,string,true,primary,false,1,scalar.conditional.case/ordinary-01,ok
+scalar.conditional.case,CaseWhen,"[""boolean"",""string"",""string""]",3,string,true,primary,true,1,scalar.conditional.case/ordinary-01,ok
+scalar.conditional.if,If,"[""boolean"",""string"",""string""]",2,string,true,primary,false,1,scalar.conditional.if/01,ok
+scalar.conditional.if,If,"[""boolean"",""string"",""string""]",2,string,true,primary,true,1,scalar.conditional.if/01,ok
+scalar.conditional.if,If,"[""boolean"",""string"",""string""]",3,string,true,primary,false,1,scalar.conditional.if/01,ok
+scalar.conditional.if,If,"[""boolean"",""string"",""string""]",3,string,true,primary,true,1,scalar.conditional.if/01,ok
+scalar.conditional.when,CaseWhen,"[""boolean"",""string"",""string""]",2,string,true,primary,false,1,scalar.conditional.when/ordinary-01,ok
+scalar.conditional.when,CaseWhen,"[""boolean"",""string"",""string""]",2,string,true,primary,true,1,scalar.conditional.when/ordinary-01,ok
+scalar.conditional.when,CaseWhen,"[""boolean"",""string"",""string""]",3,string,true,primary,false,1,scalar.conditional.when/ordinary-01,ok
+scalar.conditional.when,CaseWhen,"[""boolean"",""string"",""string""]",3,string,true,primary,true,1,scalar.conditional.when/ordinary-01,ok
+scalar.conversion.bigint,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.bigint/ordinary-01,ok
+scalar.conversion.bigint,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.bigint/ordinary-01,ok
+scalar.conversion.binary,Cast,"[""binary""]",1,binary,true,primary,false,1,scalar.conversion.binary/ordinary-02,ok
+scalar.conversion.binary,Cast,"[""binary""]",1,binary,true,primary,true,1,scalar.conversion.binary/ordinary-02,ok
+scalar.conversion.binary,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.binary/ordinary-01,ok
+scalar.conversion.binary,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.binary/ordinary-01,ok
+scalar.conversion.boolean,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.boolean/ordinary-01,ok
+scalar.conversion.boolean,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.boolean/ordinary-01,ok
+scalar.conversion.cast,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.cast/01,ok
+scalar.conversion.cast,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.cast/01,ok
+scalar.conversion.date,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.date/ordinary-01,ok
+scalar.conversion.date,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.date/ordinary-01,ok
+scalar.conversion.decimal,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.decimal/ordinary-01,ok
+scalar.conversion.decimal,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.decimal/ordinary-01,ok
+scalar.conversion.double,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.double/ordinary-01,ok
+scalar.conversion.double,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.double/ordinary-01,ok
+scalar.conversion.float,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.float/ordinary-01,ok
+scalar.conversion.float,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.float/ordinary-01,ok
+scalar.conversion.int,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.int/ordinary-01,ok
+scalar.conversion.int,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.int/ordinary-01,ok
+scalar.conversion.smallint,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.smallint/ordinary-01,ok
+scalar.conversion.smallint,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.smallint/ordinary-01,ok
+scalar.conversion.string,Cast,"[""binary""]",1,binary,true,primary,false,1,scalar.conversion.string/ordinary-02,ok
+scalar.conversion.string,Cast,"[""binary""]",1,binary,true,primary,true,1,scalar.conversion.string/ordinary-02,ok
+scalar.conversion.time,Cast,"[""string""]",1,string,true,TIME enabled,false,1,scalar.conversion.time/ordinary-01,ok
+scalar.conversion.time,Cast,"[""string""]",1,string,true,TIME enabled,true,1,scalar.conversion.time/ordinary-01,ok
+scalar.conversion.timestamp,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.timestamp/ordinary-01,ok
+scalar.conversion.timestamp,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.timestamp/ordinary-01,ok
+scalar.conversion.tinyint,Cast,"[""string""]",1,string,true,primary,false,1,scalar.conversion.tinyint/ordinary-01,ok
+scalar.conversion.tinyint,Cast,"[""string""]",1,string,true,primary,true,1,scalar.conversion.tinyint/ordinary-01,ok
+scalar.csv.from_csv,CsvToStructs,"[""string""]",1,string,true,primary,false,2,scalar.csv.from_csv/01 scalar.csv.from_csv/02,ok
+scalar.csv.from_csv,CsvToStructs,"[""string""]",1,string,true,primary,true,2,scalar.csv.from_csv/01 scalar.csv.from_csv/02,ok
+scalar.csv.schema_of_csv,SchemaOfCsv,"[""string""]",1,string,true,primary,false,2,scalar.csv.schema_of_csv/01 scalar.csv.schema_of_csv/ordinary-01,ok
+scalar.csv.schema_of_csv,SchemaOfCsv,"[""string""]",1,string,true,primary,true,2,scalar.csv.schema_of_csv/01 scalar.csv.schema_of_csv/ordinary-01,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",1,string,false,primary,false,1,scalar.datetime.convert_timezone/02,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",1,string,false,primary,true,1,scalar.datetime.convert_timezone/02,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",1,string,true,primary,false,1,scalar.datetime.convert_timezone/01,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",1,string,true,primary,true,1,scalar.datetime.convert_timezone/01,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",2,string,true,primary,false,2,scalar.datetime.convert_timezone/01 scalar.datetime.convert_timezone/02,ok
+scalar.datetime.convert_timezone,ConvertTimezone,"[""string"",""string"",""timestamp_ntz""]",2,string,true,primary,true,2,scalar.datetime.convert_timezone/01 scalar.datetime.convert_timezone/02,ok
+scalar.datetime.date_format,DateFormatClass,"[""timestamp"",""string""]",2,string,true,primary,false,1,scalar.datetime.date_format/01,ok
+scalar.datetime.date_format,DateFormatClass,"[""timestamp"",""string""]",2,string,true,primary,true,1,scalar.datetime.date_format/01,ok
+scalar.datetime.date_trunc,TruncTimestamp,"[""string"",""timestamp""]",1,string,true,primary,false,5,scalar.datetime.date_trunc/01 scalar.datetime.date_trunc/02 scalar.datetime.date_trunc/03 scalar.datetime.date_trunc/04 scalar.datetime.date_trunc/05,ok
+scalar.datetime.date_trunc,TruncTimestamp,"[""string"",""timestamp""]",1,string,true,primary,true,5,scalar.datetime.date_trunc/01 scalar.datetime.date_trunc/02 scalar.datetime.date_trunc/03 scalar.datetime.date_trunc/04 scalar.datetime.date_trunc/05,ok
+scalar.datetime.from_unixtime,FromUnixTime,"[""bigint"",""string""]",2,string,true,primary,false,2,scalar.datetime.from_unixtime/01 scalar.datetime.from_unixtime/02,ok
+scalar.datetime.from_unixtime,FromUnixTime,"[""bigint"",""string""]",2,string,true,primary,true,2,scalar.datetime.from_unixtime/01 scalar.datetime.from_unixtime/02,ok
+scalar.datetime.from_utc_timestamp,FromUTCTimestamp,"[""timestamp"",""string""]",2,string,true,primary,false,1,scalar.datetime.from_utc_timestamp/01,ok
+scalar.datetime.from_utc_timestamp,FromUTCTimestamp,"[""timestamp"",""string""]",2,string,true,primary,true,1,scalar.datetime.from_utc_timestamp/01,ok
+scalar.datetime.make_timestamp,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,false,1,scalar.datetime.make_timestamp/02,ok
+scalar.datetime.make_timestamp,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,true,1,scalar.datetime.make_timestamp/02,ok
+scalar.datetime.make_timestamp,MakeTimestampFromDateTime,"[""date"",""time(6)"",""string""]",3,string,true,primary,false,1,scalar.datetime.make_timestamp/05,ok
+scalar.datetime.make_timestamp,MakeTimestampFromDateTime,"[""date"",""time(6)"",""string""]",3,string,true,primary,true,1,scalar.datetime.make_timestamp/05,ok
+scalar.datetime.make_timestamp_ltz,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,false,1,scalar.datetime.make_timestamp_ltz/02,ok
+scalar.datetime.make_timestamp_ltz,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,true,1,scalar.datetime.make_timestamp_ltz/02,ok
+scalar.datetime.next_day,NextDay,"[""date"",""string""]",2,string,true,primary,false,1,scalar.datetime.next_day/01,ok
+scalar.datetime.next_day,NextDay,"[""date"",""string""]",2,string,true,primary,true,1,scalar.datetime.next_day/01,ok
+scalar.datetime.time_diff,TimeDiff,"[""string"",""time(6)"",""time(6)""]",1,string,true,TIME enabled,false,3,scalar.datetime.time_diff/01 scalar.datetime.time_diff/02 scalar.datetime.time_diff/03,ok
+scalar.datetime.time_diff,TimeDiff,"[""string"",""time(6)"",""time(6)""]",1,string,true,TIME enabled,true,3,scalar.datetime.time_diff/01 scalar.datetime.time_diff/02 scalar.datetime.time_diff/03,ok
+scalar.datetime.time_trunc,TimeTrunc,"[""string"",""time(6)""]",1,string,true,TIME enabled,false,2,scalar.datetime.time_trunc/01 scalar.datetime.time_trunc/02,ok
+scalar.datetime.time_trunc,TimeTrunc,"[""string"",""time(6)""]",1,string,true,TIME enabled,true,2,scalar.datetime.time_trunc/01 scalar.datetime.time_trunc/02,ok
+scalar.datetime.to_date,ParseToDate,"[""string""]",1,string,true,primary,false,1,scalar.datetime.to_date/01,ok
+scalar.datetime.to_date,ParseToDate,"[""string""]",1,string,true,primary,true,1,scalar.datetime.to_date/01,ok
+scalar.datetime.to_date,ParseToDate,"[""string"",""string""]",1,string,true,primary,false,1,scalar.datetime.to_date/02,ok
+scalar.datetime.to_date,ParseToDate,"[""string"",""string""]",1,string,true,primary,true,1,scalar.datetime.to_date/02,ok
+scalar.datetime.to_date,ParseToDate,"[""string"",""string""]",2,string,true,primary,false,1,scalar.datetime.to_date/02,ok
+scalar.datetime.to_date,ParseToDate,"[""string"",""string""]",2,string,true,primary,true,1,scalar.datetime.to_date/02,ok
+scalar.datetime.to_time,ToTime,"[""string""]",1,string,true,TIME enabled,false,1,scalar.datetime.to_time/01,ok
+scalar.datetime.to_time,ToTime,"[""string""]",1,string,true,TIME enabled,true,1,scalar.datetime.to_time/01,ok
+scalar.datetime.to_time,ToTime,"[""string"",""string""]",1,string,true,TIME enabled,false,1,scalar.datetime.to_time/02,ok
+scalar.datetime.to_time,ToTime,"[""string"",""string""]",1,string,true,TIME enabled,true,1,scalar.datetime.to_time/02,ok
+scalar.datetime.to_time,ToTime,"[""string"",""string""]",2,string,true,TIME enabled,false,1,scalar.datetime.to_time/02,ok
+scalar.datetime.to_time,ToTime,"[""string"",""string""]",2,string,true,TIME enabled,true,1,scalar.datetime.to_time/02,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp/01,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp/01,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp/02,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp/02,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,false,1,scalar.datetime.to_timestamp/02,ok
+scalar.datetime.to_timestamp,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,true,1,scalar.datetime.to_timestamp/02,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp_ltz/01,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp_ltz/01,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp_ltz/02,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp_ltz/02,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,false,1,scalar.datetime.to_timestamp_ltz/02,ok
+scalar.datetime.to_timestamp_ltz,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,true,1,scalar.datetime.to_timestamp_ltz/02,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp_ntz/01,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp_ntz/01,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,false,1,scalar.datetime.to_timestamp_ntz/02,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,true,1,scalar.datetime.to_timestamp_ntz/02,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,false,1,scalar.datetime.to_timestamp_ntz/02,ok
+scalar.datetime.to_timestamp_ntz,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,true,1,scalar.datetime.to_timestamp_ntz/02,ok
+scalar.datetime.to_unix_timestamp,ToUnixTimestamp,"[""string"",""string""]",1,string,true,primary,false,2,scalar.datetime.to_unix_timestamp/01 scalar.datetime.to_unix_timestamp/arity-1,ok
+scalar.datetime.to_unix_timestamp,ToUnixTimestamp,"[""string"",""string""]",1,string,true,primary,true,2,scalar.datetime.to_unix_timestamp/01 scalar.datetime.to_unix_timestamp/arity-1,execution ok
+scalar.datetime.to_unix_timestamp,ToUnixTimestamp,"[""string"",""string""]",2,string,true,primary,false,2,scalar.datetime.to_unix_timestamp/01 scalar.datetime.to_unix_timestamp/arity-1,ok
+scalar.datetime.to_unix_timestamp,ToUnixTimestamp,"[""string"",""string""]",2,string,true,primary,true,2,scalar.datetime.to_unix_timestamp/01 scalar.datetime.to_unix_timestamp/arity-1,execution ok
+scalar.datetime.to_utc_timestamp,ToUTCTimestamp,"[""timestamp"",""string""]",2,string,true,primary,false,1,scalar.datetime.to_utc_timestamp/01,ok
+scalar.datetime.to_utc_timestamp,ToUTCTimestamp,"[""timestamp"",""string""]",2,string,true,primary,true,1,scalar.datetime.to_utc_timestamp/01,ok
+scalar.datetime.trunc,TruncDate,"[""date"",""string""]",2,string,true,primary,false,4,scalar.datetime.trunc/01 scalar.datetime.trunc/02 scalar.datetime.trunc/03 scalar.datetime.trunc/04,ok
+scalar.datetime.trunc,TruncDate,"[""date"",""string""]",2,string,true,primary,true,4,scalar.datetime.trunc/01 scalar.datetime.trunc/02 scalar.datetime.trunc/03 scalar.datetime.trunc/04,ok
+scalar.datetime.try_make_timestamp_ltz,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,false,1,scalar.datetime.try_make_timestamp_ltz/02,ok
+scalar.datetime.try_make_timestamp_ltz,MakeTimestamp,"[""int"",""int"",""int"",""int"",""int"",""decimal(16,6)"",""string""]",7,string,true,primary,true,1,scalar.datetime.try_make_timestamp_ltz/02,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string""]",1,string,true,primary,false,1,scalar.datetime.try_to_date/01,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string""]",1,string,true,primary,true,1,scalar.datetime.try_to_date/01,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string"",""string""]",1,string,true,primary,false,2,scalar.datetime.try_to_date/02 scalar.datetime.try_to_date/03,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string"",""string""]",1,string,true,primary,true,2,scalar.datetime.try_to_date/02 scalar.datetime.try_to_date/03,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string"",""string""]",2,string,true,primary,false,2,scalar.datetime.try_to_date/02 scalar.datetime.try_to_date/03,ok
+scalar.datetime.try_to_date,ParseToDate,"[""string"",""string""]",2,string,true,primary,true,2,scalar.datetime.try_to_date/02 scalar.datetime.try_to_date/03,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string""]",1,string,true,primary,false,1,scalar.datetime.try_to_timestamp/01,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string""]",1,string,true,primary,true,1,scalar.datetime.try_to_timestamp/01,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,false,2,scalar.datetime.try_to_timestamp/02 scalar.datetime.try_to_timestamp/03,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string"",""string""]",1,string,true,primary,true,2,scalar.datetime.try_to_timestamp/02 scalar.datetime.try_to_timestamp/03,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,false,2,scalar.datetime.try_to_timestamp/02 scalar.datetime.try_to_timestamp/03,ok
+scalar.datetime.try_to_timestamp,ParseToTimestamp,"[""string"",""string""]",2,string,true,primary,true,2,scalar.datetime.try_to_timestamp/02 scalar.datetime.try_to_timestamp/03,ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""string"",""string""]",1,string,true,primary,false,2,scalar.datetime.unix_timestamp/02 scalar.datetime.unix_timestamp/arity-1,ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""string"",""string""]",1,string,true,primary,true,2,scalar.datetime.unix_timestamp/02 scalar.datetime.unix_timestamp/arity-1,execution ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""string"",""string""]",2,string,true,primary,false,2,scalar.datetime.unix_timestamp/02 scalar.datetime.unix_timestamp/arity-1,ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""string"",""string""]",2,string,true,primary,true,2,scalar.datetime.unix_timestamp/02 scalar.datetime.unix_timestamp/arity-1,execution ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""timestamp"",""string""]",2,string,true,primary,false,1,scalar.datetime.unix_timestamp/01,ok
+scalar.datetime.unix_timestamp,UnixTimestamp,"[""timestamp"",""string""]",2,string,true,primary,true,1,scalar.datetime.unix_timestamp/01,ok
+scalar.geo.st_asbinary,ST_AsBinary,"[""geography(4326)"",""string""]",2,string,true,primary,false,1,scalar.geo.st_asbinary/01,ok
+scalar.geo.st_asbinary,ST_AsBinary,"[""geography(4326)"",""string""]",2,string,true,primary,true,1,scalar.geo.st_asbinary/01,ok
+scalar.geo.st_asbinary,ST_AsBinary,"[""geometry(0)"",""string""]",2,string,true,primary,false,1,scalar.geo.st_asbinary/02,analysis
+scalar.geo.st_asbinary,ST_AsBinary,"[""geometry(0)"",""string""]",2,string,true,primary,true,1,scalar.geo.st_asbinary/02,analysis
+scalar.geo.st_geogfromwkb,ST_GeogFromWKB,"[""binary""]",1,binary,true,primary,false,1,scalar.geo.st_geogfromwkb/01,ok
+scalar.geo.st_geogfromwkb,ST_GeogFromWKB,"[""binary""]",1,binary,true,primary,true,1,scalar.geo.st_geogfromwkb/01,ok
+scalar.geo.st_geomfromwkb,ST_GeomFromWKB,"[""binary"",""int""]",1,binary,true,primary,false,4,scalar.geo.st_geomfromwkb/01 scalar.geo.st_geomfromwkb/02 scalar.geo.st_geomfromwkb/03 scalar.geo.st_geomfromwkb/04,analysis ok
+scalar.geo.st_geomfromwkb,ST_GeomFromWKB,"[""binary"",""int""]",1,binary,true,primary,true,4,scalar.geo.st_geomfromwkb/01 scalar.geo.st_geomfromwkb/02 scalar.geo.st_geomfromwkb/03 scalar.geo.st_geomfromwkb/04,analysis ok
+scalar.hash.crc32,Crc32,"[""binary""]",1,binary,false,primary,false,2,scalar.hash.crc32/01 scalar.hash.crc32/ordinary-01,ok
+scalar.hash.crc32,Crc32,"[""binary""]",1,binary,false,primary,true,2,scalar.hash.crc32/01 scalar.hash.crc32/ordinary-01,ok
+scalar.hash.crc32,Crc32,"[""binary""]",1,binary,true,primary,false,1,scalar.hash.crc32/ordinary-02,ok
+scalar.hash.crc32,Crc32,"[""binary""]",1,binary,true,primary,true,1,scalar.hash.crc32/ordinary-02,ok
+scalar.hash.hash,Murmur3Hash,"[""string"",""array<int>"",""int""]",1,string,true,primary,false,1,scalar.hash.hash/01,ok
+scalar.hash.hash,Murmur3Hash,"[""string"",""array<int>"",""int""]",1,string,true,primary,true,1,scalar.hash.hash/01,ok
+scalar.hash.md5,Md5,"[""binary""]",1,binary,false,primary,false,1,scalar.hash.md5/01,ok
+scalar.hash.md5,Md5,"[""binary""]",1,binary,false,primary,true,1,scalar.hash.md5/01,ok
+scalar.hash.sha,Sha1,"[""binary""]",1,binary,false,primary,false,1,scalar.hash.sha/01,ok
+scalar.hash.sha,Sha1,"[""binary""]",1,binary,false,primary,true,1,scalar.hash.sha/01,ok
+scalar.hash.sha1,Sha1,"[""binary""]",1,binary,false,primary,false,1,scalar.hash.sha1/01,ok
+scalar.hash.sha1,Sha1,"[""binary""]",1,binary,false,primary,true,1,scalar.hash.sha1/01,ok
+scalar.hash.sha2,Sha2,"[""binary"",""int""]",1,binary,false,primary,false,1,scalar.hash.sha2/01,ok
+scalar.hash.sha2,Sha2,"[""binary"",""int""]",1,binary,false,primary,true,1,scalar.hash.sha2/01,ok
+scalar.hash.xxhash64,XxHash64,"[""string"",""array<int>"",""int""]",1,string,true,primary,false,1,scalar.hash.xxhash64/01,ok
+scalar.hash.xxhash64,XxHash64,"[""string"",""array<int>"",""int""]",1,string,true,primary,true,1,scalar.hash.xxhash64/01,ok
+scalar.json.from_json,JsonToStructs,"[""string""]",1,string,true,primary,false,3,scalar.json.from_json/01 scalar.json.from_json/02 scalar.json.from_json/03,ok
+scalar.json.from_json,JsonToStructs,"[""string""]",1,string,true,primary,true,3,scalar.json.from_json/01 scalar.json.from_json/02 scalar.json.from_json/03,ok
+scalar.json.get_json_object,GetJsonObject,"[""string"",""string""]",1,string,true,primary,false,3,scalar.json.get_json_object/01 scalar.json.get_json_object/02 scalar.json.get_json_object/03,ok
+scalar.json.get_json_object,GetJsonObject,"[""string"",""string""]",1,string,true,primary,true,3,scalar.json.get_json_object/01 scalar.json.get_json_object/02 scalar.json.get_json_object/03,ok
+scalar.json.get_json_object,GetJsonObject,"[""string"",""string""]",2,string,true,primary,false,3,scalar.json.get_json_object/01 scalar.json.get_json_object/02 scalar.json.get_json_object/03,ok
+scalar.json.get_json_object,GetJsonObject,"[""string"",""string""]",2,string,true,primary,true,3,scalar.json.get_json_object/01 scalar.json.get_json_object/02 scalar.json.get_json_object/03,ok
+scalar.json.json_array_length,LengthOfJsonArray,"[""string""]",1,string,true,primary,false,3,scalar.json.json_array_length/01 scalar.json.json_array_length/02 scalar.json.json_array_length/03,ok
+scalar.json.json_array_length,LengthOfJsonArray,"[""string""]",1,string,true,primary,true,3,scalar.json.json_array_length/01 scalar.json.json_array_length/02 scalar.json.json_array_length/03,ok
+scalar.json.json_object_keys,JsonObjectKeys,"[""string""]",1,string,true,primary,false,3,scalar.json.json_object_keys/01 scalar.json.json_object_keys/02 scalar.json.json_object_keys/03,ok
+scalar.json.json_object_keys,JsonObjectKeys,"[""string""]",1,string,true,primary,true,3,scalar.json.json_object_keys/01 scalar.json.json_object_keys/02 scalar.json.json_object_keys/03,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",1,string,true,primary,false,1,scalar.json.json_tuple/01,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",1,string,true,primary,true,1,scalar.json.json_tuple/01,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",2,string,true,primary,false,1,scalar.json.json_tuple/01,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",2,string,true,primary,true,1,scalar.json.json_tuple/01,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",3,string,true,primary,false,1,scalar.json.json_tuple/01,ok
+scalar.json.json_tuple,JsonTuple,"[""string"",""string"",""string""]",3,string,true,primary,true,1,scalar.json.json_tuple/01,ok
+scalar.json.schema_of_json,SchemaOfJson,"[""string""]",1,string,true,primary,false,2,scalar.json.schema_of_json/01 scalar.json.schema_of_json/02,ok
+scalar.json.schema_of_json,SchemaOfJson,"[""string""]",1,string,true,primary,true,2,scalar.json.schema_of_json/01 scalar.json.schema_of_json/02,ok
+scalar.lambda.map_zip_with,MapZipWith,"[""map<int,string>"",""map<int,string>"",""string""]",3,string,false,primary,false,1,scalar.lambda.map_zip_with/01,analysis
+scalar.lambda.map_zip_with,MapZipWith,"[""map<int,string>"",""map<int,string>"",""string""]",3,string,false,primary,true,1,scalar.lambda.map_zip_with/01,analysis
+scalar.lambda.zip_with,ZipWith,"[""array<string>"",""array<string>"",""string""]",3,string,false,primary,false,1,scalar.lambda.zip_with/03,analysis
+scalar.lambda.zip_with,ZipWith,"[""array<string>"",""array<string>"",""string""]",3,string,false,primary,true,1,scalar.lambda.zip_with/03,analysis
+scalar.map.map,CreateMap,"[""decimal(2,1)"",""string"",""decimal(2,1)"",""string""]",2,string,true,primary,false,1,scalar.map.map/01,ok
+scalar.map.map,CreateMap,"[""decimal(2,1)"",""string"",""decimal(2,1)"",""string""]",2,string,true,primary,true,1,scalar.map.map/01,ok
+scalar.map.map,CreateMap,"[""decimal(2,1)"",""string"",""decimal(2,1)"",""string""]",4,string,true,primary,false,1,scalar.map.map/01,ok
+scalar.map.map,CreateMap,"[""decimal(2,1)"",""string"",""decimal(2,1)"",""string""]",4,string,true,primary,true,1,scalar.map.map/01,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",1,string,true,primary,false,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",1,string,true,primary,true,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",2,string,true,primary,false,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",2,string,true,primary,true,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",3,string,true,primary,false,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.map.str_to_map,StringToMap,"[""string"",""string"",""string""]",3,string,true,primary,true,3,scalar.map.str_to_map/01 scalar.map.str_to_map/02 scalar.map.str_to_map/arity-2,ok
+scalar.math.conv,Conv,"[""string"",""int"",""int""]",1,string,false,primary,false,1,scalar.math.conv/02,ok
+scalar.math.conv,Conv,"[""string"",""int"",""int""]",1,string,false,primary,true,1,scalar.math.conv/02,ok
+scalar.math.conv,Conv,"[""string"",""int"",""int""]",1,string,true,primary,false,1,scalar.math.conv/01,ok
+scalar.math.conv,Conv,"[""string"",""int"",""int""]",1,string,true,primary,true,1,scalar.math.conv/01,ok
+scalar.math.hex,Hex,"[""string""]",1,string,true,primary,false,1,scalar.math.hex/02,ok
+scalar.math.hex,Hex,"[""string""]",1,string,true,primary,true,1,scalar.math.hex/02,ok
+scalar.math.unhex,Unhex,"[""string""]",1,string,true,primary,false,1,scalar.math.unhex/01,ok
+scalar.math.unhex,Unhex,"[""string""]",1,string,true,primary,true,1,scalar.math.unhex/01,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",1,binary,false,primary,false,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",1,binary,false,primary,true,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",2,binary,false,primary,false,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",2,binary,false,primary,true,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",3,string,true,primary,false,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",3,string,true,primary,true,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",4,string,true,primary,false,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",4,string,true,primary,true,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",5,binary,false,primary,false,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_decrypt,AesDecrypt,"[""binary"",""binary"",""string"",""string"",""binary""]",5,binary,false,primary,true,4,scalar.misc.aes_decrypt/ordinary-01 scalar.misc.aes_decrypt/ordinary-02 scalar.misc.aes_decrypt/ordinary-03 scalar.misc.aes_decrypt/ordinary-04,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",1,binary,false,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",1,binary,false,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",2,binary,false,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",2,binary,false,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",3,string,true,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",3,string,true,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",4,string,true,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",4,string,true,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",5,binary,false,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",5,binary,false,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",6,binary,false,primary,false,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.aes_encrypt,AesEncrypt,"[""binary"",""binary"",""string"",""string"",""binary"",""binary""]",6,binary,false,primary,true,5,scalar.misc.aes_encrypt/ordinary-01 scalar.misc.aes_encrypt/ordinary-02 scalar.misc.aes_encrypt/ordinary-03 scalar.misc.aes_encrypt/ordinary-04 scalar.misc.aes_encrypt/ordinary-05,ok
+scalar.misc.bitmap_count,BitmapCount,"[""binary""]",1,binary,true,primary,false,3,scalar.misc.bitmap_count/01 scalar.misc.bitmap_count/02 scalar.misc.bitmap_count/03,ok
+scalar.misc.bitmap_count,BitmapCount,"[""binary""]",1,binary,true,primary,true,3,scalar.misc.bitmap_count/01 scalar.misc.bitmap_count/02 scalar.misc.bitmap_count/03,ok
+scalar.misc.hll_sketch_estimate,HllSketchEstimate,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.hll_sketch_estimate/01,ok
+scalar.misc.hll_sketch_estimate,HllSketchEstimate,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.hll_sketch_estimate/01,ok
+scalar.misc.hll_union,HllUnion,"[""binary"",""binary"",""boolean""]",1,binary,false,primary,false,2,scalar.misc.hll_union/01 scalar.misc.hll_union/arity-3,ok
+scalar.misc.hll_union,HllUnion,"[""binary"",""binary"",""boolean""]",1,binary,false,primary,true,2,scalar.misc.hll_union/01 scalar.misc.hll_union/arity-3,ok
+scalar.misc.hll_union,HllUnion,"[""binary"",""binary"",""boolean""]",2,binary,false,primary,false,2,scalar.misc.hll_union/01 scalar.misc.hll_union/arity-3,ok
+scalar.misc.hll_union,HllUnion,"[""binary"",""binary"",""boolean""]",2,binary,false,primary,true,2,scalar.misc.hll_union/01 scalar.misc.hll_union/arity-3,ok
+scalar.misc.java_method,CallMethodViaReflection,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.misc.java_method/ordinary-01,analysis
+scalar.misc.java_method,CallMethodViaReflection,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.misc.java_method/ordinary-01,analysis
+scalar.misc.java_method,CallMethodViaReflection,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.misc.java_method/ordinary-01,analysis
+scalar.misc.java_method,CallMethodViaReflection,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.misc.java_method/ordinary-01,analysis
+scalar.misc.raise_error,RaiseError,"[""string"",""map<string,string>""]",1,string,true,primary,false,1,scalar.misc.raise_error/ordinary-01,execution
+scalar.misc.raise_error,RaiseError,"[""string"",""map<string,string>""]",1,string,true,primary,true,1,scalar.misc.raise_error/ordinary-01,execution
+scalar.misc.reflect,CallMethodViaReflection,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.misc.reflect/ordinary-01,analysis
+scalar.misc.reflect,CallMethodViaReflection,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.misc.reflect/ordinary-01,analysis
+scalar.misc.reflect,CallMethodViaReflection,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.misc.reflect/ordinary-01,analysis
+scalar.misc.reflect,CallMethodViaReflection,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.misc.reflect/ordinary-01,analysis
+scalar.misc.theta_difference,ThetaDifference,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.theta_difference/01,ok
+scalar.misc.theta_difference,ThetaDifference,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.theta_difference/01,ok
+scalar.misc.theta_difference,ThetaDifference,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.theta_difference/01,ok
+scalar.misc.theta_difference,ThetaDifference,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.theta_difference/01,ok
+scalar.misc.theta_intersection,ThetaIntersection,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.theta_intersection/01,ok
+scalar.misc.theta_intersection,ThetaIntersection,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.theta_intersection/01,ok
+scalar.misc.theta_intersection,ThetaIntersection,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.theta_intersection/01,ok
+scalar.misc.theta_intersection,ThetaIntersection,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.theta_intersection/01,ok
+scalar.misc.theta_sketch_estimate,ThetaSketchEstimate,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.theta_sketch_estimate/01,ok
+scalar.misc.theta_sketch_estimate,ThetaSketchEstimate,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.theta_sketch_estimate/01,ok
+scalar.misc.theta_union,ThetaUnion,"[""binary"",""binary"",""int""]",1,binary,false,primary,false,2,scalar.misc.theta_union/01 scalar.misc.theta_union/arity-3,ok
+scalar.misc.theta_union,ThetaUnion,"[""binary"",""binary"",""int""]",1,binary,false,primary,true,2,scalar.misc.theta_union/01 scalar.misc.theta_union/arity-3,ok
+scalar.misc.theta_union,ThetaUnion,"[""binary"",""binary"",""int""]",2,binary,false,primary,false,2,scalar.misc.theta_union/01 scalar.misc.theta_union/arity-3,ok
+scalar.misc.theta_union,ThetaUnion,"[""binary"",""binary"",""int""]",2,binary,false,primary,true,2,scalar.misc.theta_union/01 scalar.misc.theta_union/arity-3,ok
+scalar.misc.try_aes_decrypt,TryAesDecrypt,"[""binary""]",1,binary,false,primary,false,4,scalar.misc.try_aes_decrypt/ordinary-01 scalar.misc.try_aes_decrypt/ordinary-02 scalar.misc.try_aes_decrypt/ordinary-03 scalar.misc.try_aes_decrypt/ordinary-04,ok
+scalar.misc.try_aes_decrypt,TryAesDecrypt,"[""binary""]",1,binary,false,primary,true,4,scalar.misc.try_aes_decrypt/ordinary-01 scalar.misc.try_aes_decrypt/ordinary-02 scalar.misc.try_aes_decrypt/ordinary-03 scalar.misc.try_aes_decrypt/ordinary-04,ok
+scalar.misc.try_reflect,TryReflect,"[""string""]",1,string,false,primary,false,1,scalar.misc.try_reflect/ordinary-01,analysis
+scalar.misc.try_reflect,TryReflect,"[""string""]",1,string,false,primary,true,1,scalar.misc.try_reflect/ordinary-01,analysis
+scalar.misc.tuple_difference_double,TupleDifferenceDouble,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_difference_double/01,analysis
+scalar.misc.tuple_difference_double,TupleDifferenceDouble,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_difference_double/01,analysis
+scalar.misc.tuple_difference_double,TupleDifferenceDouble,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.tuple_difference_double/01,analysis
+scalar.misc.tuple_difference_double,TupleDifferenceDouble,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.tuple_difference_double/01,analysis
+scalar.misc.tuple_difference_integer,TupleDifferenceInteger,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_difference_integer/01,analysis
+scalar.misc.tuple_difference_integer,TupleDifferenceInteger,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_difference_integer/01,analysis
+scalar.misc.tuple_difference_integer,TupleDifferenceInteger,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.tuple_difference_integer/01,analysis
+scalar.misc.tuple_difference_integer,TupleDifferenceInteger,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.tuple_difference_integer/01,analysis
+scalar.misc.tuple_difference_theta_double,TupleDifferenceThetaDouble,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_difference_theta_double/01,analysis
+scalar.misc.tuple_difference_theta_double,TupleDifferenceThetaDouble,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_difference_theta_double/01,analysis
+scalar.misc.tuple_difference_theta_double,TupleDifferenceThetaDouble,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.tuple_difference_theta_double/01,analysis
+scalar.misc.tuple_difference_theta_double,TupleDifferenceThetaDouble,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.tuple_difference_theta_double/01,analysis
+scalar.misc.tuple_difference_theta_integer,TupleDifferenceThetaInteger,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_difference_theta_integer/01,analysis
+scalar.misc.tuple_difference_theta_integer,TupleDifferenceThetaInteger,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_difference_theta_integer/01,analysis
+scalar.misc.tuple_difference_theta_integer,TupleDifferenceThetaInteger,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.misc.tuple_difference_theta_integer/01,analysis
+scalar.misc.tuple_difference_theta_integer,TupleDifferenceThetaInteger,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.misc.tuple_difference_theta_integer/01,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",3,string,true,primary,false,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_double,TupleIntersectionDouble,"[""binary"",""binary"",""string""]",3,string,true,primary,true,2,scalar.misc.tuple_intersection_double/01 scalar.misc.tuple_intersection_double/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",3,string,true,primary,false,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_integer,TupleIntersectionInteger,"[""binary"",""binary"",""string""]",3,string,true,primary,true,2,scalar.misc.tuple_intersection_integer/01 scalar.misc.tuple_intersection_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",3,string,true,primary,false,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_double,TupleIntersectionThetaDouble,"[""binary"",""binary"",""string""]",3,string,true,primary,true,2,scalar.misc.tuple_intersection_theta_double/01 scalar.misc.tuple_intersection_theta_double/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",3,string,true,primary,false,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_intersection_theta_integer,TupleIntersectionThetaInteger,"[""binary"",""binary"",""string""]",3,string,true,primary,true,2,scalar.misc.tuple_intersection_theta_integer/01 scalar.misc.tuple_intersection_theta_integer/arity-3,analysis
+scalar.misc.tuple_sketch_estimate_double,TupleSketchEstimateDouble,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_sketch_estimate_double/01,analysis
+scalar.misc.tuple_sketch_estimate_double,TupleSketchEstimateDouble,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_sketch_estimate_double/01,analysis
+scalar.misc.tuple_sketch_estimate_integer,TupleSketchEstimateInteger,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_sketch_estimate_integer/01,analysis
+scalar.misc.tuple_sketch_estimate_integer,TupleSketchEstimateInteger,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_sketch_estimate_integer/01,analysis
+scalar.misc.tuple_sketch_summary_double,TupleSketchSummaryDouble,"[""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_sketch_summary_double/01 scalar.misc.tuple_sketch_summary_double/arity-2,analysis
+scalar.misc.tuple_sketch_summary_double,TupleSketchSummaryDouble,"[""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_sketch_summary_double/01 scalar.misc.tuple_sketch_summary_double/arity-2,analysis
+scalar.misc.tuple_sketch_summary_double,TupleSketchSummaryDouble,"[""binary"",""string""]",2,string,true,primary,false,2,scalar.misc.tuple_sketch_summary_double/01 scalar.misc.tuple_sketch_summary_double/arity-2,analysis
+scalar.misc.tuple_sketch_summary_double,TupleSketchSummaryDouble,"[""binary"",""string""]",2,string,true,primary,true,2,scalar.misc.tuple_sketch_summary_double/01 scalar.misc.tuple_sketch_summary_double/arity-2,analysis
+scalar.misc.tuple_sketch_summary_integer,TupleSketchSummaryInteger,"[""binary"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_sketch_summary_integer/01 scalar.misc.tuple_sketch_summary_integer/arity-2,analysis
+scalar.misc.tuple_sketch_summary_integer,TupleSketchSummaryInteger,"[""binary"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_sketch_summary_integer/01 scalar.misc.tuple_sketch_summary_integer/arity-2,analysis
+scalar.misc.tuple_sketch_summary_integer,TupleSketchSummaryInteger,"[""binary"",""string""]",2,string,true,primary,false,2,scalar.misc.tuple_sketch_summary_integer/01 scalar.misc.tuple_sketch_summary_integer/arity-2,analysis
+scalar.misc.tuple_sketch_summary_integer,TupleSketchSummaryInteger,"[""binary"",""string""]",2,string,true,primary,true,2,scalar.misc.tuple_sketch_summary_integer/01 scalar.misc.tuple_sketch_summary_integer/arity-2,analysis
+scalar.misc.tuple_sketch_theta_double,TupleSketchThetaDouble,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_sketch_theta_double/01,analysis
+scalar.misc.tuple_sketch_theta_double,TupleSketchThetaDouble,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_sketch_theta_double/01,analysis
+scalar.misc.tuple_sketch_theta_integer,TupleSketchThetaInteger,"[""binary""]",1,binary,false,primary,false,1,scalar.misc.tuple_sketch_theta_integer/01,analysis
+scalar.misc.tuple_sketch_theta_integer,TupleSketchThetaInteger,"[""binary""]",1,binary,false,primary,true,1,scalar.misc.tuple_sketch_theta_integer/01,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,false,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_double,TupleUnionDouble,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,true,2,scalar.misc.tuple_union_double/01 scalar.misc.tuple_union_double/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,false,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_integer,TupleUnionInteger,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,true,2,scalar.misc.tuple_union_integer/01 scalar.misc.tuple_union_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,false,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_double,TupleUnionThetaDouble,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,true,2,scalar.misc.tuple_union_theta_double/01 scalar.misc.tuple_union_theta_double/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,false,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",1,binary,false,primary,true,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,false,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",2,binary,false,primary,true,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,false,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.misc.tuple_union_theta_integer,TupleUnionThetaInteger,"[""binary"",""binary"",""int"",""string""]",4,string,true,primary,true,2,scalar.misc.tuple_union_theta_integer/01 scalar.misc.tuple_union_theta_integer/arity-4,analysis
+scalar.predicate.!=,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.!=/ordinary-02,ok
+scalar.predicate.!=,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.!=/ordinary-02,ok
+scalar.predicate.!=,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.!=/ordinary-02,ok
+scalar.predicate.!=,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.!=/ordinary-02,ok
+scalar.predicate.!=,EqualTo,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.!=/ordinary-01,ok
+scalar.predicate.!=,EqualTo,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.!=/ordinary-01,ok
+scalar.predicate.!=,EqualTo,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.!=/ordinary-01,ok
+scalar.predicate.!=,EqualTo,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.!=/ordinary-01,ok
+scalar.predicate.<,LessThan,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.</ordinary-02,ok
+scalar.predicate.<,LessThan,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.</ordinary-02,ok
+scalar.predicate.<,LessThan,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.</ordinary-02,ok
+scalar.predicate.<,LessThan,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.</ordinary-02,ok
+scalar.predicate.<,LessThan,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.</ordinary-01,ok
+scalar.predicate.<,LessThan,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.</ordinary-01,ok
+scalar.predicate.<,LessThan,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.</ordinary-01,ok
+scalar.predicate.<,LessThan,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.</ordinary-01,ok
+scalar.predicate.<=,LessThanOrEqual,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.<=/ordinary-02,ok
+scalar.predicate.<=,LessThanOrEqual,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.<=/ordinary-02,ok
+scalar.predicate.<=,LessThanOrEqual,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.<=/ordinary-02,ok
+scalar.predicate.<=,LessThanOrEqual,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.<=/ordinary-02,ok
+scalar.predicate.<=,LessThanOrEqual,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.<=/ordinary-01,ok
+scalar.predicate.<=,LessThanOrEqual,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.<=/ordinary-01,ok
+scalar.predicate.<=,LessThanOrEqual,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.<=/ordinary-01,ok
+scalar.predicate.<=,LessThanOrEqual,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.<=/ordinary-01,ok
+scalar.predicate.<=>,EqualNullSafe,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.<=>/ordinary-02,ok
+scalar.predicate.<=>,EqualNullSafe,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.<=>/ordinary-02,ok
+scalar.predicate.<=>,EqualNullSafe,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.<=>/ordinary-02,ok
+scalar.predicate.<=>,EqualNullSafe,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.<=>/ordinary-02,ok
+scalar.predicate.<=>,EqualNullSafe,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.<=>/ordinary-01,ok
+scalar.predicate.<=>,EqualNullSafe,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.<=>/ordinary-01,ok
+scalar.predicate.<=>,EqualNullSafe,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.<=>/ordinary-01,ok
+scalar.predicate.<=>,EqualNullSafe,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.<=>/ordinary-01,ok
+scalar.predicate.=,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.=/ordinary-02,ok
+scalar.predicate.=,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.=/ordinary-02,ok
+scalar.predicate.=,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.=/ordinary-02,ok
+scalar.predicate.=,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.=/ordinary-02,ok
+scalar.predicate.=,EqualTo,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.=/ordinary-01,ok
+scalar.predicate.=,EqualTo,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.=/ordinary-01,ok
+scalar.predicate.=,EqualTo,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.=/ordinary-01,ok
+scalar.predicate.=,EqualTo,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.=/ordinary-01,ok
+scalar.predicate.==,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.==/ordinary-02,ok
+scalar.predicate.==,EqualTo,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.==/ordinary-02,ok
+scalar.predicate.==,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.==/ordinary-02,ok
+scalar.predicate.==,EqualTo,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.==/ordinary-02,ok
+scalar.predicate.==,EqualTo,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.==/ordinary-01,ok
+scalar.predicate.==,EqualTo,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.==/ordinary-01,ok
+scalar.predicate.==,EqualTo,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.==/ordinary-01,ok
+scalar.predicate.==,EqualTo,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.==/ordinary-01,ok
+scalar.predicate.>,GreaterThan,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.>/ordinary-02,ok
+scalar.predicate.>,GreaterThan,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.>/ordinary-02,ok
+scalar.predicate.>,GreaterThan,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.>/ordinary-02,ok
+scalar.predicate.>,GreaterThan,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.>/ordinary-02,ok
+scalar.predicate.>,GreaterThan,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.>/ordinary-01,ok
+scalar.predicate.>,GreaterThan,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.>/ordinary-01,ok
+scalar.predicate.>,GreaterThan,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.>/ordinary-01,ok
+scalar.predicate.>,GreaterThan,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.>/ordinary-01,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""binary"",""binary""]",1,binary,true,primary,false,1,scalar.predicate.>=/ordinary-02,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""binary"",""binary""]",1,binary,true,primary,true,1,scalar.predicate.>=/ordinary-02,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""binary"",""binary""]",2,binary,true,primary,false,1,scalar.predicate.>=/ordinary-02,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""binary"",""binary""]",2,binary,true,primary,true,1,scalar.predicate.>=/ordinary-02,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.>=/ordinary-01,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.>=/ordinary-01,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.>=/ordinary-01,ok
+scalar.predicate.>=,GreaterThanOrEqual,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.>=/ordinary-01,ok
+scalar.predicate.ilike,ILike,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.ilike/01,ok
+scalar.predicate.ilike,ILike,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.ilike/01,ok
+scalar.predicate.ilike,ILike,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.ilike/01,ok
+scalar.predicate.ilike,ILike,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.ilike/01,ok
+scalar.predicate.like,Like,"[""string"",""string""]",1,string,true,primary,false,1,scalar.predicate.like/01,ok
+scalar.predicate.like,Like,"[""string"",""string""]",1,string,true,primary,true,1,scalar.predicate.like/01,ok
+scalar.predicate.like,Like,"[""string"",""string""]",2,string,true,primary,false,1,scalar.predicate.like/01,ok
+scalar.predicate.like,Like,"[""string"",""string""]",2,string,true,primary,true,1,scalar.predicate.like/01,ok
+scalar.predicate.regexp,RLike,"[""string"",""string""]",1,string,true,primary,false,3,scalar.predicate.regexp/01 scalar.predicate.regexp/02 scalar.predicate.regexp/03,execution ok
+scalar.predicate.regexp,RLike,"[""string"",""string""]",1,string,true,primary,true,3,scalar.predicate.regexp/01 scalar.predicate.regexp/02 scalar.predicate.regexp/03,execution ok
+scalar.predicate.regexp,RLike,"[""string"",""string""]",2,string,true,primary,false,3,scalar.predicate.regexp/01 scalar.predicate.regexp/02 scalar.predicate.regexp/03,execution ok
+scalar.predicate.regexp,RLike,"[""string"",""string""]",2,string,true,primary,true,3,scalar.predicate.regexp/01 scalar.predicate.regexp/02 scalar.predicate.regexp/03,execution ok
+scalar.predicate.regexp_like,RLike,"[""string"",""string""]",1,string,true,primary,false,3,scalar.predicate.regexp_like/01 scalar.predicate.regexp_like/02 scalar.predicate.regexp_like/03,execution ok
+scalar.predicate.regexp_like,RLike,"[""string"",""string""]",1,string,true,primary,true,3,scalar.predicate.regexp_like/01 scalar.predicate.regexp_like/02 scalar.predicate.regexp_like/03,execution ok
+scalar.predicate.regexp_like,RLike,"[""string"",""string""]",2,string,true,primary,false,3,scalar.predicate.regexp_like/01 scalar.predicate.regexp_like/02 scalar.predicate.regexp_like/03,execution ok
+scalar.predicate.regexp_like,RLike,"[""string"",""string""]",2,string,true,primary,true,3,scalar.predicate.regexp_like/01 scalar.predicate.regexp_like/02 scalar.predicate.regexp_like/03,execution ok
+scalar.predicate.rlike,RLike,"[""string"",""string""]",1,string,true,primary,false,3,scalar.predicate.rlike/01 scalar.predicate.rlike/02 scalar.predicate.rlike/03,execution ok
+scalar.predicate.rlike,RLike,"[""string"",""string""]",1,string,true,primary,true,3,scalar.predicate.rlike/01 scalar.predicate.rlike/02 scalar.predicate.rlike/03,execution ok
+scalar.predicate.rlike,RLike,"[""string"",""string""]",2,string,true,primary,false,3,scalar.predicate.rlike/01 scalar.predicate.rlike/02 scalar.predicate.rlike/03,execution ok
+scalar.predicate.rlike,RLike,"[""string"",""string""]",2,string,true,primary,true,3,scalar.predicate.rlike/01 scalar.predicate.rlike/02 scalar.predicate.rlike/03,execution ok
+scalar.string.ascii,Ascii,"[""string""]",1,string,false,primary,false,1,scalar.string.ascii/02,ok
+scalar.string.ascii,Ascii,"[""string""]",1,string,false,primary,true,1,scalar.string.ascii/02,ok
+scalar.string.ascii,Ascii,"[""string""]",1,string,true,primary,false,1,scalar.string.ascii/01,ok
+scalar.string.ascii,Ascii,"[""string""]",1,string,true,primary,true,1,scalar.string.ascii/01,ok
+scalar.string.base64,Base64,"[""binary""]",1,binary,false,primary,false,1,scalar.string.base64/01,ok
+scalar.string.base64,Base64,"[""binary""]",1,binary,false,primary,true,1,scalar.string.base64/01,ok
+scalar.string.base64,Base64,"[""binary""]",1,binary,true,primary,false,1,scalar.string.base64/02,ok
+scalar.string.base64,Base64,"[""binary""]",1,binary,true,primary,true,1,scalar.string.base64/02,ok
+scalar.string.bit_length,BitLength,"[""binary""]",1,binary,true,primary,false,2,scalar.string.bit_length/02 scalar.string.bit_length/ordinary-02,ok
+scalar.string.bit_length,BitLength,"[""binary""]",1,binary,true,primary,true,2,scalar.string.bit_length/02 scalar.string.bit_length/ordinary-02,ok
+scalar.string.bit_length,BitLength,"[""string""]",1,string,true,primary,false,2,scalar.string.bit_length/01 scalar.string.bit_length/ordinary-01,ok
+scalar.string.bit_length,BitLength,"[""string""]",1,string,true,primary,true,2,scalar.string.bit_length/01 scalar.string.bit_length/ordinary-01,ok
+scalar.string.btrim,StringTrimBoth,"[""string""]",1,string,false,primary,false,4,scalar.string.btrim/01 scalar.string.btrim/02 scalar.string.btrim/03 scalar.string.btrim/04,analysis ok
+scalar.string.btrim,StringTrimBoth,"[""string""]",1,string,false,primary,true,4,scalar.string.btrim/01 scalar.string.btrim/02 scalar.string.btrim/03 scalar.string.btrim/04,analysis ok
+scalar.string.char_length,Length,"[""binary""]",1,binary,true,primary,false,2,scalar.string.char_length/02 scalar.string.char_length/ordinary-02,ok
+scalar.string.char_length,Length,"[""binary""]",1,binary,true,primary,true,2,scalar.string.char_length/02 scalar.string.char_length/ordinary-02,ok
+scalar.string.char_length,Length,"[""string""]",1,string,true,primary,false,3,scalar.string.char_length/01 scalar.string.char_length/03 scalar.string.char_length/ordinary-01,ok
+scalar.string.char_length,Length,"[""string""]",1,string,true,primary,true,3,scalar.string.char_length/01 scalar.string.char_length/03 scalar.string.char_length/ordinary-01,ok
+scalar.string.character_length,Length,"[""binary""]",1,binary,true,primary,false,2,scalar.string.character_length/02 scalar.string.character_length/ordinary-02,ok
+scalar.string.character_length,Length,"[""binary""]",1,binary,true,primary,true,2,scalar.string.character_length/02 scalar.string.character_length/ordinary-02,ok
+scalar.string.character_length,Length,"[""string""]",1,string,true,primary,false,3,scalar.string.character_length/01 scalar.string.character_length/04 scalar.string.character_length/ordinary-01,ok
+scalar.string.character_length,Length,"[""string""]",1,string,true,primary,true,3,scalar.string.character_length/01 scalar.string.character_length/04 scalar.string.character_length/ordinary-01,ok
+scalar.string.collate,Collate,"[""string"",""string collate UTF8_BINARY""]",1,string,true,primary,false,1,scalar.string.collate/ordinary-01,analysis
+scalar.string.collate,Collate,"[""string"",""string collate UTF8_BINARY""]",1,string,true,primary,true,1,scalar.string.collate/ordinary-01,analysis
+scalar.string.collation,Collation,"[""string""]",1,string,true,primary,false,1,scalar.string.collation/01,analysis
+scalar.string.collation,Collation,"[""string""]",1,string,true,primary,true,1,scalar.string.collation/01,analysis
+scalar.string.concat_ws,ConcatWs,"[""string""]",1,string,true,primary,false,1,scalar.string.concat_ws/02,ok
+scalar.string.concat_ws,ConcatWs,"[""string""]",1,string,true,primary,true,1,scalar.string.concat_ws/02,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",1,string,true,primary,false,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",1,string,true,primary,true,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",2,string,true,primary,false,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",2,string,true,primary,true,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",4,string,true,primary,false,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""array<string>"",""string""]",4,string,true,primary,true,1,scalar.string.concat_ws/03,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",1,string,false,primary,false,1,scalar.string.concat_ws/04,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",1,string,false,primary,true,1,scalar.string.concat_ws/04,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",1,string,true,primary,false,1,scalar.string.concat_ws/01,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",1,string,true,primary,true,1,scalar.string.concat_ws/01,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",2,string,true,primary,false,2,scalar.string.concat_ws/01 scalar.string.concat_ws/04,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",2,string,true,primary,true,2,scalar.string.concat_ws/01 scalar.string.concat_ws/04,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",3,string,true,primary,false,2,scalar.string.concat_ws/01 scalar.string.concat_ws/04,ok
+scalar.string.concat_ws,ConcatWs,"[""string"",""string"",""string""]",3,string,true,primary,true,2,scalar.string.concat_ws/01 scalar.string.concat_ws/04,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.string.contains/ordinary-03,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.string.contains/ordinary-03,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,false,2,scalar.string.contains/04 scalar.string.contains/ordinary-04,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,true,2,scalar.string.contains/04 scalar.string.contains/ordinary-04,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.string.contains/ordinary-04,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.string.contains/ordinary-04,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,false,2,scalar.string.contains/04 scalar.string.contains/ordinary-03,ok
+scalar.string.contains,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,true,2,scalar.string.contains/04 scalar.string.contains/ordinary-03,ok
+scalar.string.contains,Contains,"[""string"",""string""]",1,string,false,primary,false,1,scalar.string.contains/ordinary-01,ok
+scalar.string.contains,Contains,"[""string"",""string""]",1,string,false,primary,true,1,scalar.string.contains/ordinary-01,ok
+scalar.string.contains,Contains,"[""string"",""string""]",1,string,true,primary,false,4,scalar.string.contains/01 scalar.string.contains/02 scalar.string.contains/03 scalar.string.contains/ordinary-02,ok
+scalar.string.contains,Contains,"[""string"",""string""]",1,string,true,primary,true,4,scalar.string.contains/01 scalar.string.contains/02 scalar.string.contains/03 scalar.string.contains/ordinary-02,ok
+scalar.string.contains,Contains,"[""string"",""string""]",2,string,false,primary,false,2,scalar.string.contains/03 scalar.string.contains/ordinary-02,ok
+scalar.string.contains,Contains,"[""string"",""string""]",2,string,false,primary,true,2,scalar.string.contains/03 scalar.string.contains/ordinary-02,ok
+scalar.string.contains,Contains,"[""string"",""string""]",2,string,true,primary,false,3,scalar.string.contains/01 scalar.string.contains/02 scalar.string.contains/ordinary-01,ok
+scalar.string.contains,Contains,"[""string"",""string""]",2,string,true,primary,true,3,scalar.string.contains/01 scalar.string.contains/02 scalar.string.contains/ordinary-01,ok
+scalar.string.decode,Decode,"[""string""]",1,string,false,primary,false,5,scalar.string.decode/01 scalar.string.decode/02 scalar.string.decode/03 scalar.string.decode/04 scalar.string.decode/05,analysis ok
+scalar.string.decode,Decode,"[""string""]",1,string,false,primary,true,5,scalar.string.decode/01 scalar.string.decode/02 scalar.string.decode/03 scalar.string.decode/04 scalar.string.decode/05,analysis ok
+scalar.string.decode,StringDecode,"[""binary"",""string""]",1,binary,false,primary,false,1,scalar.string.decode/01,ok
+scalar.string.decode,StringDecode,"[""binary"",""string""]",1,binary,false,primary,true,1,scalar.string.decode/01,ok
+scalar.string.decode,StringDecode,"[""binary"",""string""]",2,string,true,primary,false,1,scalar.string.decode/01,ok
+scalar.string.decode,StringDecode,"[""binary"",""string""]",2,string,true,primary,true,1,scalar.string.decode/01,ok
+scalar.string.elt,Elt,"[""int"",""string"",""string""]",2,string,true,primary,false,1,scalar.string.elt/02,ok
+scalar.string.elt,Elt,"[""int"",""string"",""string""]",2,string,true,primary,true,1,scalar.string.elt/02,ok
+scalar.string.elt,Elt,"[""int"",""string"",""string""]",3,string,false,primary,false,1,scalar.string.elt/02,ok
+scalar.string.elt,Elt,"[""int"",""string"",""string""]",3,string,false,primary,true,1,scalar.string.elt/02,ok
+scalar.string.encode,Encode,"[""string"",""string""]",1,string,true,primary,false,1,scalar.string.encode/01,ok
+scalar.string.encode,Encode,"[""string"",""string""]",1,string,true,primary,true,1,scalar.string.encode/01,ok
+scalar.string.encode,Encode,"[""string"",""string""]",2,string,true,primary,false,1,scalar.string.encode/01,ok
+scalar.string.encode,Encode,"[""string"",""string""]",2,string,true,primary,true,1,scalar.string.encode/01,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.string.endswith/ordinary-03,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.string.endswith/ordinary-03,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,false,3,scalar.string.endswith/04 scalar.string.endswith/05 scalar.string.endswith/ordinary-04,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,true,3,scalar.string.endswith/04 scalar.string.endswith/05 scalar.string.endswith/ordinary-04,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.string.endswith/ordinary-04,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.string.endswith/ordinary-04,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,false,3,scalar.string.endswith/04 scalar.string.endswith/05 scalar.string.endswith/ordinary-03,ok
+scalar.string.endswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,true,3,scalar.string.endswith/04 scalar.string.endswith/05 scalar.string.endswith/ordinary-03,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",1,string,false,primary,false,1,scalar.string.endswith/ordinary-01,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",1,string,false,primary,true,1,scalar.string.endswith/ordinary-01,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",1,string,true,primary,false,4,scalar.string.endswith/01 scalar.string.endswith/02 scalar.string.endswith/03 scalar.string.endswith/ordinary-02,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",1,string,true,primary,true,4,scalar.string.endswith/01 scalar.string.endswith/02 scalar.string.endswith/03 scalar.string.endswith/ordinary-02,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",2,string,false,primary,false,2,scalar.string.endswith/03 scalar.string.endswith/ordinary-02,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",2,string,false,primary,true,2,scalar.string.endswith/03 scalar.string.endswith/ordinary-02,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",2,string,true,primary,false,3,scalar.string.endswith/01 scalar.string.endswith/02 scalar.string.endswith/ordinary-01,ok
+scalar.string.endswith,EndsWith,"[""string"",""string""]",2,string,true,primary,true,3,scalar.string.endswith/01 scalar.string.endswith/02 scalar.string.endswith/ordinary-01,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",1,string,false,primary,false,1,scalar.string.find_in_set/ordinary-01,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",1,string,false,primary,true,1,scalar.string.find_in_set/ordinary-01,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",1,string,true,primary,false,2,scalar.string.find_in_set/01 scalar.string.find_in_set/ordinary-02,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",1,string,true,primary,true,2,scalar.string.find_in_set/01 scalar.string.find_in_set/ordinary-02,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",2,string,false,primary,false,1,scalar.string.find_in_set/ordinary-02,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",2,string,false,primary,true,1,scalar.string.find_in_set/ordinary-02,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",2,string,true,primary,false,2,scalar.string.find_in_set/01 scalar.string.find_in_set/ordinary-01,ok
+scalar.string.find_in_set,FindInSet,"[""string"",""string""]",2,string,true,primary,true,2,scalar.string.find_in_set/01 scalar.string.find_in_set/ordinary-01,ok
+scalar.string.format_number,FormatNumber,"[""decimal(11,6)"",""string""]",2,string,true,primary,false,1,scalar.string.format_number/02,ok
+scalar.string.format_number,FormatNumber,"[""decimal(11,6)"",""string""]",2,string,true,primary,true,1,scalar.string.format_number/02,ok
+scalar.string.format_string,FormatString,"[""string"",""int"",""string""]",1,string,true,primary,false,1,scalar.string.format_string/01,ok
+scalar.string.format_string,FormatString,"[""string"",""int"",""string""]",1,string,true,primary,true,1,scalar.string.format_string/01,ok
+scalar.string.format_string,FormatString,"[""string"",""int"",""string""]",3,string,true,primary,false,1,scalar.string.format_string/01,ok
+scalar.string.format_string,FormatString,"[""string"",""int"",""string""]",3,string,true,primary,true,1,scalar.string.format_string/01,ok
+scalar.string.initcap,InitCap,"[""string""]",1,string,true,primary,false,1,scalar.string.initcap/01,ok
+scalar.string.initcap,InitCap,"[""string""]",1,string,true,primary,true,1,scalar.string.initcap/01,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",1,string,false,primary,false,1,scalar.string.instr/ordinary-01,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",1,string,false,primary,true,1,scalar.string.instr/ordinary-01,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",1,string,true,primary,false,2,scalar.string.instr/01 scalar.string.instr/ordinary-02,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",1,string,true,primary,true,2,scalar.string.instr/01 scalar.string.instr/ordinary-02,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",2,string,false,primary,false,1,scalar.string.instr/ordinary-02,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",2,string,false,primary,true,1,scalar.string.instr/ordinary-02,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",2,string,true,primary,false,2,scalar.string.instr/01 scalar.string.instr/ordinary-01,ok
+scalar.string.instr,StringInstr,"[""string"",""string""]",2,string,true,primary,true,2,scalar.string.instr/01 scalar.string.instr/ordinary-01,ok
+scalar.string.is_valid_utf8,IsValidUTF8,"[""string""]",1,string,false,primary,false,3,scalar.string.is_valid_utf8/02 scalar.string.is_valid_utf8/03 scalar.string.is_valid_utf8/04,ok
+scalar.string.is_valid_utf8,IsValidUTF8,"[""string""]",1,string,false,primary,true,3,scalar.string.is_valid_utf8/02 scalar.string.is_valid_utf8/03 scalar.string.is_valid_utf8/04,ok
+scalar.string.is_valid_utf8,IsValidUTF8,"[""string""]",1,string,true,primary,false,1,scalar.string.is_valid_utf8/01,ok
+scalar.string.is_valid_utf8,IsValidUTF8,"[""string""]",1,string,true,primary,true,1,scalar.string.is_valid_utf8/01,ok
+scalar.string.lcase,Lower,"[""string""]",1,string,true,primary,false,1,scalar.string.lcase/01,ok
+scalar.string.lcase,Lower,"[""string""]",1,string,true,primary,true,1,scalar.string.lcase/01,ok
+scalar.string.left,Left,"[""binary"",""int""]",1,binary,false,primary,false,1,scalar.string.left/02,ok
+scalar.string.left,Left,"[""binary"",""int""]",1,binary,false,primary,true,1,scalar.string.left/02,ok
+scalar.string.left,Left,"[""string"",""int""]",1,string,true,primary,false,1,scalar.string.left/01,ok
+scalar.string.left,Left,"[""string"",""int""]",1,string,true,primary,true,1,scalar.string.left/01,ok
+scalar.string.len,Length,"[""binary""]",1,binary,true,primary,false,2,scalar.string.len/02 scalar.string.len/ordinary-02,ok
+scalar.string.len,Length,"[""binary""]",1,binary,true,primary,true,2,scalar.string.len/02 scalar.string.len/ordinary-02,ok
+scalar.string.len,Length,"[""string""]",1,string,true,primary,false,2,scalar.string.len/01 scalar.string.len/ordinary-01,ok
+scalar.string.len,Length,"[""string""]",1,string,true,primary,true,2,scalar.string.len/01 scalar.string.len/ordinary-01,ok
+scalar.string.length,Length,"[""binary""]",1,binary,true,primary,false,2,scalar.string.length/02 scalar.string.length/ordinary-02,ok
+scalar.string.length,Length,"[""binary""]",1,binary,true,primary,true,2,scalar.string.length/02 scalar.string.length/ordinary-02,ok
+scalar.string.length,Length,"[""string""]",1,string,true,primary,false,2,scalar.string.length/01 scalar.string.length/ordinary-01,ok
+scalar.string.length,Length,"[""string""]",1,string,true,primary,true,2,scalar.string.length/01 scalar.string.length/ordinary-01,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string""]",1,string,true,primary,false,1,scalar.string.levenshtein/01,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string""]",1,string,true,primary,true,1,scalar.string.levenshtein/01,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string""]",2,string,true,primary,false,1,scalar.string.levenshtein/01,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string""]",2,string,true,primary,true,1,scalar.string.levenshtein/01,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.string.levenshtein/02,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.string.levenshtein/02,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.string.levenshtein/02,ok
+scalar.string.levenshtein,Levenshtein,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.string.levenshtein/02,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",1,string,false,primary,false,2,scalar.string.locate/ordinary-01 scalar.string.locate/ordinary-03,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",1,string,false,primary,true,2,scalar.string.locate/ordinary-01 scalar.string.locate/ordinary-03,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",1,string,true,primary,false,4,scalar.string.locate/01 scalar.string.locate/02 scalar.string.locate/ordinary-02 scalar.string.locate/ordinary-04,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",1,string,true,primary,true,4,scalar.string.locate/01 scalar.string.locate/02 scalar.string.locate/ordinary-02 scalar.string.locate/ordinary-04,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",2,string,false,primary,false,2,scalar.string.locate/ordinary-02 scalar.string.locate/ordinary-04,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",2,string,false,primary,true,2,scalar.string.locate/ordinary-02 scalar.string.locate/ordinary-04,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",2,string,true,primary,false,4,scalar.string.locate/01 scalar.string.locate/02 scalar.string.locate/ordinary-01 scalar.string.locate/ordinary-03,ok
+scalar.string.locate,StringLocate,"[""string"",""string"",""int""]",2,string,true,primary,true,4,scalar.string.locate/01 scalar.string.locate/02 scalar.string.locate/ordinary-01 scalar.string.locate/ordinary-03,ok
+scalar.string.lower,Lower,"[""string""]",1,string,true,primary,false,1,scalar.string.lower/01,ok
+scalar.string.lower,Lower,"[""string""]",1,string,true,primary,true,1,scalar.string.lower/01,ok
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",1,binary,false,primary,false,2,scalar.string.lpad/04 scalar.string.lpad/05,physical_planning
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",1,binary,false,primary,true,2,scalar.string.lpad/04 scalar.string.lpad/05,physical_planning
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,false,primary,false,1,scalar.string.lpad/05,physical_planning
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,false,primary,true,1,scalar.string.lpad/05,physical_planning
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,true,primary,false,1,scalar.string.lpad/04,physical_planning
+scalar.string.lpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,true,primary,true,1,scalar.string.lpad/04,physical_planning
+scalar.string.lpad,StringLPad,"[""string"",""int"",""string""]",1,string,true,primary,false,3,scalar.string.lpad/01 scalar.string.lpad/02 scalar.string.lpad/03,ok
+scalar.string.lpad,StringLPad,"[""string"",""int"",""string""]",1,string,true,primary,true,3,scalar.string.lpad/01 scalar.string.lpad/02 scalar.string.lpad/03,ok
+scalar.string.lpad,StringLPad,"[""string"",""int"",""string""]",3,string,true,primary,false,3,scalar.string.lpad/01 scalar.string.lpad/02 scalar.string.lpad/03,ok
+scalar.string.lpad,StringLPad,"[""string"",""int"",""string""]",3,string,true,primary,true,3,scalar.string.lpad/01 scalar.string.lpad/02 scalar.string.lpad/03,ok
+scalar.string.ltrim,StringTrimLeft,"[""string""]",1,string,true,primary,false,1,scalar.string.ltrim/01,ok
+scalar.string.ltrim,StringTrimLeft,"[""string""]",1,string,true,primary,true,1,scalar.string.ltrim/01,ok
+scalar.string.luhn_check,Luhncheck,"[""string""]",1,string,true,primary,false,3,scalar.string.luhn_check/01 scalar.string.luhn_check/02 scalar.string.luhn_check/03,ok
+scalar.string.luhn_check,Luhncheck,"[""string""]",1,string,true,primary,true,3,scalar.string.luhn_check/01 scalar.string.luhn_check/02 scalar.string.luhn_check/03,ok
+scalar.string.make_valid_utf8,MakeValidUTF8,"[""string""]",1,string,false,primary,false,3,scalar.string.make_valid_utf8/02 scalar.string.make_valid_utf8/03 scalar.string.make_valid_utf8/04,ok
+scalar.string.make_valid_utf8,MakeValidUTF8,"[""string""]",1,string,false,primary,true,3,scalar.string.make_valid_utf8/02 scalar.string.make_valid_utf8/03 scalar.string.make_valid_utf8/04,ok
+scalar.string.make_valid_utf8,MakeValidUTF8,"[""string""]",1,string,true,primary,false,1,scalar.string.make_valid_utf8/01,ok
+scalar.string.make_valid_utf8,MakeValidUTF8,"[""string""]",1,string,true,primary,true,1,scalar.string.make_valid_utf8/01,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",1,string,true,primary,false,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",1,string,true,primary,true,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",2,string,true,primary,false,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",2,string,true,primary,true,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",3,string,true,primary,false,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",3,string,true,primary,true,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",4,string,true,primary,false,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",4,string,true,primary,true,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",5,string,true,primary,false,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.mask,Mask,"[""string"",""string"",""string"",""string"",""string""]",5,string,true,primary,true,13,scalar.string.mask/01 scalar.string.mask/02 scalar.string.mask/03 scalar.string.mask/04 scalar.string.mask/05 scalar.string.mask/06 scalar.string.mask/07 scalar.string.mask/08 scalar.string.mask/09 scalar.string.mask/10 scalar.string.mask/11 scalar.string.mask/12 scalar.string.mask/13,ok
+scalar.string.octet_length,OctetLength,"[""binary""]",1,binary,true,primary,false,2,scalar.string.octet_length/02 scalar.string.octet_length/ordinary-02,ok
+scalar.string.octet_length,OctetLength,"[""binary""]",1,binary,true,primary,true,2,scalar.string.octet_length/02 scalar.string.octet_length/ordinary-02,ok
+scalar.string.octet_length,OctetLength,"[""string""]",1,string,true,primary,false,2,scalar.string.octet_length/01 scalar.string.octet_length/ordinary-01,ok
+scalar.string.octet_length,OctetLength,"[""string""]",1,string,true,primary,true,2,scalar.string.octet_length/01 scalar.string.octet_length/ordinary-01,ok
+scalar.string.overlay,Overlay,"[""binary"",""binary"",""int"",""int""]",1,binary,false,primary,false,4,scalar.string.overlay/05 scalar.string.overlay/06 scalar.string.overlay/07 scalar.string.overlay/08,ok
+scalar.string.overlay,Overlay,"[""binary"",""binary"",""int"",""int""]",1,binary,false,primary,true,4,scalar.string.overlay/05 scalar.string.overlay/06 scalar.string.overlay/07 scalar.string.overlay/08,ok
+scalar.string.overlay,Overlay,"[""binary"",""binary"",""int"",""int""]",2,binary,false,primary,false,4,scalar.string.overlay/05 scalar.string.overlay/06 scalar.string.overlay/07 scalar.string.overlay/08,ok
+scalar.string.overlay,Overlay,"[""binary"",""binary"",""int"",""int""]",2,binary,false,primary,true,4,scalar.string.overlay/05 scalar.string.overlay/06 scalar.string.overlay/07 scalar.string.overlay/08,ok
+scalar.string.overlay,Overlay,"[""string"",""string"",""int"",""int""]",1,string,true,primary,false,6,scalar.string.overlay/01 scalar.string.overlay/02 scalar.string.overlay/03 scalar.string.overlay/04 scalar.string.overlay/ordinary-01 scalar.string.overlay/ordinary-02,ok
+scalar.string.overlay,Overlay,"[""string"",""string"",""int"",""int""]",1,string,true,primary,true,6,scalar.string.overlay/01 scalar.string.overlay/02 scalar.string.overlay/03 scalar.string.overlay/04 scalar.string.overlay/ordinary-01 scalar.string.overlay/ordinary-02,ok
+scalar.string.overlay,Overlay,"[""string"",""string"",""int"",""int""]",2,string,true,primary,false,6,scalar.string.overlay/01 scalar.string.overlay/02 scalar.string.overlay/03 scalar.string.overlay/04 scalar.string.overlay/ordinary-01 scalar.string.overlay/ordinary-02,ok
+scalar.string.overlay,Overlay,"[""string"",""string"",""int"",""int""]",2,string,true,primary,true,6,scalar.string.overlay/01 scalar.string.overlay/02 scalar.string.overlay/03 scalar.string.overlay/04 scalar.string.overlay/ordinary-01 scalar.string.overlay/ordinary-02,ok
+scalar.string.position,StringLocate,"[""string"",""string"",""int""]",1,string,true,primary,false,3,scalar.string.position/01 scalar.string.position/02 scalar.string.position/03,ok
+scalar.string.position,StringLocate,"[""string"",""string"",""int""]",1,string,true,primary,true,3,scalar.string.position/01 scalar.string.position/02 scalar.string.position/03,ok
+scalar.string.position,StringLocate,"[""string"",""string"",""int""]",2,string,true,primary,false,3,scalar.string.position/01 scalar.string.position/02 scalar.string.position/03,ok
+scalar.string.position,StringLocate,"[""string"",""string"",""int""]",2,string,true,primary,true,3,scalar.string.position/01 scalar.string.position/02 scalar.string.position/03,ok
+scalar.string.printf,FormatString,"[""string"",""int"",""string""]",1,string,true,primary,false,1,scalar.string.printf/01,ok
+scalar.string.printf,FormatString,"[""string"",""int"",""string""]",1,string,true,primary,true,1,scalar.string.printf/01,ok
+scalar.string.printf,FormatString,"[""string"",""int"",""string""]",3,string,true,primary,false,1,scalar.string.printf/01,ok
+scalar.string.printf,FormatString,"[""string"",""int"",""string""]",3,string,true,primary,true,1,scalar.string.printf/01,ok
+scalar.string.quote,Quote,"[""string""]",1,string,true,primary,false,1,scalar.string.quote/01,ok
+scalar.string.quote,Quote,"[""string""]",1,string,true,primary,true,1,scalar.string.quote/01,ok
+scalar.string.regexp_count,RegExpCount,"[""string"",""string""]",1,string,true,primary,false,2,scalar.string.regexp_count/01 scalar.string.regexp_count/02,ok
+scalar.string.regexp_count,RegExpCount,"[""string"",""string""]",1,string,true,primary,true,2,scalar.string.regexp_count/01 scalar.string.regexp_count/02,ok
+scalar.string.regexp_count,RegExpCount,"[""string"",""string""]",2,string,true,primary,false,2,scalar.string.regexp_count/01 scalar.string.regexp_count/02,ok
+scalar.string.regexp_count,RegExpCount,"[""string"",""string""]",2,string,true,primary,true,2,scalar.string.regexp_count/01 scalar.string.regexp_count/02,ok
+scalar.string.regexp_extract,RegExpExtract,"[""string"",""string"",""int""]",1,string,true,primary,false,3,scalar.string.regexp_extract/01 scalar.string.regexp_extract/02 scalar.string.regexp_extract/arity-2,ok
+scalar.string.regexp_extract,RegExpExtract,"[""string"",""string"",""int""]",1,string,true,primary,true,3,scalar.string.regexp_extract/01 scalar.string.regexp_extract/02 scalar.string.regexp_extract/arity-2,ok
+scalar.string.regexp_extract,RegExpExtract,"[""string"",""string"",""int""]",2,string,true,primary,false,3,scalar.string.regexp_extract/01 scalar.string.regexp_extract/02 scalar.string.regexp_extract/arity-2,ok
+scalar.string.regexp_extract,RegExpExtract,"[""string"",""string"",""int""]",2,string,true,primary,true,3,scalar.string.regexp_extract/01 scalar.string.regexp_extract/02 scalar.string.regexp_extract/arity-2,ok
+scalar.string.regexp_extract_all,RegExpExtractAll,"[""string"",""string"",""int""]",1,string,true,primary,false,3,scalar.string.regexp_extract_all/01 scalar.string.regexp_extract_all/02 scalar.string.regexp_extract_all/arity-2,ok
+scalar.string.regexp_extract_all,RegExpExtractAll,"[""string"",""string"",""int""]",1,string,true,primary,true,3,scalar.string.regexp_extract_all/01 scalar.string.regexp_extract_all/02 scalar.string.regexp_extract_all/arity-2,ok
+scalar.string.regexp_extract_all,RegExpExtractAll,"[""string"",""string"",""int""]",2,string,true,primary,false,3,scalar.string.regexp_extract_all/01 scalar.string.regexp_extract_all/02 scalar.string.regexp_extract_all/arity-2,ok
+scalar.string.regexp_extract_all,RegExpExtractAll,"[""string"",""string"",""int""]",2,string,true,primary,true,3,scalar.string.regexp_extract_all/01 scalar.string.regexp_extract_all/02 scalar.string.regexp_extract_all/arity-2,ok
+scalar.string.regexp_instr,RegExpInStr,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.string.regexp_instr/01,ok
+scalar.string.regexp_instr,RegExpInStr,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.string.regexp_instr/01,ok
+scalar.string.regexp_instr,RegExpInStr,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.string.regexp_instr/01,ok
+scalar.string.regexp_instr,RegExpInStr,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.string.regexp_instr/01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",1,string,true,primary,false,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",1,string,true,primary,true,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",2,string,true,primary,false,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",2,string,true,primary,true,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",3,string,true,primary,false,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_replace,RegExpReplace,"[""string"",""string"",""string"",""int""]",3,string,true,primary,true,3,scalar.string.regexp_replace/01 scalar.string.regexp_replace/02 scalar.string.regexp_replace/ordinary-01,ok
+scalar.string.regexp_substr,RegExpSubStr,"[""string"",""string""]",1,string,true,primary,false,2,scalar.string.regexp_substr/01 scalar.string.regexp_substr/02,ok
+scalar.string.regexp_substr,RegExpSubStr,"[""string"",""string""]",1,string,true,primary,true,2,scalar.string.regexp_substr/01 scalar.string.regexp_substr/02,ok
+scalar.string.regexp_substr,RegExpSubStr,"[""string"",""string""]",2,string,true,primary,false,2,scalar.string.regexp_substr/01 scalar.string.regexp_substr/02,ok
+scalar.string.regexp_substr,RegExpSubStr,"[""string"",""string""]",2,string,true,primary,true,2,scalar.string.regexp_substr/01 scalar.string.regexp_substr/02,ok
+scalar.string.repeat,StringRepeat,"[""string"",""int""]",1,string,true,primary,false,1,scalar.string.repeat/01,ok
+scalar.string.repeat,StringRepeat,"[""string"",""int""]",1,string,true,primary,true,1,scalar.string.repeat/01,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",1,string,true,primary,false,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",1,string,true,primary,true,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",2,string,true,primary,false,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",2,string,true,primary,true,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",3,string,true,primary,false,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.replace,StringReplace,"[""string"",""string"",""string""]",3,string,true,primary,true,2,scalar.string.replace/01 scalar.string.replace/arity-2,ok
+scalar.string.right,Right,"[""string"",""int""]",1,string,true,primary,false,1,scalar.string.right/01,ok
+scalar.string.right,Right,"[""string"",""int""]",1,string,true,primary,true,1,scalar.string.right/01,ok
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",1,binary,false,primary,false,2,scalar.string.rpad/04 scalar.string.rpad/05,physical_planning
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",1,binary,false,primary,true,2,scalar.string.rpad/04 scalar.string.rpad/05,physical_planning
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,false,primary,false,1,scalar.string.rpad/05,physical_planning
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,false,primary,true,1,scalar.string.rpad/05,physical_planning
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,true,primary,false,1,scalar.string.rpad/04,physical_planning
+scalar.string.rpad,BinaryPad,"[""binary"",""int"",""binary""]",3,binary,true,primary,true,1,scalar.string.rpad/04,physical_planning
+scalar.string.rpad,StringRPad,"[""string"",""int"",""string""]",1,string,true,primary,false,3,scalar.string.rpad/01 scalar.string.rpad/02 scalar.string.rpad/03,ok
+scalar.string.rpad,StringRPad,"[""string"",""int"",""string""]",1,string,true,primary,true,3,scalar.string.rpad/01 scalar.string.rpad/02 scalar.string.rpad/03,ok
+scalar.string.rpad,StringRPad,"[""string"",""int"",""string""]",3,string,true,primary,false,3,scalar.string.rpad/01 scalar.string.rpad/02 scalar.string.rpad/03,ok
+scalar.string.rpad,StringRPad,"[""string"",""int"",""string""]",3,string,true,primary,true,3,scalar.string.rpad/01 scalar.string.rpad/02 scalar.string.rpad/03,ok
+scalar.string.rtrim,StringTrimRight,"[""string""]",1,string,true,primary,false,1,scalar.string.rtrim/01,ok
+scalar.string.rtrim,StringTrimRight,"[""string""]",1,string,true,primary,true,1,scalar.string.rtrim/01,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",1,string,true,primary,false,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",1,string,true,primary,true,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",2,string,true,primary,false,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",2,string,true,primary,true,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",3,string,true,primary,false,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.sentences,Sentences,"[""string"",""string"",""string""]",3,string,true,primary,true,3,scalar.string.sentences/01 scalar.string.sentences/02 scalar.string.sentences/03,ok
+scalar.string.soundex,SoundEx,"[""string""]",1,string,true,primary,false,1,scalar.string.soundex/01,ok
+scalar.string.soundex,SoundEx,"[""string""]",1,string,true,primary,true,1,scalar.string.soundex/01,ok
+scalar.string.split,StringSplit,"[""string"",""string"",""int""]",1,string,true,primary,false,3,scalar.string.split/01 scalar.string.split/02 scalar.string.split/03,ok
+scalar.string.split,StringSplit,"[""string"",""string"",""int""]",1,string,true,primary,true,3,scalar.string.split/01 scalar.string.split/02 scalar.string.split/03,ok
+scalar.string.split,StringSplit,"[""string"",""string"",""int""]",2,string,true,primary,false,3,scalar.string.split/01 scalar.string.split/02 scalar.string.split/03,ok
+scalar.string.split,StringSplit,"[""string"",""string"",""int""]",2,string,true,primary,true,3,scalar.string.split/01 scalar.string.split/02 scalar.string.split/03,ok
+scalar.string.split_part,SplitPart,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.string.split_part/01,ok
+scalar.string.split_part,SplitPart,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.string.split_part/01,ok
+scalar.string.split_part,SplitPart,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.string.split_part/01,ok
+scalar.string.split_part,SplitPart,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.string.split_part/01,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,false,1,scalar.string.startswith/ordinary-03,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,false,primary,true,1,scalar.string.startswith/ordinary-03,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,false,3,scalar.string.startswith/04 scalar.string.startswith/05 scalar.string.startswith/ordinary-04,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",1,binary,true,primary,true,3,scalar.string.startswith/04 scalar.string.startswith/05 scalar.string.startswith/ordinary-04,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,false,1,scalar.string.startswith/ordinary-04,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,false,primary,true,1,scalar.string.startswith/ordinary-04,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,false,3,scalar.string.startswith/04 scalar.string.startswith/05 scalar.string.startswith/ordinary-03,ok
+scalar.string.startswith,BinaryPredicate,"[""binary"",""binary""]",2,binary,true,primary,true,3,scalar.string.startswith/04 scalar.string.startswith/05 scalar.string.startswith/ordinary-03,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",1,string,false,primary,false,1,scalar.string.startswith/ordinary-01,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",1,string,false,primary,true,1,scalar.string.startswith/ordinary-01,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",1,string,true,primary,false,4,scalar.string.startswith/01 scalar.string.startswith/02 scalar.string.startswith/03 scalar.string.startswith/ordinary-02,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",1,string,true,primary,true,4,scalar.string.startswith/01 scalar.string.startswith/02 scalar.string.startswith/03 scalar.string.startswith/ordinary-02,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",2,string,false,primary,false,2,scalar.string.startswith/03 scalar.string.startswith/ordinary-02,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",2,string,false,primary,true,2,scalar.string.startswith/03 scalar.string.startswith/ordinary-02,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",2,string,true,primary,false,3,scalar.string.startswith/01 scalar.string.startswith/02 scalar.string.startswith/ordinary-01,ok
+scalar.string.startswith,StartsWith,"[""string"",""string""]",2,string,true,primary,true,3,scalar.string.startswith/01 scalar.string.startswith/02 scalar.string.startswith/ordinary-01,ok
+scalar.string.substr,Substring,"[""binary"",""int"",""int""]",1,binary,false,primary,false,1,scalar.string.substr/07,ok
+scalar.string.substr,Substring,"[""binary"",""int"",""int""]",1,binary,false,primary,true,1,scalar.string.substr/07,ok
+scalar.string.substr,Substring,"[""string"",""int"",""int""]",1,string,true,primary,false,6,scalar.string.substr/01 scalar.string.substr/02 scalar.string.substr/03 scalar.string.substr/04 scalar.string.substr/05 scalar.string.substr/06,ok
+scalar.string.substr,Substring,"[""string"",""int"",""int""]",1,string,true,primary,true,6,scalar.string.substr/01 scalar.string.substr/02 scalar.string.substr/03 scalar.string.substr/04 scalar.string.substr/05 scalar.string.substr/06,ok
+scalar.string.substring,Substring,"[""binary"",""int"",""int""]",1,binary,false,primary,false,1,scalar.string.substring/07,ok
+scalar.string.substring,Substring,"[""binary"",""int"",""int""]",1,binary,false,primary,true,1,scalar.string.substring/07,ok
+scalar.string.substring,Substring,"[""string"",""int"",""int""]",1,string,true,primary,false,6,scalar.string.substring/01 scalar.string.substring/02 scalar.string.substring/03 scalar.string.substring/04 scalar.string.substring/05 scalar.string.substring/06,ok
+scalar.string.substring,Substring,"[""string"",""int"",""int""]",1,string,true,primary,true,6,scalar.string.substring/01 scalar.string.substring/02 scalar.string.substring/03 scalar.string.substring/04 scalar.string.substring/05 scalar.string.substring/06,ok
+scalar.string.substring_index,SubstringIndex,"[""string"",""string"",""int""]",1,string,true,primary,false,1,scalar.string.substring_index/01,ok
+scalar.string.substring_index,SubstringIndex,"[""string"",""string"",""int""]",1,string,true,primary,true,1,scalar.string.substring_index/01,ok
+scalar.string.substring_index,SubstringIndex,"[""string"",""string"",""int""]",2,string,true,primary,false,1,scalar.string.substring_index/01,ok
+scalar.string.substring_index,SubstringIndex,"[""string"",""string"",""int""]",2,string,true,primary,true,1,scalar.string.substring_index/01,ok
+scalar.string.to_binary,ToBinary,"[""string""]",1,string,true,primary,false,1,scalar.string.to_binary/arity-1,ok
+scalar.string.to_binary,ToBinary,"[""string""]",1,string,true,primary,true,1,scalar.string.to_binary/arity-1,ok
+scalar.string.to_binary,ToBinary,"[""string"",""string""]",1,string,true,primary,false,1,scalar.string.to_binary/01,ok
+scalar.string.to_binary,ToBinary,"[""string"",""string""]",1,string,true,primary,true,1,scalar.string.to_binary/01,ok
+scalar.string.to_binary,ToBinary,"[""string"",""string""]",2,string,true,primary,false,1,scalar.string.to_binary/01,ok
+scalar.string.to_binary,ToBinary,"[""string"",""string""]",2,string,true,primary,true,1,scalar.string.to_binary/01,ok
+scalar.string.to_char,ToCharacter,"[""decimal(10,0)"",""string""]",2,string,true,primary,false,2,scalar.string.to_char/01 scalar.string.to_char/03,ok
+scalar.string.to_char,ToCharacter,"[""decimal(10,0)"",""string""]",2,string,true,primary,true,2,scalar.string.to_char/01 scalar.string.to_char/03,ok
+scalar.string.to_char,ToCharacter,"[""decimal(4,2)"",""string""]",2,string,true,primary,false,1,scalar.string.to_char/04,ok
+scalar.string.to_char,ToCharacter,"[""decimal(4,2)"",""string""]",2,string,true,primary,true,1,scalar.string.to_char/04,ok
+scalar.string.to_char,ToCharacter,"[""decimal(5,2)"",""string""]",2,string,true,primary,false,1,scalar.string.to_char/02,ok
+scalar.string.to_char,ToCharacter,"[""decimal(5,2)"",""string""]",2,string,true,primary,true,1,scalar.string.to_char/02,ok
+scalar.string.to_char,ToCharacter,"[""decimal(6,1)"",""string""]",2,string,true,primary,false,1,scalar.string.to_char/05,ok
+scalar.string.to_char,ToCharacter,"[""decimal(6,1)"",""string""]",2,string,true,primary,true,1,scalar.string.to_char/05,ok
+scalar.string.to_number,ToNumber,"[""string"",""string""]",1,string,true,primary,false,5,scalar.string.to_number/01 scalar.string.to_number/02 scalar.string.to_number/03 scalar.string.to_number/04 scalar.string.to_number/05,ok
+scalar.string.to_number,ToNumber,"[""string"",""string""]",1,string,true,primary,true,5,scalar.string.to_number/01 scalar.string.to_number/02 scalar.string.to_number/03 scalar.string.to_number/04 scalar.string.to_number/05,ok
+scalar.string.to_number,ToNumber,"[""string"",""string""]",2,string,true,primary,false,5,scalar.string.to_number/01 scalar.string.to_number/02 scalar.string.to_number/03 scalar.string.to_number/04 scalar.string.to_number/05,ok
+scalar.string.to_number,ToNumber,"[""string"",""string""]",2,string,true,primary,true,5,scalar.string.to_number/01 scalar.string.to_number/02 scalar.string.to_number/03 scalar.string.to_number/04 scalar.string.to_number/05,ok
+scalar.string.to_varchar,Base64,"[""binary""]",1,binary,true,primary,false,1,scalar.string.to_varchar/07,ok
+scalar.string.to_varchar,Base64,"[""binary""]",1,binary,true,primary,true,1,scalar.string.to_varchar/07,ok
+scalar.string.to_varchar,Decode,"[""string""]",1,string,false,primary,false,1,scalar.string.to_varchar/09,ok
+scalar.string.to_varchar,Decode,"[""string""]",1,string,false,primary,true,1,scalar.string.to_varchar/09,ok
+scalar.string.to_varchar,Hex,"[""binary""]",1,binary,true,primary,false,1,scalar.string.to_varchar/08,ok
+scalar.string.to_varchar,Hex,"[""binary""]",1,binary,true,primary,true,1,scalar.string.to_varchar/08,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",1,string,true,primary,false,1,scalar.string.translate/01,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",1,string,true,primary,true,1,scalar.string.translate/01,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",2,string,true,primary,false,1,scalar.string.translate/01,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",2,string,true,primary,true,1,scalar.string.translate/01,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",3,string,true,primary,false,1,scalar.string.translate/01,ok
+scalar.string.translate,StringTranslate,"[""string"",""string"",""string""]",3,string,true,primary,true,1,scalar.string.translate/01,ok
+scalar.string.trim,StringTrim,"[""string""]",1,string,true,primary,false,2,scalar.string.trim/01 scalar.string.trim/02,ok
+scalar.string.trim,StringTrim,"[""string""]",1,string,true,primary,true,2,scalar.string.trim/01 scalar.string.trim/02,ok
+scalar.string.trim,StringTrim,"[""string"",""string""]",1,string,true,primary,false,2,scalar.string.trim/05 scalar.string.trim/06,ok
+scalar.string.trim,StringTrim,"[""string"",""string""]",1,string,true,primary,true,2,scalar.string.trim/05 scalar.string.trim/06,ok
+scalar.string.trim,StringTrim,"[""string"",""string""]",2,string,true,primary,false,2,scalar.string.trim/05 scalar.string.trim/06,ok
+scalar.string.trim,StringTrim,"[""string"",""string""]",2,string,true,primary,true,2,scalar.string.trim/05 scalar.string.trim/06,ok
+scalar.string.try_to_binary,TryToBinary,"[""binary""]",1,binary,false,primary,false,4,scalar.string.try_to_binary/01 scalar.string.try_to_binary/02 scalar.string.try_to_binary/03 scalar.string.try_to_binary/arity-1,ok
+scalar.string.try_to_binary,TryToBinary,"[""binary""]",1,binary,false,primary,true,4,scalar.string.try_to_binary/01 scalar.string.try_to_binary/02 scalar.string.try_to_binary/03 scalar.string.try_to_binary/arity-1,ok
+scalar.string.try_to_number,TryToNumber,"[""string"",""string""]",1,string,true,primary,false,5,scalar.string.try_to_number/01 scalar.string.try_to_number/02 scalar.string.try_to_number/03 scalar.string.try_to_number/04 scalar.string.try_to_number/05,ok
+scalar.string.try_to_number,TryToNumber,"[""string"",""string""]",1,string,true,primary,true,5,scalar.string.try_to_number/01 scalar.string.try_to_number/02 scalar.string.try_to_number/03 scalar.string.try_to_number/04 scalar.string.try_to_number/05,ok
+scalar.string.try_to_number,TryToNumber,"[""string"",""string""]",2,string,true,primary,false,5,scalar.string.try_to_number/01 scalar.string.try_to_number/02 scalar.string.try_to_number/03 scalar.string.try_to_number/04 scalar.string.try_to_number/05,ok
+scalar.string.try_to_number,TryToNumber,"[""string"",""string""]",2,string,true,primary,true,5,scalar.string.try_to_number/01 scalar.string.try_to_number/02 scalar.string.try_to_number/03 scalar.string.try_to_number/04 scalar.string.try_to_number/05,ok
+scalar.string.try_validate_utf8,TryValidateUTF8,"[""string""]",1,string,false,primary,false,3,scalar.string.try_validate_utf8/02 scalar.string.try_validate_utf8/03 scalar.string.try_validate_utf8/04,ok
+scalar.string.try_validate_utf8,TryValidateUTF8,"[""string""]",1,string,false,primary,true,3,scalar.string.try_validate_utf8/02 scalar.string.try_validate_utf8/03 scalar.string.try_validate_utf8/04,ok
+scalar.string.try_validate_utf8,TryValidateUTF8,"[""string""]",1,string,true,primary,false,1,scalar.string.try_validate_utf8/01,ok
+scalar.string.try_validate_utf8,TryValidateUTF8,"[""string""]",1,string,true,primary,true,1,scalar.string.try_validate_utf8/01,ok
+scalar.string.ucase,Upper,"[""string""]",1,string,true,primary,false,1,scalar.string.ucase/01,ok
+scalar.string.ucase,Upper,"[""string""]",1,string,true,primary,true,1,scalar.string.ucase/01,ok
+scalar.string.unbase64,UnBase64,"[""string""]",1,string,true,primary,false,1,scalar.string.unbase64/01,ok
+scalar.string.unbase64,UnBase64,"[""string""]",1,string,true,primary,true,1,scalar.string.unbase64/01,ok
+scalar.string.upper,Upper,"[""string""]",1,string,true,primary,false,1,scalar.string.upper/01,ok
+scalar.string.upper,Upper,"[""string""]",1,string,true,primary,true,1,scalar.string.upper/01,ok
+scalar.string.validate_utf8,ValidateUTF8,"[""string""]",1,string,false,primary,false,1,scalar.string.validate_utf8/02,ok
+scalar.string.validate_utf8,ValidateUTF8,"[""string""]",1,string,false,primary,true,1,scalar.string.validate_utf8/02,ok
+scalar.string.validate_utf8,ValidateUTF8,"[""string""]",1,string,true,primary,false,1,scalar.string.validate_utf8/01,ok
+scalar.string.validate_utf8,ValidateUTF8,"[""string""]",1,string,true,primary,true,1,scalar.string.validate_utf8/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",1,string,true,primary,false,1,scalar.struct.named_struct/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",1,string,true,primary,true,1,scalar.struct.named_struct/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",3,string,true,primary,false,1,scalar.struct.named_struct/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",3,string,true,primary,true,1,scalar.struct.named_struct/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",5,string,true,primary,false,1,scalar.struct.named_struct/01,ok
+scalar.struct.named_struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",5,string,true,primary,true,1,scalar.struct.named_struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",1,string,true,primary,false,1,scalar.struct.struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",1,string,true,primary,true,1,scalar.struct.struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",3,string,true,primary,false,1,scalar.struct.struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",3,string,true,primary,true,1,scalar.struct.struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",5,string,true,primary,false,1,scalar.struct.struct/01,ok
+scalar.struct.struct,CreateNamedStruct,"[""string"",""int"",""string"",""int"",""string"",""int""]",5,string,true,primary,true,1,scalar.struct.struct/01,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string""]",1,string,true,primary,false,1,scalar.url.parse_url/ordinary-01,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string""]",1,string,true,primary,true,1,scalar.url.parse_url/ordinary-01,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string""]",2,string,true,primary,false,1,scalar.url.parse_url/ordinary-01,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string""]",2,string,true,primary,true,1,scalar.url.parse_url/ordinary-01,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",1,string,true,primary,false,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",1,string,true,primary,true,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",2,string,true,primary,false,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",2,string,true,primary,true,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",3,string,true,primary,false,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.parse_url,ParseUrl,"[""string"",""string"",""string""]",3,string,true,primary,true,1,scalar.url.parse_url/ordinary-02,ok
+scalar.url.try_parse_url,TryParseUrl,"[""string""]",1,string,false,primary,false,2,scalar.url.try_parse_url/03 scalar.url.try_parse_url/ordinary-01,ok
+scalar.url.try_parse_url,TryParseUrl,"[""string""]",1,string,false,primary,true,2,scalar.url.try_parse_url/03 scalar.url.try_parse_url/ordinary-01,ok
+scalar.url.try_url_decode,TryUrlDecode,"[""string""]",1,string,false,primary,false,1,scalar.url.try_url_decode/ordinary-01,ok
+scalar.url.try_url_decode,TryUrlDecode,"[""string""]",1,string,false,primary,true,1,scalar.url.try_url_decode/ordinary-01,ok
+scalar.url.url_decode,UrlDecode,"[""string""]",1,string,true,primary,false,1,scalar.url.url_decode/ordinary-01,ok
+scalar.url.url_decode,UrlDecode,"[""string""]",1,string,true,primary,true,1,scalar.url.url_decode/ordinary-01,ok
+scalar.url.url_encode,UrlEncode,"[""string""]",1,string,true,primary,false,1,scalar.url.url_encode/ordinary-01,ok
+scalar.url.url_encode,UrlEncode,"[""string""]",1,string,true,primary,true,1,scalar.url.url_encode/ordinary-01,ok
+scalar.variant.parse_json,ParseJson,"[""string""]",1,string,true,primary,false,1,scalar.variant.parse_json/01,ok
+scalar.variant.parse_json,ParseJson,"[""string""]",1,string,true,primary,true,1,scalar.variant.parse_json/01,ok
+scalar.variant.try_parse_json,ParseJson,"[""string""]",1,string,true,primary,false,2,scalar.variant.try_parse_json/01 scalar.variant.try_parse_json/02,ok
+scalar.variant.try_parse_json,ParseJson,"[""string""]",1,string,true,primary,true,2,scalar.variant.try_parse_json/01 scalar.variant.try_parse_json/02,ok
+scalar.variant.try_variant_get,VariantGet,"[""variant"",""string""]",2,string,true,primary,false,6,scalar.variant.try_variant_get/01 scalar.variant.try_variant_get/02 scalar.variant.try_variant_get/03 scalar.variant.try_variant_get/04 scalar.variant.try_variant_get/05 scalar.variant.try_variant_get/06,ok
+scalar.variant.try_variant_get,VariantGet,"[""variant"",""string""]",2,string,true,primary,true,6,scalar.variant.try_variant_get/01 scalar.variant.try_variant_get/02 scalar.variant.try_variant_get/03 scalar.variant.try_variant_get/04 scalar.variant.try_variant_get/05 scalar.variant.try_variant_get/06,ok
+scalar.variant.variant_get,VariantGet,"[""variant"",""string""]",2,string,true,primary,false,5,scalar.variant.variant_get/01 scalar.variant.variant_get/02 scalar.variant.variant_get/03 scalar.variant.variant_get/04 scalar.variant.variant_get/05,ok
+scalar.variant.variant_get,VariantGet,"[""variant"",""string""]",2,string,true,primary,true,5,scalar.variant.variant_get/01 scalar.variant.variant_get/02 scalar.variant.variant_get/03 scalar.variant.variant_get/04 scalar.variant.variant_get/05,ok
+scalar.xml.from_xml,XmlToStructs,"[""string""]",1,string,true,primary,false,3,scalar.xml.from_xml/01 scalar.xml.from_xml/02 scalar.xml.from_xml/03,ok
+scalar.xml.from_xml,XmlToStructs,"[""string""]",1,string,true,primary,true,3,scalar.xml.from_xml/01 scalar.xml.from_xml/02 scalar.xml.from_xml/03,ok
+scalar.xml.schema_of_xml,SchemaOfXml,"[""string""]",1,string,true,primary,false,2,scalar.xml.schema_of_xml/01 scalar.xml.schema_of_xml/02,analysis
+scalar.xml.schema_of_xml,SchemaOfXml,"[""string""]",1,string,true,primary,true,2,scalar.xml.schema_of_xml/01 scalar.xml.schema_of_xml/02,analysis
+scalar.xml.xpath,XPathList,"[""string"",""string""]",1,string,true,primary,false,2,scalar.xml.xpath/01 scalar.xml.xpath/02,ok
+scalar.xml.xpath,XPathList,"[""string"",""string""]",1,string,true,primary,true,2,scalar.xml.xpath/01 scalar.xml.xpath/02,ok
+scalar.xml.xpath,XPathList,"[""string"",""string""]",2,string,true,primary,false,2,scalar.xml.xpath/01 scalar.xml.xpath/02,ok
+scalar.xml.xpath,XPathList,"[""string"",""string""]",2,string,true,primary,true,2,scalar.xml.xpath/01 scalar.xml.xpath/02,ok
+scalar.xml.xpath_boolean,XPathBoolean,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_boolean/01,ok
+scalar.xml.xpath_boolean,XPathBoolean,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_boolean/01,ok
+scalar.xml.xpath_boolean,XPathBoolean,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_boolean/01,ok
+scalar.xml.xpath_boolean,XPathBoolean,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_boolean/01,ok
+scalar.xml.xpath_double,XPathDouble,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_double/01,ok
+scalar.xml.xpath_double,XPathDouble,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_double/01,ok
+scalar.xml.xpath_double,XPathDouble,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_double/01,ok
+scalar.xml.xpath_double,XPathDouble,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_double/01,ok
+scalar.xml.xpath_float,XPathFloat,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_float/01,ok
+scalar.xml.xpath_float,XPathFloat,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_float/01,ok
+scalar.xml.xpath_float,XPathFloat,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_float/01,ok
+scalar.xml.xpath_float,XPathFloat,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_float/01,ok
+scalar.xml.xpath_int,XPathInt,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_int/01,ok
+scalar.xml.xpath_int,XPathInt,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_int/01,ok
+scalar.xml.xpath_int,XPathInt,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_int/01,ok
+scalar.xml.xpath_int,XPathInt,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_int/01,ok
+scalar.xml.xpath_long,XPathLong,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_long/01,ok
+scalar.xml.xpath_long,XPathLong,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_long/01,ok
+scalar.xml.xpath_long,XPathLong,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_long/01,ok
+scalar.xml.xpath_long,XPathLong,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_long/01,ok
+scalar.xml.xpath_number,XPathDouble,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_number/01,ok
+scalar.xml.xpath_number,XPathDouble,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_number/01,ok
+scalar.xml.xpath_number,XPathDouble,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_number/01,ok
+scalar.xml.xpath_number,XPathDouble,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_number/01,ok
+scalar.xml.xpath_short,XPathShort,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_short/01,ok
+scalar.xml.xpath_short,XPathShort,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_short/01,ok
+scalar.xml.xpath_short,XPathShort,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_short/01,ok
+scalar.xml.xpath_short,XPathShort,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_short/01,ok
+scalar.xml.xpath_string,XPathString,"[""string"",""string""]",1,string,true,primary,false,1,scalar.xml.xpath_string/01,ok
+scalar.xml.xpath_string,XPathString,"[""string"",""string""]",1,string,true,primary,true,1,scalar.xml.xpath_string/01,ok
+scalar.xml.xpath_string,XPathString,"[""string"",""string""]",2,string,true,primary,false,1,scalar.xml.xpath_string/01,ok
+scalar.xml.xpath_string,XPathString,"[""string"",""string""]",2,string,true,primary,true,1,scalar.xml.xpath_string/01,ok
+window.window.bitmap_and_agg,BitmapAndAgg,"[""binary""]",1,binary,false,primary,false,2,window.window.bitmap_and_agg/01 window.window.bitmap_and_agg/02,ok
+window.window.bitmap_and_agg,BitmapAndAgg,"[""binary""]",1,binary,false,primary,true,2,window.window.bitmap_and_agg/01 window.window.bitmap_and_agg/02,ok
+window.window.bitmap_or_agg,BitmapOrAgg,"[""binary""]",1,binary,false,primary,false,2,window.window.bitmap_or_agg/01 window.window.bitmap_or_agg/02,ok
+window.window.bitmap_or_agg,BitmapOrAgg,"[""binary""]",1,binary,false,primary,true,2,window.window.bitmap_or_agg/01 window.window.bitmap_or_agg/02,ok
+window.window.hll_union_agg,HllUnionAgg,"[""binary"",""boolean""]",1,binary,false,primary,false,1,window.window.hll_union_agg/01,ok
+window.window.hll_union_agg,HllUnionAgg,"[""binary"",""boolean""]",1,binary,false,primary,true,1,window.window.hll_union_agg/01,ok
+window.window.listagg,ListAgg,"[""string"",""string""]",1,string,false,primary,false,1,window.window.listagg/06,ok
+window.window.listagg,ListAgg,"[""string"",""string""]",1,string,false,primary,true,1,window.window.listagg/06,ok
+window.window.listagg,ListAgg,"[""string"",""string""]",2,string,true,primary,false,1,window.window.listagg/06,ok
+window.window.listagg,ListAgg,"[""string"",""string""]",2,string,true,primary,true,1,window.window.listagg/06,ok
+window.window.listagg,ListAgg,"[""string"",""void""]",1,string,false,primary,false,4,window.window.listagg/01 window.window.listagg/03 window.window.listagg/04 window.window.listagg/07,ok
+window.window.listagg,ListAgg,"[""string"",""void""]",1,string,false,primary,true,4,window.window.listagg/01 window.window.listagg/03 window.window.listagg/04 window.window.listagg/07,ok
+window.window.max_by,MaxBy,"[""string"",""int""]",1,string,false,primary,false,1,window.window.max_by/01,ok
+window.window.max_by,MaxBy,"[""string"",""int""]",1,string,false,primary,true,1,window.window.max_by/01,ok
+window.window.max_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,false,1,window.window.max_by/02,ok
+window.window.max_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,true,1,window.window.max_by/02,ok
+window.window.min_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,false,1,window.window.min_by/02,ok
+window.window.min_by,MaxMinByK,"[""string"",""int"",""int""]",1,string,false,primary,true,1,window.window.min_by/02,ok
+window.window.min_by,MinBy,"[""string"",""int""]",1,string,false,primary,false,1,window.window.min_by/01,ok
+window.window.min_by,MinBy,"[""string"",""int""]",1,string,false,primary,true,1,window.window.min_by/01,ok
+window.window.string_agg,ListAgg,"[""string"",""string""]",1,string,false,primary,false,1,window.window.string_agg/06,ok
+window.window.string_agg,ListAgg,"[""string"",""string""]",1,string,false,primary,true,1,window.window.string_agg/06,ok
+window.window.string_agg,ListAgg,"[""string"",""string""]",2,string,true,primary,false,1,window.window.string_agg/06,ok
+window.window.string_agg,ListAgg,"[""string"",""string""]",2,string,true,primary,true,1,window.window.string_agg/06,ok
+window.window.string_agg,ListAgg,"[""string"",""void""]",1,string,false,primary,false,4,window.window.string_agg/01 window.window.string_agg/03 window.window.string_agg/04 window.window.string_agg/07,ok
+window.window.string_agg,ListAgg,"[""string"",""void""]",1,string,false,primary,true,4,window.window.string_agg/01 window.window.string_agg/03 window.window.string_agg/04 window.window.string_agg/07,ok
+window.window.theta_intersection_agg,ThetaIntersectionAgg,"[""binary""]",1,binary,false,primary,false,1,window.window.theta_intersection_agg/01,ok
+window.window.theta_intersection_agg,ThetaIntersectionAgg,"[""binary""]",1,binary,false,primary,true,1,window.window.theta_intersection_agg/01,ok
+window.window.theta_union_agg,ThetaUnionAgg,"[""binary"",""int""]",1,binary,false,primary,false,2,window.window.theta_union_agg/01 window.window.theta_union_agg/arity-2,ok
+window.window.theta_union_agg,ThetaUnionAgg,"[""binary"",""int""]",1,binary,false,primary,true,2,window.window.theta_union_agg/01 window.window.theta_union_agg/arity-2,ok
