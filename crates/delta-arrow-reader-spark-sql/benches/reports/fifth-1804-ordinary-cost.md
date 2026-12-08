@@ -16,6 +16,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 6 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-06-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-06-01-receipt.json.gz) |
 | 7 | 1 | complete | 5 | [samples](fifth-1804-ordinary-cost-07-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-07-01-receipt.json.gz) |
 | 8 | 1 | complete | 16 | [samples](fifth-1804-ordinary-cost-08-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-08-01-receipt.json.gz) |
+| 11 | 1 | complete | 4 | [samples](fifth-1804-ordinary-cost-11-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-11-01-receipt.json.gz) |
 
 ## Cells above their floor
 
@@ -28,20 +29,31 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 6. scalar.string.overlay (spark-on) | 35.541292 | 35.793458 | +0.359669 | 0.281876 | slower, review pending |
 | 7. scalar.url.try_parse_url (spark-off) | 181.047625 | 286.025958 | +104.978333 | 7.070313 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
 | 7. scalar.url.try_parse_url (spark-on) | 181.261792 | 287.604250 | +106.056209 | 9.716083 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
-| 8. aggregate.aggregate.schema_of_variant_agg (spark-off) | 842.809959 | 1054.998667 | +213.979166 | 19.594292 | slower, review pending |
-| 8. aggregate.aggregate.schema_of_variant_agg (spark-on) | 844.935458 | 1055.371458 | +213.449251 | 16.443083 | slower, review pending |
-| 8. scalar.variant.is_variant_null (spark-off) | 651.813208 | 868.987042 | +216.901124 | 12.977938 | slower, review pending |
-| 8. scalar.variant.is_variant_null (spark-on) | 650.693458 | 866.581875 | +217.543917 | 13.338813 | slower, review pending |
-| 8. scalar.variant.parse_json (spark-off) | 617.921333 | 829.108208 | +212.846291 | 11.788708 | slower, review pending |
-| 8. scalar.variant.parse_json (spark-on) | 618.561625 | 831.899875 | +212.889166 | 14.261563 | slower, review pending |
-| 8. scalar.variant.schema_of_variant (spark-off) | 1157.157541 | 1375.821875 | +218.889001 | 20.849396 | slower, review pending |
-| 8. scalar.variant.schema_of_variant (spark-on) | 1157.328082 | 1373.558875 | +217.274458 | 13.898396 | slower, review pending |
-| 8. scalar.variant.try_parse_json (spark-off) | 617.675000 | 828.657334 | +212.129251 | 7.961125 | slower, review pending |
-| 8. scalar.variant.try_parse_json (spark-on) | 618.390125 | 829.659083 | +210.616333 | 5.960270 | slower, review pending |
-| 8. scalar.variant.try_variant_get (spark-off) | 697.923375 | 987.781167 | +289.857792 | 11.406500 | slower, review pending |
-| 8. scalar.variant.try_variant_get (spark-on) | 696.952959 | 987.979876 | +292.263709 | 4.466042 | slower, review pending |
-| 8. scalar.variant.variant_get (spark-off) | 696.719209 | 986.894500 | +291.679125 | 8.337271 | slower, review pending |
-| 8. scalar.variant.variant_get (spark-on) | 695.746750 | 987.842875 | +292.006251 | 14.149375 | slower, review pending |
+| 8. aggregate.aggregate.schema_of_variant_agg (spark-off) | 842.809959 | 1054.998667 | +213.979166 | 19.594292 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. aggregate.aggregate.schema_of_variant_agg (spark-on) | 844.935458 | 1055.371458 | +213.449251 | 16.443083 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.is_variant_null (spark-off) | 651.813208 | 868.987042 | +216.901124 | 12.977938 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.is_variant_null (spark-on) | 650.693458 | 866.581875 | +217.543917 | 13.338813 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.parse_json (spark-off) | 617.921333 | 829.108208 | +212.846291 | 11.788708 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.parse_json (spark-on) | 618.561625 | 831.899875 | +212.889166 | 14.261563 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.schema_of_variant (spark-off) | 1157.157541 | 1375.821875 | +218.889001 | 20.849396 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.schema_of_variant (spark-on) | 1157.328082 | 1373.558875 | +217.274458 | 13.898396 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.try_parse_json (spark-off) | 617.675000 | 828.657334 | +212.129251 | 7.961125 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.try_parse_json (spark-on) | 618.390125 | 829.659083 | +210.616333 | 5.960270 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/json_numbers.rs#L12) |
+| 8. scalar.variant.try_variant_get (spark-off) | 697.923375 | 987.781167 | +289.857792 | 11.406500 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
+| 8. scalar.variant.try_variant_get (spark-on) | 696.952959 | 987.979876 | +292.263709 | 4.466042 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
+| 8. scalar.variant.variant_get (spark-off) | 696.719209 | 986.894500 | +291.679125 | 8.337271 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
+| 8. scalar.variant.variant_get (spark-on) | 695.746750 | 987.842875 | +292.006251 | 14.149375 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/f4c6766b2ce64b34a7eb216a08a6756499299070/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/variant/spark_variant_get.rs#L158) |
+
+## Corrected integer widths
+
+These ordinary statements exercise an executed type corrected by #1804. The row hashes cover every returned row. Each query consumes the complete one-million-row input.
+
+| Statement | Mode | Predecessor Arrow type | Corrected Arrow type | Output rows | Row values agree |
+| --- | --- | --- | --- | ---: | --- |
+| `aggregate.aggregate.regr_count` | spark-off | UInt64 | Int64 | 1 | yes |
+| `aggregate.aggregate.regr_count` | spark-on | UInt64 | Int64 | 1 | yes |
+| `window.window.regr_count` | spark-off | UInt64 | Int64 | 1,000,000 | yes |
+| `window.window.regr_count` | spark-on | UInt64 | Int64 | 1,000,000 | yes |
 
 ## Exclusions and repeated controls
 
@@ -73,5 +85,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 8 | `functions/scalar.variant.variant_to_json/native` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
 | 8 | `functions/scalar.variant.variant_to_json/spark-off` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
 | 8 | `functions/scalar.variant.variant_to_json/spark-on` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
+| 11 | `functions/aggregate.aggregate.regr_count/native` | preflight | Native SQL is not an equivalent Spark reference: Executed type differs from Spark |
+| 11 | `functions/window.window.regr_count/native` | preflight | Native SQL is not an equivalent Spark reference: Executed type differs from Spark |
 
 </details>
