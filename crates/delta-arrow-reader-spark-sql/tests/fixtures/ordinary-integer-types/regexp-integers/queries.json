@@ -1,0 +1,21 @@
+[
+  "SELECT regexp_count('Steven Jones and Stephen Smith are the best players', 'Ste(v|ph)en')",
+  "SELECT regexp_count('abcdefghijklmnopqrstuvwxyz', '[a-z]{3}')",
+  "SELECT regexp_instr(r\"\\abc\", r\"^\\\\abc$\")",
+  "SELECT regexp_count(v,'a') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count(v,'a+') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count(v,'[0-9]+') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count(v,'') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count(v,'\u00e9') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count(v,'x') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_count('aaa',CAST(NULL AS STRING)) AS result",
+  "SELECT regexp_count(v,p) AS result FROM VALUES (0,'abc','b'),(1,'bbb','b+'),(2,'',CAST(NULL AS STRING)) AS t(i,v,p) ORDER BY i",
+  "SELECT regexp_instr(v,'a') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr(v,'a+') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr(v,'[0-9]+') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr(v,'') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr(v,'\u00e9') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr(v,'x') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+  "SELECT regexp_instr('aaa',CAST(NULL AS STRING)) AS result",
+  "SELECT regexp_instr(v,p) AS result FROM VALUES (0,'abc','b'),(1,'bbb','b+'),(2,'',CAST(NULL AS STRING)) AS t(i,v,p) ORDER BY i"
+]

@@ -329,6 +329,22 @@ fn cast_string_function_int(
     })
 }
 
+fn regexp_integer_result(
+    implementation: impl ScalarUDFImpl + 'static,
+    max_arity: usize,
+) -> ScalarFunction {
+    let udf = ScalarUDF::from(implementation);
+    ScalarFunctionBuilder::custom(move |input| {
+        let spark_arity = (2..=max_arity).contains(&input.arguments.len());
+        let result = udf.call(input.arguments);
+        Ok(if spark_arity {
+            cast(result, DataType::Int32)
+        } else {
+            result
+        })
+    })
+}
+
 fn regexp_substr(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     let (string, pattern) = input
         .arguments
@@ -1442,10 +1458,16 @@ pub(super) fn list_built_in_string_functions() -> Vec<(&'static str, ScalarFunct
         ("printf", F::udf(FormatStringFunc::new())),
         ("quote", F::udf(SparkQuote::new())),
         ("randstr", F::udf(Randstr::new())),
-        ("regexp_count", F::udf(RegexpCountFunc::new())),
+        (
+            "regexp_count",
+            regexp_integer_result(RegexpCountFunc::new(), 2),
+        ),
         ("regexp_extract", F::custom(regexp_extract)),
         ("regexp_extract_all", F::udf(SparkRegexpExtractAll::new())),
-        ("regexp_instr", F::udf(RegexpInstrFunc::new())),
+        (
+            "regexp_instr",
+            regexp_integer_result(RegexpInstrFunc::new(), 3),
+        ),
         ("regexp_replace", F::custom(regexp_replace)),
         ("regexp_substr", F::custom(regexp_substr)),
         ("repeat", F::binary(expr_fn::repeat)),

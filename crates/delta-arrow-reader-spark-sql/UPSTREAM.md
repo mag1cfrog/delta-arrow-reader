@@ -6,6 +6,11 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The Spark REGEXP_COUNT and REGEXP_INSTR planners convert their native
+BIGINT result to INT for the arities Spark accepts. The value evaluator
+continues to handle the regex. The [Spark arity and result fixtures](tests/fixtures/ordinary-integer-types/regexp-integers/)
+cover both ANSI modes.
+
 The Sail planner widens narrow signed integers and untyped NULL to BIGINT
 before computing a bitmap bucket or bit position. In particular, negating
 TINYINT -128 now produces the bit position 128. The

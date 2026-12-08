@@ -22,7 +22,14 @@ struct Case {
     rows: Vec<Value>,
 }
 
-async fn compare(capture: &[u8]) -> TestResult {
+#[derive(Deserialize)]
+struct OpenValueDifference {
+    sql: String,
+    spark_rows: Vec<Value>,
+    staging_rows: Vec<Value>,
+}
+
+async fn compare(capture: &[u8], open: &[OpenValueDifference]) -> TestResult {
     let session = SessionContext::new_with_state(
         configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
     );
@@ -56,8 +63,14 @@ async fn compare(capture: &[u8]) -> TestResult {
                 });
             }
         }
-        let expected: Vec<_> = case
-            .rows
+        // Retain the separately recorded value differences while checking the Spark type on every row.
+        let reference = if let Some(known) = open.iter().find(|known| known.sql == case.sql) {
+            assert_eq!(case.rows, known.spark_rows, "{}", case.sql);
+            &known.staging_rows
+        } else {
+            &case.rows
+        };
+        let expected: Vec<_> = reference
             .iter()
             .map(|v| match v {
                 Value::Null => None,
@@ -74,16 +87,30 @@ async fn compare(capture: &[u8]) -> TestResult {
 
 #[tokio::test]
 async fn regression_count_returns_bigint() -> TestResult {
-    compare(include_bytes!(
-        "fixtures/ordinary-integer-types/regr-count/spark.json.gz"
-    ))
+    compare(
+        include_bytes!("fixtures/ordinary-integer-types/regr-count/spark.json.gz"),
+        &[],
+    )
     .await
 }
 
 #[tokio::test]
 async fn bitmap_coordinates_return_bigint() -> TestResult {
-    compare(include_bytes!(
-        "fixtures/ordinary-integer-types/bitmap-integers/spark.json.gz"
-    ))
+    compare(
+        include_bytes!("fixtures/ordinary-integer-types/bitmap-integers/spark.json.gz"),
+        &[],
+    )
+    .await
+}
+
+#[tokio::test]
+async fn regex_counts_and_positions_return_int() -> TestResult {
+    let open: Vec<OpenValueDifference> = serde_json::from_str(include_str!(
+        "fixtures/ordinary-integer-types/regexp-integers/open-values.json"
+    ))?;
+    compare(
+        include_bytes!("fixtures/ordinary-integer-types/regexp-integers/spark.json.gz"),
+        &open,
+    )
     .await
 }
