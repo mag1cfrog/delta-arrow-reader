@@ -107,9 +107,18 @@ fn type_of(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     Ok(lit(type_of))
 }
 
+fn bitmap_coordinate_argument(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
+    let value = input.arguments.one()?;
+    Ok(match value.get_type(input.function_context.schema) {
+        Ok(DataType::Int8 | DataType::Int16 | DataType::Int32 | DataType::Null) => {
+            cast(value, DataType::Int64)
+        }
+        _ => value,
+    })
+}
+
 fn bitmap_bit_position(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
-    let ScalarFunctionInput { arguments, .. } = input;
-    let value = arguments.one()?;
+    let value = bitmap_coordinate_argument(input)?;
     let num_bits = 8 * 4 * 1024;
     Ok(when(
         value.clone().gt(lit(0)),
@@ -120,8 +129,7 @@ fn bitmap_bit_position(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
 }
 
 fn bitmap_bucket_number(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
-    let ScalarFunctionInput { arguments, .. } = input;
-    let value = arguments.one()?;
+    let value = bitmap_coordinate_argument(input)?;
     let num_bits = 8 * 4 * 1024;
     Ok(when(
         value.clone().gt(lit(0)),
