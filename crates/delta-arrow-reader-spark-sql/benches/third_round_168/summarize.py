@@ -7,7 +7,7 @@ import gzip
 import json
 from pathlib import Path
 from statistics import median
-from floor_study import SUITES, cells, selected, statements
+from floor_study import BENCHES, SUITES, cells, selected, statements
 
 
 def summarize(folder, proof, output):
@@ -32,11 +32,31 @@ def summarize(folder, proof, output):
                 values = tracks[label, metric, count, arm]
                 assert block not in values
                 values[block] = cells.metric({**specs[label], "metric": metric}, row["records"], count)
+    metrics_by_label = {label: metrics for label in specs}
+    if suite == "planning_attribution":
+        name = "paired/logical_median"
+        definition = cells.read(BENCHES / "second_round_168/1390-group-a.json")["derived"][name]
+        members = definition["members"]
+        metric = definition["metric"]
+        assert len(set(members)) == 25 and metric == "logical_ns"
+        for mode in cells.CONFIGURATIONS[suite]:
+            label = f"{suite}/{name}/{mode}"
+            specs[label] = {"id": name, "configuration": mode}
+            metrics_by_label[label] = (metric,)
+            for count in (9, 36, 144):
+                for arm in ("a", "b"):
+                    by_member = [tracks[f"{suite}/{case}/{mode}", metric, count, arm]
+                                 for case in members]
+                    for block in range(1, 10):
+                        if all(block in values for values in by_member):
+                            tracks[label, metric, count, arm][block] = median(
+                                values[block] for values in by_member
+                            )
     data = []
     passed = defaultdict(set)
     options = defaultdict(list)
     for label, spec in specs.items():
-        for metric in metrics:
+        for metric in metrics_by_label[label]:
             cell = (label, metric)
             for count in (9, 36, 144):
                 row = dict(case=spec["id"], configuration=spec["configuration"], metric=metric,
@@ -61,7 +81,7 @@ def summarize(folder, proof, output):
                 if pct <= 3:
                     passed[count].add(cell)
                 options[cell].append(row)
-    total = len(specs) * len(metrics)
+    total = sum(map(len, metrics_by_label.values()))
     common = next((n for n in (9, 36, 144) if len(passed[n]) == total), None)
     for rows in options.values():
         choices = [r for r in rows if r["retained"] == common] if common else []
