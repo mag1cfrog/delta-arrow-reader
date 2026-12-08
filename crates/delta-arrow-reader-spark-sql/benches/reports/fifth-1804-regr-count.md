@@ -31,3 +31,14 @@ representations separately in its leaf counts.
 [Spark REGR_COUNT fixture](../../tests/fixtures/ordinary-integer-types/regr-count/),
 [differential test](../../tests/ordinary_integer_types.rs),
 [before](fifth-1804-types-before.json.gz) and [after](fifth-1804-types-regr-count.json.gz).
+
+## Previously recorded regression controls
+
+The existing #1512 Spark 4.2.0 capture gives BIGINT for the count in
+`original_regr_count`, `two_preceding`, `preceding_following`, `range`,
+`growing`, `whole_partition`, `nullable_arguments`, `constant_independent`,
+`constant_dependent`, `single_row` and `plain_aggregates`. In both ANSI modes
+the test now expects Arrow Int64 for that column, replacing UInt64. All
+1,922 recorded count values agree between the old staging fixture and Spark.
+The test retains the row assertions and checks the corrected type at batch
+sizes 4 and 8,192.

@@ -215,7 +215,10 @@ async fn affected_regression_windows_match_spark_and_controls_match_dar() -> Tes
             {
                 let name = field.name();
                 assert_eq!(name.as_str(), spark_field["name"]);
-                if corrected(name) {
+                if name == "regr_count" || (case == "original_regr_count" && name == "value") {
+                    assert_eq!(spark_field["type"], "long");
+                    assert_eq!(field.data_type(), &DataType::Int64, "{case}/{name}");
+                } else if corrected(name) {
                     assert_eq!(spark_field["type"], "double");
                     assert_eq!(field.data_type(), &DataType::Float64, "{case}/{name}");
                 } else {
