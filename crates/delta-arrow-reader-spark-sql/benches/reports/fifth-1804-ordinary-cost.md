@@ -15,6 +15,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 5 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-05-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-05-01-receipt.json.gz) |
 | 6 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-06-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-06-01-receipt.json.gz) |
 | 7 | 1 | complete | 5 | [samples](fifth-1804-ordinary-cost-07-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-07-01-receipt.json.gz) |
+| 8 | 1 | complete | 16 | [samples](fifth-1804-ordinary-cost-08-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-08-01-receipt.json.gz) |
 
 ## Cells above their floor
 
@@ -25,8 +26,22 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 1. window.window.max_by.filtered (spark-on) | 555.855709 | 556.674250 | +2.539041 | 1.751959 | slower, review pending |
 | 6. scalar.string.overlay (spark-off) | 35.530292 | 35.832166 | +0.304541 | 0.119146 | slower, review pending |
 | 6. scalar.string.overlay (spark-on) | 35.541292 | 35.793458 | +0.359669 | 0.281876 | slower, review pending |
-| 7. scalar.url.try_parse_url (spark-off) | 181.047625 | 286.025958 | +104.978333 | 7.070313 | slower, review pending |
-| 7. scalar.url.try_parse_url (spark-on) | 181.261792 | 287.604250 | +106.056209 | 9.716083 | slower, review pending |
+| 7. scalar.url.try_parse_url (spark-off) | 181.047625 | 286.025958 | +104.978333 | 7.070313 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
+| 7. scalar.url.try_parse_url (spark-on) | 181.261792 | 287.604250 | +106.056209 | 9.716083 | slower, open [review](https://github.com/mag1cfrog/delta-arrow-reader/blob/50b72120c1993d51dc885762373ac15c1fd19ef9/crates/delta-arrow-reader-spark-sql/vendor/sail/crates/sail-function/src/scalar/url/spark_try_parse_url.rs#L82) |
+| 8. aggregate.aggregate.schema_of_variant_agg (spark-off) | 842.809959 | 1054.998667 | +213.979166 | 19.594292 | slower, review pending |
+| 8. aggregate.aggregate.schema_of_variant_agg (spark-on) | 844.935458 | 1055.371458 | +213.449251 | 16.443083 | slower, review pending |
+| 8. scalar.variant.is_variant_null (spark-off) | 651.813208 | 868.987042 | +216.901124 | 12.977938 | slower, review pending |
+| 8. scalar.variant.is_variant_null (spark-on) | 650.693458 | 866.581875 | +217.543917 | 13.338813 | slower, review pending |
+| 8. scalar.variant.parse_json (spark-off) | 617.921333 | 829.108208 | +212.846291 | 11.788708 | slower, review pending |
+| 8. scalar.variant.parse_json (spark-on) | 618.561625 | 831.899875 | +212.889166 | 14.261563 | slower, review pending |
+| 8. scalar.variant.schema_of_variant (spark-off) | 1157.157541 | 1375.821875 | +218.889001 | 20.849396 | slower, review pending |
+| 8. scalar.variant.schema_of_variant (spark-on) | 1157.328082 | 1373.558875 | +217.274458 | 13.898396 | slower, review pending |
+| 8. scalar.variant.try_parse_json (spark-off) | 617.675000 | 828.657334 | +212.129251 | 7.961125 | slower, review pending |
+| 8. scalar.variant.try_parse_json (spark-on) | 618.390125 | 829.659083 | +210.616333 | 5.960270 | slower, review pending |
+| 8. scalar.variant.try_variant_get (spark-off) | 697.923375 | 987.781167 | +289.857792 | 11.406500 | slower, review pending |
+| 8. scalar.variant.try_variant_get (spark-on) | 696.952959 | 987.979876 | +292.263709 | 4.466042 | slower, review pending |
+| 8. scalar.variant.variant_get (spark-off) | 696.719209 | 986.894500 | +291.679125 | 8.337271 | slower, review pending |
+| 8. scalar.variant.variant_get (spark-on) | 695.746750 | 987.842875 | +292.006251 | 14.149375 | slower, review pending |
 
 ## Exclusions and repeated controls
 
@@ -44,5 +59,19 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 1 | `functions/window.window.min_by.filtered/native` | preflight | Identical query, projection and configuration scheduled as window.window.min_by.95264ad1/native |
 | 1 | `functions/window.window.min_by.range/native` | preflight | Identical query, projection and configuration scheduled as window.window.min_by.95264ad1/native |
 | 7 | `functions/scalar.url.try_parse_url/native` | preflight | Identical query, projection and configuration scheduled as scalar.url.parse_url/native |
+| 8 | `functions/generator.generator.variant_explode/native` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/generator.generator.variant_explode/spark-off` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/generator.generator.variant_explode/spark-on` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/generator.generator.variant_explode_outer/native` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/generator.generator.variant_explode_outer/spark-off` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/generator.generator.variant_explode_outer/spark-on` | preflight | before spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-off: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  before spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION  /  after spark-on: Spark 4.2.0 rejected the statement: NOT_A_SCALAR_FUNCTION |
+| 8 | `functions/scalar.variant.parse_json/native` | preflight | Identical query, projection and configuration scheduled as scalar.variant.is_variant_null/native |
+| 8 | `functions/scalar.variant.schema_of_variant/native` | preflight | Identical query, projection and configuration scheduled as scalar.variant.is_variant_null/native |
+| 8 | `functions/scalar.variant.try_parse_json/native` | preflight | Identical query, projection and configuration scheduled as scalar.variant.is_variant_null/native |
+| 8 | `functions/scalar.variant.try_variant_get/native` | preflight | Identical query, projection and configuration scheduled as scalar.variant.is_variant_null/native |
+| 8 | `functions/scalar.variant.variant_get/native` | preflight | Identical query, projection and configuration scheduled as scalar.variant.is_variant_null/native |
+| 8 | `functions/scalar.variant.variant_to_json/native` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
+| 8 | `functions/scalar.variant.variant_to_json/spark-off` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
+| 8 | `functions/scalar.variant.variant_to_json/spark-on` | preflight | before spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-off: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  before spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE  /  after spark-on: Spark 4.2.0 rejected the statement: UNRESOLVED_ROUTINE |
 
 </details>
