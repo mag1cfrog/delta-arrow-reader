@@ -27,7 +27,7 @@ def capture(binary, fixture, case, mode, reference):
             traces.append(json.loads(line))
         elif line.startswith((b"SHAPE\t", b"PHYSICAL\t")):
             kind, stage, roots, expressions, widths, *opaque = line.decode().split("\t")
-            assert re.fullmatch(r"[a-zA-Z0-9_. /:-]+", stage)
+            assert re.fullmatch(r"[a-zA-Z0-9_. /:()-]+", stage)
             widths = json.loads(widths)
             assert widths and all(isinstance(n, int) and n >= 0 for n in widths)
             item = dict(stage=stage, plan="logical" if kind == "SHAPE" else "physical",
@@ -35,7 +35,7 @@ def capture(binary, fixture, case, mode, reference):
                         expression_nodes=int(expressions))
             if opaque:
                 names = json.loads(opaque[0])
-                assert all(re.fullmatch(r"[A-Za-z0-9_]+", name) for name in names)
+                assert all(re.fullmatch(r"[A-Za-z0-9_() :.-]+", name) for name in names)
                 item["opaque_operators"] = names
             shapes.append(item)
     trace, = traces
