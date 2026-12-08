@@ -17,6 +17,7 @@ use sail_common_datafusion::rename::logical_plan::rename_logical_plan;
 use sail_common_datafusion::rename::table_provider::RenameTableProvider;
 use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::math::random::Random;
+use sail_function::scalar::spark_known_not_null::SparkKnownNotNull;
 
 use crate::error::{PlanError, PlanResult};
 use crate::function::{get_built_in_table_function, is_built_in_generator_function};
@@ -212,7 +213,38 @@ impl PlanResolver<'_> {
                 filter: None,
                 order_by: None,
             });
-            self.resolve_query_project(None, vec![expr], state).await
+            let plan = self.resolve_query_project(None, vec![expr], state).await?;
+            if canonical_function_name != "variant_explode" {
+                return Ok(plan);
+            }
+
+            // Each emitted VARIANT entry has a position and a value. JSON null
+            // is a value inside VARIANT. A SQL NULL input emits no entries.
+            let fields = plan
+                .schema()
+                .iter()
+                .enumerate()
+                .map(|(index, (qualifier, field))| {
+                    let column = Expr::from((qualifier, field));
+                    if index == 1 || !field.is_nullable() {
+                        column
+                    } else {
+                        let metadata =
+                            (!field.metadata().is_empty()).then(|| field.as_ref().into());
+                        ScalarUDF::from(SparkKnownNotNull::new())
+                            .call(vec![column])
+                            .alias_qualified_with_metadata(
+                                qualifier.cloned(),
+                                field.name(),
+                                metadata,
+                            )
+                    }
+                })
+                .collect();
+            Ok(LogicalPlan::Projection(Projection::try_new(
+                fields,
+                Arc::new(plan),
+            )?))
         } else {
             if !named_arguments.is_empty() {
                 return Err(PlanError::unsupported("named table function arguments"));
