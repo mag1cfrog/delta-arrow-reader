@@ -1,10 +1,11 @@
 """Write the four input rows with the same child nullability as Spark."""
+import argparse
 from pathlib import Path
-import sys
 
 import pyarrow as pa
 
-from family import ROWS, SCHEMA
+import family
+import nested_family
 
 
 def arrow_type(t):
@@ -19,7 +20,12 @@ def arrow_type(t):
 
 
 if __name__ == "__main__":
-    schema = pa.schema(list(arrow_type(SCHEMA)))
-    batch = pa.record_batch([pa.array(col, type=f.type) for col, f in zip(zip(*ROWS), schema, strict=True)], schema=schema)
-    with pa.ipc.new_stream(Path(sys.argv[1]), schema) as writer:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--nested", action="store_true")
+    args = parser.parse_args()
+    fixture = nested_family if args.nested else family
+    schema = pa.schema(list(arrow_type(fixture.SCHEMA)))
+    batch = pa.record_batch([pa.array(col, type=f.type) for col, f in zip(zip(*fixture.ROWS), schema, strict=True)], schema=schema)
+    with pa.ipc.new_stream(args.output, schema) as writer:
         writer.write_batch(batch)

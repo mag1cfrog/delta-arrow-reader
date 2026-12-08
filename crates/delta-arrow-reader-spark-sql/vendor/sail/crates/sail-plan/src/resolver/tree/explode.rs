@@ -166,7 +166,7 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
                         let projection = match (inline_list_column, preserve_nulls) {
                             (true, true) => ArrayStructField::for_inline_outer_column(),
                             (true, false) => ArrayStructField::for_inline_column(),
-                            (false, _) => ArrayStructField::new(),
+                            (false, _) => ArrayStructField::for_inline_expression(),
                         };
                         inline_projections.push((
                             ScalarUDF::from(projection)

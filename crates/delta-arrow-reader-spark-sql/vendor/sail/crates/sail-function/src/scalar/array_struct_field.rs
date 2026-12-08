@@ -4,6 +4,7 @@ use datafusion::arrow::array::{
     Array, ArrayRef, FixedSizeListArray, GenericListArray, OffsetSizeTrait, StructArray, make_array,
 };
 use datafusion::arrow::buffer::{BooleanBuffer, NullBuffer};
+use datafusion::arrow::compute::cast;
 use datafusion::arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion_common::cast::{as_large_list_array, as_list_array};
 use datafusion_common::{
@@ -18,6 +19,7 @@ enum ListProjection {
     General,
     Inline,
     InlineOuter,
+    InlineExpression,
 }
 
 #[derive(Debug, PartialEq, Eq, Hash)]
@@ -37,6 +39,13 @@ impl ArrayStructField {
         Self {
             signature: Signature::any(2, Volatility::Immutable),
             list_projection: ListProjection::General,
+        }
+    }
+
+    pub fn for_inline_expression() -> Self {
+        Self {
+            list_projection: ListProjection::InlineExpression,
+            ..Self::new()
         }
     }
 
@@ -95,6 +104,14 @@ impl ArrayStructField {
             .ok_or_else(|| exec_datafusion_err!("missing field: {field_name}"))?;
         let nullable = list_field.is_nullable() || child.is_nullable();
         let field = Self::list_item_field(child, nullable);
+        let field = if self.list_projection != ListProjection::General
+            && list_field.is_nullable()
+            && child.data_type().is_nested()
+        {
+            nullable_inline_field(&field, true)
+        } else {
+            field
+        };
         match data_type {
             DataType::List(_) => Ok(DataType::List(field)),
             DataType::LargeList(_) => Ok(DataType::LargeList(field)),
@@ -193,6 +210,59 @@ impl ArrayStructField {
     }
 }
 
+/// Spark widens nested fields when INLINE can encounter a NULL struct.
+fn nullable_inline_field(field: &FieldRef, nullable: bool) -> FieldRef {
+    let data_type = if field.extension_type_name().is_some() {
+        // The fields of an Arrow extension describe its physical storage.
+        field.data_type().clone()
+    } else {
+        match field.data_type() {
+            DataType::Struct(fields) => DataType::Struct(
+                fields
+                    .iter()
+                    .map(|f| nullable_inline_field(f, true))
+                    .collect(),
+            ),
+            DataType::List(item) => DataType::List(nullable_inline_field(item, true)),
+            DataType::LargeList(item) => DataType::LargeList(nullable_inline_field(item, true)),
+            DataType::ListView(item) => DataType::ListView(nullable_inline_field(item, true)),
+            DataType::LargeListView(item) => {
+                DataType::LargeListView(nullable_inline_field(item, true))
+            }
+            DataType::FixedSizeList(item, n) => {
+                DataType::FixedSizeList(nullable_inline_field(item, true), *n)
+            }
+            DataType::Map(entries, sorted) => {
+                let DataType::Struct(fields) = entries.data_type() else {
+                    return Arc::clone(field);
+                };
+                let [key, value] = fields.as_ref() else {
+                    return Arc::clone(field);
+                };
+                let pairs = DataType::Struct(
+                    vec![
+                        nullable_inline_field(key, false),
+                        nullable_inline_field(value, true),
+                    ]
+                    .into(),
+                );
+                DataType::Map(
+                    Arc::new(entries.as_ref().clone().with_data_type(pairs)),
+                    *sorted,
+                )
+            }
+            scalar => scalar.clone(),
+        }
+    };
+    Arc::new(
+        field
+            .as_ref()
+            .clone()
+            .with_nullable(nullable)
+            .with_data_type(data_type),
+    )
+}
+
 impl ScalarUDFImpl for ArrayStructField {
     fn name(&self) -> &str {
         "array_struct_field"
@@ -223,7 +293,10 @@ impl ScalarUDFImpl for ArrayStructField {
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs {
-            args, arg_fields, ..
+            args,
+            arg_fields,
+            return_field,
+            ..
         } = args;
         let field_name = arg_fields
             .get(1)
@@ -264,6 +337,14 @@ impl ScalarUDFImpl for ArrayStructField {
                     array.data_type()
                 );
             }
+        };
+        let out = if self.list_projection != ListProjection::General
+            && Self::list_field(out.data_type())?.data_type().is_nested()
+            && out.data_type() != return_field.data_type()
+        {
+            cast(out.as_ref(), return_field.data_type())?
+        } else {
+            out
         };
         Ok(ColumnarValue::Array(out))
     }
