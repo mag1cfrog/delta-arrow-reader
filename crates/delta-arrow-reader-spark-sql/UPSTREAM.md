@@ -6,6 +6,11 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Sail's Spark REVERSE adapter reverses BINARY values byte by byte and preserves
+their Arrow storage type. The [Spark 4.2.0 capture](tests/fixtures/documented-replay/reverse-binary.json)
+includes the documented binary literal, a nullable binary column and STRING
+and ARRAY controls in both ANSI modes.
+
 Sail returns DATE for a literal NULL in MAKE_DATE. When the resolved
 result of ARRAY_DISTINCT, SHUFFLE, SLICE, REVERSE or unary positive is
 untyped, the planner supplies Spark's result type. The original
