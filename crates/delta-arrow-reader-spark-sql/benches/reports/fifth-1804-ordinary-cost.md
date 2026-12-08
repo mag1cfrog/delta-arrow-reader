@@ -13,6 +13,7 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | 3 | 1 | complete | 9 | [samples](fifth-1804-ordinary-cost-03-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-03-01-receipt.json.gz) |
 | 4 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-04-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-04-01-receipt.json.gz) |
 | 5 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-05-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-05-01-receipt.json.gz) |
+| 6 | 1 | complete | 3 | [samples](fifth-1804-ordinary-cost-06-01-samples.jsonl.gz) | [receipt](fifth-1804-ordinary-cost-06-01-receipt.json.gz) |
 
 ## Cells above their floor
 
@@ -21,6 +22,8 @@ The [cell table](fifth-1804-ordinary-cost.csv) gives the predecessor, corrected 
 | Cause and configuration | Predecessor | Corrected | Paired change | Floor | Judgment |
 | --- | ---: | ---: | ---: | ---: | --- |
 | 1. window.window.max_by.filtered (spark-on) | 555.855709 | 556.674250 | +2.539041 | 1.751959 | slower, review pending |
+| 6. scalar.string.overlay (spark-off) | 35.530292 | 35.832166 | +0.304541 | 0.119146 | slower, review pending |
+| 6. scalar.string.overlay (spark-on) | 35.541292 | 35.793458 | +0.359669 | 0.281876 | slower, review pending |
 
 ## Exclusions and repeated controls
 
