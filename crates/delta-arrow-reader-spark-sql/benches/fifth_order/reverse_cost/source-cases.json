@@ -1,0 +1,23 @@
+[
+  {
+    "id": "scalar.collection.reverse",
+    "causes": [
+      1
+    ],
+    "source": "functions/manifest.json"
+  },
+  {
+    "id": "reverse.string",
+    "causes": [
+      1
+    ],
+    "source": "Added for #1805"
+  },
+  {
+    "id": "reverse.binary",
+    "causes": [
+      1
+    ],
+    "source": "Added for #1805"
+  }
+]
