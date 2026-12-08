@@ -1,0 +1,412 @@
+{
+  "functions": [
+    {
+      "id": "aggregate.aggregate.max_by",
+      "spark_sql": "SELECT max_by(i,id) AS value FROM bench",
+      "native_sql": "SELECT first_value(i ORDER BY id DESC) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "aggregate.aggregate.min_by",
+      "spark_sql": "SELECT min_by(i,id) AS value FROM bench",
+      "native_sql": "SELECT first_value(i ORDER BY id ASC) AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "aggregate.aggregate.regr_count",
+      "spark_sql": "SELECT regr_count(d,CAST(p AS DOUBLE)) AS value FROM bench",
+      "native_sql": "SELECT regr_count(d,CAST(p AS DOUBLE)) AS value FROM bench",
+      "projection_sql": "SELECT p,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "aggregate.aggregate.schema_of_variant_agg",
+      "spark_sql": "SELECT schema_of_variant_agg(parse_json(json_s)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.variant_explode",
+      "spark_sql": "SELECT id,variant_explode(parse_json(json_s)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "generator.generator.variant_explode_outer",
+      "spark_sql": "SELECT id,variant_explode_outer(parse_json(json_s)) FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.array.array_distinct",
+      "spark_sql": "SELECT id,array_distinct(arr) AS value FROM bench",
+      "native_sql": "SELECT id,array_distinct(arr) AS value FROM bench",
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.array.sequence",
+      "spark_sql": "SELECT id,sequence(p,p+2) AS value FROM bench",
+      "native_sql": "SELECT id,arrow_cast(range(p,p+3),'List(non-null Int32)') AS value FROM bench",
+      "projection_sql": "SELECT id,p FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.array.shuffle",
+      "spark_sql": "SELECT id,shuffle(arr) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.array.slice",
+      "spark_sql": "SELECT id,slice(arr,1,2) AS value FROM bench",
+      "native_sql": "SELECT id,array_slice(arr,1,2) AS value FROM bench",
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.collection.reverse",
+      "spark_sql": "SELECT id,reverse(arr) AS value FROM bench",
+      "native_sql": "SELECT id,array_reverse(arr) AS value FROM bench",
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.conditional.nanvl",
+      "spark_sql": "SELECT id,nanvl(d,d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,CASE WHEN isnan(d) THEN d+1.0 ELSE d END AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.datetime.date_part",
+      "spark_sql": "SELECT id,date_part('YEAR',ts) AS value FROM bench",
+      "native_sql": "SELECT id,date_part('YEAR',ts) AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.datetime.datepart",
+      "spark_sql": "SELECT id,datepart('YEAR',ts) AS value FROM bench",
+      "native_sql": "SELECT id,datepart('YEAR',ts) AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.datetime.extract",
+      "spark_sql": "SELECT id,extract(YEAR FROM ts) AS value FROM bench",
+      "native_sql": "SELECT id,extract(YEAR FROM ts) AS value FROM bench",
+      "projection_sql": "SELECT id,ts FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.datetime.make_date",
+      "spark_sql": "SELECT id,make_date(2020,1,p) AS value FROM bench",
+      "native_sql": "SELECT id,make_date(2020,1,p) AS value FROM bench",
+      "projection_sql": "SELECT id,p FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.lambda.aggregate",
+      "spark_sql": "SELECT id,aggregate(arr,CAST(0 AS BIGINT),(a,x) -> a+coalesce(x,0)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.lambda.reduce",
+      "spark_sql": "SELECT id,reduce(arr,CAST(0 AS BIGINT),(a,x) -> a+coalesce(x,0)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.lambda.transform",
+      "spark_sql": "SELECT id,transform(arr,x -> x+1) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,arr FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.op_2b",
+      "spark_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "native_sql": "SELECT id,i + CAST(p AS BIGINT) AS value FROM bench",
+      "projection_sql": "SELECT id,i,p FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.acosh",
+      "spark_sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,acosh(d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.atan2",
+      "spark_sql": "SELECT id,atan2(d,d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,atan2(d,d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.conv",
+      "spark_sql": "SELECT id,conv(hex_s,16,10) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,hex_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.hypot",
+      "spark_sql": "SELECT id,hypot(d,d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,sqrt(d*d+(d+1.0)*(d+1.0)) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.positive",
+      "spark_sql": "SELECT id,positive(i) AS value FROM bench",
+      "native_sql": "SELECT id,+i AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.pow",
+      "spark_sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,pow(d,d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.math.power",
+      "spark_sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "native_sql": "SELECT id,power(d,d+1.0) AS value FROM bench",
+      "projection_sql": "SELECT id,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.misc.bitmap_bit_position",
+      "spark_sql": "SELECT id,bitmap_bit_position(i) AS value FROM bench",
+      "native_sql": "SELECT id,CASE WHEN i>0 THEN (i-1)%32768 ELSE (-i)%32768 END AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.misc.bitmap_bucket_number",
+      "spark_sql": "SELECT id,bitmap_bucket_number(i) AS value FROM bench",
+      "native_sql": "SELECT id,CASE WHEN i>0 THEN 1+(i-1)/32768 ELSE i/32768 END AS value FROM bench",
+      "projection_sql": "SELECT id,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.string.left",
+      "spark_sql": "SELECT id,left(s,p) AS value FROM bench",
+      "native_sql": "SELECT id,left(s,p) AS value FROM bench",
+      "projection_sql": "SELECT id,p,s FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.string.overlay",
+      "spark_sql": "SELECT id,overlay(s,s2,2) AS value FROM bench",
+      "native_sql": "SELECT id,overlay(s,s2,2) AS value FROM bench",
+      "projection_sql": "SELECT id,s,s2 FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.string.regexp_count",
+      "spark_sql": "SELECT id,regexp_count(s,'[0-9]') AS value FROM bench",
+      "native_sql": "SELECT id,regexp_count(s,'[0-9]') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.string.regexp_instr",
+      "spark_sql": "SELECT id,regexp_instr(s,'[0-9]') AS value FROM bench",
+      "native_sql": "SELECT id,regexp_instr(s,'[0-9]') AS value FROM bench",
+      "projection_sql": "SELECT id,s FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.url.parse_url",
+      "spark_sql": "SELECT id,parse_url(url_s,'HOST') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,url_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.url.try_parse_url",
+      "spark_sql": "SELECT id,try_parse_url(url_s,'HOST') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,url_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.is_variant_null",
+      "spark_sql": "SELECT id,is_variant_null(parse_json(json_s)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.parse_json",
+      "spark_sql": "SELECT id,parse_json(json_s) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.schema_of_variant",
+      "spark_sql": "SELECT id,schema_of_variant(parse_json(json_s)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.try_parse_json",
+      "spark_sql": "SELECT id,try_parse_json(json_s) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.try_variant_get",
+      "spark_sql": "SELECT id,try_variant_get(parse_json(json_s),'$.x','BIGINT') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.variant_get",
+      "spark_sql": "SELECT id,variant_get(parse_json(json_s),'$.x','BIGINT') AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "scalar.variant.variant_to_json",
+      "spark_sql": "SELECT id,variant_to_json(parse_json(json_s)) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,json_s FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.max_by",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": "SELECT id,last_value(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.min_by",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": "SELECT id,first_value(i) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.regr_count",
+      "spark_sql": "SELECT id,regr_count(d,CAST(p AS DOUBLE)) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": "SELECT id,regr_count(d,CAST(p AS DOUBLE)) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "projection_sql": "SELECT id,grp,p,d FROM bench",
+      "class": "paired",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.min_by.95264ad1",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.max_by.b68c2fca",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.min_by.filtered",
+      "spark_sql": "SELECT id,min_by(i,id) FILTER (WHERE id >= 0) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.min_by.range",
+      "spark_sql": "SELECT id,min_by(i,id) OVER (PARTITION BY grp ORDER BY id RANGE BETWEEN 16384 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.max_by.filtered",
+      "spark_sql": "SELECT id,max_by(i,id) FILTER (WHERE id >= 0) OVER (PARTITION BY grp ORDER BY id ROWS BETWEEN 4 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    },
+    {
+      "id": "window.window.max_by.range",
+      "spark_sql": "SELECT id,max_by(i,id) OVER (PARTITION BY grp ORDER BY id RANGE BETWEEN 16384 PRECEDING AND CURRENT ROW) AS value FROM bench",
+      "native_sql": null,
+      "projection_sql": "SELECT id,grp,i FROM bench",
+      "class": "Spark only",
+      "exclusion": null
+    }
+  ]
+}

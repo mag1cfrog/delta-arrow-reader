@@ -1,0 +1,30 @@
+[
+  {
+    "ansi": false,
+    "id": "scalar.variant.parse_json",
+    "logical_sha256": "0b25d8089d4928652771e03b9d8fcb459cd82b3f90b09c2b05ec2f6233471eb9",
+    "rows": 1000000,
+    "sql_nulls": 62500
+  },
+  {
+    "ansi": true,
+    "id": "scalar.variant.parse_json",
+    "logical_sha256": "0b25d8089d4928652771e03b9d8fcb459cd82b3f90b09c2b05ec2f6233471eb9",
+    "rows": 1000000,
+    "sql_nulls": 62500
+  },
+  {
+    "ansi": false,
+    "id": "scalar.variant.try_parse_json",
+    "logical_sha256": "0b25d8089d4928652771e03b9d8fcb459cd82b3f90b09c2b05ec2f6233471eb9",
+    "rows": 1000000,
+    "sql_nulls": 62500
+  },
+  {
+    "ansi": true,
+    "id": "scalar.variant.try_parse_json",
+    "logical_sha256": "0b25d8089d4928652771e03b9d8fcb459cd82b3f90b09c2b05ec2f6233471eb9",
+    "rows": 1000000,
+    "sql_nulls": 62500
+  }
+]

@@ -1,0 +1,717 @@
+[
+  {
+    "id": "aggregate.aggregate.max_by",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "aggregate.aggregate.max_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.min_by",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "aggregate.aggregate.min_by"
+      ],
+      [
+        "remaining_functions_1413/manifest.json",
+        "aggregate.aggregate.min_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.regr_count",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "aggregate.aggregate.regr_count"
+      ]
+    ],
+    "causes": [
+      11
+    ]
+  },
+  {
+    "id": "aggregate.aggregate.schema_of_variant_agg",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "aggregate.aggregate.schema_of_variant_agg"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "aggregate.aggregate.schema_of_variant_agg"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "generator.generator.variant_explode",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "generator.generator.variant_explode"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "generator.generator.variant_explode"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "generator.generator.variant_explode_outer",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "generator.generator.variant_explode_outer"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "generator.generator.variant_explode_outer"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.array.array_distinct",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.array.array_distinct"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.array.sequence",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.array.sequence"
+      ],
+      [
+        "array_functions_1410/manifest.json",
+        "scalar.array.sequence"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.array.shuffle",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.array.shuffle"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.array.shuffle"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.array.slice",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.array.slice"
+      ],
+      [
+        "array_functions_1410/manifest.json",
+        "scalar.array.slice"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.collection.reverse",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.collection.reverse"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.conditional.nanvl",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.conditional.nanvl"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.datetime.date_part",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.datetime.date_part"
+      ]
+    ],
+    "causes": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "scalar.datetime.datepart",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.datetime.datepart"
+      ]
+    ],
+    "causes": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "scalar.datetime.extract",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.datetime.extract"
+      ]
+    ],
+    "causes": [
+      2,
+      3
+    ]
+  },
+  {
+    "id": "scalar.datetime.make_date",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.datetime.make_date"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.lambda.aggregate",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.lambda.aggregate"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.lambda.aggregate"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.lambda.reduce",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.lambda.reduce"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.lambda.reduce"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.lambda.transform",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.lambda.transform"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.lambda.transform"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.op_2b",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.op_2b"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.acosh",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.acosh"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.atan2",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.atan2"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.conv",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.conv"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.math.conv"
+      ]
+    ],
+    "causes": [
+      4
+    ]
+  },
+  {
+    "id": "scalar.math.hypot",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.hypot"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.positive",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.positive"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.pow",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.pow"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.math.power",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.math.power"
+      ]
+    ],
+    "causes": [
+      14
+    ]
+  },
+  {
+    "id": "scalar.misc.bitmap_bit_position",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.misc.bitmap_bit_position"
+      ]
+    ],
+    "causes": [
+      12
+    ]
+  },
+  {
+    "id": "scalar.misc.bitmap_bucket_number",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.misc.bitmap_bucket_number"
+      ]
+    ],
+    "causes": [
+      12
+    ]
+  },
+  {
+    "id": "scalar.string.left",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.string.left"
+      ]
+    ],
+    "causes": [
+      5
+    ]
+  },
+  {
+    "id": "scalar.string.overlay",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.string.overlay"
+      ],
+      [
+        "remaining_functions_1413/manifest.json",
+        "scalar.string.overlay"
+      ]
+    ],
+    "causes": [
+      6
+    ]
+  },
+  {
+    "id": "scalar.string.regexp_count",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.string.regexp_count"
+      ]
+    ],
+    "causes": [
+      13
+    ]
+  },
+  {
+    "id": "scalar.string.regexp_instr",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.string.regexp_instr"
+      ]
+    ],
+    "causes": [
+      13
+    ]
+  },
+  {
+    "id": "scalar.url.parse_url",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.url.parse_url"
+      ]
+    ],
+    "causes": [
+      7
+    ]
+  },
+  {
+    "id": "scalar.url.try_parse_url",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.url.try_parse_url"
+      ]
+    ],
+    "causes": [
+      7
+    ]
+  },
+  {
+    "id": "scalar.variant.is_variant_null",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.is_variant_null"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.is_variant_null"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.parse_json",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.parse_json"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.parse_json"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.schema_of_variant",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.schema_of_variant"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.schema_of_variant"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.try_parse_json",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.try_parse_json"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.try_parse_json"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.try_variant_get",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.try_variant_get"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.try_variant_get"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.variant_get",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.variant_get"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.variant_get"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "scalar.variant.variant_to_json",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "scalar.variant.variant_to_json"
+      ],
+      [
+        "spark_only_functions_1414/final-coverage-manifest.json",
+        "scalar.variant.variant_to_json"
+      ]
+    ],
+    "causes": [
+      8
+    ]
+  },
+  {
+    "id": "window.window.max_by",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "window.window.max_by"
+      ],
+      [
+        "window_aggregates_1408/manifest.json",
+        "window.window.max_by"
+      ],
+      [
+        "window_extrema_1408_round3/manifest.json",
+        "window.window.max_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.min_by",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "window.window.min_by"
+      ],
+      [
+        "window_aggregates_1408/manifest.json",
+        "window.window.min_by"
+      ],
+      [
+        "window_extrema_1408_round3/manifest.json",
+        "window.window.min_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.regr_count",
+    "sources": [
+      [
+        "functions/manifest.json",
+        "window.window.regr_count"
+      ]
+    ],
+    "causes": [
+      11
+    ]
+  },
+  {
+    "id": "window.window.min_by.95264ad1",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.min_by"
+      ],
+      [
+        "second_round_168/1414-extrema-statements.json",
+        "window.window.min_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.max_by.b68c2fca",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.max_by"
+      ],
+      [
+        "second_round_168/1414-extrema-statements.json",
+        "window.window.max_by"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.min_by.filtered",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.min_by.filtered"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.min_by.range",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.min_by.range"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.max_by.filtered",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.max_by.filtered"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  },
+  {
+    "id": "window.window.max_by.range",
+    "sources": [
+      [
+        "second_round_168/1414-trailing-statements.json",
+        "window.window.max_by.range"
+      ]
+    ],
+    "causes": [
+      1
+    ]
+  }
+]
