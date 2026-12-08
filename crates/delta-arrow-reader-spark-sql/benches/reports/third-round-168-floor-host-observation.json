@@ -1,0 +1,8 @@
+{
+  "duration_seconds": 601,
+  "poll_interval_seconds": 1,
+  "process_observations": {
+    "dar": 9
+  },
+  "scope": "Executable names only, between NULLIF attempts 2 and 3."
+}

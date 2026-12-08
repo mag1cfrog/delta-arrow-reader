@@ -1,0 +1,27 @@
+{
+  "status": "incomplete",
+  "suite": "nullif_620",
+  "start": "2026-12-08T22:52:34.863648+00:00",
+  "end": "2026-12-08T22:53:03.813312+00:00",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "events": [],
+  "failed": [],
+  "failure": {
+    "kind": "AssertionError",
+    "routine": "check_host",
+    "line": 48,
+    "competing": [
+      "dar"
+    ]
+  },
+  "samples_sha256": "f1ec61500778e90ad0d126d796bdd304d8a2103b0d303a333804f31dc4b193a0"
+}

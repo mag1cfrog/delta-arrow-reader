@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "suite": "planning_attribution",
+  "start": "2026-12-08T20:20:46.883763+00:00",
+  "end": "2026-12-08T21:07:17.147191+00:00",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "events": [],
+  "failed": [],
+  "samples_sha256": "31a2191e6dd87fae65d2efe51f752606659b346b38a1ca3bed9a5975b2d94622"
+}
