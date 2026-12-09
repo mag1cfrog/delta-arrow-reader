@@ -1,0 +1,29 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "6203dc1633a05f72d21ce5c343ce56870d5012a0",
+  "current_staging": "74842fcb897b6e0a7f1bd9ab0da37bbd31e79b76",
+  "archived_source": "8842229707b714bce27cead6d9803a8b7a242742",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "paired/union_all",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/logical_median",
+      "metric": "logical_ns"
+    }
+  ]
+}
