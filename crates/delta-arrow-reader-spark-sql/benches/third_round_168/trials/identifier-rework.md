@@ -4,7 +4,7 @@ MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
 The [first confirmation](../../reports/third-round-1390-identifier-current.md) found a 1,479.5 ns slowdown above the 1,468.75 ns floor for the ANSI-on correlated scalar control. That statement uses the regular scoped grammar. The original candidate inserted its new token check in that routine.
 
-Move the restricted parser behind a separate input-shape check at the statement dispatch. The whole ordinary scoped lexer and parser body returns to the before source. The token predicate and the original lexer continue to qualify restricted inputs. Check both parser differential tests. Compare both executables for the scoped fallback and the changed dispatch, then compare all 678 traces and 120 executed configurations.
+Move the restricted parser behind a separate input-shape check at the statement dispatch. The whole ordinary scoped lexer and parser body returns to the before source. The shape check admits only comma-separated unquoted non-keyword ASCII names and an unqualified table. The token predicate and the original lexer still qualify restricted inputs. The raw check rejects numeric projections, DISTINCT and set operations before reaching the restricted lexer. Check both parser differential tests. Compare both executables for the scoped fallback and the changed dispatch, then compare all 678 traces and 120 executed configurations.
 
 ## Apple Silicon, native macOS
 
