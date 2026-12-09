@@ -2,7 +2,7 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
-The planning schedule is fixed for each metric. NULLIF has no complete nine-block session. Its 216 configurations still need a floor before candidate timing can start.
+The planning and NULLIF schedules are fixed for each metric. The NULLIF restart completed all nine blocks.
 
 Both arms used staging af818a8681e3d3561a3b502351160c00824c5529. Its latest Spark product commit was a9d621dd02c33d336173a55f2bf82a6959afb652. The [original protocol](../third_round_168/floor-study.md) fixes the schedules and pass rule. The [preflight](third-round-168-floor-proof.json.gz) records all 120 planning configurations and the 72 NULLIF cases in three modes. No case was excluded. Planning preflight checks rows, names and executed types. A candidate that changes plan shape also requires a full field-nullability and metadata comparison.
 
@@ -21,7 +21,7 @@ The within-arm half-range set the floor for 324 of the 343 direct metrics still 
 
 ## NULLIF
 
-Apple Silicon, native macOS. Each attempt started at block 1 with the same release and inputs. None produced nine complete blocks. The partial runs supply no cell decision.
+Apple Silicon, native macOS. Each attempt started at block 1 with the same release and inputs. The first three attempts supply no cell decision.
 
 | Attempt | Complete blocks | Completed processes | Retained observations | Recorded cause | Evidence |
 | ---: | ---: | ---: | ---: | --- | --- |
@@ -29,4 +29,18 @@ Apple Silicon, native macOS. Each attempt started at block 1 with the same relea
 | 2 | 0 | 213 | 1,917 | Host check detected dar | [Samples](third-round-168-floor-nullif-620-attempt-02-samples.jsonl.gz), [receipt](third-round-168-floor-nullif-620-attempt-02-receipt.json) |
 | 3 | 0 | 55 | 495 | Host check detected dar | [Samples](third-round-168-floor-nullif-620-attempt-03-samples.jsonl.gz), [receipt](third-round-168-floor-nullif-620-attempt-03-receipt.json) |
 
-All three attempts started and ended on mains power with the lid open and High Power mode active. No power transition was observed. Between attempts 2 and 3 a passive process-name survey detected dar in nine observations over 601 seconds. The next attempt passed the initial check and then encountered dar again. Resume NULLIF from block 1 when the Mac can remain free of competing builds and benchmarks for the session. [Passive host observation](third-round-168-floor-host-observation.json), [first recovery](../third_round_168/nullif-recovery-01.md), [second recovery](../third_round_168/nullif-recovery-02.md).
+All three attempts started and ended on mains power with the lid open and High Power mode active. No power transition was observed. Between attempts 2 and 3 a passive process-name survey detected dar in nine observations over 601 seconds. The next attempt passed the initial check and then encountered dar again. After the maintainer stopped the competing process, a fresh run completed all nine blocks. [Passive host observation](third-round-168-floor-host-observation.json), [first recovery](../third_round_168/nullif-recovery-01.md), [second recovery](../third_round_168/nullif-recovery-02.md).
+
+### Completed NULLIF session
+
+Apple Silicon, native macOS. The 11,664 completed processes retained 734,832 observations across 216 configurations. An independent replay of the raw archive confirmed all 648 cost and floor calculations and each schedule selection. Both endpoints recorded mains power, High Power mode and an open lid. The monitor recorded no transition.
+
+| Retained per process | Configurations at or below 3% | Chosen schedule |
+| ---: | ---: | ---: |
+| 9 | 3 of 216 | 14 |
+| 36 | 15 of 216 | 19 |
+| 144 | 166 of 216 | 183 |
+
+48 configurations remain above 3% at their lowest observed floor percentage. The cell table reports the limiting A/A term and both arm ranges.
+
+[Compressed samples](third-round-168-floor-nullif-620-attempt-04-samples.jsonl.gz), [power receipt](third-round-168-floor-nullif-620-attempt-04-receipt.json), [per-cell costs, floors and schedules](third-round-168-floor-nullif-620-attempt-04-cells.csv), [recovery record](../third_round_168/nullif-recovery-03.md).
