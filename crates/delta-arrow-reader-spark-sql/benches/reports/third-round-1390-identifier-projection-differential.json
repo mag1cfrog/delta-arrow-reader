@@ -1,0 +1,6 @@
+{
+  "test": "bare_projection_uses_the_original_identifier_ast_and_spans",
+  "candidate": "9f404ba1a4182a64cd1ad404e2e9ad7b6b395099",
+  "passed": 1,
+  "failed": 0
+}
