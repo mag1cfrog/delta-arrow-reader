@@ -1,0 +1,6 @@
+{
+  "test": "borrowed_rename_guard_matches_arrow_field_equality",
+  "candidate": "3da30fa9c47ffbae1606a2926282d73d90f71324",
+  "passed": 1,
+  "failed": 0
+}
