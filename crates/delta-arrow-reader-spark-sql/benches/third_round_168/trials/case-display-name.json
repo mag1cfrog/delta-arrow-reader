@@ -1,0 +1,21 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "e407dedcc3dd8dd566c5255895dffb740437c54f",
+  "current_staging": "d73f0a1e57480e35e72bdeac8b4b90f3265d4f42",
+  "archived_source": "92ee8fb8ec58aca1ad18e1676f55429d8eef98bf",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "stress/case_200",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "total_ns"
+    }
+  ]
+}
