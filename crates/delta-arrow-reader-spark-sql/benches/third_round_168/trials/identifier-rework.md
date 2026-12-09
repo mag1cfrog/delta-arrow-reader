@@ -11,3 +11,5 @@ Move the restricted parser behind a separate input-shape check at the statement 
 Use the same native release settings, proof, fixtures, bounds and nine-block schedule as the [first confirmation](identifier-current.md). The [binding](identifier-rework.json) fixes the source revisions, selected sample counts and all controls. Start at block 1 and retain the samples in separate archives from the initial candidate.
 
 The original target and control rule applies to the reworked candidate. Measure both ANSI modes and both native modes. Keep all changed-code slowdowns over the floor visible and apply the registered normalization rule to unrelated controls.
+
+The first start stopped at the checkout-cleanliness check before any benchmark process ran. The instruction comparison was present as an untracked report. Commit that comparison and the empty start receipt before resuming at block 1. The two executable hashes, proof, controls and decision rule stay the same.
