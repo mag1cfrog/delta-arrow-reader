@@ -71,6 +71,11 @@ pub fn parse_data_type(s: &str) -> SqlResult<DataType> {
 }
 
 pub fn parse_statements(s: &str) -> SqlResult<Vec<Statement>> {
+    if has_identifier_projection_shape(s)
+        && let Some(statements) = parse_identifier_projection(s)
+    {
+        return Ok(statements);
+    }
     if let Some(statements) = parse_statements_without_diagnostics(s) {
         return Ok(statements);
     }
@@ -116,21 +121,52 @@ fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
     }
 }
 
+// The token check remains authoritative. This probe only avoids running the
+// restricted parser for statements outside its simple input form.
+fn has_identifier_projection_shape(s: &str) -> bool {
+    let mut words = s.split_ascii_whitespace();
+    let (Some(select), Some(table), Some(from), Some(column)) = (
+        words.next(),
+        words.next_back(),
+        words.next_back(),
+        words.next(),
+    ) else {
+        return false;
+    };
+    select.eq_ignore_ascii_case("select")
+        && from.eq_ignore_ascii_case("from")
+        && table
+            .bytes()
+            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
+        && std::iter::once(column).chain(words).all(|word| {
+            word.bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b','))
+        })
+}
+
+fn parse_identifier_projection(s: &str) -> Option<Vec<Statement>> {
+    let options = ParserOptions::default();
+    let lexer = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options);
+    let tokens = lexer.parse(s).into_result().ok()?;
+    if !is_identifier_projection(&tokens) {
+        return None;
+    }
+    let tokens = tokens
+        .as_slice()
+        .map((s.len()..s.len()).into(), map_parser_input);
+    create_identifier_projection_parser(&options)
+        .parse(tokens)
+        .into_result()
+        .ok()
+}
+
 fn parse_statements_without_diagnostics(s: &str) -> Option<Vec<Statement>> {
     let options = ParserOptions::default();
     let lexer = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options);
     let tokens = lexer.parse(s).into_result().ok()?;
-    let identifier_projection = is_identifier_projection(&tokens);
     let tokens = tokens
         .as_slice()
         .map((s.len()..s.len()).into(), map_parser_input);
-    if identifier_projection
-        && let Ok(statements) = create_identifier_projection_parser(&options)
-            .parse(tokens.clone())
-            .into_result()
-    {
-        return Some(statements);
-    }
     let parser = create_scoped_statement_parser_without_diagnostics(&options);
     // Only complete, error-free parses bypass the original Rich diagnostic path.
     parser.parse(tokens).into_result().ok()
@@ -454,6 +490,26 @@ mod tests {
                 .into_result()
                 .expect("lexed fixture");
             assert_eq!(super::is_identifier_projection(&tokens), admitted, "{sql}");
+            assert_result(&parse_statements(sql), &original_statements(sql), sql);
+        }
+    }
+
+    #[test]
+    fn scoped_parser_keeps_qualified_and_commented_queries() {
+        for (sql, fast_shape) in [
+            ("SELECT k, n FROM left_inputs", true),
+            ("SELECT /* keep the comment */ k FROM left_inputs", false),
+            (
+                "SELECT l.k,l.n,(SELECT MAX(r.w) FROM right_inputs r WHERE r.k=l.k) AS largest FROM left_inputs l",
+                false,
+            ),
+            ("SELECT k FROM left_inputs WHERE n > 0", false),
+        ] {
+            assert_eq!(
+                super::has_identifier_projection_shape(sql),
+                fast_shape,
+                "{sql}"
+            );
             assert_result(&parse_statements(sql), &original_statements(sql), sql);
         }
     }
