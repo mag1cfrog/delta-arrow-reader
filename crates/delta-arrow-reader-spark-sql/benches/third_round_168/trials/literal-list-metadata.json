@@ -1,0 +1,17 @@
+{
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "53c3791c2c794857f99a92fde305b42c099f5f84",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "current_staging": "fa4136477bcb7e6a5cc44f050fbaef3d7efc73d7",
+  "archived_source": "8c7a21a47105fc186e82498d861b3c91f0d32bec",
+  "blocks": 9,
+  "seconds": 259200,
+  "targets": [
+    {
+      "case": "stress/in_1000",
+      "metric": "physical_ns"
+    }
+  ]
+}
