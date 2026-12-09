@@ -1,0 +1,9 @@
+{
+  "tests": [
+    "bare_projection_uses_the_original_identifier_ast_and_spans",
+    "scoped_parser_keeps_qualified_and_commented_queries"
+  ],
+  "candidate": "1f9707072e141a7cb75de8be7c01ff01f05200ea",
+  "passed": 2,
+  "failed": 0
+}

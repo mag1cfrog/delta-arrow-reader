@@ -1,0 +1,18 @@
+{
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "before": "3f52ee48f1e7e0c60708d4aeed2854de430edb4a",
+  "after": "a856bf86239cddb37155929b113711f211dbdf41",
+  "source_base": "1336abc62138db21c626c6c685cbe56701d16758",
+  "current_staging": "1336abc62138db21c626c6c685cbe56701d16758",
+  "archived_source": "c3e83a8933db4ccc010bb5d01f537b2c7121f979",
+  "blocks": 9,
+  "seconds": 259200,
+  "targets": [
+    {
+      "case": "paired/projection",
+      "metric": "logical_ns"
+    }
+  ],
+  "previous_candidate": "1f9707072e141a7cb75de8be7c01ff01f05200ea"
+}

@@ -1581,6 +1581,7 @@ dependencies = [
  "sail-logical-plan",
  "sail-plan",
  "sail-sql-analyzer",
+ "sail-sql-parser",
  "serde",
  "serde_json",
  "tokio",
