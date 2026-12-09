@@ -7,7 +7,7 @@ use datafusion::optimizer::AnalyzerRule;
 use datafusion::optimizer::decorrelate::PullUpCorrelatedExpr;
 use datafusion_common::alias::AliasGenerator;
 use datafusion_common::config::ConfigOptions;
-use datafusion_common::tree_node::{Transformed, TransformedResult, TreeNode};
+use datafusion_common::tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRecursion};
 use datafusion_common::{Column, Result, ScalarValue};
 use datafusion_expr::expr_rewriter::{NamePreserver, replace_col, strip_outer_reference};
 use datafusion_expr::logical_plan::{Extension, JoinType, Projection, Subquery};
@@ -50,15 +50,37 @@ impl AnalyzerRule for LowerSparkCorrelatedSubqueries {
         {
             return Ok(plan);
         }
-        let aliases = AliasGenerator::new();
-        let plan = inline_projected_outer_exists(plan)?;
-        let plan = materialize_outer_exists_bindings(plan, &aliases)?;
-        lower_correlated_scalar_subqueries(
-            lift_correlated_scalar_aggregate_inputs(plan)?,
-            &aliases,
-            None,
-        )
+        if ordinary_plan_without_subqueries(&plan) {
+            return Ok(plan);
+        }
+        analyze_subqueries(plan)
     }
+}
+
+// Expression subqueries appear as LogicalPlan::Subquery in this borrowed traversal.
+fn ordinary_plan_without_subqueries(plan: &LogicalPlan) -> bool {
+    let traversal = plan.apply_with_subqueries(|node| {
+        Ok(match node {
+            LogicalPlan::Projection(_)
+            | LogicalPlan::Filter(_)
+            | LogicalPlan::Aggregate(_)
+            | LogicalPlan::SubqueryAlias(_)
+            | LogicalPlan::TableScan(_) => TreeNodeRecursion::Continue,
+            _ => TreeNodeRecursion::Stop,
+        })
+    });
+    matches!(traversal, Ok(TreeNodeRecursion::Continue))
+}
+
+fn analyze_subqueries(plan: LogicalPlan) -> Result<LogicalPlan> {
+    let aliases = AliasGenerator::new();
+    let plan = inline_projected_outer_exists(plan)?;
+    let plan = materialize_outer_exists_bindings(plan, &aliases)?;
+    lower_correlated_scalar_subqueries(
+        lift_correlated_scalar_aggregate_inputs(plan)?,
+        &aliases,
+        None,
+    )
 }
 
 fn lower_correlated_scalar_subqueries(
