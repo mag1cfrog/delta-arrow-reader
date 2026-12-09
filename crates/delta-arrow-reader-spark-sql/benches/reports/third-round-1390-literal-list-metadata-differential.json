@@ -1,0 +1,6 @@
+{
+  "test": "literal_list_metadata_matches_the_expression_walk",
+  "candidate": "53c3791c2c794857f99a92fde305b42c099f5f84",
+  "passed": 1,
+  "failed": 0
+}
