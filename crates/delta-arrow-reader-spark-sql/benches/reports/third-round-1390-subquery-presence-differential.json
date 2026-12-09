@@ -1,0 +1,6 @@
+{
+  "test": "ordinary_plans_agree_with_the_full_subquery_rule",
+  "candidate": "3f52ee48f1e7e0c60708d4aeed2854de430edb4a",
+  "passed": 1,
+  "failed": 0
+}
