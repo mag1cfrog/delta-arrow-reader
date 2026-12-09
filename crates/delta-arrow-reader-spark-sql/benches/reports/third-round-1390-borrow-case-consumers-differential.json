@@ -1,0 +1,6 @@
+{
+  "test": "borrowed_case_consumers_match_owned_expressions",
+  "candidate": "2622ab52665f2732b416a51c5b488a6e139b509f",
+  "passed": 1,
+  "failed": 0
+}

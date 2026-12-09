@@ -1,0 +1,141 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "2622ab52665f2732b416a51c5b488a6e139b509f",
+  "current_staging": "f23521df65b4885df2ee665120dc71af816bee8d",
+  "archived_source": "b03541d1aa149f3804940c754109832f9f09570c",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/grouped_aggregates",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/three_way_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/exists",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/exists",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_filter",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/inner_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/left_join",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/ordered_limit",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/distinct",
+      "metric": "physical_ns"
+    }
+  ]
+}
