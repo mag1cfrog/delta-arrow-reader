@@ -124,24 +124,27 @@ fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
 // The token check remains authoritative. This probe only avoids running the
 // restricted parser for statements outside its simple input form.
 fn has_identifier_projection_shape(s: &str) -> bool {
-    let mut words = s.split_ascii_whitespace();
-    let (Some(select), Some(table), Some(from), Some(column)) = (
-        words.next(),
-        words.next_back(),
-        words.next_back(),
-        words.next(),
-    ) else {
+    let whitespace = |c: char| c.is_ascii_whitespace();
+    let Some((select, body)) = s.trim_ascii().split_once(whitespace) else {
         return false;
+    };
+    let Some((projection_and_from, table)) = body.rsplit_once(whitespace) else {
+        return false;
+    };
+    let Some((projection, from)) = projection_and_from.trim_ascii_end().rsplit_once(whitespace)
+    else {
+        return false;
+    };
+    let bare = |name: &str| {
+        let name = name.trim_ascii();
+        name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
+            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
+            && Keyword::get(name).is_none()
     };
     select.eq_ignore_ascii_case("select")
         && from.eq_ignore_ascii_case("from")
-        && table
-            .bytes()
-            .all(|b| b.is_ascii_alphanumeric() || b == b'_')
-        && std::iter::once(column).chain(words).all(|word| {
-            word.bytes()
-                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'_' | b','))
-        })
+        && bare(table)
+        && projection.split(',').all(bare)
 }
 
 fn parse_identifier_projection(s: &str) -> Option<Vec<Statement>> {
@@ -504,6 +507,13 @@ mod tests {
                 false,
             ),
             ("SELECT k FROM left_inputs WHERE n > 0", false),
+            ("SELECT 1 FROM left_inputs", false),
+            ("SELECT NULL FROM left_inputs", false),
+            ("SELECT DISTINCT k FROM left_inputs", false),
+            (
+                "SELECT k FROM left_inputs UNION ALL SELECT k FROM right_inputs",
+                false,
+            ),
         ] {
             assert_eq!(
                 super::has_identifier_projection_shape(sql),
