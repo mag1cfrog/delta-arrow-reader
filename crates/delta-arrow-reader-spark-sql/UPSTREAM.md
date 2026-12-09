@@ -3753,6 +3753,6 @@ For this shape the expression parser builds the same identifier AST
 without constructing the general recursive expression grammar. A missed
 shape or parse retains the full statement grammar and diagnostics.
 
-The third-round follow-up checks the simple projection shape before dispatch.
-Complex input uses the original scoped parser body. The existing lexer and token
-predicate still decide whether a simple statement can use the restricted grammar.
+The third-round follow-up checks the simple projection at the Spark frontend.
+The ordinary Sail parser keeps its original entry and fallback. The existing
+lexer and token predicate qualify the separate restricted grammar.

@@ -71,11 +71,6 @@ pub fn parse_data_type(s: &str) -> SqlResult<DataType> {
 }
 
 pub fn parse_statements(s: &str) -> SqlResult<Vec<Statement>> {
-    if has_identifier_projection_shape(s)
-        && let Some(statements) = parse_identifier_projection(s)
-    {
-        return Ok(statements);
-    }
     if let Some(statements) = parse_statements_without_diagnostics(s) {
         return Ok(statements);
     }
@@ -147,7 +142,12 @@ fn has_identifier_projection_shape(s: &str) -> bool {
         && projection.split(',').all(bare)
 }
 
-fn parse_identifier_projection(s: &str) -> Option<Vec<Statement>> {
+/// Parse a complete bare identifier projection when it matches the restricted grammar.
+#[inline(never)]
+pub fn try_parse_identifier_projection(s: &str) -> Option<Statement> {
+    if !has_identifier_projection_shape(s) {
+        return None;
+    }
     let options = ParserOptions::default();
     let lexer = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options);
     let tokens = lexer.parse(s).into_result().ok()?;
@@ -157,10 +157,12 @@ fn parse_identifier_projection(s: &str) -> Option<Vec<Statement>> {
     let tokens = tokens
         .as_slice()
         .map((s.len()..s.len()).into(), map_parser_input);
-    create_identifier_projection_parser(&options)
+    let mut statements = create_identifier_projection_parser(&options)
         .parse(tokens)
         .into_result()
-        .ok()
+        .ok()?;
+    let statement = statements.pop()?;
+    statements.is_empty().then_some(statement)
 }
 
 fn parse_statements_without_diagnostics(s: &str) -> Option<Vec<Statement>> {
@@ -494,6 +496,10 @@ mod tests {
                 .expect("lexed fixture");
             assert_eq!(super::is_identifier_projection(&tokens), admitted, "{sql}");
             assert_result(&parse_statements(sql), &original_statements(sql), sql);
+            let projection = super::try_parse_identifier_projection(sql)
+                .map(|statement| vec![statement])
+                .map_or_else(|| parse_statements(sql), Ok);
+            assert_result(&projection, &original_statements(sql), sql);
         }
     }
 
@@ -521,6 +527,10 @@ mod tests {
                 "{sql}"
             );
             assert_result(&parse_statements(sql), &original_statements(sql), sql);
+            let projection = super::try_parse_identifier_projection(sql)
+                .map(|statement| vec![statement])
+                .map_or_else(|| parse_statements(sql), Ok);
+            assert_result(&projection, &original_statements(sql), sql);
         }
     }
 
