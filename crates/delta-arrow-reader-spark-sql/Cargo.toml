@@ -117,7 +117,6 @@ panic = "deny"
 unwrap_used = "deny"
 
 [dependencies]
-chumsky = { workspace = true }
 datafusion = { version = "=54.1.0", default-features = false, features = ["sql"] }
 sail-common-datafusion = { path = "vendor/sail/crates/sail-common-datafusion" }
 sail-plan = { path = "vendor/sail/crates/sail-plan" }

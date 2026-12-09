@@ -42,6 +42,7 @@ use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
 mod file_metadata;
+#[cfg(test)]
 mod identifier_projection;
 mod scan_rename_projections;
 mod statement_planning;
@@ -128,6 +129,16 @@ impl SparkSqlQuery {
     }
 }
 
+#[inline(never)]
+fn parse_spark_statement(
+    sql: &str,
+) -> Result<sail_sql_parser::ast::statement::Statement, sail_sql_analyzer::error::SqlError> {
+    match sail_sql_parser::identifier_projection::try_parse_identifier_projection(sql) {
+        Some(projection) => Ok(projection),
+        None => sail_sql_analyzer::parser::parse_one_statement(sql),
+    }
+}
+
 /// Resolve one read-only Spark SQL statement against the session's registry.
 ///
 /// The session must be configured with [`configure_spark_sql`]. Syntax errors,
@@ -149,11 +160,8 @@ pub async fn plan_query(
         &options.variable_substitution_values,
     )
     .map_err(|error| DataFusionError::External(Box::new(error)))?;
-    let ast = match identifier_projection::try_parse_identifier_projection(&sql) {
-        Some(projection) => projection,
-        None => sail_sql_analyzer::parser::parse_one_statement(&sql)
-            .map_err(|error| DataFusionError::External(Box::new(error)))?,
-    };
+    let ast =
+        parse_spark_statement(&sql).map_err(|error| DataFusionError::External(Box::new(error)))?;
     let statement = sail_sql_analyzer::statement::from_ast_read_only_statement(ast)
         .map_err(|error| DataFusionError::External(Box::new(error)))?;
     let options = options
