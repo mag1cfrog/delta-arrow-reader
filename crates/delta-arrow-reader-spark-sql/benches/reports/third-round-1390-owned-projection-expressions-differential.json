@@ -1,0 +1,6 @@
+{
+  "test": "owned_projection_selection_matches_explicit_values_and_types",
+  "candidate": "48e67d4db408d82ff46e3dc66c644cc844b3619c",
+  "passed": 1,
+  "failed": 0
+}

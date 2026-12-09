@@ -1,0 +1,28 @@
+{
+  "status": "complete",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "start": "2026-12-09T19:26:39.703022+00:00",
+  "end": "2026-12-09T20:05:40.473564+00:00",
+  "events": [],
+  "samples_sha256": {
+    "block-01.jsonl.gz": "ed6e2e527d9a8c92c9d9c14a98334c2c8e47fca6edab49ab3a70edbf5023f88f",
+    "block-02.jsonl.gz": "a7b17349ec084b2e60fcc4e6523fd2170f8fa15645d8293fabbfac9496e7f68a",
+    "block-03.jsonl.gz": "fb323267aa100b9dc8998ac044e1711d68cdf2cfde3d806c0801402ca46d2107",
+    "block-04.jsonl.gz": "8ab6baff6e0a8889699d684cda0e29da90a01c5a9b1bd31cafc61dc6652ed5b7",
+    "block-05.jsonl.gz": "2e17c7f12b0ca082ba6dc73959fcf46530fff5fcde19aae68618e4c1ee41776a",
+    "block-06.jsonl.gz": "8fe921f2a757e87f73287a3ac6f2da68e6fc694802042486e0d40ab2dab948df",
+    "block-07.jsonl.gz": "aafc945f11afca8b2d6af8ee467f002aaf4178ef97324f73434a6aecd634444e",
+    "block-08.jsonl.gz": "d33ce30aada65221719c48f24a94516b2488afdce5f305685c3c8c8d8c3c89e8",
+    "block-09.jsonl.gz": "694c2564b38863f9db5cf6e65db1fb380c594bc3fe47735d9b7cb05387fce5e9"
+  },
+  "failure": null
+}
