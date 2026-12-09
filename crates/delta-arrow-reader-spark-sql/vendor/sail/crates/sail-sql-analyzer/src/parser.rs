@@ -13,11 +13,11 @@ use sail_sql_parser::ast::statement::Statement;
 use sail_sql_parser::lexer::create_lexer;
 use sail_sql_parser::options::ParserOptions;
 use sail_sql_parser::parser::{
-    create_data_type_parser, create_identifier_projection_parser, create_interval_literal_parser,
+    create_data_type_parser, create_interval_literal_parser,
     create_numeric_interval_literal_parser, create_object_name_parser, create_parser,
     create_scoped_statement_parser_without_diagnostics,
 };
-use sail_sql_parser::token::{Keyword, Punctuation, Token};
+use sail_sql_parser::token::{Punctuation, Token};
 
 use crate::error::{SqlError, SqlResult};
 use crate::literal::datetime::{
@@ -77,92 +77,6 @@ pub fn parse_statements(s: &str) -> SqlResult<Vec<Statement>> {
     #[cfg(test)]
     STATEMENT_RICH_CALLS.with(|calls| calls.set(calls.get() + 1));
     parse!(s, create_parser)
-}
-
-// The lexer also represents numeric literals as words. Require an identifier start.
-fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
-    let mut tokens = tokens
-        .iter()
-        .map(|(token, _)| token)
-        .filter(|t| !t.is_whitespace());
-    let bare = |token: Option<&Token<'_>>| {
-        matches!(token, Some(Token::Word { raw, keyword: None })
-            if raw.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-                && raw.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_'))
-    };
-    if !matches!(
-        tokens.next(),
-        Some(Token::Word {
-            keyword: Some(Keyword::Select),
-            ..
-        })
-    ) {
-        return false;
-    }
-    loop {
-        if !bare(tokens.next()) {
-            return false;
-        }
-        match tokens.next() {
-            Some(Token::Punctuation(Punctuation::Comma)) => continue,
-            Some(Token::Word {
-                keyword: Some(Keyword::From),
-                ..
-            }) => {
-                return bare(tokens.next()) && tokens.next().is_none();
-            }
-            _ => return false,
-        }
-    }
-}
-
-// The token check remains authoritative. This probe only avoids running the
-// restricted parser for statements outside its simple input form.
-fn has_identifier_projection_shape(s: &str) -> bool {
-    let whitespace = |c: char| c.is_ascii_whitespace();
-    let Some((select, body)) = s.trim_ascii().split_once(whitespace) else {
-        return false;
-    };
-    let Some((projection_and_from, table)) = body.rsplit_once(whitespace) else {
-        return false;
-    };
-    let Some((projection, from)) = projection_and_from.trim_ascii_end().rsplit_once(whitespace)
-    else {
-        return false;
-    };
-    let bare = |name: &str| {
-        let name = name.trim_ascii();
-        name.starts_with(|c: char| c.is_ascii_alphabetic() || c == '_')
-            && name.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_')
-            && Keyword::get(name).is_none()
-    };
-    select.eq_ignore_ascii_case("select")
-        && from.eq_ignore_ascii_case("from")
-        && bare(table)
-        && projection.split(',').all(bare)
-}
-
-/// Parse a complete bare identifier projection when it matches the restricted grammar.
-#[inline(never)]
-pub fn try_parse_identifier_projection(s: &str) -> Option<Statement> {
-    if !has_identifier_projection_shape(s) {
-        return None;
-    }
-    let options = ParserOptions::default();
-    let lexer = create_lexer::<_, chumsky::extra::Err<chumsky::error::EmptyErr>>(&options);
-    let tokens = lexer.parse(s).into_result().ok()?;
-    if !is_identifier_projection(&tokens) {
-        return None;
-    }
-    let tokens = tokens
-        .as_slice()
-        .map((s.len()..s.len()).into(), map_parser_input);
-    let mut statements = create_identifier_projection_parser(&options)
-        .parse(tokens)
-        .into_result()
-        .ok()?;
-    let statement = statements.pop()?;
-    statements.is_empty().then_some(statement)
 }
 
 fn parse_statements_without_diagnostics(s: &str) -> Option<Vec<Statement>> {
@@ -494,9 +408,13 @@ mod tests {
                 .parse(sql)
                 .into_result()
                 .expect("lexed fixture");
-            assert_eq!(super::is_identifier_projection(&tokens), admitted, "{sql}");
+            assert_eq!(
+                crate::identifier_projection::is_identifier_projection(&tokens),
+                admitted,
+                "{sql}"
+            );
             assert_result(&parse_statements(sql), &original_statements(sql), sql);
-            let projection = super::try_parse_identifier_projection(sql)
+            let projection = crate::identifier_projection::try_parse_identifier_projection(sql)
                 .map(|statement| vec![statement])
                 .map_or_else(|| parse_statements(sql), Ok);
             assert_result(&projection, &original_statements(sql), sql);
@@ -522,12 +440,12 @@ mod tests {
             ),
         ] {
             assert_eq!(
-                super::has_identifier_projection_shape(sql),
+                crate::identifier_projection::has_identifier_projection_shape(sql),
                 fast_shape,
                 "{sql}"
             );
             assert_result(&parse_statements(sql), &original_statements(sql), sql);
-            let projection = super::try_parse_identifier_projection(sql)
+            let projection = crate::identifier_projection::try_parse_identifier_projection(sql)
                 .map(|statement| vec![statement])
                 .map_or_else(|| parse_statements(sql), Ok);
             assert_result(&projection, &original_statements(sql), sql);

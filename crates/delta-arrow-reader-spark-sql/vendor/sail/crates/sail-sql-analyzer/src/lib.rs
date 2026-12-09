@@ -1,6 +1,7 @@
 pub mod data_type;
 pub mod error;
 pub mod expression;
+pub mod identifier_projection;
 pub mod literal;
 pub mod parser;
 pub mod query;

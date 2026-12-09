@@ -148,7 +148,8 @@ pub async fn plan_query(
         &options.variable_substitution_values,
     )
     .map_err(|error| DataFusionError::External(Box::new(error)))?;
-    let ast = match sail_sql_analyzer::parser::try_parse_identifier_projection(&sql) {
+    let ast = match sail_sql_analyzer::identifier_projection::try_parse_identifier_projection(&sql)
+    {
         Some(projection) => projection,
         None => sail_sql_analyzer::parser::parse_one_statement(&sql)
             .map_err(|error| DataFusionError::External(Box::new(error)))?,
