@@ -1,0 +1,29 @@
+{
+  "status": "incomplete",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "start": "2026-12-09T15:54:54.788584+00:00",
+  "end": "2026-12-09T16:18:16.524906+00:00",
+  "events": [],
+  "samples_sha256": {
+    "block-01.jsonl.gz": "e83362877f85ddb68882a2af2e9aeee978a71730dffa4681b32ebb57e2d42ea1",
+    "block-02.jsonl.gz": "8daf7e25bf423037f40ae2d37732757a45715cf229138d7dfa5d3b096b369053",
+    "block-03.jsonl.gz": "a98a82b2817e8739ea1fc1315959352eed6821d8a1e35314be40f42fc3337f45",
+    "block-04.jsonl.gz": "6523d4ebed59c40ee65d2a6961ab2333afcdf39115180debb21a81b766fe7b64",
+    "block-05.jsonl.gz": "ae485e4495a35990fb6aec758eca473396b9f9400d76f2642f0951ea7060158a",
+    "block-06.jsonl.gz": "c33e5135a17dbe9122faa1a7c4bc1102c5ade141d1cd5df54be96345500382d5"
+  },
+  "failure": {
+    "kind": "AssertionError",
+    "routine": "check_host",
+    "line": 48
+  }
+}

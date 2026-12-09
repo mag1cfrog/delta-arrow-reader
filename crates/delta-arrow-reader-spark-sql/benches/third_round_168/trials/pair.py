@@ -14,7 +14,7 @@ from unittest.mock import patch
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "attribution"))
 import observe_current as common
-from native import archive, check_host, emit, session
+from native import BENCHMARK_PROCESSES, BUILD_PROCESSES, archive, check_host, emit, session
 
 legacy, cells = common.legacy, common.cells
 SUITE, MODES, PHASES = common.SUITE, common.MODES, common.PHASES
@@ -137,6 +137,11 @@ def measure(args, cfg):
             frame = frame.tb_next
         failure = dict(kind=type(error).__name__, routine=frame.tb_frame.f_code.co_name,
                        line=frame.tb_lineno)
+        if failure["routine"] == "check_host":
+            note = str(error)
+            if note.startswith("build, benchmark or VM processes are active:"):
+                failure["competing"] = sorted(name for name in BUILD_PROCESSES | BENCHMARK_PROCESSES
+                                              if repr(name) in note)
         raise
     finally:
         stop.set()
