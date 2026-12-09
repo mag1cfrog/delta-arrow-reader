@@ -1,0 +1,69 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "48e67d4db408d82ff46e3dc66c644cc844b3619c",
+  "current_staging": "1b3ab7cc5e3a1fed6d2a2345f7bf4c63571ae83f",
+  "archived_source": "c2fb4699fb1162df36a8d2104875bc6dc63ed9df",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "stress/wide_400",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/cte_eight",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/union_all",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/join_six",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "total_ns"
+    }
+  ]
+}
