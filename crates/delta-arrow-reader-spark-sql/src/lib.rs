@@ -42,6 +42,7 @@ use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
 mod file_metadata;
+mod identifier_projection;
 mod scan_rename_projections;
 mod statement_planning;
 
@@ -148,8 +149,7 @@ pub async fn plan_query(
         &options.variable_substitution_values,
     )
     .map_err(|error| DataFusionError::External(Box::new(error)))?;
-    let ast = match sail_sql_analyzer::identifier_projection::try_parse_identifier_projection(&sql)
-    {
+    let ast = match identifier_projection::try_parse_identifier_projection(&sql) {
         Some(projection) => projection,
         None => sail_sql_analyzer::parser::parse_one_statement(&sql)
             .map_err(|error| DataFusionError::External(Box::new(error)))?,

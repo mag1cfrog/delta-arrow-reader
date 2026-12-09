@@ -3755,4 +3755,5 @@ shape or parse retains the full statement grammar and diagnostics.
 
 The third-round follow-up checks the simple projection at the Spark frontend.
 The ordinary Sail parser keeps its original entry and fallback. The existing
-lexer and token predicate qualify the restricted grammar in its own module.
+lexer and token predicate qualify the restricted grammar in the Spark crate.
+The Sail analyzer source and its ordinary parser remain byte-identical.

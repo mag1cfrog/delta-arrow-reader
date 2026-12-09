@@ -9,7 +9,7 @@ use sail_sql_parser::parser::create_identifier_projection_parser;
 use sail_sql_parser::token::{Keyword, Punctuation, Token};
 
 // The lexer also represents numeric literals as words. Require an identifier start.
-pub(crate) fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
+fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
     let mut tokens = tokens
         .iter()
         .map(|(token, _)| token)
@@ -47,7 +47,7 @@ pub(crate) fn is_identifier_projection<S>(tokens: &[(Token<'_>, S)]) -> bool {
 
 // The token check remains authoritative. This probe only avoids running the
 // restricted parser for statements outside its simple input form.
-pub(crate) fn has_identifier_projection_shape(s: &str) -> bool {
+fn has_identifier_projection_shape(s: &str) -> bool {
     let whitespace = |c: char| c.is_ascii_whitespace();
     let Some((select, body)) = s.trim_ascii().split_once(whitespace) else {
         return false;
@@ -73,7 +73,7 @@ pub(crate) fn has_identifier_projection_shape(s: &str) -> bool {
 
 /// Parse a complete bare identifier projection when it matches the restricted grammar.
 #[inline(never)]
-pub fn try_parse_identifier_projection(s: &str) -> Option<Statement> {
+pub(super) fn try_parse_identifier_projection(s: &str) -> Option<Statement> {
     if !has_identifier_projection_shape(s) {
         return None;
     }
@@ -92,4 +92,58 @@ pub fn try_parse_identifier_projection(s: &str) -> Option<Statement> {
         .ok()?;
     let statement = statements.pop()?;
     statements.is_empty().then_some(statement)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use sail_sql_analyzer::parser::parse_statements;
+
+    fn check(sql: &str) {
+        let actual = try_parse_identifier_projection(sql)
+            .map(|statement| vec![statement])
+            .map_or_else(|| parse_statements(sql), Ok);
+        let expected = parse_statements(sql);
+        assert_eq!(format!("{actual:?}"), format!("{expected:?}"), "{sql}");
+    }
+
+    #[test]
+    fn bare_projection_uses_the_original_identifier_ast_and_spans() {
+        for sql in [
+            "SELECT k,n,label FROM left_inputs",
+            " SeLeCt left_col, /* source */ right_col FrOm left_inputs ",
+            "SELECT K FROM SomeTable",
+            "SELECT k AS n FROM left_inputs",
+            "SELECT * FROM left_inputs",
+            "SELECT k FROM left_inputs WHERE k IS NULL",
+            "SELECT 1 FROM left_inputs",
+            "SELECT 1e3 FROM left_inputs",
+            "SELECT 12L FROM left_inputs",
+            "SELECT _x2 FROM left_inputs",
+            "SELECT `k` FROM left_inputs",
+            "SELECT NULL FROM left_inputs",
+            "SELECT EXISTS (SELECT 1)",
+            "SELECT k, FROM left_inputs",
+            "SELECT k FROM left_inputs; SELECT n FROM left_inputs",
+        ] {
+            check(sql);
+        }
+    }
+
+    #[test]
+    fn scoped_parser_keeps_qualified_and_commented_queries() {
+        for sql in [
+            "SELECT /* keep the comment */ k FROM left_inputs",
+            "SELECT l.k,l.n,(SELECT MAX(r.w) FROM right_inputs r WHERE r.k=l.k) AS largest FROM left_inputs l",
+            "SELECT k FROM left_inputs WHERE n > 0",
+            "SELECT 1 FROM left_inputs",
+            "SELECT NULL FROM left_inputs",
+            "SELECT DISTINCT k FROM left_inputs",
+            "SELECT k FROM left_inputs UNION ALL SELECT k FROM right_inputs",
+        ] {
+            assert!(!has_identifier_projection_shape(sql), "{sql}");
+            check(sql);
+        }
+        assert!(try_parse_identifier_projection("SELECT k, n FROM left_inputs").is_some());
+    }
 }
