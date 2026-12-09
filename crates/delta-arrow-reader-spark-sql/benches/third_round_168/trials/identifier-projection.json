@@ -1,0 +1,17 @@
+{
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "9f404ba1a4182a64cd1ad404e2e9ad7b6b395099",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "current_staging": "61f730d561e6e94b0c918d55a2df2e72b06d06d8",
+  "archived_source": "c3e83a8933db4ccc010bb5d01f537b2c7121f979",
+  "blocks": 9,
+  "seconds": 259200,
+  "targets": [
+    {
+      "case": "paired/projection",
+      "metric": "logical_ns"
+    }
+  ]
+}
