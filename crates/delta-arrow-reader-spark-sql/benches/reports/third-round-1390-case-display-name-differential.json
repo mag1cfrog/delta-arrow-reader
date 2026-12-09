@@ -1,0 +1,6 @@
+{
+  "test": "case_display_matches_formatted_pairs_for_every_arity",
+  "candidate": "e407dedcc3dd8dd566c5255895dffb740437c54f",
+  "passed": 1,
+  "failed": 0
+}
