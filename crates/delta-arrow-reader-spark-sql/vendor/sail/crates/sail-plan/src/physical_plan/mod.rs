@@ -17,7 +17,7 @@ use datafusion_common::datatype::FieldExt;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion_common::{DFSchema, DataFusionError, Result, internal_err};
 use datafusion_expr::{
-    Expr, LogicalPlan, LogicalPlanBuilder, Projection, Union, UserDefinedLogicalNode,
+    Expr, Extension, LogicalPlan, LogicalPlanBuilder, Projection, Union, UserDefinedLogicalNode,
 };
 use sail_logical_plan::monotonic_id::MonotonicIdNode;
 use sail_logical_plan::repartition::RequiredDistributionNode;
@@ -26,6 +26,7 @@ use sail_logical_plan::spark_partition_id::SparkPartitionIdNode;
 
 use self::input_sort_boundary::InputSortBoundaryExec;
 use self::monotonic_id::MonotonicIdExec;
+use self::ordered_scan_rename::OrderedScanRename;
 use self::signed_range_window::{
     SparkSignedRangeWindowNode, lower_signed_range_windows, plan_signed_range_window,
 };
@@ -38,6 +39,7 @@ use crate::projection_row_errors::{ProjectionRowErrorNode, admit_prefix_producer
 
 mod input_sort_boundary;
 mod monotonic_id;
+mod ordered_scan_rename;
 mod seeded_rand;
 mod signed_range_window;
 mod spark_partition_id;
@@ -105,7 +107,7 @@ impl QueryPlanner for SparkQueryPlanner {
         };
         let runtime_plan = drop_declaration_inputs(runtime_plan.into_owned(), session_state)?;
         let runtime_plan = if spark_semantics {
-            align_result_metadata_for_execution(runtime_plan)?
+            prepare_result_projection(runtime_plan)?
         } else {
             runtime_plan
         };
@@ -115,6 +117,27 @@ impl QueryPlanner for SparkQueryPlanner {
                 .await?;
         seeded_rand::bind_seeded_rand_streams(physical)
     }
+}
+
+const MIN_ORDERED_SCAN_RENAME_WIDTH: usize = 64;
+
+#[inline(never)]
+fn prepare_result_projection(plan: LogicalPlan) -> Result<LogicalPlan> {
+    let plan = match plan {
+        LogicalPlan::Projection(mut projection)
+            if projection.expr.len() >= MIN_ORDERED_SCAN_RENAME_WIDTH =>
+        {
+            if let Some(schema) = rebuild_ordered_scan_rename_schema(&projection)? {
+                projection.schema = schema;
+                return Ok(LogicalPlan::Extension(Extension {
+                    node: Arc::new(OrderedScanRename(projection)),
+                }));
+            }
+            LogicalPlan::Projection(projection)
+        }
+        plan => plan,
+    };
+    align_result_metadata_for_execution(plan)
 }
 
 fn align_result_metadata_for_execution(mut plan: LogicalPlan) -> Result<LogicalPlan> {
@@ -155,7 +178,7 @@ fn rebuild_ordered_scan_rename_schema(projection: &Projection) -> Result<Option<
         return Ok(None);
     };
     let input = &scan.projected_schema;
-    if width < 64
+    if width < MIN_ORDERED_SCAN_RENAME_WIDTH
         || width != input.fields().len()
         || !scan.filters.is_empty()
         || !input.functional_dependencies().is_empty()
@@ -372,6 +395,11 @@ impl ExtensionPlanner for SparkExtensionPlanner {
                 distribution,
                 sort.fetch(),
             ))
+        } else if let Some(rename) = node.as_any().downcast_ref::<OrderedScanRename>() {
+            let [input] = physical_inputs else {
+                return internal_err!("OrderedScanRename requires exactly one physical input");
+            };
+            rename.plan(Arc::clone(input))?
         } else {
             return Ok(None);
         };

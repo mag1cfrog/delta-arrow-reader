@@ -3770,3 +3770,19 @@ a guard in the shared analyzer. The check now sits outside the per-node
 traversal. The [differential](tests/wide_alias_type_coercion.rs) checks the
 complete projection schema and the coercion of scan filters and arithmetic
 expressions.
+
+### Ordered scan rename physical expressions
+
+The Sail planner hands a verified wide ordered scan rename to its existing
+physical extension planner after logical optimization. The extension uses
+the verified scan ordinals and alias names to construct the same DataFusion
+projection. The default physical planner still plans the scan, validates the
+projection and runs the physical optimizers. The existing path handles other
+projections.
+
+The [planning attribution](benches/reports/third-round-1390-current-phases.md)
+records the extra cost of projection expression construction for the 400-column
+Spark statement. The focused test in
+[vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs](vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs)
+compares the physical plan, exact Arrow schema and rows with the default
+planner. It also checks that reversed column order retains the existing path.
