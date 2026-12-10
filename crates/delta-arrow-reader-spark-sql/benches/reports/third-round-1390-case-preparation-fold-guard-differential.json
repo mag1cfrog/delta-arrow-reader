@@ -1,0 +1,17 @@
+{
+  "candidate": "edf8b5d8ea9a982701e26f9fb4b18245950f3d66",
+  "tests": [
+    {
+      "component": "Borrowed guard for the clock and RAND folding walks",
+      "test": "rand_comparison_operands_and_guard_orders_match_spark",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Borrowed guard for the clock and RAND folding walks",
+      "test": "current_time_values_and_executed_types_match_spark",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
