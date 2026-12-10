@@ -1,0 +1,11 @@
+{
+  "candidate": "4c59df375648cc495523121c4f0e9d50812f6acd",
+  "tests": [
+    {
+      "component": "Literal IN-list metadata",
+      "test": "literal_list_metadata_matches_the_expression_walk",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
