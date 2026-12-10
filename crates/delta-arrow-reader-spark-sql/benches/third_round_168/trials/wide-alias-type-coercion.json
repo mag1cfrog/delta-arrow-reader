@@ -1,14 +1,14 @@
 {
   "before": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
-  "after": "ecfe6d6c1e026a95428a755dd13efd883b96a833",
+  "after": "fecd980a7e210387c68baf3cc2285af596da8ea0",
   "current_staging": "686c4303e9226b5dcf819ab9694cec71326bc70d",
   "source_base": "686c4303e9226b5dcf819ab9694cec71326bc70d",
   "baseline_release": "planning-trial-wide-projection-schema/release",
-  "archived_source": "ecfe6d6c1e026a95428a755dd13efd883b96a833",
+  "archived_source": "fecd980a7e210387c68baf3cc2285af596da8ea0",
   "members": [
     {
       "label": "Type coercion for ordered scan aliases",
-      "commit": "ecfe6d6c1e026a95428a755dd13efd883b96a833",
+      "commit": "fecd980a7e210387c68baf3cc2285af596da8ea0",
       "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
       "report_label": "planning attribution and raw samples",
       "test": "wide_alias_type_coercion_preserves_schema_and_coerces_other_expressions",

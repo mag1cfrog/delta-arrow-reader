@@ -2,9 +2,9 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
-Compare the current staging product release b9bd6ef26d0614c7b7645b139248a9a06333a011 with the candidate ecfe6d6c1e026a95428a755dd13efd883b96a833. The candidate contains these changes.
+Compare the current staging product release b9bd6ef26d0614c7b7645b139248a9a06333a011 with the candidate fecd980a7e210387c68baf3cc2285af596da8ea0. The candidate contains these changes.
 
-- Type coercion for ordered scan aliases at `ecfe6d6c1e026a95428a755dd13efd883b96a833`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
+- Type coercion for ordered scan aliases at `fecd980a7e210387c68baf3cc2285af596da8ea0`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
 
 In the planning attribution at the start of the third round, summing the type_coercion events across both analyzer passes within each observation gives a paired Spark cost of 679,041.5 ns (floor 111,646 ns) with ANSI off and 655,364.5 ns (floor 112,948.5 ns) with ANSI on. The analyzer sees 800 expression nodes on Spark and 400 on native, with the same two plan nodes and 400 output fields. Qualified aliases of columns have no coercion rewrite. For a verified wide ordered rename of a scan, the candidate rebuilds the output schema from the scan fields and skips the expression traversal. Other projection expressions still pass through the existing analyzer.
 
