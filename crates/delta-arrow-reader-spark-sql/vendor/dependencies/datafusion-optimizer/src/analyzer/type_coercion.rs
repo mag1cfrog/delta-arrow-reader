@@ -774,7 +774,11 @@ impl TreeNodeRewriter for TypeCoercionRewriter<'_> {
                 }
             }
             Expr::Case(case) => {
-                let case = coerce_case_expression(case, self.schema)?;
+                let case = if integer_case_is_already_coerced(&case, self.schema) {
+                    case
+                } else {
+                    coerce_case_expression(case, self.schema)?
+                };
                 Ok(Transformed::yes(Expr::Case(case)))
             }
             Expr::ScalarFunction(ScalarFunction { func, args }) => {
@@ -1118,6 +1122,42 @@ fn coerce_arguments_for_signature<F: UDFCoercionExt>(
         .enumerate()
         .map(|(i, expr)| expr.cast_to(&coerced_types[i], schema))
         .collect()
+}
+
+fn integer_case_is_already_coerced(case: &Case, schema: &DFSchema) -> bool {
+    let int_literal = |expr: &Expr| matches!(expr, Expr::Literal(ScalarValue::Int32(_), _));
+    if case.when_then_expr.len() < 64
+        || !case.is_spark_searched()
+        || !case.else_expr.as_deref().is_some_and(int_literal)
+    {
+        return false;
+    }
+
+    let Expr::BinaryExpr(first) = case.when_then_expr[0].0.as_ref() else {
+        return false;
+    };
+    let Expr::Column(column) = first.left.as_ref() else {
+        return false;
+    };
+    if !schema.data_type(column).is_ok_and(|data_type| *data_type == DataType::Int32) {
+        return false;
+    }
+
+    // The Spark base and all WHEN expressions are Boolean. Every result is Int32.
+    case.when_then_expr.iter().all(|(when, then)| {
+        let Expr::BinaryExpr(BinaryExpr {
+            left,
+            op: Operator::Eq,
+            right,
+        }) = when.as_ref()
+        else {
+            return false;
+        };
+        matches!(left.as_ref(), Expr::Column(other)
+            if other.name == column.name && other.relation == column.relation)
+            && int_literal(right)
+            && int_literal(then)
+    })
 }
 
 fn coerce_case_expression(case: Case, schema: &DFSchema) -> Result<Case> {

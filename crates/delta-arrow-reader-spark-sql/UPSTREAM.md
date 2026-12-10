@@ -3786,3 +3786,16 @@ Spark statement. The focused test in
 [vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs](vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs)
 compares the physical plan, exact Arrow schema and rows with the default
 planner. It also checks that reversed column order retains the existing path.
+
+### Type coercion of wide integer CASE expressions
+
+The DataFusion analyzer keeps a wide Spark searched CASE unchanged once its
+children have been coerced, when every condition compares the same Int32 column
+to an Int32 literal and every result, including ELSE, is an Int32 literal.
+The existing comparison coercion still runs on every condition. Other shapes
+use the existing CASE type analysis and error handling.
+
+The [planning attribution](benches/reports/third-round-1390-current-phases.md)
+records the extra type coercion cost for the 200-branch CASE. The
+[differential](tests/wide_integer_case_coercion.rs) compares each wide branch
+with the ordinary CASE coercion path, including a mixed-width comparison.
