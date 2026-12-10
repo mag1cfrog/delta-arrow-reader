@@ -1,14 +1,14 @@
 {
   "before": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
-  "after": "b8f0c1f76fda66a43168645a4a21359425cf8920",
+  "after": "e572b28e50cc4210aac866dcea969e2b2daa22b8",
   "current_staging": "d2c81d9ee5938c170198030f4858391e9bb4d38a",
   "source_base": "d2c81d9ee5938c170198030f4858391e9bb4d38a",
   "baseline_release": "planning-trial-wide-physical-projection-expressions/release",
-  "archived_source": "b8f0c1f76fda66a43168645a4a21359425cf8920",
+  "archived_source": "e572b28e50cc4210aac866dcea969e2b2daa22b8",
   "members": [
     {
       "label": "Preserve an already coerced wide integer CASE",
-      "commit": "b8f0c1f76fda66a43168645a4a21359425cf8920",
+      "commit": "e572b28e50cc4210aac866dcea969e2b2daa22b8",
       "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
       "report_label": "planning attribution and raw samples",
       "test": "wide_integer_case_matches_ordinary_type_coercion",
