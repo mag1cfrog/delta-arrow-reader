@@ -1,0 +1,53 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "de58d18d46bb95212272fe21dbdcc04b98a8d31e",
+  "current_staging": "59dccf2a6c08220dc03093c109d50a0c329bc50f",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "baseline_release": "floor-study/release",
+  "archived_source": "9f404ba1a4182a64cd1ad404e2e9ad7b6b395099, 6203dc1633a05f72d21ce5c343ce56870d5012a0, 2b389130e7ca225e4c7a037f161d80d141b068b0",
+  "members": [
+    {
+      "label": "Bare identifier projection",
+      "commit": "9f404ba1a4182a64cd1ad404e2e9ad7b6b395099",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1845",
+      "test": "bare_projection_uses_the_original_identifier_ast_and_spans",
+      "test_args": [
+        "-p",
+        "sail-sql-analyzer",
+        "--lib"
+      ]
+    },
+    {
+      "label": "Bare-column rewrites",
+      "commit": "6203dc1633a05f72d21ce5c343ce56870d5012a0",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1851",
+      "test": "bare_projection_rewrites_match_the_four_passes",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    },
+    {
+      "label": "Lazy visible-column projection",
+      "commit": "2b389130e7ca225e4c7a037f161d80d141b068b0",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1852",
+      "test": "visible_projection_matches_original_for_hidden_and_unknown_fields",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "paired/logical_median",
+      "metric": "logical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
