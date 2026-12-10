@@ -1,0 +1,41 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "a6de94857ccd990b770a04df8aa7c64c5ac405b9",
+  "current_staging": "595915baed04b30a53f8e336f54a4251377ac580",
+  "archived_source": "6cd2894da608e65a6fa1f8719c4efef7221d770d",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "stress/cte_eight",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/cte_chain",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/delta_projection",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "physical_ns"
+    },
+    {
+      "case": "paired/array_projection",
+      "metric": "total_ns"
+    }
+  ]
+}
