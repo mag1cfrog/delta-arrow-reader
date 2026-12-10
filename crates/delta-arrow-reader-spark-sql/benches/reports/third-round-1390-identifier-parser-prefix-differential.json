@@ -1,0 +1,11 @@
+{
+  "candidate": "813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a",
+  "tests": [
+    {
+      "component": "Bound the identifier check at the Sail single-statement parser",
+      "test": "one_statement_prefix_parser_preserves_the_original_ast",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
