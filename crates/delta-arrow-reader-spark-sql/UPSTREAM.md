@@ -3799,3 +3799,17 @@ records the additional simplification cost for the 400-column Spark statement.
 The [differential](tests/wide_scan_alias_simplification.rs) compares each alias
 with the ordinary narrow projection path and verifies that a mixed projection
 still simplifies its computed expression.
+
+### Prefix check for bare identifier projections
+
+The Sail single-statement parser uses the restricted grammar from the
+[held identifier projection comparison](https://github.com/mag1cfrog/delta-arrow-reader/pull/1846)
+for complete projections of bare identifiers from one table. The eligibility
+check reads the prefix in order. It rejects CASE at the first expression and
+stops after the table name for a query with a WHERE clause. The lexer and
+restricted statement parser still validate every admitted input. Everything
+outside that shape runs the existing statement and diagnostic parser.
+
+The Spark frontend uses the same single-statement entry. The focused parser
+test compares complete ASTs and spans with the general parser for admitted
+statements, CASE, IN lists, and diagnostic cases.

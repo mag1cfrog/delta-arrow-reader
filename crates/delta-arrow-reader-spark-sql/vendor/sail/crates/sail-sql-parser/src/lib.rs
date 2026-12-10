@@ -9,6 +9,7 @@ pub mod ast;
 mod combinator;
 pub mod common;
 mod container;
+pub mod identifier_projection;
 pub mod lexer;
 pub mod location;
 pub mod options;
