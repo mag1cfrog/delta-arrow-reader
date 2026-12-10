@@ -1,0 +1,31 @@
+{
+  "before": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+  "after": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+  "current_staging": "56288b568218dc9f340516f61debbb936180c8ce",
+  "source_base": "56288b568218dc9f340516f61debbb936180c8ce",
+  "baseline_release": "planning-trial-wide-physical-projection-expressions/release",
+  "archived_source": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+  "members": [
+    {
+      "label": "Skip expression simplification for a proven scan rename",
+      "commit": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
+      "report_label": "planning attribution and raw samples",
+      "test": "wide_scan_aliases_match_ordinary_simplification",
+      "test_args": [
+        "--test",
+        "wide_scan_alias_simplification"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
