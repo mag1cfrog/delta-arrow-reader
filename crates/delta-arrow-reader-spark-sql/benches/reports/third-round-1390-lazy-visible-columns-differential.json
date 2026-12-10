@@ -1,0 +1,6 @@
+{
+  "test": "visible_projection_matches_original_for_hidden_and_unknown_fields",
+  "candidate": "2b389130e7ca225e4c7a037f161d80d141b068b0",
+  "passed": 1,
+  "failed": 0
+}
