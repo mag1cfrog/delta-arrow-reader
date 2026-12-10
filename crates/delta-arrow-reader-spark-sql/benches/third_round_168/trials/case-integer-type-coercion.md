@@ -2,9 +2,9 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
-Compare the current staging product release 0fe31e6aeee3715183eeeb5f42a072cc69791b77 with the candidate 0c2b31cb091890ca83826fe6910c58b4f3994010. The candidate contains these changes.
+Compare the current staging product release 0fe31e6aeee3715183eeeb5f42a072cc69791b77 with the candidate b8f0c1f76fda66a43168645a4a21359425cf8920. The candidate contains these changes.
 
-- Preserve an already coerced wide integer CASE at `0c2b31cb091890ca83826fe6910c58b4f3994010`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
+- Preserve an already coerced wide integer CASE at `b8f0c1f76fda66a43168645a4a21359425cf8920`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
 
 The third-round starting attribution names type_coercion as a paired extra cost of 484,708.5 ns for CASE with ANSI off (floor 13,312 ns) and 484,646.25 ns with ANSI on (floor 10,823 ns). The committed CASE's Spark input has 200 equality comparisons of one Int32 column with Int32 literals, Int32 result literals and a Boolean true base marked as Spark searched CASE. The existing traversal still coerces every child. For this guarded shape, Boolean conditions and Int32 results already have their common types, so the candidate skips the repeated CASE type checks. Every other CASE reaches the existing implementation.
 
