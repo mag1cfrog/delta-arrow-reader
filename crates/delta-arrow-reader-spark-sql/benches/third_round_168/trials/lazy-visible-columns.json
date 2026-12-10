@@ -1,0 +1,45 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "2b389130e7ca225e4c7a037f161d80d141b068b0",
+  "current_staging": "d64cc08f8bfaa11c17b2834583a52b26e16e31f3",
+  "archived_source": "76abf812b1385009233310f1dc82adec5d7a4e9f",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e",
+  "targets": [
+    {
+      "case": "stress/join_six",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/correlated_scalar",
+      "metric": "total_ns"
+    },
+    {
+      "case": "paired/intersect",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/except",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/logical_median",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "paired/having",
+      "metric": "total_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "logical_ns"
+    },
+    {
+      "case": "stress/case_200",
+      "metric": "total_ns"
+    }
+  ]
+}
