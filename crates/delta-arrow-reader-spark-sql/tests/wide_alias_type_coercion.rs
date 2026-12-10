@@ -1,3 +1,5 @@
+//! Differential checks for ordered aliases and general type coercion.
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
