@@ -1,0 +1,40 @@
+{
+  "before": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+  "after": "edf8b5d8ea9a982701e26f9fb4b18245950f3d66",
+  "current_staging": "58498309a18557d165f66e7d1935d2aba315b173",
+  "source_base": "58498309a18557d165f66e7d1935d2aba315b173",
+  "baseline_release": "planning-trial-wide-physical-projection-expressions/release",
+  "archived_source": "edf8b5d8ea9a982701e26f9fb4b18245950f3d66",
+  "members": [
+    {
+      "label": "Borrowed guard for the clock and RAND folding walks",
+      "commit": "edf8b5d8ea9a982701e26f9fb4b18245950f3d66",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
+      "report_label": "planning attribution and raw samples",
+      "test": "rand_comparison_operands_and_guard_orders_match_spark",
+      "test_args": [
+        "--test",
+        "rand_comparison_bounds"
+      ],
+      "additional_tests": [
+        {
+          "test": "current_time_values_and_executed_types_match_spark",
+          "test_args": [
+            "--test",
+            "current_time_expressions"
+          ]
+        }
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/case_200",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
