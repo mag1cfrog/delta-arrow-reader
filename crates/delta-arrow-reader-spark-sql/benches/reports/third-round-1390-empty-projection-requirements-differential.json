@@ -1,0 +1,6 @@
+{
+  "test": "projection_key_requirements_match_the_original_mapping",
+  "candidate": "a6de94857ccd990b770a04df8aa7c64c5ac405b9",
+  "passed": 1,
+  "failed": 0
+}
