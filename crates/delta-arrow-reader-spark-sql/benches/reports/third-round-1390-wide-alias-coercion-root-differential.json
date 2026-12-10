@@ -1,0 +1,11 @@
+{
+  "candidate": "64cbdc550d53c73ac3600d0b8b7cabda580efd3e",
+  "tests": [
+    {
+      "component": "Move the ordered rename check to the analyzer entry",
+      "test": "wide_alias_type_coercion_preserves_schema_and_coerces_other_expressions",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
