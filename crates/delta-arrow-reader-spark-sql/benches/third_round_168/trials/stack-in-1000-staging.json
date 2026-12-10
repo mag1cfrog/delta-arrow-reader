@@ -1,0 +1,31 @@
+{
+  "before": "3f52ee48f1e7e0c60708d4aeed2854de430edb4a",
+  "after": "4c59df375648cc495523121c4f0e9d50812f6acd",
+  "current_staging": "28eda8e7afbcd4560250e12a575cfe1677313213",
+  "source_base": "28eda8e7afbcd4560250e12a575cfe1677313213",
+  "baseline_release": "planning-trial-subquery-presence/release",
+  "archived_source": "53c3791c2c794857f99a92fde305b42c099f5f84",
+  "members": [
+    {
+      "label": "Literal IN-list metadata",
+      "commit": "53c3791c2c794857f99a92fde305b42c099f5f84",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1844",
+      "test": "literal_list_metadata_matches_the_expression_walk",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/in_1000",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
