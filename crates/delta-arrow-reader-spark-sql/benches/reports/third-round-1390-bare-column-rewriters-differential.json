@@ -1,0 +1,6 @@
+{
+  "test": "bare_projection_rewrites_match_the_four_passes",
+  "candidate": "6203dc1633a05f72d21ce5c343ce56870d5012a0",
+  "passed": 1,
+  "failed": 0
+}
