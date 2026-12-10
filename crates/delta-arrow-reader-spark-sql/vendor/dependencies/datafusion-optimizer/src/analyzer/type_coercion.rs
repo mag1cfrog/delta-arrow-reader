@@ -24,6 +24,7 @@ use itertools::{Itertools as _, izip};
 use std::sync::{Arc, LazyLock};
 
 use crate::analyzer::AnalyzerRule;
+use crate::optimize_projections::{WIDE_SCAN_RENAME_MIN_COLUMNS, ordered_scan_rename_schema};
 use crate::utils::NamePreserver;
 
 use arrow::datatypes::{DataType, Field, IntervalUnit, Schema, TimeUnit};
@@ -97,8 +98,15 @@ impl AnalyzerRule for TypeCoercion {
         "type_coercion"
     }
 
-    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
+    fn analyze(&self, mut plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
         static EMPTY_SCHEMA: LazyLock<DFSchema> = LazyLock::new(DFSchema::empty);
+
+        if let LogicalPlan::Projection(projection) = &mut plan
+            && projection.expr.len() >= WIDE_SCAN_RENAME_MIN_COLUMNS
+            && coerce_ordered_scan_rename(projection, &EMPTY_SCHEMA)?
+        {
+            return coerce_output(plan, config);
+        }
 
         // recurse
         let transformed_plan = plan
@@ -108,6 +116,30 @@ impl AnalyzerRule for TypeCoercion {
         // finish
         coerce_output(transformed_plan, config)
     }
+}
+
+// Keep the guarded wide case outside the analyzer's per-node traversal.
+#[inline(never)]
+fn coerce_ordered_scan_rename(
+    projection: &mut Projection,
+    external_schema: &DFSchema,
+) -> Result<bool> {
+    let LogicalPlan::TableScan(scan) = projection.input.as_ref() else {
+        return Ok(false);
+    };
+    if !scan.filters.is_empty() {
+        return Ok(false);
+    }
+    let Some(schema) = ordered_scan_rename_schema(&projection.input, &projection.expr) else {
+        return Ok(false);
+    };
+
+    // The unfiltered scan and the aliases have no expression subqueries.
+    // Still analyze the scan to validate its source schema as in the general traversal.
+    let scan = analyze_internal(external_schema, projection.input.as_ref().clone())?.data;
+    projection.input = Arc::new(scan);
+    projection.schema = schema;
+    Ok(true)
 }
 
 /// use the external schema to handle the correlated subqueries case
