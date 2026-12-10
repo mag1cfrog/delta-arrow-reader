@@ -1,0 +1,11 @@
+{
+  "candidate": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+  "tests": [
+    {
+      "component": "Build physical columns by their verified scan ordinals",
+      "test": "ordered_scan_rename_matches_default_physical_projection",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
