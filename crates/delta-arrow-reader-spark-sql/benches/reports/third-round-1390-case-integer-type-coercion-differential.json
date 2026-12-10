@@ -1,0 +1,11 @@
+{
+  "candidate": "e572b28e50cc4210aac866dcea969e2b2daa22b8",
+  "tests": [
+    {
+      "component": "Preserve an already coerced wide integer CASE",
+      "test": "wide_integer_case_matches_ordinary_type_coercion",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
