@@ -1,0 +1,32 @@
+{
+  "before": "bb91d4a1cd7142e22b24655a535ed5f7786f0521",
+  "after": "813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a",
+  "current_staging": "8922df98edfafa2a6ca19172d5013eaec5659b8b",
+  "source_base": "8922df98edfafa2a6ca19172d5013eaec5659b8b",
+  "baseline_release": "planning-trial-wide-scan-alias-simplification/release",
+  "archived_source": "813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a",
+  "members": [
+    {
+      "label": "Bound the identifier check at the Sail single-statement parser",
+      "commit": "813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1846",
+      "report_label": "earlier paired runs and control evidence",
+      "test": "one_statement_prefix_parser_preserves_the_original_ast",
+      "test_args": [
+        "-p",
+        "sail-sql-analyzer",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "paired/projection",
+      "metric": "logical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
