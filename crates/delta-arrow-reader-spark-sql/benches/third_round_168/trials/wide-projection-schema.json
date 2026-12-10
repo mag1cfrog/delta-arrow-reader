@@ -1,0 +1,31 @@
+{
+  "before": "3f52ee48f1e7e0c60708d4aeed2854de430edb4a",
+  "after": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
+  "current_staging": "da512b543744fa043c0528eb36ed8482aef7f06a",
+  "source_base": "da512b543744fa043c0528eb36ed8482aef7f06a",
+  "baseline_release": "planning-trial-subquery-presence/release",
+  "archived_source": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
+  "members": [
+    {
+      "label": "Ordered scan rename schema construction",
+      "commit": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
+      "report_label": "planning attribution",
+      "test": "ordered_scan_rename_matches_the_projection_schema_constructor",
+      "test_args": [
+        "--test",
+        "projection_column_lookup"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}

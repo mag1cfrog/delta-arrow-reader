@@ -1,0 +1,11 @@
+{
+  "candidate": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
+  "tests": [
+    {
+      "component": "Ordered scan rename schema construction",
+      "test": "ordered_scan_rename_matches_the_projection_schema_constructor",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
