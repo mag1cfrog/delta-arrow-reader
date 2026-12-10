@@ -3743,3 +3743,15 @@ projections, filters, aggregates, relation aliases and table scans after one
 borrowed traversal. DataFusion visits expression subqueries as separate
 logical nodes. Encountering one, another node kind or a traversal error
 selects the existing rewrites for EXISTS bindings and scalar subqueries.
+
+### Ordered scan rename projection schema
+
+The DataFusion optimizer constructs the output schema directly for a wide
+ordered rename of a scan when each alias names a unique qualified input column,
+the aliases carry no metadata, and the input has no functional dependencies.
+It retains the Arrow fields, their metadata and the input schema metadata.
+Other projections use the existing constructor. The
+[wide planning attribution](benches/reports/third-round-1390-current-phases.md)
+names this optimizer rule. The
+[differential test](tests/projection_column_lookup.rs) compares its output schema
+with the existing constructor for ordered, reversed and metadata-bearing aliases.
