@@ -30,6 +30,8 @@ use datafusion_expr::utils::{
 };
 
 use super::ExprSimplifier;
+use crate::optimize_projections::renames_all_scan_columns_in_order;
+use crate::optimize_projections::renames_all_scan_columns_in_order;
 use crate::optimizer::ApplyOrder;
 use crate::simplify_expressions::linear_aggregates::rewrite_multiple_linear_aggregates;
 use crate::utils::NamePreserver;
@@ -78,6 +80,16 @@ impl SimplifyExpressions {
         plan: LogicalPlan,
         config: &dyn OptimizerConfig,
     ) -> Result<Transformed<LogicalPlan>> {
+        if let LogicalPlan::Projection(projection) = &plan
+            && renames_all_scan_columns_in_order(&projection.input, &projection.expr)
+            && projection.expr.iter().all(|expr| {
+                matches!(expr, Expr::Alias(alias) if alias.metadata.is_none())
+            })
+        {
+            // Neither a qualified column nor its rename contains work to simplify.
+            return Ok(Transformed::no(plan));
+        }
+
         if let LogicalPlan::Subquery(mut subquery) = plan {
             // Simplified predicates may no longer refer to the outer query.
             let outer_ref_columns = subquery.subquery.all_out_ref_exprs();
