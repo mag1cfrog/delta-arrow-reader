@@ -1,0 +1,53 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "c61ce6a1adcea87eac6f37c662c963a2d8db6f0c",
+  "current_staging": "f1bc590d7f73162364ed83e2214dfd8fdaa3e87e",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "baseline_release": "floor-study/release",
+  "archived_source": "2622ab52665f2732b416a51c5b488a6e139b509f, e407dedcc3dd8dd566c5255895dffb740437c54f, 2b389130e7ca225e4c7a037f161d80d141b068b0",
+  "members": [
+    {
+      "label": "Borrowed CASE consumer walk",
+      "commit": "2622ab52665f2732b416a51c5b488a6e139b509f",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1849",
+      "test": "borrowed_case_consumers_match_owned_expressions",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    },
+    {
+      "label": "CASE display names",
+      "commit": "e407dedcc3dd8dd566c5255895dffb740437c54f",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1850",
+      "test": "case_display_matches_formatted_pairs_for_every_arity",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    },
+    {
+      "label": "Lazy visible-column projection",
+      "commit": "2b389130e7ca225e4c7a037f161d80d141b068b0",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1852",
+      "test": "visible_projection_matches_original_for_hidden_and_unknown_fields",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/case_200",
+      "metric": "total_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
