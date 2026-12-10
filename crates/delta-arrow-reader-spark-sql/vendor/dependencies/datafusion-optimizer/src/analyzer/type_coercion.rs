@@ -32,9 +32,8 @@ use arrow::temporal_conversions::SECONDS_IN_DAY;
 use datafusion_common::config::ConfigOptions;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRewriter};
 use datafusion_common::{
-    Column, DFSchema, DFSchemaRef, DataFusionError, ExprSchema, Result, ScalarValue,
-    TableReference, exec_err, internal_datafusion_err, internal_err, not_impl_err,
-    plan_datafusion_err,
+    Column, DFSchema, DFSchemaRef, DataFusionError, Result, ScalarValue, TableReference,
+    exec_err, internal_datafusion_err, internal_err, not_impl_err, plan_datafusion_err,
     plan_err,
 };
 use datafusion_expr::expr::{
@@ -1140,7 +1139,9 @@ fn integer_case_is_already_coerced(case: &Case, schema: &DFSchema) -> bool {
     let Expr::Column(column) = first.left.as_ref() else {
         return false;
     };
-    if !schema.data_type(column).is_ok_and(|data_type| *data_type == DataType::Int32) {
+    if !datafusion_common::ExprSchema::data_type(schema, column)
+        .is_ok_and(|data_type| *data_type == DataType::Int32)
+    {
         return false;
     }
 
