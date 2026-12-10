@@ -921,7 +921,10 @@ fn rewrite_projection_given_requirements(
     )
 }
 
-fn ordered_scan_rename_schema(input: &LogicalPlan, exprs: &[Expr]) -> Option<Arc<DFSchema>> {
+pub(crate) fn ordered_scan_rename_schema(
+    input: &LogicalPlan,
+    exprs: &[Expr],
+) -> Option<Arc<DFSchema>> {
     let schema = input.schema();
     if !schema.functional_dependencies().is_empty()
         || !renames_all_scan_columns_in_order(input, exprs)

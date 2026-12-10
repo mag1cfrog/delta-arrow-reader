@@ -3755,3 +3755,16 @@ Other projections use the existing constructor. The
 names this optimizer rule. The
 [differential test](tests/projection_column_lookup.rs) compares its output schema
 with the existing constructor for ordered, reversed and metadata-bearing aliases.
+
+### Ordered scan rename type coercion
+
+The DataFusion type coercion analyzer reuses the ordered scan rename schema
+constructor for wide projections of qualified column aliases with an empty
+external schema. Coercion leaves these expressions unchanged. The analyzer
+still rebuilds the output schema from the analyzed scan. Other projections
+follow the existing analyzer path. The
+[wide planning attribution](benches/reports/third-round-1390-current-phases.md)
+records the extra cost in the type coercion rule. The
+[differential](tests/wide_alias_type_coercion.rs) compares the complete schema
+with the existing constructor and verifies that an arithmetic expression in
+the same wide projection still receives coercion.

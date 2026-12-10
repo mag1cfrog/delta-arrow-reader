@@ -24,6 +24,7 @@ use itertools::{Itertools as _, izip};
 use std::sync::{Arc, LazyLock};
 
 use crate::analyzer::AnalyzerRule;
+use crate::optimize_projections::ordered_scan_rename_schema;
 use crate::utils::NamePreserver;
 
 use arrow::datatypes::{DataType, Field, IntervalUnit, Schema, TimeUnit};
@@ -115,8 +116,18 @@ impl AnalyzerRule for TypeCoercion {
 /// Assumes that children have already been optimized
 fn analyze_internal(
     external_schema: &DFSchema,
-    plan: LogicalPlan,
+    mut plan: LogicalPlan,
 ) -> Result<Transformed<LogicalPlan>> {
+    // Coercion leaves qualified column aliases unchanged. Rebuild their schema
+    // from the analyzed child, as the general path does after rewriting.
+    if let LogicalPlan::Projection(projection) = &mut plan
+        && external_schema.fields().is_empty()
+        && let Some(schema) = ordered_scan_rename_schema(&projection.input, &projection.expr)
+    {
+        projection.schema = schema;
+        return Ok(Transformed::no(plan));
+    }
+
     // get schema representing all available input fields. This is used for data type
     // resolution only, so order does not matter here
     let mut schema = merge_schema(&plan.inputs());
