@@ -31,7 +31,6 @@ use datafusion_expr::utils::{
 
 use super::ExprSimplifier;
 use crate::optimize_projections::renames_all_scan_columns_in_order;
-use crate::optimize_projections::renames_all_scan_columns_in_order;
 use crate::optimizer::ApplyOrder;
 use crate::simplify_expressions::linear_aggregates::rewrite_multiple_linear_aggregates;
 use crate::utils::NamePreserver;
