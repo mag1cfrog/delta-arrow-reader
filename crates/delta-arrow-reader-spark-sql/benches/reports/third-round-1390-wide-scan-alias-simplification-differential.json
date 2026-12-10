@@ -1,0 +1,11 @@
+{
+  "candidate": "bb91d4a1cd7142e22b24655a535ed5f7786f0521",
+  "tests": [
+    {
+      "component": "Skip expression simplification for a proven scan rename",
+      "test": "wide_scan_aliases_match_ordinary_simplification",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
