@@ -3786,3 +3786,16 @@ Spark statement. The focused test in
 [vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs](vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs)
 compares the physical plan, exact Arrow schema and rows with the default
 planner. It also checks that reversed column order retains the existing path.
+
+### Simplification of ordered scan renames
+
+The DataFusion expression simplifier reuses the ordered scan rename check.
+A verified wide projection of qualified column aliases has no constant or
+algebraic expression to simplify. The optimizer still visits its scan and
+uses the existing expression simplifier for all other projections.
+
+The [planning attribution](benches/reports/third-round-1390-current-phases.md)
+records the additional simplification cost for the 400-column Spark statement.
+The [differential](tests/wide_scan_alias_simplification.rs) compares each alias
+with the ordinary narrow projection path and verifies that a mixed projection
+still simplifies its computed expression.
