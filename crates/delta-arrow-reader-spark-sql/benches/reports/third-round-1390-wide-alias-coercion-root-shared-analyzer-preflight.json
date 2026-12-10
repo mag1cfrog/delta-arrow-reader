@@ -1,0 +1,64 @@
+{
+  "machine": "Apple Silicon, native macOS",
+  "executable_sha256": [
+    "899a48f209661c144df49e40bb4bb53840098c7c9ec48a3fc1a7901a03acd714",
+    "e3aa7600b439174997f14305b6cabd7e029e6f246b83e4703b6df1912a90ccd0"
+  ],
+  "normalizer_sha256": "fb0b109e66dfa27c3ba433f24969b48f297515cfb538d00ab34c50b1eca7e6bb",
+  "routines": {
+    "generic_type_coercion": {
+      "symbols": [
+        "__ZN20datafusion_optimizer8analyzer13type_coercion16analyze_internal17h7d08261edef76ed0E",
+        "__ZN20datafusion_optimizer8analyzer13type_coercion16analyze_internal17h7d08261edef76ed0E"
+      ],
+      "instructions": [
+        502,
+        502
+      ],
+      "same": true,
+      "normalized_sha256": [
+        "372340603453efb6b2a27144edb366fa6cedb216e806593d13779d0ff58bf4b6",
+        "372340603453efb6b2a27144edb366fa6cedb216e806593d13779d0ff58bf4b6"
+      ],
+      "stack_sha256": [
+        "98961b955dcdd27ca3eec3fddea89f60a4b1d7b776c7639601264075f59f0a66",
+        "98961b955dcdd27ca3eec3fddea89f60a4b1d7b776c7639601264075f59f0a66"
+      ],
+      "state_sha256": [
+        "200797000eae8576fa96938142281d8e8eb3b1c15dddd0ea6f69ebad624279ff",
+        "200797000eae8576fa96938142281d8e8eb3b1c15dddd0ea6f69ebad624279ff"
+      ],
+      "normalizations": {
+        "equal_readonly_constant_windows": 1,
+        "equal_rebased_data_bytes_512": 1,
+        "import_stubs": 4
+      },
+      "first_difference": null
+    },
+    "type_coercion_entry": {
+      "symbols": [
+        "__ZN124_$LT$datafusion_optimizer..analyzer..type_coercion..TypeCoercion$u20$as$u20$datafusion_optimizer..analyzer..AnalyzerRule$GT$7analyze17h5c275e9a2b4df1d4E",
+        "__ZN124_$LT$datafusion_optimizer..analyzer..type_coercion..TypeCoercion$u20$as$u20$datafusion_optimizer..analyzer..AnalyzerRule$GT$7analyze17h5c275e9a2b4df1d4E"
+      ],
+      "instructions": [
+        391,
+        110
+      ],
+      "same": false,
+      "normalized_sha256": [
+        "5973b0886f15ddbcb3ad47e6903c8a34b7901fb0e31c6f9e1243c10b58035f2b",
+        "1a5454e853edc93bfbce4fe3d0822d43a1e51ded9988583a4011ff7e32c1334a"
+      ],
+      "stack_sha256": [
+        "84fa0f65858ed5425836782376ea31a935bba046d7833b7d4f7ebd6f4132c447",
+        "b4b8006ccacd6bfe8c4544e308fa5161dad60bfb575851df1d60733e15cc065e"
+      ],
+      "state_sha256": [
+        "f59782fe0d480bb901049914d86c45532d9b69cc3af587b270c8d2e879823a7c",
+        "25b2ade6ce483852a3eaf788744d5f7e79c3fbadf5b54f7c8dbdecc7cb07bee5"
+      ],
+      "normalizations": {},
+      "first_difference": 0
+    }
+  }
+}

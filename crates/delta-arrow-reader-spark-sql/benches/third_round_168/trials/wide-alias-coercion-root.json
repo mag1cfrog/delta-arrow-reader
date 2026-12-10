@@ -1,0 +1,31 @@
+{
+  "before": "b9bd6ef26d0614c7b7645b139248a9a06333a011",
+  "after": "64cbdc550d53c73ac3600d0b8b7cabda580efd3e",
+  "current_staging": "0a554c18fd69dbc368262dc980d4b6f5f51a8b32",
+  "source_base": "0a554c18fd69dbc368262dc980d4b6f5f51a8b32",
+  "baseline_release": "planning-trial-wide-projection-schema/release",
+  "archived_source": "64cbdc550d53c73ac3600d0b8b7cabda580efd3e",
+  "members": [
+    {
+      "label": "Move the ordered rename check to the analyzer entry",
+      "commit": "64cbdc550d53c73ac3600d0b8b7cabda580efd3e",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1863",
+      "report_label": "first comparison and CASE control evidence",
+      "test": "wide_alias_type_coercion_preserves_schema_and_coerces_other_expressions",
+      "test_args": [
+        "--test",
+        "wide_alias_type_coercion"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
