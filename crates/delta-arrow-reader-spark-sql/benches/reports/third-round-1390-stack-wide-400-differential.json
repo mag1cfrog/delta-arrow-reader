@@ -1,0 +1,23 @@
+{
+  "candidate": "99ae5987ca57578aa8bb4a49a74789a408ae5f0c",
+  "tests": [
+    {
+      "component": "Borrowed scan-rename field checks",
+      "test": "borrowed_rename_guard_matches_arrow_field_equality",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Owned projection expressions",
+      "test": "owned_projection_selection_matches_explicit_values_and_types",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Borrowed CASE consumer walk",
+      "test": "borrowed_case_consumers_match_owned_expressions",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
