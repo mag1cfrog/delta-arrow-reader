@@ -1,0 +1,23 @@
+{
+  "candidate": "de58d18d46bb95212272fe21dbdcc04b98a8d31e",
+  "tests": [
+    {
+      "component": "Bare identifier projection",
+      "test": "bare_projection_uses_the_original_identifier_ast_and_spans",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Bare-column rewrites",
+      "test": "bare_projection_rewrites_match_the_four_passes",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Lazy visible-column projection",
+      "test": "visible_projection_matches_original_for_hidden_and_unknown_fields",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
