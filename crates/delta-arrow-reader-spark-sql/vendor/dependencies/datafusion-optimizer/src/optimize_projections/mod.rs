@@ -954,7 +954,10 @@ pub(crate) fn ordered_scan_rename_schema(
         .map(Arc::new)
 }
 
-fn renames_all_scan_columns_in_order(input: &LogicalPlan, exprs: &[Expr]) -> bool {
+pub(crate) fn renames_all_scan_columns_in_order(
+    input: &LogicalPlan,
+    exprs: &[Expr],
+) -> bool {
     let LogicalPlan::TableScan(scan) = input else {
         return false;
     };
