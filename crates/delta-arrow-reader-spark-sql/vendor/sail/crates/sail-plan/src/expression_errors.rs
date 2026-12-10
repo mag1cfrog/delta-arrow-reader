@@ -398,14 +398,13 @@ impl AnalyzerRule for PrepareSparkExpressions {
             .transform_up_with_subqueries(|node| {
                 let names = datafusion_expr::expr_rewriter::NamePreserver::new(&node);
                 let mut fold = |expr: Expr| {
+                    if !needs_clock_or_rand_walk(&expr, query_start_time.is_some()) {
+                        return Ok(Transformed::no(expr));
+                    }
                     let name = names.save(&expr);
                     expr.transform_up(|expr| {
                         // Parent casts and arithmetic cannot execute unresolved query clocks.
-                        if query_start_time.is_some()
-                            && matches!(&expr, Expr::ScalarFunction(function)
-                                if function.func.inner().is::<TimestampNow>()
-                                    || function.func.inner().is::<CurrentDateFunc>())
-                        {
+                        if query_start_time.is_some() && is_query_clock(&expr) {
                             simplifier.simplify_algebraic_once(expr)
                         } else {
                             fold_rand_comparison(expr, &simplifier)
@@ -444,8 +443,11 @@ impl AnalyzerRule for PrepareSparkExpressions {
                 let names = datafusion_expr::expr_rewriter::NamePreserver::new(&node);
                 let mut materialize = |expr: Expr| {
                     let name = names.save(&expr);
-                    let folded =
-                        expr.transform_up(|expr| fold_rand_comparison(expr, &simplifier))?;
+                    let folded = if needs_clock_or_rand_walk(&expr, false) {
+                        expr.transform_up(|expr| fold_rand_comparison(expr, &simplifier))?
+                    } else {
+                        Transformed::no(expr)
+                    };
                     let canonical = if let Some(input) = &input {
                         folded.data.transform_up(|expr| {
                             let canonical = canonicalize_case_result_columns(expr, input)?;
@@ -480,6 +482,24 @@ impl AnalyzerRule for PrepareSparkExpressions {
     }
 }
 
+fn is_query_clock(expr: &Expr) -> bool {
+    matches!(expr, Expr::ScalarFunction(function)
+        if function.func.inner().is::<TimestampNow>() || function.func.inner().is::<CurrentDateFunc>())
+}
+
+fn is_range_comparison(operator: Operator) -> bool {
+    matches!(operator, Operator::Gt | Operator::GtEq | Operator::Lt | Operator::LtEq)
+}
+
+fn needs_clock_or_rand_walk(expr: &Expr, clock_bound: bool) -> bool {
+    // The folding passes leave every other expression kind unchanged.
+    expr.exists(|node| {
+        Ok((clock_bound && is_query_clock(node))
+            || matches!(node, Expr::BinaryExpr(binary) if is_range_comparison(binary.op)))
+    })
+    .unwrap_or(true)
+}
+
 fn spark_rand(expr: &Expr) -> Option<&ScalarFunction> {
     match without_metadata_annotations(expr) {
         Expr::ScalarFunction(function) if function.func.inner().is::<SailRandom>() => {
@@ -500,10 +520,7 @@ fn fold_rand_comparison(expr: Expr, simplifier: &ExprSimplifier) -> Result<Trans
     let Expr::BinaryExpr(binary) = &expr else {
         return Ok(Transformed::no(expr));
     };
-    if !matches!(
-        binary.op,
-        Operator::Gt | Operator::GtEq | Operator::Lt | Operator::LtEq
-    ) {
+    if !is_range_comparison(binary.op) {
         return Ok(Transformed::no(expr));
     }
     let (random, bound, op) = if let Some(random) = spark_rand(&binary.left) {

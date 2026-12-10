@@ -3786,3 +3786,18 @@ Spark statement. The focused test in
 [vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs](vendor/sail/crates/sail-plan/src/physical_plan/ordered_scan_rename.rs)
 compares the physical plan, exact Arrow schema and rows with the default
 planner. It also checks that reversed column order retains the existing path.
+
+### Clock and RAND folding of prepared expressions
+
+The Sail analyzer uses a borrowed check before the two owned folding walks.
+Only a bound query clock or a range comparison can change in those walks.
+An expression without either form keeps its existing value and name without
+the owned walk. The analyzer still runs the same preparation, type checks,
+CASE canonicalization and metadata materialization for every plan. Expressions
+with a candidate or an inspection error go through the existing fold.
+
+The [planning attribution](benches/reports/third-round-1390-current-phases.md)
+records this rule's cost for the 200-branch CASE statement. The existing
+[clock](tests/current_time_expressions.rs) and
+[RAND comparison](tests/rand_comparison_bounds.rs) differentials cover relevant
+expressions that continue to use the fold.
