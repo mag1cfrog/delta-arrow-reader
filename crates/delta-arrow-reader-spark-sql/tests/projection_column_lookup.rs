@@ -315,7 +315,7 @@ async fn ordered_scan_rename_matches_the_projection_schema_constructor() -> Test
     let columns = (0..width)
         .map(|index| {
             Arc::new(Int32Array::from(vec![
-                Some(index as i32),
+                Some(index),
                 (index % 2 != 0).then_some(-1),
             ])) as ArrayRef
         })
