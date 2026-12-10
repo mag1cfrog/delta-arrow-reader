@@ -921,7 +921,12 @@ fn rewrite_projection_given_requirements(
     )
 }
 
-fn ordered_scan_rename_schema(input: &LogicalPlan, exprs: &[Expr]) -> Option<Arc<DFSchema>> {
+pub(crate) const WIDE_SCAN_RENAME_MIN_COLUMNS: usize = 64;
+
+pub(crate) fn ordered_scan_rename_schema(
+    input: &LogicalPlan,
+    exprs: &[Expr],
+) -> Option<Arc<DFSchema>> {
     let schema = input.schema();
     if !schema.functional_dependencies().is_empty()
         || !renames_all_scan_columns_in_order(input, exprs)
@@ -954,7 +959,7 @@ fn renames_all_scan_columns_in_order(input: &LogicalPlan, exprs: &[Expr]) -> boo
         return false;
     };
     let schema = &scan.projected_schema;
-    if exprs.len() < 64
+    if exprs.len() < WIDE_SCAN_RENAME_MIN_COLUMNS
         || exprs.len() != schema.fields().len()
         || !matches!(exprs.first(), Some(Expr::Alias(_)))
     {
