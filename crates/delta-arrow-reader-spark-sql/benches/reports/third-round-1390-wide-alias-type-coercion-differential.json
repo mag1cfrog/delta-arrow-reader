@@ -1,0 +1,11 @@
+{
+  "candidate": "fecd980a7e210387c68baf3cc2285af596da8ea0",
+  "tests": [
+    {
+      "component": "Type coercion for ordered scan aliases",
+      "test": "wide_alias_type_coercion_preserves_schema_and_coerces_other_expressions",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
