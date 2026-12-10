@@ -1,0 +1,32 @@
+{
+  "before": "64cbdc550d53c73ac3600d0b8b7cabda580efd3e",
+  "after": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+  "current_staging": "789f16560b56f5baa799923ff1d72ec0d1461838",
+  "source_base": "789f16560b56f5baa799923ff1d72ec0d1461838",
+  "baseline_release": "planning-trial-wide-alias-coercion-root/release",
+  "archived_source": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+  "members": [
+    {
+      "label": "Build physical columns by their verified scan ordinals",
+      "commit": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
+      "report_label": "planning attribution and raw samples",
+      "test": "ordered_scan_rename_matches_default_physical_projection",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
