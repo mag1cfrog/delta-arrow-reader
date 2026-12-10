@@ -93,6 +93,16 @@ fn parse_statements_without_diagnostics(s: &str) -> Option<Vec<Statement>> {
 
 /// Parses a SQL string containing exactly one statement into an AST.
 pub fn parse_one_statement(s: &str) -> SqlResult<Statement> {
+    if let Some(statement) =
+        sail_sql_parser::identifier_projection::try_parse_identifier_projection(s)
+    {
+        return Ok(statement);
+    }
+    parse_one_statement_general(s)
+}
+
+#[inline(never)]
+fn parse_one_statement_general(s: &str) -> SqlResult<Statement> {
     let mut plan = parse_statements(s).map_err(|error| {
         unsupported_statement_kind(s).map_or(error, |kind| SqlError::unsupported(kind))
     })?;
@@ -375,6 +385,49 @@ mod tests {
             );
             assert_eq!(actual.to_string(), expected.to_string(), "{label}");
             assert_eq!(error_chain(actual), error_chain(expected), "{label}");
+        }
+    }
+
+    #[test]
+    fn one_statement_prefix_parser_preserves_the_original_ast() {
+        for (sql, admitted) in [
+            ("SELECT k,n,label FROM left_inputs", true),
+            (" SeLeCt k, n FrOm left_inputs ", true),
+            ("SELECT _q2 FROM some_table", true),
+            ("SELECT k /* keep the comment */ FROM left_inputs", false),
+            (
+                "SELECT CASE WHEN n = 1 THEN 2 ELSE 3 END FROM left_inputs",
+                false,
+            ),
+            (
+                "SELECT n FROM left_inputs WHERE n IN (0,1,2,3,4,5,6,7,8,9)",
+                false,
+            ),
+            ("SELECT n FROM left_inputs WHERE n > 0", false),
+            ("SELECT 1e3 FROM left_inputs", false),
+            ("SELECT t.n FROM left_inputs t", false),
+            ("SELECT DISTINCT k FROM left_inputs", false),
+            (
+                "SELECT k FROM left_inputs UNION ALL SELECT n FROM left_inputs",
+                false,
+            ),
+            (
+                "SELECT k FROM left_inputs; SELECT n FROM left_inputs",
+                false,
+            ),
+            ("SELECT k, FROM left_inputs", false),
+        ] {
+            assert_eq!(
+                sail_sql_parser::identifier_projection::try_parse_identifier_projection(sql)
+                    .is_some(),
+                admitted,
+                "{sql}",
+            );
+            assert_result(
+                &parse_one_statement(sql).map(|statement| vec![statement]),
+                &super::parse_one_statement_general(sql).map(|statement| vec![statement]),
+                sql,
+            );
         }
     }
 
