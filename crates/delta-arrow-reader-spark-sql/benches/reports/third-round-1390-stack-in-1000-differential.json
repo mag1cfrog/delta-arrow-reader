@@ -1,0 +1,17 @@
+{
+  "candidate": "dc23beddfece0a826ec42163b6bee5696b9156ea",
+  "tests": [
+    {
+      "component": "Subquery-presence check",
+      "test": "ordinary_plans_agree_with_the_full_subquery_rule",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Literal IN-list metadata",
+      "test": "literal_list_metadata_matches_the_expression_walk",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
