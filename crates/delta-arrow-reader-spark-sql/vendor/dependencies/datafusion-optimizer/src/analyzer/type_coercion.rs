@@ -32,8 +32,9 @@ use arrow::temporal_conversions::SECONDS_IN_DAY;
 use datafusion_common::config::ConfigOptions;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRewriter};
 use datafusion_common::{
-    Column, DFSchema, DFSchemaRef, DataFusionError, Result, ScalarValue, TableReference,
-    exec_err, internal_datafusion_err, internal_err, not_impl_err, plan_datafusion_err,
+    Column, DFSchema, DFSchemaRef, DataFusionError, ExprSchema, Result, ScalarValue,
+    TableReference, exec_err, internal_datafusion_err, internal_err, not_impl_err,
+    plan_datafusion_err,
     plan_err,
 };
 use datafusion_expr::expr::{
