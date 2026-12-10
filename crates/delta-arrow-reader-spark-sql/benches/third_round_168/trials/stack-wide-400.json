@@ -1,0 +1,50 @@
+{
+  "before": "af818a8681e3d3561a3b502351160c00824c5529",
+  "after": "99ae5987ca57578aa8bb4a49a74789a408ae5f0c",
+  "current_staging": "d3940e4cf1eb2235b56c79fca54eac771ba93867",
+  "source_base": "2dd53c42ddf3e3f3285a7e5994d68ad86f913f42",
+  "baseline_release": "floor-study/release",
+  "archived_source": "3da30fa9c47ffbae1606a2926282d73d90f71324, 48e67d4db408d82ff46e3dc66c644cc844b3619c, 2622ab52665f2732b416a51c5b488a6e139b509f",
+  "members": [
+    {
+      "label": "Borrowed scan-rename field checks",
+      "commit": "3da30fa9c47ffbae1606a2926282d73d90f71324",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1847",
+      "test": "borrowed_rename_guard_matches_arrow_field_equality",
+      "test_args": [
+        "--lib"
+      ]
+    },
+    {
+      "label": "Owned projection expressions",
+      "commit": "48e67d4db408d82ff46e3dc66c644cc844b3619c",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1848",
+      "test": "owned_projection_selection_matches_explicit_values_and_types",
+      "test_args": [
+        "--test",
+        "projection_column_lookup"
+      ]
+    },
+    {
+      "label": "Borrowed CASE consumer walk",
+      "commit": "2622ab52665f2732b416a51c5b488a6e139b509f",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1849",
+      "test": "borrowed_case_consumers_match_owned_expressions",
+      "test_args": [
+        "-p",
+        "sail-plan",
+        "--lib"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
