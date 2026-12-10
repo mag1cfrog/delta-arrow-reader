@@ -24,6 +24,7 @@ use crate::optimizer::ApplyOrder;
 use crate::{OptimizerConfig, OptimizerRule};
 use std::sync::Arc;
 
+use datafusion_common::datatype::FieldExt;
 use datafusion_common::{
     Column, DFSchema, HashMap, HashSet, JoinType, Result, assert_eq_or_internal_err,
     get_required_group_by_exprs_indices, internal_datafusion_err, internal_err,
@@ -891,7 +892,8 @@ fn rewrite_projection_given_requirements(
 
     let exprs_used = indices.get_at_indices(&expr);
 
-    let required_indices = if renames_all_scan_columns_in_order(&input, &exprs_used) {
+    let ordered_scan_rename = renames_all_scan_columns_in_order(&input, &exprs_used);
+    let required_indices = if ordered_scan_rename {
         RequiredIndices::new_for_all_exprs(&input)
     } else {
         RequiredIndices::new().with_exprs(input.schema(), exprs_used.iter())
@@ -904,12 +906,47 @@ fn rewrite_projection_given_requirements(
             if is_projection_unnecessary(&input, &exprs_used)? {
                 Ok(Transformed::yes(input))
             } else {
-                Projection::try_new(exprs_used, Arc::new(input))
+                let projection = if ordered_scan_rename
+                    && let Some(schema) = ordered_scan_rename_schema(&input, &exprs_used)
+                {
+                    Projection::try_new_with_schema(exprs_used, Arc::new(input), schema)
+                } else {
+                    Projection::try_new(exprs_used, Arc::new(input))
+                };
+                projection
                     .map(LogicalPlan::Projection)
                     .map(Transformed::yes)
             }
         },
     )
+}
+
+fn ordered_scan_rename_schema(input: &LogicalPlan, exprs: &[Expr]) -> Option<Arc<DFSchema>> {
+    let schema = input.schema();
+    if !schema.functional_dependencies().is_empty()
+        || !renames_all_scan_columns_in_order(input, exprs)
+    {
+        return None;
+    }
+
+    // The ordered-name check identifies the same field that Expr::to_field would look up.
+    let mut fields = Vec::with_capacity(exprs.len());
+    for ((_, field), expr) in schema.iter().zip(exprs) {
+        let Expr::Alias(alias) = expr else {
+            return None;
+        };
+        if alias.metadata.is_some() {
+            return None;
+        }
+        fields.push((
+            alias.relation.clone(),
+            Arc::clone(field).renamed(&alias.name),
+        ));
+    }
+
+    DFSchema::new_with_metadata(fields, schema.metadata().clone())
+        .ok()
+        .map(Arc::new)
 }
 
 fn renames_all_scan_columns_in_order(input: &LogicalPlan, exprs: &[Expr]) -> bool {

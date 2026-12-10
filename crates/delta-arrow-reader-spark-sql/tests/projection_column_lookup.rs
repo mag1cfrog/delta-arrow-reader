@@ -7,6 +7,7 @@ use arrow::array::{ArrayRef, Int32Array, Int64Array, StringArray};
 use arrow::compute::concat_batches;
 use arrow::datatypes::{DataType, Field, Schema};
 use arrow::record_batch::RecordBatch;
+use datafusion::common::metadata::FieldMetadata;
 use datafusion::common::{Column, DFSchema, Result, TableReference};
 use datafusion::execution::SessionStateBuilder;
 use datafusion::logical_expr::{EmptyRelation, Expr, LogicalPlan, Projection, lit};
@@ -297,6 +298,67 @@ async fn native_projection_merges_preserve_values_nulls_and_executed_types() -> 
         let batches = collect(physical, session.task_ctx()).await?;
         let actual = concat_batches(&executed_schema, &batches)?;
         assert_eq!(actual, expected, "configured={configured}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn ordered_scan_rename_matches_the_projection_schema_constructor() -> TestResult {
+    let width = 400;
+    let fields = (0..width)
+        .map(|index| {
+            Field::new(format!("c{index}"), DataType::Int32, index % 2 == 0).with_metadata(
+                HashMap::from([("source".to_owned(), format!("field-{index}"))]),
+            )
+        })
+        .collect::<Vec<_>>();
+    let columns = (0..width)
+        .map(|index| {
+            Arc::new(Int32Array::from(vec![
+                Some(index),
+                (index % 2 != 0).then_some(-1),
+            ])) as ArrayRef
+        })
+        .collect::<Vec<_>>();
+    let schema = Schema::new_with_metadata(
+        fields,
+        HashMap::from([("source".to_owned(), "wide-table".to_owned())]),
+    );
+    let session = SessionContext::new();
+    session.register_batch(
+        "wide_inputs",
+        RecordBatch::try_new(Arc::new(schema), columns)?,
+    )?;
+    let input = Arc::new(session.table("wide_inputs").await?.into_unoptimized_plan());
+    let LogicalPlan::TableScan(scan) = input.as_ref() else {
+        return Err("missing table scan".into());
+    };
+    let metadata = FieldMetadata::from(HashMap::from([(
+        "source".to_owned(),
+        "alias-override".to_owned(),
+    )]));
+    for (reversed, alias_metadata) in [(false, false), (true, false), (false, true)] {
+        let exprs = (0..width)
+            .map(|index| {
+                let ordinal = if reversed { width - 1 - index } else { index };
+                Expr::Column(Column::new(
+                    Some(scan.table_name.clone()),
+                    format!("c{ordinal}"),
+                ))
+                .alias_qualified_with_metadata(
+                    Some(TableReference::bare("renamed")),
+                    format!("out{index}"),
+                    (alias_metadata && index == 0).then(|| metadata.clone()),
+                )
+            })
+            .collect::<Vec<_>>();
+        let plan = LogicalPlan::Projection(Projection::try_new(exprs.clone(), Arc::clone(&input))?);
+        let LogicalPlan::Projection(rewritten) = rewrite(plan)? else {
+            return Err("missing rewritten projection".into());
+        };
+        let expected = Projection::try_new(exprs, Arc::clone(&rewritten.input))?;
+        assert_eq!(rewritten.expr, expected.expr);
+        assert_eq!(rewritten.schema, expected.schema);
     }
     Ok(())
 }
