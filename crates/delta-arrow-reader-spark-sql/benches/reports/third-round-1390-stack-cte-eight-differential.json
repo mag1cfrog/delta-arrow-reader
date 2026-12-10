@@ -1,0 +1,23 @@
+{
+  "candidate": "5b60c875bb8d3fcdfa99632aaf11d043a6211c3a",
+  "tests": [
+    {
+      "component": "Owned projection expressions",
+      "test": "owned_projection_selection_matches_explicit_values_and_types",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Borrowed CASE consumer walk",
+      "test": "borrowed_case_consumers_match_owned_expressions",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Empty projection requirements",
+      "test": "projection_key_requirements_match_the_original_mapping",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
