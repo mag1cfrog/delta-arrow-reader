@@ -1,0 +1,23 @@
+{
+  "candidate": "d6b14b66a787fd37ec77953d964f5c3b8593dae3",
+  "tests": [
+    {
+      "component": "Borrowed CASE consumer walk",
+      "test": "borrowed_case_consumers_match_owned_expressions",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "CASE display names",
+      "test": "case_display_matches_formatted_pairs_for_every_arity",
+      "passed": 1,
+      "failed": 0
+    },
+    {
+      "component": "Lazy visible-column projection",
+      "test": "visible_projection_matches_original_for_hidden_and_unknown_fields",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
