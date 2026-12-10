@@ -1,14 +1,14 @@
 {
   "before": "0fe31e6aeee3715183eeeb5f42a072cc69791b77",
-  "after": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+  "after": "bb91d4a1cd7142e22b24655a535ed5f7786f0521",
   "current_staging": "56288b568218dc9f340516f61debbb936180c8ce",
   "source_base": "56288b568218dc9f340516f61debbb936180c8ce",
   "baseline_release": "planning-trial-wide-physical-projection-expressions/release",
-  "archived_source": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+  "archived_source": "bb91d4a1cd7142e22b24655a535ed5f7786f0521",
   "members": [
     {
       "label": "Skip expression simplification for a proven scan rename",
-      "commit": "cfba9ade5d837c577a577cd0399fe43abd33cf75",
+      "commit": "bb91d4a1cd7142e22b24655a535ed5f7786f0521",
       "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
       "report_label": "planning attribution and raw samples",
       "test": "wide_scan_aliases_match_ordinary_simplification",

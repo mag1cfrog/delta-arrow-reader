@@ -2,9 +2,9 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
-Compare the current staging product release 0fe31e6aeee3715183eeeb5f42a072cc69791b77 with the candidate cfba9ade5d837c577a577cd0399fe43abd33cf75. The candidate contains these changes.
+Compare the current staging product release 0fe31e6aeee3715183eeeb5f42a072cc69791b77 with the candidate bb91d4a1cd7142e22b24655a535ed5f7786f0521. The candidate contains these changes.
 
-- Skip expression simplification for a proven scan rename at `cfba9ade5d837c577a577cd0399fe43abd33cf75`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
+- Skip expression simplification for a proven scan rename at `bb91d4a1cd7142e22b24655a535ed5f7786f0521`, [planning attribution and raw samples](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
 
 The third-round starting attribution measures the simplify_expressions body at an extra paired 364,407 ns for wide_400 with ANSI off (floor 27,469 ns) and 356,937.75 ns with ANSI on (floor 38,823.5 ns). The rule receives the same two plan nodes and 400 output fields, with 800 Spark expression nodes against 400 native expression nodes. A verified ordered projection of qualified scan column aliases has no constant or algebraic expression to simplify. The candidate returns the same projection after the existing bottom-up optimizer has visited the scan. Other expressions use the existing simplifier.
 
