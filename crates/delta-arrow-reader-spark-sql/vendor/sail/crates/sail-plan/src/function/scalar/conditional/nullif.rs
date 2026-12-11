@@ -23,6 +23,53 @@ use crate::function::comparison::{
 };
 use crate::function::temporal_coercion::cast_local_timestamp_value_to_ltz;
 
+#[derive(Debug, Default, PartialEq, Eq, Hash)]
+struct SparkNullIfDoubleZero(super::SparkNullIfZero);
+
+impl ScalarUDFImpl for SparkNullIfDoubleZero {
+    fn name(&self) -> &str {
+        self.0.name()
+    }
+
+    fn signature(&self) -> &Signature {
+        static DOUBLE_ZERO: std::sync::LazyLock<Signature> = std::sync::LazyLock::new(|| {
+            Signature::exact(vec![DataType::Float64; 2], Volatility::Immutable)
+        });
+        &DOUBLE_ZERO
+    }
+
+    fn return_type(&self, _args: &[DataType]) -> Result<DataType> {
+        Ok(DataType::Float64)
+    }
+
+    fn short_circuits(&self) -> bool {
+        true
+    }
+
+    fn short_circuits_on_null_first_arg(&self) -> bool {
+        true
+    }
+
+    fn kernel_accepts_null_first_arg(&self, args: &[DataType]) -> bool {
+        matches!(args, [DataType::Float64, DataType::Float64])
+    }
+
+    fn conditional_arguments<'a>(
+        &self,
+        args: &'a [Expr],
+    ) -> Option<(Vec<&'a Expr>, Vec<&'a Expr>)> {
+        args.split_first()
+            .map(|(first, rest)| (vec![first], rest.iter().collect()))
+    }
+
+    fn invoke_with_args(&self, mut input: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        // Simplification proves the second argument is a DOUBLE zero literal.
+        input.args.truncate(1);
+        input.arg_fields.truncate(1);
+        self.0.invoke_with_args(input)
+    }
+}
+
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub(crate) struct SparkNullIf {
     native: NullIfFunc,
@@ -140,7 +187,7 @@ impl ScalarUDFImpl for SparkNullIf {
             && info.get_data_type(left).is_ok_and(|ty| ty == DataType::Float64)
         {
             return Ok(ExprSimplifyResult::Simplified(
-                ScalarUDF::from(super::SparkNullIfZero::default()).call(vec![left.clone()]),
+                ScalarUDF::from(SparkNullIfDoubleZero::default()).call(args),
             ));
         }
         Ok(ExprSimplifyResult::Original(args))
@@ -622,14 +669,20 @@ mod tests {
                         else {
                             return Err("expected the FLOAT64 zero-validity kernel".into());
                         };
-                        assert!(zero.func.inner().is::<crate::function::scalar::conditional::SparkNullIfZero>());
-                        assert_eq!(zero.args, [col("a")]);
+                        assert!(zero.func.inner().is::<super::super::SparkNullIfDoubleZero>());
+                        assert_eq!(zero.args, [col("a"), lit(value)]);
+                        assert!(zero.func.inner().short_circuits_on_null_first_arg());
+                        assert!(zero.func.inner().kernel_accepts_null_first_arg(&[
+                            DataType::Float64,
+                            DataType::Float64,
+                        ]));
 
                         let literal = Arc::new(Literal::new(ScalarValue::Float64(Some(value))));
-                        let original = function(ansi, vec![column(0), literal], schema.as_ref())?;
+                        let original =
+                            function(ansi, vec![column(0), literal.clone()], schema.as_ref())?;
                         let current = ScalarFunctionExpr::try_new(
                             zero.func,
-                            vec![column(0)],
+                            vec![column(0), literal],
                             schema.as_ref(),
                             Arc::new(ConfigOptions::default()),
                         )?;

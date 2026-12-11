@@ -3836,3 +3836,10 @@ kernel keeps the bits of surviving input values. The ordinary Spark NULLIF
 kernel still handles other arguments, including nonzero literals and computed
 expressions. The focused differential uses the committed DOUBLE corpus in
 both ANSI modes.
+
+The first pair slowed all six all-NULL controls. Keep the same two-argument
+conditional evaluation for the selected DOUBLE NULLIF. The physical
+evaluator can use its original all-NULL exit, and partially NULL batches
+still use the complete array. Only the kernel invoked after that evaluation
+changes. It uses Sail's existing zero-validity kernel and ignores the
+already-verified zero literal. Spark NULLIFZERO keeps its implementation.
