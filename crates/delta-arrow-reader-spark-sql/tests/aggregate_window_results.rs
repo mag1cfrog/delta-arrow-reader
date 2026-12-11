@@ -275,3 +275,34 @@ async fn affected_regression_windows_match_spark_and_controls_match_dar() -> Tes
     assert!(differences.is_empty(), "{}", differences.join("\n"));
     Ok(())
 }
+
+#[tokio::test]
+async fn sum_resolves_untyped_null_as_double() -> TestResult {
+    let reference: Value =
+        serde_json::from_str(include_str!("fixtures/documented-replay/sum-null.json"))?;
+    assert_eq!(reference["spark_version"], "4.2.0");
+    assert_eq!(reference["timezone"], "UTC");
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    let mut seen = BTreeSet::new();
+    let mut differences = Vec::new();
+    for case in reference["cases"].as_array().ok_or("missing cases")? {
+        let id = case["id"].as_str().ok_or("missing case ID")?;
+        let ansi = case["ansi"].as_bool().ok_or("missing ANSI mode")?;
+        assert!(seen.insert((id, ansi)));
+        let expected = json!({"schema":case["schema"], "rows":case["rows"]});
+        let actual = spark_results::capture_executed_query_result(&session, case)
+            .await
+            .unwrap_or_else(|error| json!({"error":error.to_string()}));
+        if actual != expected {
+            differences.push(format!(
+                "{id} ANSI={ansi}: expected {expected}, got {actual}"
+            ));
+        }
+    }
+    assert_eq!(seen.len(), 26);
+    assert!(seen.iter().all(|&(id, ansi)| seen.contains(&(id, !ansi))));
+    assert!(differences.is_empty(), "{}", differences.join("\n"));
+    Ok(())
+}

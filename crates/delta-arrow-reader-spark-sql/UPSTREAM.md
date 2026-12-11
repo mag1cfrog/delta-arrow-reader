@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Sail casts a single untyped SUM argument to DOUBLE before aggregate or
+window planning. A typed NULL keeps its declared input type. The
+[Spark 4.2.0 capture](tests/fixtures/documented-replay/sum-null.json)
+covers grouped sums, filters, DISTINCT, windows, empty inputs and a join
+in both ANSI modes.
+
 Sail's Spark REVERSE adapter reverses BINARY values byte by byte and preserves
 their Arrow storage type. The [Spark 4.2.0 capture](tests/fixtures/documented-replay/reverse-binary.json)
 includes the documented binary literal, a nullable binary column and STRING
