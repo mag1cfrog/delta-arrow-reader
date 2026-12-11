@@ -1,0 +1,36 @@
+{
+  "status": "invalid_power",
+  "processes": 2371,
+  "samples": 302787,
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": false,
+    "lid_open": false,
+    "high_power": false
+  },
+  "events": [
+    {
+      "at": "2026-12-11T16:42:39.829651+00:00",
+      "state": {
+        "on_mains": false,
+        "lid_open": false,
+        "high_power": false
+      }
+    },
+    {
+      "at": "2026-12-11T16:42:37+00:00",
+      "event": "Sleep"
+    },
+    {
+      "at": "2026-12-11T16:42:39+00:00",
+      "event": "battery"
+    }
+  ],
+  "started": "2026-12-11T15:37:24.227968+00:00",
+  "ended": "2026-12-11T16:42:40.195475+00:00",
+  "samples_sha256": "39b78a85a3e4f4461a73b9381c2e02e67bed79fbf2ee06f1f3f66a5e7f9098e7"
+}
