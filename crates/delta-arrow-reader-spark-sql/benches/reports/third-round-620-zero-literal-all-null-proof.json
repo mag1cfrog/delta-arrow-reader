@@ -1,0 +1,1659 @@
+{
+  "protocol_sha256": "ecad998e67d3a00becf1bc6dae7d5a1d13d04a4947fd16845f8fdaad366a5ee8",
+  "releases": {
+    "staging": {
+      "source": "0f38a54eaf42440c79ee2fb639a1a7f2721fa9a2",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "nullif_620": "11727307d9f3cd609993dc76175427968e806de8f06f598b63d89e085c9cddc4",
+        "functions": "29cf29dc019bbf82761b55a551f2faccf2ee3248ca4691121754b57d2e7c9c3e"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/nullif_620.rs": "414126e7edcab1ec62a017fb8d7b3b40ba75867a1c17c2729099b81912f742d3",
+        "benches/functions.rs": "b928f4ac9fb178e8634646730edd613c6aaf351825279a0bdaea4f3adba367fa"
+      }
+    },
+    "candidate": {
+      "source": "8e7e5363be21caf4aed971a25da7b40c81b323a5",
+      "profile": "release",
+      "rustc": "1.96.0",
+      "binaries": {
+        "nullif_620": "323a1b4c63b59dc575ff0abd80f7762a9c6f27738db29cb9e672a832878943e9",
+        "functions": "80617757039a8e72b76a7eed3c929403778ca7744eeb1f16cfe08f9390aaf24a"
+      },
+      "recipe_sha256": "dde74aa9d1bc6cdf49b1a8933af46f25b681390d2a47357d12ee4b38e2bcbae1",
+      "overlays": {
+        "benches/nullif_620.rs": "414126e7edcab1ec62a017fb8d7b3b40ba75867a1c17c2729099b81912f742d3",
+        "benches/functions.rs": "b928f4ac9fb178e8634646730edd613c6aaf351825279a0bdaea4f3adba367fa"
+      }
+    }
+  },
+  "sets": [
+    {
+      "id": "nullif-column_zero-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-none-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-sparse-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-half-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-all-1024",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-none-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-sparse-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-half-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-all-8192",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-none-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-sparse-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-half-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_zero-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-column_nonzero-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-columns-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-scalar_column-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_left-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    },
+    {
+      "id": "nullif-computed_right-all-262144",
+      "rows": 262144,
+      "comparisons": [
+        {
+          "mode": "spark-off",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        },
+        {
+          "mode": "spark-on",
+          "equal": true,
+          "left_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }",
+          "right_schema": "Schema { fields: [Field { name: \"r\", data_type: Float64, nullable: true }], metadata: {} }"
+        }
+      ]
+    }
+  ],
+  "function_plans": {
+    "staging": {
+      "native": "ProjectionExec: expr=[id@0 as id, nullif(i@1, CAST(p@2 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]\n",
+      "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, nullif(i@1, p@2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]\n",
+      "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, nullif(i@1, p@2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]\n"
+    },
+    "candidate": {
+      "native": "ProjectionExec: expr=[id@0 as id, nullif(i@1, CAST(p@2 AS Int64)) as value]\n  DataSourceExec: partitions=1, partition_sizes=[123]\n",
+      "spark-off": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, nullif(i@1, p@2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]\n",
+      "spark-on": "ProjectionExec: expr=[#36@0 as id, #37@1 as value]\n  ProjectionExec: expr=[id@0 as #36, nullif(i@1, p@2) as #37]\n    DataSourceExec: partitions=1, partition_sizes=[123]\n"
+    }
+  },
+  "ipc_checks": [
+    "nullif-computed_left-sparse-1024/native",
+    "nullif-computed_left-sparse-1024/spark-off",
+    "nullif-computed_left-sparse-1024/spark-on",
+    "nullif-columns-none-1024/native",
+    "nullif-columns-none-1024/spark-off",
+    "nullif-columns-none-1024/spark-on",
+    "nullif-columns-half-1024/native",
+    "nullif-columns-half-1024/spark-off",
+    "nullif-columns-half-1024/spark-on",
+    "nullif-computed_right-half-1024/native",
+    "nullif-computed_right-half-1024/spark-off",
+    "nullif-computed_right-half-1024/spark-on",
+    "nullif-computed_left-none-1024/native",
+    "nullif-computed_left-none-1024/spark-off",
+    "nullif-computed_left-none-1024/spark-on",
+    "nullif-columns-sparse-1024/native",
+    "nullif-columns-sparse-1024/spark-off",
+    "nullif-columns-sparse-1024/spark-on",
+    "nullif-computed_right-sparse-1024/native",
+    "nullif-computed_right-sparse-1024/spark-off",
+    "nullif-computed_right-sparse-1024/spark-on",
+    "nullif-computed_right-none-1024/native",
+    "nullif-computed_right-none-1024/spark-off",
+    "nullif-computed_right-none-1024/spark-on",
+    "nullif-computed_left-half-1024/native",
+    "nullif-computed_left-half-1024/spark-off",
+    "nullif-computed_left-half-1024/spark-on",
+    "nullif-column_zero-sparse-1024/native",
+    "nullif-column_zero-sparse-1024/spark-off",
+    "nullif-column_zero-sparse-1024/spark-on",
+    "nullif-column_zero-half-1024/native",
+    "nullif-column_zero-half-1024/spark-off",
+    "nullif-column_zero-half-1024/spark-on",
+    "nullif-column_zero-none-1024/native",
+    "nullif-column_zero-none-1024/spark-off",
+    "nullif-column_zero-none-1024/spark-on",
+    "nullif-computed_right-sparse-262144/native",
+    "nullif-computed_right-sparse-262144/spark-off",
+    "nullif-computed_right-sparse-262144/spark-on",
+    "nullif-columns-sparse-262144/native",
+    "nullif-columns-sparse-262144/spark-off",
+    "nullif-columns-sparse-262144/spark-on",
+    "nullif-computed_right-half-262144/native",
+    "nullif-computed_right-half-262144/spark-off",
+    "nullif-computed_right-half-262144/spark-on",
+    "nullif-computed_left-half-262144/native",
+    "nullif-computed_left-half-262144/spark-off",
+    "nullif-computed_left-half-262144/spark-on",
+    "nullif-computed_left-half-8192/native",
+    "nullif-computed_left-half-8192/spark-off",
+    "nullif-computed_left-half-8192/spark-on",
+    "nullif-columns-half-262144/native",
+    "nullif-columns-half-262144/spark-off",
+    "nullif-columns-half-262144/spark-on",
+    "nullif-computed_left-none-262144/native",
+    "nullif-computed_left-none-262144/spark-off",
+    "nullif-computed_left-none-262144/spark-on",
+    "nullif-columns-none-262144/native",
+    "nullif-columns-none-262144/spark-off",
+    "nullif-columns-none-262144/spark-on",
+    "nullif-computed_right-none-262144/native",
+    "nullif-computed_right-none-262144/spark-off",
+    "nullif-computed_right-none-262144/spark-on",
+    "nullif-computed_right-none-8192/native",
+    "nullif-computed_right-none-8192/spark-off",
+    "nullif-computed_right-none-8192/spark-on",
+    "nullif-computed_left-sparse-8192/native",
+    "nullif-computed_left-sparse-8192/spark-off",
+    "nullif-computed_left-sparse-8192/spark-on",
+    "nullif-computed_left-sparse-262144/native",
+    "nullif-computed_left-sparse-262144/spark-off",
+    "nullif-computed_left-sparse-262144/spark-on",
+    "nullif-computed_left-none-8192/native",
+    "nullif-computed_left-none-8192/spark-off",
+    "nullif-computed_left-none-8192/spark-on",
+    "nullif-columns-half-8192/native",
+    "nullif-columns-half-8192/spark-off",
+    "nullif-columns-half-8192/spark-on",
+    "nullif-columns-none-8192/native",
+    "nullif-columns-none-8192/spark-off",
+    "nullif-columns-none-8192/spark-on",
+    "nullif-computed_right-half-8192/native",
+    "nullif-computed_right-half-8192/spark-off",
+    "nullif-computed_right-half-8192/spark-on",
+    "nullif-computed_right-sparse-8192/native",
+    "nullif-computed_right-sparse-8192/spark-off",
+    "nullif-computed_right-sparse-8192/spark-on",
+    "nullif-columns-sparse-8192/native",
+    "nullif-columns-sparse-8192/spark-off",
+    "nullif-columns-sparse-8192/spark-on",
+    "nullif-column_nonzero-sparse-1024/native",
+    "nullif-column_nonzero-sparse-1024/spark-off",
+    "nullif-column_nonzero-sparse-1024/spark-on",
+    "nullif-scalar_column-none-1024/native",
+    "nullif-scalar_column-none-1024/spark-off",
+    "nullif-scalar_column-none-1024/spark-on",
+    "nullif-scalar_column-sparse-1024/native",
+    "nullif-scalar_column-sparse-1024/spark-off",
+    "nullif-scalar_column-sparse-1024/spark-on",
+    "nullif-column_nonzero-half-1024/native",
+    "nullif-column_nonzero-half-1024/spark-off",
+    "nullif-column_nonzero-half-1024/spark-on",
+    "nullif-scalar_column-half-1024/native",
+    "nullif-scalar_column-half-1024/spark-off",
+    "nullif-scalar_column-half-1024/spark-on",
+    "nullif-column_zero-sparse-8192/native",
+    "nullif-column_zero-sparse-8192/spark-off",
+    "nullif-column_zero-sparse-8192/spark-on",
+    "nullif-column_nonzero-none-1024/native",
+    "nullif-column_nonzero-none-1024/spark-off",
+    "nullif-column_nonzero-none-1024/spark-on",
+    "nullif-scalar_column-all-1024/native",
+    "nullif-scalar_column-all-1024/spark-off",
+    "nullif-scalar_column-all-1024/spark-on",
+    "nullif-column_zero-half-8192/native",
+    "nullif-column_zero-half-8192/spark-off",
+    "nullif-column_zero-half-8192/spark-on",
+    "nullif-column_zero-none-262144/native",
+    "nullif-column_zero-none-262144/spark-off",
+    "nullif-column_zero-none-262144/spark-on",
+    "nullif-column_zero-half-262144/native",
+    "nullif-column_zero-half-262144/spark-off",
+    "nullif-column_zero-half-262144/spark-on",
+    "nullif-column_zero-sparse-262144/native",
+    "nullif-column_zero-sparse-262144/spark-off",
+    "nullif-column_zero-sparse-262144/spark-on",
+    "nullif-column_zero-none-8192/native",
+    "nullif-column_zero-none-8192/spark-off",
+    "nullif-column_zero-none-8192/spark-on",
+    "nullif-scalar_column-all-8192/native",
+    "nullif-scalar_column-all-8192/spark-off",
+    "nullif-scalar_column-all-8192/spark-on",
+    "nullif-scalar_column-none-8192/native",
+    "nullif-scalar_column-none-8192/spark-off",
+    "nullif-scalar_column-none-8192/spark-on",
+    "nullif-column_nonzero-sparse-8192/native",
+    "nullif-column_nonzero-sparse-8192/spark-off",
+    "nullif-column_nonzero-sparse-8192/spark-on",
+    "nullif-column_nonzero-half-8192/native",
+    "nullif-column_nonzero-half-8192/spark-off",
+    "nullif-column_nonzero-half-8192/spark-on",
+    "nullif-scalar_column-sparse-8192/native",
+    "nullif-scalar_column-sparse-8192/spark-off",
+    "nullif-scalar_column-sparse-8192/spark-on",
+    "nullif-column_nonzero-none-8192/native",
+    "nullif-column_nonzero-none-8192/spark-off",
+    "nullif-column_nonzero-none-8192/spark-on",
+    "nullif-scalar_column-half-8192/native",
+    "nullif-scalar_column-half-8192/spark-off",
+    "nullif-scalar_column-half-8192/spark-on",
+    "nullif-column_nonzero-sparse-262144/native",
+    "nullif-column_nonzero-sparse-262144/spark-off",
+    "nullif-column_nonzero-sparse-262144/spark-on",
+    "nullif-column_nonzero-half-262144/native",
+    "nullif-column_nonzero-half-262144/spark-off",
+    "nullif-column_nonzero-half-262144/spark-on",
+    "nullif-scalar_column-sparse-262144/native",
+    "nullif-scalar_column-sparse-262144/spark-off",
+    "nullif-scalar_column-sparse-262144/spark-on",
+    "nullif-scalar_column-all-262144/native",
+    "nullif-scalar_column-all-262144/spark-off",
+    "nullif-scalar_column-all-262144/spark-on",
+    "nullif-column_nonzero-none-262144/native",
+    "nullif-column_nonzero-none-262144/spark-off",
+    "nullif-column_nonzero-none-262144/spark-on",
+    "nullif-scalar_column-half-262144/native",
+    "nullif-scalar_column-half-262144/spark-off",
+    "nullif-scalar_column-half-262144/spark-on",
+    "nullif-scalar_column-none-262144/native",
+    "nullif-scalar_column-none-262144/spark-off",
+    "nullif-scalar_column-none-262144/spark-on",
+    "nullif-column_zero-all-262144/native",
+    "nullif-column_zero-all-262144/spark-off",
+    "nullif-column_zero-all-262144/spark-on",
+    "nullif-column_nonzero-all-262144/native",
+    "nullif-column_nonzero-all-262144/spark-off",
+    "nullif-column_nonzero-all-262144/spark-on",
+    "nullif-computed_left-all-262144/native",
+    "nullif-computed_left-all-262144/spark-off",
+    "nullif-computed_left-all-262144/spark-on",
+    "nullif-column_zero-all-1024/native",
+    "nullif-column_zero-all-1024/spark-off",
+    "nullif-column_zero-all-1024/spark-on",
+    "nullif-column_nonzero-all-1024/native",
+    "nullif-column_nonzero-all-1024/spark-off",
+    "nullif-column_nonzero-all-1024/spark-on",
+    "nullif-column_zero-all-8192/native",
+    "nullif-column_zero-all-8192/spark-off",
+    "nullif-column_zero-all-8192/spark-on",
+    "nullif-column_nonzero-all-8192/native",
+    "nullif-column_nonzero-all-8192/spark-off",
+    "nullif-column_nonzero-all-8192/spark-on",
+    "nullif-columns-all-262144/native",
+    "nullif-columns-all-262144/spark-off",
+    "nullif-columns-all-262144/spark-on",
+    "nullif-columns-all-8192/native",
+    "nullif-columns-all-8192/spark-off",
+    "nullif-columns-all-8192/spark-on",
+    "nullif-columns-all-1024/native",
+    "nullif-columns-all-1024/spark-off",
+    "nullif-columns-all-1024/spark-on",
+    "nullif-computed_left-all-8192/native",
+    "nullif-computed_left-all-8192/spark-off",
+    "nullif-computed_left-all-8192/spark-on",
+    "nullif-computed_right-all-262144/native",
+    "nullif-computed_right-all-262144/spark-off",
+    "nullif-computed_right-all-262144/spark-on",
+    "nullif-computed_right-all-8192/native",
+    "nullif-computed_right-all-8192/spark-off",
+    "nullif-computed_right-all-8192/spark-on",
+    "nullif-computed_left-all-1024/native",
+    "nullif-computed_left-all-1024/spark-off",
+    "nullif-computed_left-all-1024/spark-on",
+    "nullif-computed_right-all-1024/native",
+    "nullif-computed_right-all-1024/spark-off",
+    "nullif-computed_right-all-1024/spark-on"
+  ],
+  "admitted_plan_changes": {
+    "nullif-column_zero-sparse-1024/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-sparse-1024/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-half-1024/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-half-1024/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-none-1024/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-none-1024/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-sparse-8192/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-sparse-8192/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-half-8192/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-half-8192/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-none-262144/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-none-262144/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-half-262144/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-half-262144/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-sparse-262144/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-sparse-262144/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-none-8192/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-none-8192/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-all-262144/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-all-262144/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[1]\n"
+    },
+    "nullif-column_zero-all-1024/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-all-1024/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[256]\n"
+    },
+    "nullif-column_zero-all-8192/spark-off": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    },
+    "nullif-column_zero-all-8192/spark-on": {
+      "before": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[nullif(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n",
+      "after": "ProjectionExec: expr=[#2@0 as r]\n  ProjectionExec: expr=[spark_nullifzero(a@0, 0) as #2]\n    DataSourceExec: partitions=1, partition_sizes=[32]\n"
+    }
+  }
+}
