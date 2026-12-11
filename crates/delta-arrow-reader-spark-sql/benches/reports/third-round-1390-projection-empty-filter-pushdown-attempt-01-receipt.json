@@ -1,0 +1,35 @@
+{
+  "status": "invalid_power",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": false,
+    "high_power": true
+  },
+  "start": "2026-12-11T00:20:56.528328+00:00",
+  "end": "2026-12-11T00:27:07.975258+00:00",
+  "events": [
+    {
+      "at": "2026-12-11T00:27:07.744543+00:00",
+      "state": {
+        "on_mains": true,
+        "lid_open": false,
+        "high_power": true
+      }
+    }
+  ],
+  "samples_sha256": {
+    "block-01.jsonl.gz": "eedb3b5e27f42043a23452509ae4c503a720708255d23ffe13c5b701a984af19",
+    "block-02.jsonl.gz": "e381ab7601678e46b34cce56353d6613dffe38bd141bd2bd0070db185a040247",
+    "block-03.jsonl.gz": "1608901c1037f9e0e8de849823afabe270d5ec6b71d45ed13ef6e6a9c442ecc9"
+  },
+  "failure": {
+    "kind": "RuntimeError",
+    "routine": "measure",
+    "line": 118
+  }
+}
