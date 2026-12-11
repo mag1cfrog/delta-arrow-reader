@@ -110,7 +110,21 @@ def make_build(args, cfg):
                 mark = 'self.name == "nullif"'
                 text = paths[path]
                 assert text.count(mark) == 5
-                paths[path] = text.replace(mark, 'matches!(self.name.as_str(), "nullif" | "spark_nullifzero")')
+                guard = 'matches!(self.name.as_str(), "nullif" | "spark_nullifzero")'
+                text = text.replace(mark, guard)
+                for original, operand, batch in (
+                    ("let right = right.evaluate(batch)?;", "right", "batch"),
+                    ("args.push(expr.evaluate(&selected)?);", "expr", "&selected"),
+                ):
+                    evaluate = f"""if {guard} {{
+                                    probe::time(Phase::RemainingValues, ({batch}).num_rows(),
+                                                || {operand}.evaluate({batch}))?
+                                }} else {{
+                                    {operand}.evaluate({batch})?
+                                }}"""
+                    updated = f"let right = {evaluate};" if operand == "right" else f"args.push({evaluate});"
+                    text = build.replace(text, original, updated)
+                paths[path] = text
                 return paths
 
             with patch.object(build, "overlay", include_zero_dispatch):
