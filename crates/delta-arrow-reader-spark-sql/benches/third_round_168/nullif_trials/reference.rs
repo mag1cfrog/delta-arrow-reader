@@ -85,6 +85,10 @@ impl Display for DoubleNullIf {
 }
 
 impl PhysicalExpr for DoubleNullIf {
+    fn fmt_sql(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
+        Display::fmt(self, f)
+    }
+
     fn return_field(&self, _schema: &Schema) -> Result<FieldRef> {
         Ok(self.field.clone())
     }
