@@ -3826,3 +3826,20 @@ reverse alias mapping and filter remapper run.
 The 400-column phase accounting reports both visits to this path. The focused
 test covers an empty filter list and remapping a predicate on one of the
 projection aliases in both phases.
+
+### Select the DOUBLE zero NULLIF kernel during planning
+
+Spark NULLIF can choose Sail's existing zero-validity kernel when the left
+argument is a DOUBLE column and the right is a DOUBLE literal of either signed
+zero. The existing simplifier preserves the expression's output name. The
+kernel keeps the bits of surviving input values. The ordinary Spark NULLIF
+kernel still handles other arguments, including nonzero literals and computed
+expressions. The focused differential uses the committed DOUBLE corpus in
+both ANSI modes.
+
+The first pair slowed all six all-NULL controls. Keep the same two-argument
+conditional evaluation for the selected DOUBLE NULLIF. The physical
+evaluator can use its original all-NULL exit, and partially NULL batches
+still use the complete array. Only the kernel invoked after that evaluation
+changes. It uses Sail's existing zero-validity kernel and ignores the
+already-verified zero literal. Spark NULLIFZERO keeps its implementation.
