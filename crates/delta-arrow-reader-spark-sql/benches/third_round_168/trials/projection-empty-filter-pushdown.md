@@ -2,9 +2,9 @@
 
 MacBook Pro Mac14,6, Apple M2 Max, 32 GiB, native macOS 26.7.3 (25G342).
 
-Compare the current staging product release 813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a with the candidate e28ef2868d0584c332c173688ccee32d839c138f. The candidate contains these changes.
+Compare the current staging product release 813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a with the candidate 03ac091fb14555c07803f694897af7fdf66bd9f6. The candidate contains these changes.
 
-- Return the empty child filter description before projection alias remapping at `e28ef2868d0584c332c173688ccee32d839c138f`, [wide projection phase accounting](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
+- Return the empty child filter description before projection alias remapping at `03ac091fb14555c07803f694897af7fdf66bd9f6`, [wide projection phase accounting](https://github.com/mag1cfrog/delta-arrow-reader/pull/1842).
 
 In the starting attribution the wide projection adds 211,698 and 213,729.25 ns with ANSI off in the pre- and post-optimization filter pushdown rule bodies. With ANSI on the additions are 211,760.25 and 211,812.5 ns. Native-configured has a single scan. Spark adds a 400-column projection. Its gather_filters_for_pushdown constructs a reverse alias map and schema remapper on both visits although there are no parent predicates. The projector constructs each field under its alias, so an empty predicate list needs only the existing empty child filter descriptor. Keep the rest of the rule, including recursion into the scan, and use the previous mapping when a predicate is present.
 
