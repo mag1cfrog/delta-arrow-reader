@@ -1,0 +1,15 @@
+# Packed validity reference for DOUBLE NULLIF
+
+MacBook Pro Mac14,6, Apple M2 Max, 32 GiB. Apple Silicon, native macOS 26.7.3 (25G342).
+
+## Apple Silicon, native macOS
+
+The first reference in #1879 agreed on values and executed schemas. The ordinary Spark executable was faster than that reference in 81 of 90 rows. Its per-row validity checks and bitmap packing were too expensive to use as the measured cost of Spark equality. This run uses the same physical expressions, projection, generated data, output field and fixed set of 46 statements. The new bench-only kernel compares eight DOUBLE values at a time, accepts both signs of zero as equal and treats two NaNs as equal. It combines the packed comparison with Arrow's validity bitmaps and reuses the surviving left values. The last partial block uses the same equality rule. The nullable and all-NULL inputs retain their original semantics.
+
+Build the packed release on this Mac with Rust 1.96.0. Reuse the ordinary release from #1879, which is bound to the same staging product and release profile. Verify its input and output IPC hashes before use. Compare the packed reference with all three ordinary outputs on the whole fixture and with both Spark ANSI modes on the committed edge corpus. Check input and output batches, partitions, executed types, field names, metadata and values. Exclude a statement from timing on any mismatch and record the two results.
+
+Use mains, the lid open, High Power mode and sleep prevention. Check user-interactive QoS on the main thread and workers. macOS places the threads. Omit Linux CPU pinning, peak RSS and the address-space limit. No other build or benchmark runs during timing. Check the power conditions at the start and end and monitor transitions in between. Archive any interrupted samples separately and restart at block 1 with the same two releases.
+
+Use the fixed per-cell schedule from #1807. Run native, Spark ANSI off and Spark ANSI on with three ordinary processes per configuration, one for the measured result and two A/A arms. Add the packed reference process to native. Warm up once and retain 9, 36 or 144 samples for each process according to the fixed cell schedule. Use nine blocks and reverse the statement, configuration and arm order on even blocks. Bound each process to 180 seconds and the session to five hours. With all statements admitted, expect 4,140 processes and 528,120 retained samples.
+
+The paired change is the median across blocks of differences between process medians. For each configuration use its A/A floor, the largest absolute difference of A/A arm medians or half-range of either arm. The Spark-minus-native and Spark-minus-reference floors are the sum of the Spark and native floors. Use the native floor for the reference-minus-native comparison. A positive reference-minus-native gap counts toward semantic cost only if it exceeds that floor and the reference is within or faster than the ordinary Spark arm. If ordinary Spark is already faster beyond floor, leave the semantic portion unresolved and retain all three results. Report both this session and the first reference session with their own floors and samples.
