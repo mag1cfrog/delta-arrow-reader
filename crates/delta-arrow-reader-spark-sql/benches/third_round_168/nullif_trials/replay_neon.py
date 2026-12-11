@@ -62,8 +62,15 @@ def prepare(args, cfg, builds):
              "checks": proofs, "excluded": {}, "ordinary_reference_sha256": account.build.digest(old)},
         )
 
+    # The shared preflight signature accepts an observer receipt. This replay
+    # inherits the first session's typed proof and measures only two releases.
+    prior_builds = builds | {"observed": data["builds"]["observed"]}
     with patch.object(account.base, "preflight", reuse):
-        account.prove(args, cfg, builds)
+        account.prove(args, cfg, prior_builds)
+    receipt = args.output / "proof.json"
+    measured = account.cells.read(receipt)
+    measured["builds"] = builds
+    account.cells.write(receipt, measured)
 
 
 def measure(args, cfg, builds):

@@ -508,6 +508,6 @@
   "blocks": 9,
   "max_seconds": 18000,
   "proof_seconds": 1800,
-  "packed_runner_sha256": "bdbad27d6aa2a824d3c64ab2f615c0697ad947898e7bd82306b26e31feab4415",
+  "packed_runner_sha256": "3a6f8a5a0b7ea575eba000e01cfea27dc74fb10fd9e13a9f2223799f67cad01f",
   "packed_kernel_sha256": "48755a7e36b0a268ddb3e9c030b1aa590aa892348aa9c257cea658d0c04ff9d5"
 }
