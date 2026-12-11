@@ -192,6 +192,18 @@ impl ScalarUDFImpl for SparkNullIf {
                 ScalarUDF::from(SparkNullIfDoubleZero::default()).call(args),
             ));
         }
+        // A nonzero, non-NaN DOUBLE already delegates to native NULLIF
+        // for a DOUBLE column. Its comparison type is known for every batch.
+        if matches!(left, Expr::Literal(ScalarValue::Float64(Some(x)), None) if *x != 0.0 && !x.is_nan())
+            && matches!(right, Expr::Column(_))
+            && info
+                .get_data_type(right)
+                .is_ok_and(|ty| ty == DataType::Float64)
+        {
+            return Ok(ExprSimplifyResult::Simplified(
+                datafusion::functions::core::nullif().call(args),
+            ));
+        }
         Ok(ExprSimplifyResult::Original(args))
     }
 
@@ -717,6 +729,75 @@ mod tests {
                     vec![col("a"), col("b")],
                     vec![col("a") + lit(0.0_f64), lit(0.0_f64)],
                     vec![col("missing"), lit(0.0_f64)],
+                ] {
+                    assert!(matches!(
+                        spark.simplify(args, &info)?,
+                        ExprSimplifyResult::Original(_)
+                    ));
+                }
+            }
+            Ok(())
+        }
+
+        #[test]
+        fn nonzero_literal_column_matches_spark_nullif() -> TestResult {
+            use datafusion::functions::core::nullif::NullIfFunc;
+            use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
+            use datafusion_expr::{Expr, lit};
+
+            let corpus = corpus()?;
+            let a = doubles(&corpus["double_left"])?;
+            let b = doubles(&corpus["double_right"])?;
+            let full = batch(a, b)?;
+            let schema = full.schema();
+            let info = SimplifyContext::builder()
+                .with_schema(Arc::new(DFSchema::try_from(schema.as_ref().clone())?))
+                .build();
+            for ansi in [false, true] {
+                let spark = SparkNullIf::new(ansi, "UTC".into());
+                for x in [
+                    1.0,
+                    -1.0,
+                    f64::INFINITY,
+                    f64::NEG_INFINITY,
+                    f64::MIN_POSITIVE,
+                ] {
+                    let args = vec![lit(x), col("b")];
+                    let ExprSimplifyResult::Simplified(Expr::ScalarFunction(native)) =
+                        spark.simplify(args, &info)?
+                    else {
+                        return Err(
+                            "expected a native NULLIF for the DOUBLE literal and column".into()
+                        );
+                    };
+                    assert!(native.func.inner().is::<NullIfFunc>());
+                    let args: Vec<Arc<dyn PhysicalExpr>> = vec![
+                        Arc::new(Literal::new(ScalarValue::Float64(Some(x)))),
+                        column(1),
+                    ];
+                    let previous = function(ansi, args.clone(), schema.as_ref())?;
+                    let current = ScalarFunctionExpr::try_new(
+                        native.func,
+                        args,
+                        schema.as_ref(),
+                        Arc::new(ConfigOptions::default()),
+                    )?;
+                    for (offset, len) in [(0, full.num_rows()), (1, 5), (0, 0)] {
+                        let batch = full.slice(offset, len);
+                        assert_eq!(
+                            observed(previous.evaluate(&batch), len)?,
+                            observed(current.evaluate(&batch), len)?
+                        );
+                    }
+                }
+                for args in [
+                    vec![lit(0.0_f64), col("b")],
+                    vec![lit(-0.0_f64), col("b")],
+                    vec![lit(f64::NAN), col("b")],
+                    vec![lit(1_i32), col("b")],
+                    vec![col("a"), lit(1.0_f64)],
+                    vec![lit(1.0_f64), col("b") + lit(1.0_f64)],
+                    vec![lit(1.0_f64), col("missing")],
                 ] {
                     assert!(matches!(
                         spark.simplify(args, &info)?,
