@@ -4,7 +4,7 @@
 `plan_query` and `SparkSqlQuery::create_physical_plan`. Every query reads a real
 Delta snapshot through DAR's `DeltaTableProvider`.
 
-The reference is DAR native SQL over the same snapshot. The 2026-11-17 Spark
+The table matrix uses DAR native SQL over the same snapshot. The 2026-11-17 Spark
 4.2.0 capture environment had no Delta package, jars or extension class.
 Spark reading these Delta tables remains unverified. The native window query
 casts `ROW_NUMBER` to INT, and both GROUP BY queries use explicit `NULLS FIRST`,
@@ -57,3 +57,58 @@ two-file control. This is the existing
 Range and all-files-pruned controls prove actual file skipping. The required-ID
 `id >= 3 OR id IS NULL` control simplifies to a range; it does not demonstrate
 pruning for a retained OR expression.
+
+## Read-only analytics on registered Delta tables
+
+These are the first release candidate's tested SQL forms. Each row names an
+exact query in the [Spark 4.2.0 reference](registered-queries.json). The host
+registers the tables. The test runs one read-only statement at a time in UTC
+with ANSI off and on.
+
+| Query | Form exercised |
+| --- | --- |
+| `partition_input` | Project INT and STRING columns, including a nullable partition column. Sort by ID. |
+| `deleted_input` | Read the surviving rows of a table with a deletion vector. |
+| `active_by_region` | Use a CTE, LEFT JOIN on INT, WHERE with OR and IS NULL, GROUP BY a nullable partition, MIN, COUNT and SUM of CASE. |
+| `running_totals` | Filter with IS NOT NULL. Use ROW_NUMBER and running SUM with a partition, ordered rows and an explicit frame. |
+| `unmatched` | Use LEFT ANTI JOIN, a non-NULL filter, descending order and LIMIT. |
+| `nullable_measure` | Join on INT inside a CTE. Aggregate a filtered count, integer values and an untyped NULL measure. |
+| `regional_totals` | Use COALESCE, COUNT DISTINCT, SUM of DECIMAL(10,2), HAVING and ORDER BY an alias. |
+| `monthly_totals` | Add an INT to a DATE with DATE_ADD and group by YEAR and MONTH. |
+| `ranked_customers` | Filter a DENSE_RANK() result in an outer query with NULLS LAST in the window ordering. |
+| `cleaned_names` | Combine IN over literal strings with IS NULL, UPPER, COALESCE and integer NULLIF. |
+| `all_ids` | Combine two projections with UNION ALL and preserve duplicates in the ordered result. |
+| `empty_rollup` | Aggregate an empty filtered input and distinguish zero COUNT from NULL SUM. |
+
+The [capture script](capture_registered_queries.py) creates temporary Spark
+views with the logical rows of the two fixtures. The partitioned customer table
+has nine rows. The lookup table has three after a deletion vector removes ID 2.
+Run the script with PySpark 4.2.0 to rebuild the reference.
+
+DAR reads the actual Delta snapshots through the Spark SQL frontend. The two
+input queries check the rows visible on each side. All queries check the
+scanned tables, ordered rows, field names and executed SQL types. Dictionary
+encoding and Arrow string storage map to the corresponding SQL types. Field
+nullability and metadata have separate coverage.
+
+These cases cover the listed combinations and operand types. They leave
+Spark's direct reading of the Delta log, other overloads, CLI and Python
+activation, and the final [support statement](https://github.com/mag1cfrog/delta-arrow-reader/issues/1377) open.
+
+### Limits of this checklist
+
+- COUNT DISTINCT is grouped. A DISTINCT window aggregate has a separate
+  outcome in the [documentation replay](../../../benches/fifth_order/documented_verdicts/offline-replay.md).
+- DENSE_RANK uses no function arguments and puts its ordering in OVER.
+  The form with an explicit argument still fails on staging.
+- The untyped measure in `nullable_measure` is one input to one SUM.
+  A [projection with three differently typed NULL sums](https://github.com/mag1cfrog/delta-arrow-reader/issues/168#issuecomment-7634715802)
+  still fails.
+- Two other operations need separate corrections before inclusion.
+  [REGEXP_COUNT](https://github.com/mag1cfrog/delta-arrow-reader/issues/168#issuecomment-7503581405)
+  can return zero for NULL, and
+  [VARIANT_EXPLODE_OUTER](https://github.com/mag1cfrog/delta-arrow-reader/issues/168#issuecomment-7508764297)
+  can lose the row for an empty, scalar or SQL NULL input.
+- The query list describes coverage. It does not restrict which statements the
+  frontend admits. The [admission tests](../read-only-admission/README.md)
+  cover that separate boundary.
