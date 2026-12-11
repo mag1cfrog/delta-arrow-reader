@@ -81,6 +81,7 @@ pub struct ProjectionExec {
     cache: Arc<PlanProperties>,
     /// An admitted consumer needs real rows preceding a localized failure.
     row_error_prefix: bool,
+    owned_input_column: bool,
 }
 
 impl ProjectionExec {
@@ -163,6 +164,7 @@ impl ProjectionExec {
             metrics: ExecutionPlanMetricsSet::new(),
             cache: Arc::new(cache),
             row_error_prefix: false,
+            owned_input_column: false,
         })
     }
 
@@ -174,6 +176,17 @@ impl ProjectionExec {
     pub fn with_row_error_prefix(mut self, enabled: bool) -> Self {
         self.row_error_prefix = enabled;
         self
+    }
+
+    /// Allow an output rename to take ownership of the incoming column vector.
+    pub fn with_owned_input_column(mut self) -> Self {
+        self.owned_input_column = true;
+        self
+    }
+
+    /// Whether this projection can reuse an owned batch for its configured projector.
+    pub fn uses_owned_input_column(&self) -> bool {
+        self.owned_input_column && !self.row_error_prefix
     }
 
     /// Whether this producer transports rows before a localized failure.
@@ -213,12 +226,17 @@ impl ProjectionExec {
             context.session_id(),
             context.task_id()
         );
-        Ok(Box::pin(ProjectionStream::new(
+        let stream = ProjectionStream::new(
             projector.with_metrics(&self.metrics, partition),
             self.input.execute(partition, context)?,
             BaselineMetrics::new(&self.metrics, partition),
             self.row_error_prefix,
-        )?))
+        )?;
+        if self.uses_owned_input_column() && std::ptr::eq(projector, &self.projector) {
+            Ok(Box::pin(OwnedColumnProjectionStream(stream)))
+        } else {
+            Ok(Box::pin(stream))
+        }
     }
 
     /// This function creates the cache object that stores the plan properties such as schema, equivalence properties, ordering, partitioning, etc.
@@ -272,6 +290,7 @@ impl ProjectionExec {
     ) -> Self {
         Self {
             input: children.swap_remove(0),
+            owned_input_column: false,
             metrics: ExecutionPlanMetricsSet::new(),
             ..Self::clone(self)
         }
@@ -644,6 +663,38 @@ impl Stream for ProjectionStream {
                     .and_then(|upper| upper.checked_mul(2)),
             )
         }
+    }
+}
+
+/// Output rename over a stream of owned one-column batches.
+struct OwnedColumnProjectionStream(ProjectionStream);
+
+impl Stream for OwnedColumnProjectionStream {
+    type Item = Result<RecordBatch>;
+
+    fn poll_next(
+        mut self: Pin<&mut Self>,
+        cx: &mut Context<'_>,
+    ) -> Poll<Option<Self::Item>> {
+        let stream = &mut self.0;
+        let poll = stream.input.poll_next_unpin(cx).map(|next| match next {
+            Some(Ok(batch)) => {
+                let _timer = stream.baseline_metrics.elapsed_compute().timer();
+                Some(stream.projector.project_owned_column(batch))
+            }
+            other => other,
+        });
+        stream.baseline_metrics.record_poll(poll)
+    }
+
+    fn size_hint(&self) -> (usize, Option<usize>) {
+        self.0.size_hint()
+    }
+}
+
+impl RecordBatchStream for OwnedColumnProjectionStream {
+    fn schema(&self) -> SchemaRef {
+        self.0.schema()
     }
 }
 

@@ -24,7 +24,7 @@ use crate::function::comparison::{
 use crate::function::temporal_coercion::cast_local_timestamp_value_to_ltz;
 
 #[derive(Debug, Default, PartialEq, Eq, Hash)]
-struct SparkNullIfDoubleZero(super::SparkNullIfZero);
+pub(crate) struct SparkNullIfDoubleZero(super::SparkNullIfZero);
 
 impl ScalarUDFImpl for SparkNullIfDoubleZero {
     fn name(&self) -> &str {

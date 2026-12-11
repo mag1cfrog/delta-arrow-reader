@@ -21,7 +21,7 @@ use crate::function::result_coercion::{
 
 mod nanvl;
 mod nullif;
-pub(crate) use nullif::SparkNullIf;
+pub(crate) use nullif::{SparkNullIf, SparkNullIfDoubleZero};
 
 fn case(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     let ScalarFunctionInput {

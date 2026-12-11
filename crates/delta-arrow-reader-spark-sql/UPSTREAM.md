@@ -814,6 +814,15 @@ The Sail NULLIF kernel can process NULL-left rows for this type pair.
 DataFusion's existing proof for a column or literal still guards the
 unfiltered path, so computed arguments retain selection and error order.
 
+For #620, Sail requests an owned one-column output projection when restoring
+the name of a single DOUBLE result from its generic or zero-specialized
+built-in NULLIF. The existing
+`datafusion-physical-plan` and `datafusion-physical-expr` forks pass the
+incoming array vector to Arrow's checked constructor for a column-zero
+rename. The projection nodes, output schema, expression timer and operator
+metrics stay in place. Prefix-error projections, replacement projectors and
+replacement inputs use ordinary projection.
+
 IFNULL and NVL use the existing COALESCE planning path for Spark numeric inputs
 or when either argument is temporal, retaining their two-argument arity. Other
 inputs keep the native NVL path. CASE, IF and fallback functions share mixed DATE/LTZ/NTZ promotion with

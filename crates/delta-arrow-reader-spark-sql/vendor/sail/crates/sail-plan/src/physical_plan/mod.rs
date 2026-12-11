@@ -44,6 +44,34 @@ mod seeded_rand;
 mod signed_range_window;
 mod spark_partition_id;
 
+/// Restore the public names of a resolved Spark query.
+pub fn rename_query_output(
+    plan: Arc<dyn ExecutionPlan>,
+    names: &[String],
+) -> Result<Arc<dyn ExecutionPlan>> {
+    use crate::function::scalar::conditional::{SparkNullIf, SparkNullIfDoubleZero};
+    use datafusion::arrow::datatypes::DataType;
+    use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr, expressions::Column};
+    use sail_common_datafusion::rename::physical_plan::rename_physical_plan;
+
+    let schema = plan.schema();
+    if let [name] = names
+        && let [field] = schema.fields().as_ref()
+        && field.data_type() == &DataType::Float64
+        && plan.downcast_delegate().is_none()
+        && let Some(projection) = plan.downcast_ref::<ProjectionExec>()
+        && let [output] = projection.expr()
+        && let Some(call) = output.expr.downcast_ref::<ScalarFunctionExpr>()
+        && (call.fun().inner().is::<SparkNullIf>()
+            || call.fun().inner().is::<SparkNullIfDoubleZero>())
+    {
+        let column = Arc::new(Column::new(field.name(), 0)) as Arc<dyn PhysicalExpr>;
+        let rename = ProjectionExec::try_new([(column, name.clone())], plan)?;
+        return Ok(Arc::new(rename.with_owned_input_column()));
+    }
+    rename_physical_plan(plan, names)
+}
+
 /// Plan native DataFusion queries and the supported Spark execution extensions.
 #[derive(Debug)]
 pub struct SparkQueryPlanner;
