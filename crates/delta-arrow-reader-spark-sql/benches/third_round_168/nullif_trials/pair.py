@@ -74,7 +74,10 @@ def preflight(args, config, builds):
     targets = set(config["targets"])
     plans = {}
     compared = []
+    comparison_dir = args.output / "between-builds"
+    comparison_dir.mkdir()
     with legacy_runner("nullif_620/run.py") as reference:
+        reference["check_space"].__globals__["EVIDENCE"] = comparison_dir
         for spec in schedule(config):
             if spec["suite"] != "nullif_620":
                 continue
@@ -83,7 +86,7 @@ def preflight(args, config, builds):
             after = args.output / "candidate/nullif/ipc" / stem
             result = reference["compare"](args.candidate / "nullif_620",
                                           before.with_suffix(".arrow"), after.with_suffix(".arrow"),
-                                          args.output / "between-builds" / stem, deadline)
+                                          comparison_dir / stem, deadline)
             assert result["equal"], spec["label"]
             compared.append(spec["label"])
             left = before.with_suffix(".plan.txt").read_text()
