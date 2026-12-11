@@ -1,0 +1,511 @@
+{
+  "source": "c995063819e64ace7774f4277f3c08390e9a893b",
+  "runner_sha256": "46d05f1fef5164734793278e93a0986bc28c14992fd22099a55fd6a28ae7b3eb",
+  "kernel_sha256": "41a4756ad17a009b996b54203993c01a89e99c02aa7d55b217836406d49540f8",
+  "floor_sha256": "057dafcc985f883dd367ba9776ebdb898ac71e1f7feccbe2bf75a71b758c9512",
+  "reference_sha256": "d30527b87167cc243a06d170decf5d7aead8ab4666e97f0ce00430c026f5fc3d",
+  "nullif_eligibility_sha256": "402de844f7dbbf177b9d2783bf2348f1e369f9d7a9061fdbfa5c8737fdfe42d5",
+  "statements": [
+    "nullif-column_zero-none-1024",
+    "nullif-column_zero-none-8192",
+    "nullif-column_zero-none-262144",
+    "nullif-column_zero-sparse-1024",
+    "nullif-column_zero-sparse-8192",
+    "nullif-column_zero-sparse-262144",
+    "nullif-column_zero-half-1024",
+    "nullif-column_zero-half-8192",
+    "nullif-column_zero-half-262144",
+    "nullif-column_nonzero-none-1024",
+    "nullif-column_nonzero-none-8192",
+    "nullif-column_nonzero-sparse-1024",
+    "nullif-column_nonzero-sparse-8192",
+    "nullif-column_nonzero-half-1024",
+    "nullif-column_nonzero-half-8192",
+    "nullif-columns-none-1024",
+    "nullif-columns-none-8192",
+    "nullif-columns-none-262144",
+    "nullif-columns-sparse-1024",
+    "nullif-columns-sparse-8192",
+    "nullif-columns-sparse-262144",
+    "nullif-columns-half-1024",
+    "nullif-columns-half-8192",
+    "nullif-columns-half-262144",
+    "nullif-scalar_column-none-1024",
+    "nullif-scalar_column-sparse-1024",
+    "nullif-scalar_column-half-1024",
+    "nullif-scalar_column-all-1024",
+    "nullif-computed_left-none-1024",
+    "nullif-computed_left-none-8192",
+    "nullif-computed_left-none-262144",
+    "nullif-computed_left-sparse-1024",
+    "nullif-computed_left-sparse-8192",
+    "nullif-computed_left-sparse-262144",
+    "nullif-computed_left-half-1024",
+    "nullif-computed_left-half-8192",
+    "nullif-computed_left-half-262144",
+    "nullif-computed_right-none-1024",
+    "nullif-computed_right-none-8192",
+    "nullif-computed_right-none-262144",
+    "nullif-computed_right-sparse-1024",
+    "nullif-computed_right-sparse-8192",
+    "nullif-computed_right-sparse-262144",
+    "nullif-computed_right-half-1024",
+    "nullif-computed_right-half-8192",
+    "nullif-computed_right-half-262144"
+  ],
+  "targets": [
+    {
+      "case": "nullif-column_zero-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-none-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-none-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-sparse-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_zero-half-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-sparse-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-column_nonzero-half-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-none-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-sparse-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-columns-half-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-all-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-scalar_column-all-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-none-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-sparse-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_left-half-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-none-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-262144",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-sparse-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-half-1024",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-half-1024",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-half-8192",
+      "configuration": "spark-off",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-half-8192",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    },
+    {
+      "case": "nullif-computed_right-half-262144",
+      "configuration": "spark-on",
+      "metric": "execution_ns"
+    }
+  ],
+  "blocks": 9,
+  "max_seconds": 28800,
+  "proof_seconds": 1800
+}
