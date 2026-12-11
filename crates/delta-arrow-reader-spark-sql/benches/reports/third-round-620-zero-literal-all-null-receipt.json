@@ -1,0 +1,18 @@
+{
+  "status": "complete",
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "start": "2026-12-11T06:58:45.568490+00:00",
+  "end": "2026-12-11T10:26:52.241949+00:00",
+  "events": [],
+  "failure": null,
+  "samples_sha256": "eb173f48f9156eeaa15dfe2a1c153a24d92f331ac5d33ca7904ca68f83b66ff5"
+}

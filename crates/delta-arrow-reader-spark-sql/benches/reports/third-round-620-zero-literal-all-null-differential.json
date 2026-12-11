@@ -1,0 +1,1 @@
+{"source": "8e7e5363be21caf4aed971a25da7b40c81b323a5", "test": "signed_double_zero_selects_only_the_column_validity_kernel", "passed": 1, "failed": 0}
