@@ -1,4 +1,4 @@
-//! Public Spark SQL planning over real Delta files, referenced to equivalent DAR native SQL.
+//! Public Spark SQL planning over real Delta files with DAR native and Spark references.
 
 use std::{
     collections::{BTreeMap, BTreeSet},
@@ -8,7 +8,7 @@ use std::{
 
 use arrow::{
     array::{ArrayRef, Int32Array, Int64Array},
-    datatypes::{DataType, Field, Schema},
+    datatypes::{DataType, Field, Fields, Schema},
     record_batch::RecordBatch,
 };
 use datafusion::{
@@ -85,6 +85,7 @@ struct TableScanEvidence {
 }
 
 struct QueryEvidence {
+    executed_fields: Fields,
     result: Value,
     branches: BTreeMap<String, TableScanEvidence>,
 }
@@ -226,12 +227,13 @@ async fn execute(
             "unexpected repeated scan branch"
         );
     }
-    let schema = schema
-        .fields()
+    let executed_fields = schema.fields().clone();
+    let schema = executed_fields
         .iter()
         .map(|field| json!({"name":field.name(),"type":executed_type(field.data_type())}))
         .collect::<Vec<_>>();
     Ok(QueryEvidence {
+        executed_fields,
         result: json!({"schema":schema,"rows":rows}),
         branches,
     })
@@ -1082,5 +1084,61 @@ async fn real_delta_in_and_or_keep_known_core_pruning_limits_explicit() -> TestR
             );
         }
     }
+    Ok(())
+}
+
+#[tokio::test]
+async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> TestResult {
+    // The Spark capture uses VALUES views. The two input queries check that
+    // the registered Delta snapshots expose exactly those rows and types.
+    let capture: Value = serde_json::from_str(include_str!(
+        "fixtures/real-delta-integration/registered-queries.json"
+    ))?;
+    assert_eq!(capture["spark_version"], "4.2.0");
+    assert_eq!(capture["timezone"], "UTC");
+    let customers = RealParquetDeltaTable::new_with_partition_truth_table("sql-customers")?;
+    let active = RealParquetDeltaTable::new_with_two_files_and_deletion_vector("sql-active", &[1])?;
+    let tables = [
+        DeltaBinding {
+            name: "customers",
+            fixture: &customers,
+            snapshot: DeltaSnapshotSelection::Latest,
+        },
+        DeltaBinding {
+            name: "active",
+            fixture: &active,
+            snapshot: DeltaSnapshotSelection::Latest,
+        },
+    ];
+    let mut seen = BTreeSet::new();
+    for case in capture["cases"].as_array().ok_or("missing cases")? {
+        let id = case["id"].as_str().ok_or("missing case name")?;
+        let ansi_mode = case["ansi"].as_bool().ok_or("missing ANSI mode")?;
+        assert!(seen.insert((id, ansi_mode)));
+        let sql = case["sql"].as_str().ok_or("missing SQL")?;
+        let evidence = execute(QueryPath::Spark { ansi_mode }, sql, &tables).await?;
+        let label = format!("{id} ANSI={ansi_mode}");
+        let scans = match id {
+            "partition_input" | "running_totals" | "empty_rollup" | "regional_totals"
+            | "monthly_totals" | "ranked_customers" | "cleaned_names" => columns(&["customers"]),
+            "deleted_input" => columns(&["active"]),
+            "active_by_region" | "unmatched" | "nullable_measure" | "all_ids" => {
+                columns(&["customers", "active"])
+            }
+            _ => return Err(format!("unknown case {id}").into()),
+        };
+        assert_eq!(
+            evidence.branches.keys().cloned().collect::<BTreeSet<_>>(),
+            scans,
+            "{label}"
+        );
+        assert_eq!(evidence.result["rows"], case["rows"], "{label}");
+        let mut schema = spark_results::capture_schema(&evidence.executed_fields, None)
+            .map_err(|error| error as Box<dyn std::error::Error>)?;
+        spark_results::remove_nullability_and_metadata(&mut schema);
+        assert_eq!(schema["fields"], case["schema"], "{label}");
+    }
+    assert_eq!(seen.len(), 24);
+    assert!(seen.iter().all(|&(id, ansi)| seen.contains(&(id, !ansi))));
     Ok(())
 }
