@@ -135,6 +135,14 @@ impl ScalarUDFImpl for SparkNullIf {
                 left.clone()
             }));
         }
+        if matches!(left, Expr::Column(_))
+            && matches!(right, Expr::Literal(ScalarValue::Float64(Some(zero)), None) if *zero == 0.0)
+            && info.get_data_type(left).is_ok_and(|ty| ty == DataType::Float64)
+        {
+            return Ok(ExprSimplifyResult::Simplified(
+                ScalarUDF::from(super::SparkNullIfZero::default()).call(vec![left.clone()]),
+            ));
+        }
         Ok(ExprSimplifyResult::Original(args))
     }
 
@@ -586,6 +594,75 @@ mod tests {
                 observed(original_selection(function, batch), batch.num_rows())?,
                 observed(function.evaluate(batch), batch.num_rows())?
             );
+            Ok(())
+        }
+
+        #[test]
+        fn signed_double_zero_selects_only_the_column_validity_kernel() -> TestResult {
+            use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
+            use datafusion_expr::{Expr, lit};
+
+            let cases = corpus()?;
+            let left = doubles(&cases["double_left"])?;
+            let right = doubles(&cases["double_right"])?;
+            for ansi in [false, true] {
+                let spark = SparkNullIf::new(ansi, "America/Phoenix".into());
+                for value in [0.0_f64, -0.0_f64] {
+                    for left in [
+                        left.clone(),
+                        Arc::new(Float64Array::new_null(left.len())) as ArrayRef,
+                    ] {
+                        let full = batch(left, right.clone())?;
+                        let schema = full.schema();
+                        let info = SimplifyContext::builder()
+                            .with_schema(Arc::new(DFSchema::try_from(schema.as_ref().clone())?))
+                            .build();
+                        let simplified = spark.simplify(vec![col("a"), lit(value)], &info)?;
+                        let ExprSimplifyResult::Simplified(Expr::ScalarFunction(zero)) = simplified
+                        else {
+                            return Err("expected the FLOAT64 zero-validity kernel".into());
+                        };
+                        assert!(zero.func.inner().is::<crate::function::scalar::conditional::SparkNullIfZero>());
+                        assert_eq!(zero.args, [col("a")]);
+
+                        let literal = Arc::new(Literal::new(ScalarValue::Float64(Some(value))));
+                        let original = function(ansi, vec![column(0), literal], schema.as_ref())?;
+                        let current = ScalarFunctionExpr::try_new(
+                            zero.func,
+                            vec![column(0)],
+                            schema.as_ref(),
+                            Arc::new(ConfigOptions::default()),
+                        )?;
+                        for slice in cases["slices"].as_array().ok_or("missing slices")? {
+                            let offset = slice[0].as_u64().ok_or("offset")? as usize;
+                            let len = slice[1].as_u64().ok_or("length")? as usize;
+                            let input = full.slice(offset, len);
+                            assert_eq!(
+                                observed(current.evaluate(&input), len)?,
+                                observed(original.evaluate(&input), len)?
+                            );
+                        }
+                    }
+                }
+
+                let full = batch(left.clone(), right.clone())?;
+                let info = SimplifyContext::builder()
+                    .with_schema(Arc::new(DFSchema::try_from(full.schema().as_ref().clone())?))
+                    .build();
+                for args in [
+                    vec![col("a"), lit(1.0_f64)],
+                    vec![col("a"), lit(f64::NAN)],
+                    vec![col("a"), lit(0_i32)],
+                    vec![col("a"), col("b")],
+                    vec![col("a") + lit(0.0_f64), lit(0.0_f64)],
+                    vec![col("missing"), lit(0.0_f64)],
+                ] {
+                    assert!(matches!(
+                        spark.simplify(args, &info)?,
+                        ExprSimplifyResult::Original(_)
+                    ));
+                }
+            }
             Ok(())
         }
 
