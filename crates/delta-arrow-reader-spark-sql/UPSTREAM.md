@@ -3813,3 +3813,16 @@ outside that shape runs the existing statement and diagnostic parser.
 The Spark frontend uses the same single-statement entry. The focused parser
 test compares complete ASTs and spans with the general parser for admitted
 statements, CASE, IN lists, and diagnostic cases.
+
+### Skip empty projection filter mapping
+
+The DataFusion physical-plan fork returns an empty filter description for the
+projection's sole child when the parent supplies no filter. The projector
+constructs each output field from its projection alias. Without a parent
+filter there is no alias to resolve or predicate to rewrite. The optimizer
+still visits the child in both phases. With a parent predicate the original
+reverse alias mapping and filter remapper run.
+
+The 400-column phase accounting reports both visits to this path. The focused
+test covers an empty filter list and remapping a predicate on one of the
+projection aliases in both phases.
