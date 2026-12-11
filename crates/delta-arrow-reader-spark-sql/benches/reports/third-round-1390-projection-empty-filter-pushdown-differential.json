@@ -1,0 +1,11 @@
+{
+  "candidate": "0f38a54eaf42440c79ee2fb639a1a7f2721fa9a2",
+  "tests": [
+    {
+      "component": "Return the empty child filter description before projection alias remapping",
+      "test": "projection_filter_pushdown_preserves_empty_and_nonempty_routes",
+      "passed": 1,
+      "failed": 0
+    }
+  ]
+}
