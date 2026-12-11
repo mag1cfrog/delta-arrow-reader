@@ -1,0 +1,19 @@
+{
+  "status": "complete",
+  "processes": 6624,
+  "samples": 844992,
+  "initial": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "final": {
+    "on_mains": true,
+    "lid_open": true,
+    "high_power": true
+  },
+  "events": [],
+  "started": "2026-12-11T12:11:55.774275+00:00",
+  "ended": "2026-12-11T15:12:54.091168+00:00",
+  "samples_sha256": "665bc2ef1a40c37a2306cd32356e9fa0d3f6b112e8453ad868e9e57453711e88"
+}
