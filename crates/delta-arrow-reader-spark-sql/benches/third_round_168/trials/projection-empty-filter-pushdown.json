@@ -1,0 +1,31 @@
+{
+  "before": "813c30eedf33d428ee834ecc7ba8ffd4b2a15a0a",
+  "after": "e28ef2868d0584c332c173688ccee32d839c138f",
+  "current_staging": "1d4cda289cc519cc7a5bdfd72c1e8d776831577e",
+  "source_base": "1d4cda289cc519cc7a5bdfd72c1e8d776831577e",
+  "baseline_release": "planning-trial-identifier-parser-prefix/release",
+  "archived_source": "e28ef2868d0584c332c173688ccee32d839c138f",
+  "members": [
+    {
+      "label": "Return the empty child filter description before projection alias remapping",
+      "commit": "e28ef2868d0584c332c173688ccee32d839c138f",
+      "report": "https://github.com/mag1cfrog/delta-arrow-reader/pull/1842",
+      "report_label": "wide projection phase accounting",
+      "test": "projection_filter_pushdown_preserves_empty_and_nonempty_routes",
+      "test_args": [
+        "--test",
+        "projection_empty_filter_pushdown"
+      ]
+    }
+  ],
+  "targets": [
+    {
+      "case": "stress/wide_400",
+      "metric": "physical_ns"
+    }
+  ],
+  "blocks": 9,
+  "seconds": 259200,
+  "queries_sha256": "62edfeefa1d90438fb1feee0f49f26b0bdf80a93145ddb118db0f12085615712",
+  "schedule_sha256": "cb3386f687446fd31c5b35e7301ab30f91ae5c918691cfa5141ca6798dd6fc6e"
+}
