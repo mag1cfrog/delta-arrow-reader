@@ -1,0 +1,718 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "literal",
+      "ansi": false,
+      "sql": "SELECT sum(NULL) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "column",
+      "ansi": false,
+      "sql": "SELECT sum(v) AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "ansi": false,
+      "sql": "SELECT sum(v) AS total FROM VALUES (NULL) AS t(v) WHERE false",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "distinct",
+      "ansi": false,
+      "sql": "SELECT sum(DISTINCT v) AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "filtered",
+      "ansi": false,
+      "sql": "SELECT sum(v) FILTER (WHERE keep) AS total FROM VALUES (NULL, true), (NULL, false) AS t(v, keep)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "grouped",
+      "ansi": false,
+      "sql": "SELECT g, sum(v) AS total FROM VALUES (1,NULL), (1,NULL), (2,NULL) AS t(g,v) GROUP BY g ORDER BY g",
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          null
+        ],
+        [
+          "2",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "g",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window",
+      "ansi": false,
+      "sql": "SELECT sum(v) OVER () AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame",
+      "ansi": false,
+      "sql": "SELECT id, sum(v) OVER (PARTITION BY g ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS total FROM VALUES (1,1,NULL), (2,1,NULL), (3,2,NULL) AS t(id,g,v) ORDER BY id",
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          null
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_integer",
+      "ansi": false,
+      "sql": "SELECT sum(CAST(NULL AS INT)) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_decimal",
+      "ansi": false,
+      "sql": "SELECT sum(CAST(NULL AS DECIMAL(8,2))) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "decimal(18,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_double",
+      "ansi": false,
+      "sql": "SELECT sum(CAST(NULL AS DOUBLE)) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "ansi": false,
+      "sql": "SELECT sum(v) AS a, sum(CAST(v AS DOUBLE)) AS b, sum(CAST(v AS STRING)) AS c FROM VALUES (1), (NULL), (3) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          "4",
+          "4010000000000000",
+          "4010000000000000"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "a",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "b",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "ansi": false,
+      "sql": "WITH orders AS (SELECT * FROM VALUES (1,10,8,NULL), (2,10,4,NULL), (3,20,6,NULL), (4,20,-1,NULL) AS t(id,store,amount,discount)), stores AS (SELECT * FROM VALUES (10,'north'), (20,'south') AS s(store,region)) SELECT region, sum(amount) AS gross, sum(discount) AS discounts, count(*) AS orders_count FROM orders JOIN stores USING (store) WHERE amount > 0 GROUP BY region ORDER BY region",
+      "ordered": true,
+      "rows": [
+        [
+          "north",
+          "12",
+          null,
+          "2"
+        ],
+        [
+          "south",
+          "6",
+          null,
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "region",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "gross",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "discounts",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "orders_count",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "literal",
+      "ansi": true,
+      "sql": "SELECT sum(NULL) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "column",
+      "ansi": true,
+      "sql": "SELECT sum(v) AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "ansi": true,
+      "sql": "SELECT sum(v) AS total FROM VALUES (NULL) AS t(v) WHERE false",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "distinct",
+      "ansi": true,
+      "sql": "SELECT sum(DISTINCT v) AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "filtered",
+      "ansi": true,
+      "sql": "SELECT sum(v) FILTER (WHERE keep) AS total FROM VALUES (NULL, true), (NULL, false) AS t(v, keep)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "grouped",
+      "ansi": true,
+      "sql": "SELECT g, sum(v) AS total FROM VALUES (1,NULL), (1,NULL), (2,NULL) AS t(g,v) GROUP BY g ORDER BY g",
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          null
+        ],
+        [
+          "2",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "g",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window",
+      "ansi": true,
+      "sql": "SELECT sum(v) OVER () AS total FROM VALUES (NULL), (NULL) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ],
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame",
+      "ansi": true,
+      "sql": "SELECT id, sum(v) OVER (PARTITION BY g ORDER BY id ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS total FROM VALUES (1,1,NULL), (2,1,NULL), (3,2,NULL) AS t(id,g,v) ORDER BY id",
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          null
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_integer",
+      "ansi": true,
+      "sql": "SELECT sum(CAST(NULL AS INT)) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_decimal",
+      "ansi": true,
+      "sql": "SELECT sum(CAST(NULL AS DECIMAL(8,2))) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "decimal(18,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "typed_double",
+      "ansi": true,
+      "sql": "SELECT sum(CAST(NULL AS DOUBLE)) AS total",
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "total",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "ansi": true,
+      "sql": "SELECT sum(v) AS a, sum(CAST(v AS DOUBLE)) AS b, sum(CAST(v AS STRING)) AS c FROM VALUES (1), (NULL), (3) AS t(v)",
+      "ordered": true,
+      "rows": [
+        [
+          "4",
+          "4010000000000000",
+          "4010000000000000"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "a",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "b",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "ansi": true,
+      "sql": "WITH orders AS (SELECT * FROM VALUES (1,10,8,NULL), (2,10,4,NULL), (3,20,6,NULL), (4,20,-1,NULL) AS t(id,store,amount,discount)), stores AS (SELECT * FROM VALUES (10,'north'), (20,'south') AS s(store,region)) SELECT region, sum(amount) AS gross, sum(discount) AS discounts, count(*) AS orders_count FROM orders JOIN stores USING (store) WHERE amount > 0 GROUP BY region ORDER BY region",
+      "ordered": true,
+      "rows": [
+        [
+          "north",
+          "12",
+          null,
+          "2"
+        ],
+        [
+          "south",
+          "6",
+          null,
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "region",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "gross",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "discounts",
+            "type": "double",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "orders_count",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    }
+  ]
+}

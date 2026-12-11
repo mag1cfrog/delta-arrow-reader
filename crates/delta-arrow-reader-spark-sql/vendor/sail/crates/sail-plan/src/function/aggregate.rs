@@ -71,7 +71,7 @@ lazy_static! {
     static ref BUILT_IN_AGGREGATE_FUNCTIONS: HashMap<&'static str, AggFunction> =
         list_built_in_aggregate_functions()
             .into_iter()
-            .map(|(name, function)| (name, with_string_numeric_coercion(name, function)))
+            .map(|(name, function)| (name, with_numeric_coercion(name, function)))
             .collect();
 }
 
@@ -144,13 +144,14 @@ pub(super) fn string_numeric_argument_count(name: &str) -> usize {
     }
 }
 
-fn with_string_numeric_coercion(name: &'static str, function: AggFunction) -> AggFunction {
+fn with_numeric_coercion(name: &'static str, function: AggFunction) -> AggFunction {
     let numeric_arguments = string_numeric_argument_count(name);
     if numeric_arguments == 0 {
         return function;
     }
     AggFunctionBuilder::custom(move |mut input| {
-        let coerced_string = coerce_string_numeric_arguments(
+        let coerced_string = coerce_numeric_arguments(
+            name,
             &mut input.arguments,
             numeric_arguments,
             input.filter.as_deref(),
@@ -165,12 +166,22 @@ fn with_string_numeric_coercion(name: &'static str, function: AggFunction) -> Ag
     })
 }
 
-pub(super) fn coerce_string_numeric_arguments(
+pub(super) fn coerce_numeric_arguments(
+    name: &str,
     arguments: &mut [expr::Expr],
     numeric_arguments: usize,
     filter: Option<&expr::Expr>,
     context: &FunctionContextInput<'_>,
 ) -> PlanResult<bool> {
+    // Spark resolves SUM over an untyped expression to DOUBLE, including windows.
+    // Keep the input expression so that it still runs on the selected rows.
+    if name == "sum"
+        && let [argument] = arguments
+        && argument.get_type(context.schema).ok() == Some(DataType::Null)
+    {
+        *argument = cast(argument.clone(), DataType::Float64);
+        return Ok(false);
+    }
     let mut coerced_string = false;
     for argument in arguments.iter_mut().take(numeric_arguments) {
         coerced_string |= coerce_string_numeric_argument(

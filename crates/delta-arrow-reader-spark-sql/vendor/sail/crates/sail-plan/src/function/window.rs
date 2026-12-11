@@ -45,7 +45,7 @@ use sail_function::window::spark_ntile_udwf;
 
 use crate::error::{PlanError, PlanResult};
 use crate::function::aggregate::{
-    coalesce_to_empty_array, coerce_count_if_predicate, coerce_string_numeric_arguments,
+    coalesce_to_empty_array, coerce_count_if_predicate, coerce_numeric_arguments,
     direct_string_agg_delimiter, filtered_count_if_is_constant_zero, string_numeric_argument_count,
 };
 use crate::function::common::{
@@ -64,7 +64,7 @@ lazy_static! {
     static ref BUILT_IN_WINDOW_FUNCTIONS: HashMap<&'static str, WinFunction> =
         list_built_in_window_functions()
             .into_iter()
-            .map(|(name, function)| (name, with_string_numeric_coercion(name, function)))
+            .map(|(name, function)| (name, with_numeric_coercion(name, function)))
             .collect();
 }
 
@@ -153,13 +153,14 @@ fn avg(input: WinFunctionInput) -> PlanResult<expr::Expr> {
     })))
 }
 
-fn with_string_numeric_coercion(name: &'static str, function: WinFunction) -> WinFunction {
+fn with_numeric_coercion(name: &'static str, function: WinFunction) -> WinFunction {
     let numeric_arguments = string_numeric_argument_count(name);
     if numeric_arguments == 0 {
         return function;
     }
     Arc::new(move |mut input| {
-        let coerced_string = coerce_string_numeric_arguments(
+        let coerced_string = coerce_numeric_arguments(
+            name,
             &mut input.arguments,
             numeric_arguments,
             None,
