@@ -162,9 +162,10 @@ pub(super) fn replace(plan: Arc<dyn ExecutionPlan>) -> BenchResult<Arc<dyn Execu
 }
 
 pub(super) async fn prove() -> BenchResult {
-    let corpus: Value = serde_json::from_str(include_str!(
-        "../../../tests/fixtures/nullif-selection-620-inputs.json"
-    ))?;
+    let corpus: Value = serde_json::from_str(include_str!(concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/vendor/sail/crates/sail-plan/tests/fixtures/nullif-selection-620-inputs.json"
+    )))?;
     let arrays = ["double_left", "double_right"].map(|key| {
         let values = corpus[key].as_array().expect("committed DOUBLE array");
         let array: Float64Array = values
