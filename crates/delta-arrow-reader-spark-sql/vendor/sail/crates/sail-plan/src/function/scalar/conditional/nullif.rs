@@ -184,7 +184,9 @@ impl ScalarUDFImpl for SparkNullIf {
         }
         if matches!(left, Expr::Column(_))
             && matches!(right, Expr::Literal(ScalarValue::Float64(Some(zero)), None) if *zero == 0.0)
-            && info.get_data_type(left).is_ok_and(|ty| ty == DataType::Float64)
+            && info
+                .get_data_type(left)
+                .is_ok_and(|ty| ty == DataType::Float64)
         {
             return Ok(ExprSimplifyResult::Simplified(
                 ScalarUDF::from(SparkNullIfDoubleZero::default()).call(args),
@@ -669,7 +671,11 @@ mod tests {
                         else {
                             return Err("expected the FLOAT64 zero-validity kernel".into());
                         };
-                        assert!(zero.func.inner().is::<super::super::SparkNullIfDoubleZero>());
+                        assert!(
+                            zero.func
+                                .inner()
+                                .is::<super::super::SparkNullIfDoubleZero>()
+                        );
                         assert_eq!(zero.args, [col("a"), lit(value)]);
                         assert!(zero.func.inner().short_circuits_on_null_first_arg());
                         assert!(zero.func.inner().kernel_accepts_null_first_arg(&[
@@ -700,7 +706,9 @@ mod tests {
 
                 let full = batch(left.clone(), right.clone())?;
                 let info = SimplifyContext::builder()
-                    .with_schema(Arc::new(DFSchema::try_from(full.schema().as_ref().clone())?))
+                    .with_schema(Arc::new(DFSchema::try_from(
+                        full.schema().as_ref().clone(),
+                    )?))
                     .build();
                 for args in [
                     vec![col("a"), lit(1.0_f64)],
