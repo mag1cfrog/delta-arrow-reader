@@ -1,3 +1,5 @@
+//! Check projection filter descriptions with and without a parent predicate.
+
 use std::sync::Arc;
 
 use arrow::datatypes::{DataType, Field, Schema};
