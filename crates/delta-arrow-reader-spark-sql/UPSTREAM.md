@@ -6,6 +6,15 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail BTRIM adapter casts binary sources and trim characters to
+STRING with the same offset width, then calls the existing trim kernel in
+source-first order. Nonbinary calls retain their original path. This is a
+local adaptation of the behavior observed in Sail 0.8.0. No upstream function
+crate was imported. The [Spark 4.2.0 examples](tests/fixtures/function-resolution/btrim.sql.json)
+include mixed arguments, nullable columns and an unevaluated malformed row.
+The [malformed inputs](tests/fixtures/function-resolution/btrim-malformed.sql.json)
+record the existing UTF-8 boundary from #780 separately.
+
 The aggregate resolver adapts [Sail #2925](https://github.com/lakehq/sail/pull/2925)
 from commit `6f09e46213b06fed332b7b82d202f2ba039c1f3c`. DataFusion can give
 different casts of the same input the same aggregate field name. Sail assigns

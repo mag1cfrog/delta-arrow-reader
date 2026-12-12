@@ -1,0 +1,104 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "invalid_source",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "FF61",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "bytes",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "chars",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid_trim",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "61"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "bytes",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid_source",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "FF61",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "bytes",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "chars",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "invalid_trim",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "61"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "bytes",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    }
+  ]
+}

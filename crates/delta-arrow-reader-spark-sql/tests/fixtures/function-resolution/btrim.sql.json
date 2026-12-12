@@ -1,0 +1,17 @@
+{
+  "binary_source": "SELECT btrim(encode('    SparkSQL   ', 'utf-8')) AS trimmed",
+  "binary_both": "SELECT btrim(encode('SSparkSQLS', 'utf-8'), encode('SL', 'utf-8')) AS trimmed",
+  "binary_chars": "SELECT btrim('xyabcxy', encode('yx', 'utf-8')) AS trimmed",
+  "string_chars": "SELECT btrim(encode('xyabcxy', 'utf-8'), 'yx') AS trimmed",
+  "multibyte": "SELECT btrim(encode('雪茶雪', 'UTF-8'), encode('雪', 'UTF-8')) AS trimmed",
+  "empty": "SELECT btrim(X'') AS a, btrim(X'2020') AS b, btrim(X'207820', X'') AS c",
+  "whitespace": "SELECT btrim(X'2009610920') AS tabbed, btrim(X'006100', X'00') AS padded",
+  "nulls": "SELECT btrim(CAST(NULL AS BINARY)) AS a, btrim(X'6162', CAST(NULL AS BINARY)) AS b, btrim(CAST(NULL AS BINARY), 'b') AS c",
+  "varying": "SELECT n, btrim(s) AS plain, btrim(s, t) AS custom FROM VALUES (1, X'207820', X'20'), (2, X'616261', X'61'), (3, NULL, X'78'), (4, X'20', NULL), (5, X'', X'') AS input(n,s,t) ORDER BY n",
+  "reused": "SELECT n, btrim(s, X'6162') AS custom, btrim(s, 'a') AS one FROM VALUES (1, X'61626361'), (2, X'61'), (3, NULL) AS input(n,s) ORDER BY n",
+  "string_control": "SELECT btrim('   text   ') AS a, btrim('xyabcxy', 'yx') AS b",
+  "skipped": "SELECT n, CASE WHEN keep THEN btrim(s) ELSE 'skipped' END AS output FROM VALUES (1, false, X'FF'), (2, true, X'207820'), (3, true, NULL) AS input(n, keep, s) ORDER BY n",
+  "null_source": "SELECT btrim(NULL, X'20') AS a, btrim(X'61', NULL) AS b",
+  "empty_input": "SELECT btrim(s) AS trimmed FROM VALUES (X'207820') AS t(s) WHERE false",
+  "encode_column": "SELECT n, btrim(encode(s, 'UTF-8')) AS a, btrim(encode(s, 'UTF-8'), encode('y', 'UTF-8')) AS b FROM VALUES (1, 'yxy'), (2, ' a '), (3, ''), (4, NULL) AS t(n, s) ORDER BY n"
+}

@@ -30,8 +30,9 @@ def main():
                 for name, sql in queries.items():
                     frame = spark.sql(sql)
                     rows = [[encode(v) for v in row] for row in frame.collect()]
+                    plan = frame._jdf.queryExecution().executedPlan()
                     cases.append(dict(id=name, ansi=ansi, ordered=True, rows=rows,
-                                      schema=frame.schema.jsonValue()))
+                                      schema=json.loads(plan.schema().json())))
             output = dict(spark_version=spark.version, timezone="UTC", cases=cases)
             path.with_suffix("").with_suffix(".spark.json").write_text(
                 json.dumps(output, indent=2) + "\n")
