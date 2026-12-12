@@ -1,0 +1,1670 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "inner_count",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "9"
+        ],
+        [
+          "1",
+          "8"
+        ],
+        [
+          "2",
+          "7"
+        ],
+        [
+          "3",
+          "6"
+        ],
+        [
+          "4",
+          "5"
+        ],
+        [
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "2"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "left_count",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "10"
+        ],
+        [
+          "1",
+          "9"
+        ],
+        [
+          "2",
+          "8"
+        ],
+        [
+          "3",
+          "7"
+        ],
+        [
+          "4",
+          "6"
+        ],
+        [
+          "5",
+          "5"
+        ],
+        [
+          "6",
+          "4"
+        ],
+        [
+          "7",
+          "3"
+        ],
+        [
+          "8",
+          "2"
+        ],
+        [
+          "9",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "values_count",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "4"
+        ],
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "3"
+        ],
+        [
+          "5",
+          "3"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "3"
+        ],
+        [
+          "8",
+          "3"
+        ],
+        [
+          "9",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "cross_count",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "20"
+        ],
+        [
+          "1",
+          "18"
+        ],
+        [
+          "2",
+          "16"
+        ],
+        [
+          "3",
+          "14"
+        ],
+        [
+          "4",
+          "12"
+        ],
+        [
+          "5",
+          "10"
+        ],
+        [
+          "6",
+          "8"
+        ],
+        [
+          "7",
+          "6"
+        ],
+        [
+          "8",
+          "4"
+        ],
+        [
+          "9",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "eq_ineq",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "1"
+        ],
+        [
+          "4",
+          "1"
+        ],
+        [
+          "5",
+          "1"
+        ],
+        [
+          "6",
+          "1"
+        ],
+        [
+          "7",
+          "1"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "outer_filter",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0"
+        ],
+        [
+          "1"
+        ],
+        [
+          "2"
+        ],
+        [
+          "3"
+        ],
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "6"
+        ],
+        [
+          "7"
+        ],
+        [
+          "8"
+        ]
+      ]
+    },
+    {
+      "id": "cnt_duplicates",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "0",
+          "2"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "distinct_duplicates",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "0",
+          "2"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "eq_only",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "1"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "direct",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "9"
+        ],
+        [
+          "1",
+          "8"
+        ],
+        [
+          "2",
+          "7"
+        ],
+        [
+          "3",
+          "6"
+        ],
+        [
+          "4",
+          "5"
+        ],
+        [
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "2"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "empty",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ],
+        [
+          "5",
+          "0"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "7",
+          "0"
+        ],
+        [
+          "8",
+          "0"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "nullable_outer",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          null,
+          "0"
+        ],
+        [
+          null,
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "empty_outer",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": []
+    },
+    {
+      "id": "two_scalars",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "greater",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "less",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "8",
+          "1"
+        ],
+        [
+          "0",
+          "8",
+          "1"
+        ],
+        [
+          "1",
+          "7",
+          "2"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "10"
+        ],
+        [
+          "4",
+          "10",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "nullable_inner",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          null,
+          "0"
+        ],
+        [
+          null,
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "plain_range",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0"
+        ],
+        [
+          "1"
+        ],
+        [
+          "2"
+        ],
+        [
+          "3"
+        ],
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "6"
+        ],
+        [
+          "7"
+        ],
+        [
+          "8"
+        ],
+        [
+          "9"
+        ]
+      ]
+    },
+    {
+      "id": "inner_count",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "9"
+        ],
+        [
+          "1",
+          "8"
+        ],
+        [
+          "2",
+          "7"
+        ],
+        [
+          "3",
+          "6"
+        ],
+        [
+          "4",
+          "5"
+        ],
+        [
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "2"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "left_count",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "10"
+        ],
+        [
+          "1",
+          "9"
+        ],
+        [
+          "2",
+          "8"
+        ],
+        [
+          "3",
+          "7"
+        ],
+        [
+          "4",
+          "6"
+        ],
+        [
+          "5",
+          "5"
+        ],
+        [
+          "6",
+          "4"
+        ],
+        [
+          "7",
+          "3"
+        ],
+        [
+          "8",
+          "2"
+        ],
+        [
+          "9",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "values_count",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "4"
+        ],
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "3"
+        ],
+        [
+          "5",
+          "3"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "3"
+        ],
+        [
+          "8",
+          "3"
+        ],
+        [
+          "9",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "cross_count",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "20"
+        ],
+        [
+          "1",
+          "18"
+        ],
+        [
+          "2",
+          "16"
+        ],
+        [
+          "3",
+          "14"
+        ],
+        [
+          "4",
+          "12"
+        ],
+        [
+          "5",
+          "10"
+        ],
+        [
+          "6",
+          "8"
+        ],
+        [
+          "7",
+          "6"
+        ],
+        [
+          "8",
+          "4"
+        ],
+        [
+          "9",
+          "2"
+        ]
+      ]
+    },
+    {
+      "id": "eq_ineq",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "1"
+        ],
+        [
+          "4",
+          "1"
+        ],
+        [
+          "5",
+          "1"
+        ],
+        [
+          "6",
+          "1"
+        ],
+        [
+          "7",
+          "1"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "outer_filter",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0"
+        ],
+        [
+          "1"
+        ],
+        [
+          "2"
+        ],
+        [
+          "3"
+        ],
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "6"
+        ],
+        [
+          "7"
+        ],
+        [
+          "8"
+        ]
+      ]
+    },
+    {
+      "id": "cnt_duplicates",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "0",
+          "2"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "distinct_duplicates",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "2"
+        ],
+        [
+          "0",
+          "2"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "eq_only",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          "2",
+          "1"
+        ],
+        [
+          "3",
+          "1"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "direct",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "9"
+        ],
+        [
+          "1",
+          "8"
+        ],
+        [
+          "2",
+          "7"
+        ],
+        [
+          "3",
+          "6"
+        ],
+        [
+          "4",
+          "5"
+        ],
+        [
+          "5",
+          "4"
+        ],
+        [
+          "6",
+          "3"
+        ],
+        [
+          "7",
+          "2"
+        ],
+        [
+          "8",
+          "1"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "empty",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "0"
+        ],
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ],
+        [
+          "5",
+          "0"
+        ],
+        [
+          "6",
+          "0"
+        ],
+        [
+          "7",
+          "0"
+        ],
+        [
+          "8",
+          "0"
+        ],
+        [
+          "9",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "nullable_outer",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "2"
+        ],
+        [
+          null,
+          "0"
+        ],
+        [
+          null,
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "empty_outer",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": []
+    },
+    {
+      "id": "two_scalars",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "greater",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "less",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "8",
+          "1"
+        ],
+        [
+          "0",
+          "8",
+          "1"
+        ],
+        [
+          "1",
+          "7",
+          "2"
+        ],
+        [
+          "2",
+          "0",
+          "0"
+        ],
+        [
+          "3",
+          "0",
+          "10"
+        ],
+        [
+          "4",
+          "10",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "nullable_inner",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "ans",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "1",
+          "1"
+        ],
+        [
+          null,
+          "0"
+        ],
+        [
+          null,
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "plain_range",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "k",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0"
+        ],
+        [
+          "1"
+        ],
+        [
+          "2"
+        ],
+        [
+          "3"
+        ],
+        [
+          "4"
+        ],
+        [
+          "5"
+        ],
+        [
+          "6"
+        ],
+        [
+          "7"
+        ],
+        [
+          "8"
+        ],
+        [
+          "9"
+        ]
+      ]
+    }
+  ]
+}
