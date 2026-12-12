@@ -1,0 +1,1778 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "hours36_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours36_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours24_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours24_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_hour_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_hour_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_hour_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_hour_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_day_hour_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_day_hour_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "bigint_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "bigint_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_literal_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_literal_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "cast_day_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "cast_day_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "integer_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "integer_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "minute_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "minute_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "second_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "second_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_second_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_second_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hour_zero_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hour_zero_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "expr_day_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "expr_day_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "expr_hour_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "expr_hour_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_day_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ]
+    },
+    {
+      "id": "null_day_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "null_int_pre",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ]
+    },
+    {
+      "id": "null_int_post",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "null_hour_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_hour_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_bigint_pre",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_bigint_post",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "hours24_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "cast_hour_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "day_hour_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "second_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "expr_hour_ts",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "hours36_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours36_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours24_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hours24_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_hour_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_hour_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_hour_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_hour_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_day_hour_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "cast_day_hour_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "bigint_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "bigint_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_literal_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "day_literal_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "cast_day_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "cast_day_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "integer_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "integer_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "minute_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "minute_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "second_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "second_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_second_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_second_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hour_zero_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "hour_zero_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "expr_day_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "expr_day_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "3"
+        ],
+        [
+          "2",
+          "2"
+        ],
+        [
+          "3",
+          "2"
+        ],
+        [
+          "4",
+          "1"
+        ]
+      ]
+    },
+    {
+      "id": "expr_hour_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "expr_hour_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_day_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ]
+    },
+    {
+      "id": "null_day_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "null_int_pre",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ],
+        [
+          "4",
+          "4"
+        ]
+      ]
+    },
+    {
+      "id": "null_int_post",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0"
+        ],
+        [
+          "2",
+          "0"
+        ],
+        [
+          "3",
+          "0"
+        ],
+        [
+          "4",
+          "0"
+        ]
+      ]
+    },
+    {
+      "id": "null_hour_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_hour_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_bigint_pre",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "null_bigint_post",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE"
+    },
+    {
+      "id": "day_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "hours24_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "cast_hour_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "day_hour_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "second_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    },
+    {
+      "id": "expr_hour_ts",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "i",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "c",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "1"
+        ],
+        [
+          "2",
+          "3"
+        ],
+        [
+          "3",
+          "3"
+        ]
+      ]
+    }
+  ]
+}

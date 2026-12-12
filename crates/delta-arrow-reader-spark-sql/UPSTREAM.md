@@ -2540,10 +2540,17 @@ numeric DATE path above and gives Spark's frame; it was read as a running sum
 (#947). An interval that is not a whole number of days fails with Spark's
 RANGE_FRAME_INVALID_TYPE. The frame compares its two offset types as written,
 so a DAY offset beside an INT or MONTH offset still fails with
-SPECIFIED_WINDOW_FRAME_DIFF_TYPES. DAR keeps no interval qualifier on the
-offset, so a sub-day interval of whole days, such as INTERVAL 24 HOURS or
-INTERVAL '1 00' DAY TO HOUR, gives the one-day frame, and a NULL HOUR interval
-the NULL DAY frame, where Spark rejects its type (#1236). Since a DAY offset and
+SPECIFIED_WINDOW_FRAME_DIFF_TYPES.
+
+DATE RANGE validation adapts [Sail #3200](https://github.com/lakehq/sail/pull/3200)
+at `9126cfba4e0ceb1212b457b54336c2ef9d404dc3`. The local resolver checks
+the known day-time qualifier before evaluating a constant offset. A DATE
+requires DAY even when 24 HOURS or DAY TO HOUR would yield the same number
+of microseconds. This includes typed NULLs and arithmetic on intervals.
+The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/3200.sql.json)
+check both bounds and keep TIMESTAMP controls separate.
+
+Since a DAY offset and
 a MONTH offset can then show the same frame, `1 PRECEDING`, the window rewriter
 merges only identical window expressions, and gives a distinct window with a
 taken name its own hidden column. The [DATE RANGE interval offset

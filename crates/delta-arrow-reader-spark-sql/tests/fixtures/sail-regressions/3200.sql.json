@@ -1,0 +1,232 @@
+[
+  {
+    "id": "hours36_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL 36 HOURS PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hours36_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL 36 HOURS FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hours24_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL 24 HOURS PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hours24_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL 24 HOURS FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_hour_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL '1 0' DAY TO HOUR PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_hour_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL '1 0' DAY TO HOUR FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_hour_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(24 AS INTERVAL HOUR) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_hour_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(24 AS INTERVAL HOUR) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_day_hour_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST('1 0' AS INTERVAL DAY TO HOUR) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_day_hour_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST('1 0' AS INTERVAL DAY TO HOUR) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "bigint_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(4 AS BIGINT) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "bigint_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(4 AS BIGINT) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL 1 DAY PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL 1 DAY FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_literal_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL '1' DAY PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_literal_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL '1' DAY FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_day_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(1 AS INTERVAL DAY) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_day_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(1 AS INTERVAL DAY) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "integer_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN 1 PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "integer_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND 1 FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "minute_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL 1440 MINUTES PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "minute_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL 1440 MINUTES FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "second_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL 86400 SECONDS PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "second_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL 86400 SECONDS FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_second_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL '1 00:00:00' DAY TO SECOND PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_second_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL '1 00:00:00' DAY TO SECOND FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hour_zero_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN INTERVAL '0' HOUR PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hour_zero_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND INTERVAL '0' HOUR FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "expr_day_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN (INTERVAL 2 DAY - INTERVAL 1 DAY) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "expr_day_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND (INTERVAL 2 DAY - INTERVAL 1 DAY) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "expr_hour_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN (INTERVAL 12 HOURS + INTERVAL 12 HOURS) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "expr_hour_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND (INTERVAL 12 HOURS + INTERVAL 12 HOURS) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_day_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(NULL AS INTERVAL DAY) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_day_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(NULL AS INTERVAL DAY) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_int_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(NULL AS INT) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_int_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(NULL AS INT) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_hour_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(NULL AS INTERVAL HOUR) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_hour_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(NULL AS INTERVAL HOUR) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_bigint_pre",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CAST(NULL AS BIGINT) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "null_bigint_post",
+    "sql": "SELECT i, count(*) OVER (ORDER BY d RANGE BETWEEN CURRENT ROW AND CAST(NULL AS BIGINT) FOLLOWING) AS c FROM VALUES (1, DATE '2024-02-28'),(2, DATE '2024-02-29'),(3, DATE '2024-02-29'),(4, DATE '2024-03-02') AS t(i,d) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN INTERVAL 1 DAY PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "hours24_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN INTERVAL 24 HOURS PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "cast_hour_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN CAST(24 AS INTERVAL HOUR) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "day_hour_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN INTERVAL '1 0' DAY TO HOUR PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "second_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN INTERVAL 86400 SECONDS PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  },
+  {
+    "id": "expr_hour_ts",
+    "sql": "SELECT i, sum(i) OVER (ORDER BY ts RANGE BETWEEN (INTERVAL 12 HOURS + INTERVAL 12 HOURS) PRECEDING AND CURRENT ROW) AS c FROM VALUES (1,TIMESTAMP '2024-02-28 12:00:00'),(2,TIMESTAMP '2024-02-29 12:00:00'),(3,TIMESTAMP '2024-03-01 12:00:01') AS t(i,ts) ORDER BY i",
+    "ordered": true
+  }
+]

@@ -829,17 +829,33 @@ impl PlanResolver<'_> {
     async fn resolve_window_boundary(
         &self,
         expr: spec::Expr,
+        date_range: bool,
         schema: &DFSchemaRef,
         state: &mut PlanResolverState,
     ) -> PlanResult<(String, ScalarValue)> {
-        let (names, expressions) = self
-            .resolve_expression_arguments(vec![expr], schema, state)
+        let (names, expressions, operands) = self
+            .resolve_expression_arguments_with_qualifiers(vec![expr], schema, state)
             .await?;
         let name = names.one()?;
         let resolved = expressions.one()?;
         if !resolved.column_refs().is_empty() || resolved.contains_outer() {
             return Err(PlanError::invalid(
                 "[_LEGACY_ERROR_TEMP_0064] Frame bound value must be a literal.",
+            ));
+        }
+        // Check the SQL type before folding. DAY, 24 HOURS and a typed
+        // NULL can all lose their qualifier in a microsecond duration.
+        if date_range
+            && let IntervalOperand::Interval {
+                year_month: false,
+                qualifier: Some(q),
+            } = operands.one()?
+            && q.is_exact()
+            && (q.start() != spec::IntervalFieldType::Day
+                || q.end() != spec::IntervalFieldType::Day)
+        {
+            return Err(PlanError::invalid(
+                "[DATATYPE_MISMATCH.RANGE_FRAME_INVALID_TYPE] a day-time offset in a DATE RANGE frame must be INTERVAL DAY",
             ));
         }
         if let datafusion_expr::Expr::Literal(scalar, _) = resolved {
@@ -884,7 +900,9 @@ impl PlanResolver<'_> {
             }
             spec::WindowFrameBoundary::Preceding(expr)
             | spec::WindowFrameBoundary::Following(expr) => {
-                let (display, value) = self.resolve_window_boundary(*expr, schema, state).await?;
+                let (display, value) = self
+                    .resolve_window_boundary(*expr, false, schema, state)
+                    .await?;
                 // Spark gives unary minus on an untyped NULL a DOUBLE operand.
                 let source_type = if preceding && matches!(value, ScalarValue::Null) {
                     DataType::Float64
@@ -919,7 +937,9 @@ impl PlanResolver<'_> {
                 });
             }
             spec::WindowFrameBoundary::Value(expr) => {
-                let (_, value) = self.resolve_window_boundary(*expr, schema, state).await?;
+                let (_, value) = self
+                    .resolve_window_boundary(*expr, false, schema, state)
+                    .await?;
                 let ScalarValue::Int64(Some(value)) = value.cast_to(&DataType::Int64)? else {
                     return Err(PlanError::invalid("invalid window boundary offset"));
                 };
@@ -969,7 +989,15 @@ impl PlanResolver<'_> {
             )),
             spec::WindowFrameBoundary::Preceding(expr)
             | spec::WindowFrameBoundary::Following(expr) => {
-                let (display, value) = self.resolve_window_boundary(*expr, schema, state).await?;
+                let order_type = get_order_by_type();
+                let (display, value) = self
+                    .resolve_window_boundary(
+                        *expr,
+                        matches!(order_type, Ok(DataType::Date32)),
+                        schema,
+                        state,
+                    )
+                    .await?;
                 // Spark gives unary minus on an untyped NULL a DOUBLE operand.
                 let value = if preceding && matches!(value, ScalarValue::Null) {
                     ScalarValue::Float64(None)
@@ -981,7 +1009,7 @@ impl PlanResolver<'_> {
                         "[DATATYPE_MISMATCH.RANGE_FRAME_MULTI_ORDER] range window frame requires exactly one order by expression",
                     ));
                 }
-                let data_type = get_order_by_type()?;
+                let data_type = order_type?;
                 let reads_as_days = data_type == DataType::Date32
                     && matches!(value, ScalarValue::DurationMicrosecond(_));
                 let value = if reads_as_days {
@@ -1108,7 +1136,9 @@ impl PlanResolver<'_> {
                 })
             }
             spec::WindowFrameBoundary::Value(expr) => {
-                let (_, value) = self.resolve_window_boundary(*expr, schema, state).await?;
+                let (_, value) = self
+                    .resolve_window_boundary(*expr, false, schema, state)
+                    .await?;
                 if value.is_null() {
                     Err(PlanError::invalid("window boundary value cannot be null"))
                 } else {
@@ -1186,8 +1216,8 @@ fn spark_range_arithmetic_key_type(
 }
 
 /// A DATE RANGE key moves by whole days: Spark adds a DAY interval offset to the DATE as its
-/// day count, as it does an INT offset, and rejects a sub-day offset (#947). DAR keeps no interval
-/// qualifier here, so a sub-day interval of whole days, such as 24 HOURS, counts its days too.
+/// day count, as it does an INT offset. After the qualifier check, validate the duration
+/// as well, including offsets whose qualifier could not be inferred.
 /// A NULL DAY interval reads as a NULL INT. Any other value, such as a YEAR-MONTH interval or an
 /// INT, is returned unchanged.
 fn date_range_offset_days(value: ScalarValue) -> PlanResult<ScalarValue> {
