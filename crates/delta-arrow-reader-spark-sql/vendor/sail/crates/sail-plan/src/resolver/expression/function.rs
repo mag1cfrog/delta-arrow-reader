@@ -12,6 +12,7 @@ use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::multi_expr::MultiExpr;
 use sail_sql_analyzer::expression::{
     DATETIME_UNIT_FUNCTIONS_WITH_ROUTINE, DATETIME_UNIT_FUNCTIONS_WITHOUT_ROUTINE,
+    generator_parameter,
 };
 
 use crate::error::{PlanError, PlanResult};
@@ -70,13 +71,18 @@ impl PlanResolver<'_> {
         // Spark resolves these routines before named arguments, too.
         let (arguments, expected_arity) =
             self.resolve_datetime_unit_call(&function_name, arguments)?;
-        if !named_arguments.is_empty()
-            || arguments
-                .iter()
-                .any(|arg| matches!(arg, spec::Expr::NamedArgument { .. }))
+        if arguments
+            .iter()
+            .any(|arg| matches!(arg, spec::Expr::NamedArgument { .. }))
         {
             return Err(PlanError::unsupported("named function arguments"));
         }
+        let named_generator = !named_arguments.is_empty();
+        let arguments = if named_generator {
+            bind_generator_argument(&canonical_function_name, arguments, named_arguments)?
+        } else {
+            arguments
+        };
 
         // ARRAY_CONCAT is native-only; a host registration may replace it.
         if canonical_function_name == "array_concat"
@@ -129,6 +135,12 @@ impl PlanResolver<'_> {
                 arguments.len()
             )));
         }
+
+        let generator_name = if named_generator {
+            named_generator_output(&canonical_function_name, &arguments, schema)?
+        } else {
+            None
+        };
 
         let has_lambda_argument = arguments.iter().any(|x| matches!(x, expr::Expr::Lambda(_)));
         // Operand types only choose Spark's display order for interval and
@@ -365,7 +377,8 @@ impl PlanResolver<'_> {
             IntervalOperand::NotInterval => None,
         };
 
-        let named = NamedExpr::new(vec![name], func).with_interval_qualifier(interval_qualifier);
+        let named = NamedExpr::new(vec![generator_name.unwrap_or(name)], func)
+            .with_interval_qualifier(interval_qualifier);
         if !metadata.is_empty() {
             Ok(named.with_metadata(metadata))
         } else {
@@ -690,6 +703,75 @@ impl PlanResolver<'_> {
             .then_some(2);
         Ok((arguments, expected_arity))
     }
+}
+
+fn bind_generator_argument(
+    function: &str,
+    positional: Vec<spec::Expr>,
+    named: Vec<(spec::Identifier, spec::Expr)>,
+) -> PlanResult<Vec<spec::Expr>> {
+    let parameter = generator_parameter(function)
+        .ok_or_else(|| PlanError::unsupported("named function arguments"))?;
+    for (name, _) in &named {
+        if !name.as_ref().eq_ignore_ascii_case(parameter) {
+            return Err(PlanError::invalid(format!(
+                "[UNRECOGNIZED_PARAMETER_NAME] Unknown parameter `{}` for `{function}`. Expected `{parameter}`.",
+                name.as_ref()
+            )));
+        }
+    }
+    if !positional.is_empty() {
+        return Err(PlanError::invalid(format!(
+            "[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.BOTH_POSITIONAL_AND_NAMED] Parameter `{parameter}` of `{function}` was also passed by position."
+        )));
+    }
+    if named.len() > 1 {
+        return Err(PlanError::invalid(format!(
+            "[DUPLICATE_ROUTINE_PARAMETER_ASSIGNMENT.DOUBLE_NAMED_ARGUMENT_REFERENCE] Parameter `{parameter}` of `{function}` was named more than once."
+        )));
+    }
+    Ok(vec![named.one()?.1])
+}
+
+// A multi-column generator takes its names from the expansion. For a single
+// INLINE field the ordinary expression name would hide the struct field name.
+fn named_generator_output(
+    function: &str,
+    arguments: &[Expr],
+    schema: &DFSchemaRef,
+) -> PlanResult<Option<String>> {
+    use datafusion::arrow::datatypes::DataType;
+
+    let [argument] = arguments else {
+        return Err(PlanError::invalid(format!(
+            "[WRONG_NUM_ARGS.WITHOUT_SUGGESTION] `{function}` requires one argument."
+        )));
+    };
+    let ty = argument.get_type(schema)?;
+    let inline = matches!(function, "inline" | "inline_outer");
+    match &ty {
+        DataType::List(item) | DataType::LargeList(item) | DataType::FixedSizeList(item, _) => {
+            if !inline {
+                return Ok(None);
+            }
+            if let DataType::Struct(fields) = item.data_type() {
+                return Ok(match fields.as_ref() {
+                    [field] => Some(field.name().clone()),
+                    _ => None,
+                });
+            }
+        }
+        DataType::Map(_, _) if !inline => return Ok(None),
+        _ => {}
+    }
+    let expected = if inline {
+        "an array of structs"
+    } else {
+        "an array or map"
+    };
+    Err(PlanError::invalid(format!(
+        "[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] `{function}` requires {expected}, got {ty}."
+    )))
 }
 
 fn struct_alias_display_name(source: &str, alias: &str) -> String {

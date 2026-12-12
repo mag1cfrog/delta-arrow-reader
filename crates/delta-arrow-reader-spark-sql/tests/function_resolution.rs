@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 
 use datafusion::execution::SessionStateBuilder;
 use datafusion::prelude::SessionContext;
-use delta_arrow_reader_spark_sql::configure_spark_sql;
+use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
 use serde_json::{Value, json};
 
 #[path = "support/spark_results.rs"]
@@ -28,6 +28,29 @@ async fn check_queries(queries: &str, reference: &str) -> TestResult {
         let ansi = case["ansi"].as_bool().ok_or("missing ANSI mode")?;
         assert!(seen.insert((id.clone(), ansi)));
         case["sql"] = queries.get(&id).ok_or("unknown case")?.clone();
+        if let Some(condition) = case["condition"].as_str() {
+            let options = SparkSqlOptions {
+                ansi_mode: ansi,
+                ..Default::default()
+            };
+            let error = plan_query(
+                &session,
+                case["sql"].as_str().ok_or("missing SQL")?,
+                &options,
+            )
+            .await
+            .err()
+            .map(|error| error.to_string());
+            if !error
+                .as_deref()
+                .is_some_and(|e| e.contains(&format!("[{condition}]")))
+            {
+                differences.push(format!(
+                    "{id} ANSI={ansi}: expected [{condition}], got {error:?}"
+                ));
+            }
+            continue;
+        }
         let expected = json!({"schema":case["schema"], "rows":case["rows"]});
         let actual = capture_executed_query_result(&session, case)
             .await
@@ -89,4 +112,13 @@ async fn btrim_keeps_the_documented_utf8_boundary() -> TestResult {
         );
     }
     Ok(())
+}
+
+#[tokio::test]
+async fn named_arguments_bind_only_to_their_generator_parameter() -> TestResult {
+    check_queries(
+        include_str!("fixtures/function-resolution/generators.sql.json"),
+        include_str!("fixtures/function-resolution/generators.spark.json"),
+    )
+    .await
 }

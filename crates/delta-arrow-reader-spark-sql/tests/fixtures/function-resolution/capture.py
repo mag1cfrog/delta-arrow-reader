@@ -3,6 +3,7 @@ import json
 import struct
 from pathlib import Path
 
+from pyspark.errors import AnalysisException
 from pyspark.sql import SparkSession
 
 
@@ -28,7 +29,11 @@ def main():
             for ansi in (False, True):
                 spark.conf.set("spark.sql.ansi.enabled", str(ansi).lower())
                 for name, sql in queries.items():
-                    frame = spark.sql(sql)
+                    try:
+                        frame = spark.sql(sql)
+                    except AnalysisException as error:
+                        cases.append(dict(id=name, ansi=ansi, condition=error.getCondition()))
+                        continue
                     rows = [[encode(v) for v in row] for row in frame.collect()]
                     plan = frame._jdf.queryExecution().executedPlan()
                     cases.append(dict(id=name, ansi=ansi, ordered=True, rows=rows,

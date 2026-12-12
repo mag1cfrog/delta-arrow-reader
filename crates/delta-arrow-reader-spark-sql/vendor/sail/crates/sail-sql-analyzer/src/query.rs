@@ -21,7 +21,7 @@ use crate::error::{SqlError, SqlResult};
 use crate::expression::{
     expr_with_default_column_values, from_ast_expression, from_ast_function_arguments,
     from_ast_grouping_expression, from_ast_identifier_list, from_ast_object_name,
-    from_ast_order_by, from_ast_window,
+    from_ast_order_by, from_ast_window, generator_parameter,
 };
 
 #[derive(Default)]
@@ -1050,6 +1050,14 @@ fn query_plan_with_join(left: spec::QueryPlan, join: TableJoin) -> SqlResult<spe
     })))
 }
 
+fn is_named_generator(
+    function: &spec::ObjectName,
+    named_arguments: &[(spec::Identifier, spec::Expr)],
+) -> bool {
+    !named_arguments.is_empty()
+        && matches!(function.parts(), [name] if generator_parameter(&name.as_ref().to_ascii_lowercase()).is_some())
+}
+
 fn query_plan_with_lateral_table_factor(
     input: Option<spec::QueryPlan>,
     table: TableFactor,
@@ -1075,6 +1083,10 @@ fn query_plan_with_lateral_table_factor(
         .map(|x| from_ast_function_arguments(x.into_items()))
         .transpose()?
         .unwrap_or_default();
+    // These named calls select their outer behavior by routine name.
+    // Without a join predicate Spark drops rows with empty collections
+    // unless the caller requested an explicit *_outer generator.
+    let outer = outer && !is_named_generator(&function, &named_arguments);
     let (table_alias, column_aliases) = if let Some(alias) = alias {
         let AliasClause {
             r#as: _,
@@ -1120,6 +1132,12 @@ fn query_plan_with_lateral_views(
                 .map(|x| from_ast_function_arguments(x.into_items()))
                 .transpose()?
                 .unwrap_or_default();
+            // LATERAL VIEW takes expressions, unlike a LATERAL table function.
+            if is_named_generator(&function, &named_arguments) {
+                return Err(SqlError::SqlParserError(
+                    "[PARSE_SYNTAX_ERROR] Named arguments are not valid in LATERAL VIEW.".into(),
+                ));
+            }
             let table_alias = table.map(from_ast_object_name).transpose()?;
             let column_aliases = if let Some((_, columns)) = columns {
                 Some(columns.into_items().map(|x| x.value.into()).collect())

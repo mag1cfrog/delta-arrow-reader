@@ -6,6 +6,16 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail SQL analyzer and function resolver accept `collection` on
+EXPLODE and POSEXPLODE and `input` on INLINE, including all three OUTER
+forms. The resolver checks named arguments before passing their values
+to the existing generators. For a single INLINE output it uses the struct
+field name unless the caller supplies an alias. Named lateral table calls
+preserve empty collections only with an explicit OUTER generator. LATERAL
+VIEW retains its expression-only grammar. The [Spark 4.2.0 cases](tests/fixtures/function-resolution/generators.sql.json)
+cover both ANSI modes, including errors, empty collections and NULLs.
+Other signatures and positional calls keep the existing resolution path.
+
 The local Sail BTRIM adapter casts binary sources and trim characters to
 STRING with the same offset width, then calls the existing trim kernel in
 source-first order. Nonbinary calls retain their original path. This is a
