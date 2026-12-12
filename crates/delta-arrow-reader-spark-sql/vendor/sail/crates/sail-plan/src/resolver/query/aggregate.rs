@@ -281,7 +281,8 @@ impl PlanResolver<'_> {
         if let Some(having) = having.as_ref() {
             aggregate_candidates.push(having.clone());
         }
-        let mut aggregate_exprs = find_aggregate_exprs(&aggregate_candidates);
+        let mut aggregate_exprs =
+            Self::name_aggregate_outputs(find_aggregate_exprs(&aggregate_candidates), &[], state);
         if group_exprs.is_empty() && aggregate_exprs.is_empty() && having.is_some() {
             // HAVING alone forms a global aggregate, even over empty input.
             aggregate_exprs.push(count::count(lit(1_i32)));
@@ -1607,6 +1608,38 @@ impl PlanResolver<'_> {
             .data()?)
     }
 
+    // DataFusion omits casts from schema names. Keep the first name and give
+    // each different expression that would reuse it a private column ID.
+    pub(super) fn name_aggregate_outputs(
+        expressions: Vec<Expr>,
+        existing: &[Expr],
+        state: &mut PlanResolverState,
+    ) -> Vec<Expr> {
+        if expressions.len() + existing.len() < 2 {
+            return expressions;
+        }
+        let mut names = existing
+            .iter()
+            .map(|expr| expr.schema_name().to_string())
+            .collect::<HashSet<_>>();
+        expressions
+            .into_iter()
+            .map(|expr| {
+                if names.insert(expr.schema_name().to_string()) {
+                    expr
+                } else {
+                    expr.alias(state.register_field_name(""))
+                }
+            })
+            .collect()
+    }
+
+    pub(super) fn matches_aggregate_output(output: &Expr, expr: &Expr) -> bool {
+        output == expr
+            || (matches!(expr, Expr::AggregateFunction(_))
+                && matches!(output, Expr::Alias(alias) if alias.expr.as_ref() == expr))
+    }
+
     /// Reference: [datafusion_sql::utils::rebase_expr]
     pub(super) fn rebase_expression(
         expr: Expr,
@@ -1615,9 +1648,12 @@ impl PlanResolver<'_> {
     ) -> PlanResult<Expr> {
         Ok(expr
             .transform_down(|e| {
-                if base.contains(&e) {
+                if let Some(output) = base
+                    .iter()
+                    .find(|output| Self::matches_aggregate_output(output, &e))
+                {
                     Ok(Transformed::new(
-                        Self::aggregate_output_reference(&e, plan)
+                        Self::aggregate_output_reference(output, plan)
                             .map_err(|e| DataFusionError::External(Box::new(e)))?,
                         true,
                         TreeNodeRecursion::Jump,
