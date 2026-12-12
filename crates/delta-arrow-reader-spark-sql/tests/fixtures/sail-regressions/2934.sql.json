@@ -1,0 +1,112 @@
+[
+  {
+    "id": "date_column",
+    "sql": "SELECT ts, to_date(ts), count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ts, to_date(ts)",
+    "ordered": false
+  },
+  {
+    "id": "same_cast",
+    "sql": "SELECT to_date(ts) AS d, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY to_date(ts), CAST(ts AS DATE)",
+    "ordered": false
+  },
+  {
+    "id": "rollup",
+    "sql": "SELECT ts, to_date(ts) AS d, grouping_id() AS gid, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY rollup(ts,to_date(ts))",
+    "ordered": false
+  },
+  {
+    "id": "cube",
+    "sql": "SELECT ts, to_date(ts) AS d, grouping_id() AS gid, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY cube(ts,to_date(ts))",
+    "ordered": false
+  },
+  {
+    "id": "sets",
+    "sql": "SELECT ts, to_date(ts) AS d, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY GROUPING SETS ((ts,to_date(ts)),(to_date(ts)),())",
+    "ordered": false
+  },
+  {
+    "id": "grouping",
+    "sql": "SELECT ts, to_date(ts) AS d, grouping(ts) AS gt, grouping(to_date(ts)) AS gd, grouping_id(ts,to_date(ts)) AS gid, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ROLLUP(ts,to_date(ts))",
+    "ordered": false
+  },
+  {
+    "id": "having_sort",
+    "sql": "SELECT ts, to_date(ts) AS d FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ts,to_date(ts) HAVING count(*)=1 ORDER BY d DESC,ts",
+    "ordered": true
+  },
+  {
+    "id": "cast_first",
+    "sql": "SELECT CAST(k AS BIGINT) AS b, t.k, count(*) AS n FROM VALUES (1), (2) AS t(k) GROUP BY CAST(k AS BIGINT), k",
+    "ordered": false
+  },
+  {
+    "id": "int_sets",
+    "sql": "SELECT k, CAST(k AS BIGINT) AS b, count(*) AS c FROM VALUES (1), (2) AS t(k) GROUP BY GROUPING SETS ((k),(CAST(k AS BIGINT)),(k,CAST(k AS BIGINT)))",
+    "ordered": false
+  },
+  {
+    "id": "repeated_cube",
+    "sql": "SELECT k, count(*) AS c FROM VALUES (1), (2) AS t(k) GROUP BY cube(k),cube(k)",
+    "ordered": false
+  },
+  {
+    "id": "repeated_rollup",
+    "sql": "SELECT k, count(*) AS c FROM VALUES (1,'a'), (2,'b') AS t(k,v) GROUP BY rollup(k,v),rollup(k,v)",
+    "ordered": false
+  },
+  {
+    "id": "repeated_cast",
+    "sql": "SELECT k, count(*) AS c FROM VALUES (1), (2) AS t(k) GROUP BY rollup(k,cast(k AS bigint)),rollup(k,cast(k AS bigint))",
+    "ordered": false
+  },
+  {
+    "id": "having_0",
+    "sql": "SELECT k, count(*) AS c FROM VALUES (1), (2) AS t(k) GROUP BY k, CAST(k AS BIGINT) HAVING k > 1",
+    "ordered": false
+  },
+  {
+    "id": "having_1",
+    "sql": "SELECT k, count(*) AS c FROM VALUES (1), (2) AS t(k) GROUP BY CAST(k AS BIGINT), k HAVING k > 1",
+    "ordered": false
+  },
+  {
+    "id": "decimal",
+    "sql": "SELECT i, CAST(i AS DECIMAL(9,2)) AS d, count(*) AS n FROM VALUES (1),(1),(2),(NULL) AS t(i) GROUP BY i, CAST(i AS DECIMAL(9,2))",
+    "ordered": false
+  },
+  {
+    "id": "pivot",
+    "sql": "SELECT k,b,x,y FROM (SELECT k,cast(k AS BIGINT) AS b,p FROM VALUES (1,'x'),(1,'y'),(2,'x') AS t(k,p)) PIVOT (COUNT(*) FOR p IN ('x','y')) ORDER BY k",
+    "ordered": true
+  },
+  {
+    "id": "date_reversed",
+    "sql": "SELECT ts, to_date(ts) AS d, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY to_date(ts),ts",
+    "ordered": false
+  },
+  {
+    "id": "date_cast",
+    "sql": "SELECT ts, CAST(ts AS DATE) AS d, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ts, CAST(ts AS DATE)",
+    "ordered": false
+  },
+  {
+    "id": "date_order",
+    "sql": "SELECT ts, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ts, to_date(ts) ORDER BY to_date(ts) DESC,ts",
+    "ordered": true
+  },
+  {
+    "id": "date_alone",
+    "sql": "SELECT ts, count(*) AS n FROM VALUES (TIMESTAMP'2024-03-04 10:00:00'),(TIMESTAMP'2024-03-04 23:00:00'),(TIMESTAMP'2024-03-05 11:00:00') AS e(ts) GROUP BY ts",
+    "ordered": false
+  },
+  {
+    "id": "two_casts",
+    "sql": "SELECT CAST(k AS SMALLINT) AS s, CAST(k AS BIGINT) AS b, count(*) AS n FROM VALUES (1), (2) AS t(k) GROUP BY CAST(k AS SMALLINT),CAST(k AS BIGINT)",
+    "ordered": false
+  },
+  {
+    "id": "cast_null",
+    "sql": "SELECT k, CAST(k AS BIGINT) AS b, count(*) AS n FROM VALUES (1),(1),(2),(NULL) AS t(k) GROUP BY k, CAST(k AS BIGINT)",
+    "ordered": false
+  }
+]

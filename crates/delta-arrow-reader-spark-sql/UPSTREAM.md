@@ -16,6 +16,14 @@ aggregates and windows. It checks percentage and accuracy arguments
 before execution for these overloads. The [Spark 4.2.0 queries](tests/fixtures/function-resolution/interval-percentiles.sql.json)
 cover TYPEOF, numeric casts, fractional seconds, NULL inputs and errors.
 
+The GROUP BY resolver adapts [Sail #2934](https://github.com/lakehq/sail/pull/2934)
+at `48d23992510e710e3acbde958b92d22c52cc241e`. A grouped column keeps its
+name when a cast would reuse it. The resolver names the computed output,
+prefers the column in HAVING and binds a hidden ORDER BY cast before
+substituting projection columns. Grouping sets keep the local bitmap logic.
+The [SQL cases](tests/fixtures/sail-regressions/2934.sql.json) adapt the
+upstream grouping, ordering and pivot examples to Spark 4.2.0 SQL.
+
 The local ZIP_WITH and MAP_ZIP_WITH implementation adapts Sail 0.8.0
 at `2880211d67f8e95eba23636080d06e23dcc3efb7`.
 The upstream [array](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/array/array_zip_with.rs)

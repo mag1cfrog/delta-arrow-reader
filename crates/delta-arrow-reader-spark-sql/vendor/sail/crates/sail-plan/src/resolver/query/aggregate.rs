@@ -250,7 +250,7 @@ impl PlanResolver<'_> {
         state: &mut PlanResolverState,
     ) -> PlanResult<LogicalPlan> {
         let grouping = self.resolve_grouping_positions(grouping, &projections)?;
-        let (group_exprs, grouping_exprs, grouping_order) =
+        let (mut group_exprs, mut grouping_exprs, grouping_order) =
             Self::canonicalize_grouping_keys(grouping.iter().map(|x| x.expr.clone()).collect())?;
         let has_grouping_set = Self::has_grouping_set(&group_exprs);
         let projections = projections
@@ -307,6 +307,10 @@ impl PlanResolver<'_> {
             aggregate_exprs.push(presence.alias(&name));
             name
         });
+        if !has_grouping_set && group_exprs.len() > 1 {
+            Self::name_grouping_outputs(&mut group_exprs, state);
+            grouping_exprs.clone_from(&group_exprs);
+        }
         let mut rand_projection = Vec::new();
         // Normalize only each complete grouping key. Aggregate arguments and
         // operands inside a computed key must continue to see the original values.
@@ -1608,6 +1612,35 @@ impl PlanResolver<'_> {
             .data()?)
     }
 
+    // Adapted from Sail #2934. A bare column must keep its identity even
+    // when its cast comes first. Reuse an alias for repeated expressions.
+    // Grouping sets use a separate canonicalization and bitmap mapping.
+    fn name_grouping_outputs(expressions: &mut [Expr], state: &mut PlanResolverState) {
+        let mut owners = expressions
+            .iter()
+            .filter(|expr| matches!(expr, Expr::Column(_)))
+            .map(|expr| (expr.schema_name().to_string(), expr.clone()))
+            .collect::<BTreeMap<_, _>>();
+        let mut aliases: Vec<(Expr, Expr)> = Vec::new();
+        for expression in expressions {
+            if matches!(expression, Expr::Column(_)) {
+                continue;
+            }
+            let name = expression.schema_name().to_string();
+            let owner = owners.entry(name).or_insert_with(|| expression.clone());
+            if owner == expression {
+                continue;
+            }
+            if let Some((_, alias)) = aliases.iter().find(|(value, _)| value == expression) {
+                *expression = alias.clone();
+            } else {
+                let alias = expression.clone().alias(state.register_field_name(""));
+                aliases.push((expression.clone(), alias.clone()));
+                *expression = alias;
+            }
+        }
+    }
+
     // DataFusion omits casts from schema names. Keep the first name and give
     // each different expression that would reuse it a private column ID.
     pub(super) fn name_aggregate_outputs(
@@ -1634,10 +1667,12 @@ impl PlanResolver<'_> {
             .collect()
     }
 
+    pub(super) fn is_aliased_group_cast(expr: &Expr) -> bool {
+        matches!(expr, Expr::Alias(alias) if matches!(alias.expr.as_ref(), Expr::Cast(_) | Expr::TryCast(_)))
+    }
+
     pub(super) fn matches_aggregate_output(output: &Expr, expr: &Expr) -> bool {
-        output == expr
-            || (matches!(expr, Expr::AggregateFunction(_))
-                && matches!(output, Expr::Alias(alias) if alias.expr.as_ref() == expr))
+        output == expr || matches!(output, Expr::Alias(alias) if alias.expr.as_ref() == expr)
     }
 
     /// Reference: [datafusion_sql::utils::rebase_expr]

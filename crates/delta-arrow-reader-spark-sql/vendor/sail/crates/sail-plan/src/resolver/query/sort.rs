@@ -198,6 +198,25 @@ impl PlanResolver<'_> {
         } else {
             sorts
         };
+        // Resolve a complete cast before the projection replaces its input
+        // column. Otherwise ORDER BY to_date(ts), ts can sort by ts twice.
+        let sorts = if let Some(aggregate) = aggregate
+            && aggregate.group_expr.iter().any(Self::is_aliased_group_cast)
+        {
+            let casts = aggregate
+                .group_expr
+                .iter()
+                .filter(|e| Self::is_aliased_group_cast(e))
+                .cloned()
+                .collect::<Vec<_>>();
+            let plan = LogicalPlan::Aggregate(aggregate.clone());
+            sorts
+                .into_iter()
+                .map(|sort| Self::rebase_sort(sort, &casts, &plan))
+                .collect::<PlanResult<Vec<_>>>()?
+        } else {
+            sorts
+        };
         let sorts = sorts
             .iter()
             .map(|x| Self::rebase_sort_to_projection_output(x.clone(), expr))
