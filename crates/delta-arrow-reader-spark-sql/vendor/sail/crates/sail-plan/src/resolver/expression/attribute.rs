@@ -9,6 +9,7 @@ use datafusion_expr::expr::{LambdaVariable, ScalarFunction};
 use datafusion_expr::{ExprSchemable, ScalarUDF, col, expr, lit};
 use datafusion_functions::core::get_field;
 use datafusion_functions::core::getfield::GetFieldFunc;
+use datafusion_functions_nested::expr_fn::{array_element, map_extract};
 use sail_common::spec;
 use sail_function::scalar::array_struct_field::ArrayStructField;
 use sail_function::scalar::get_field_with_parent_nulls::GetFieldWithParentNulls;
@@ -69,7 +70,7 @@ impl PlanResolver<'_> {
                     expression_name.push_str(part.as_ref());
                 }
             }
-            expr = Self::guard_nested_parent_nulls(expr, schema)?;
+            expr = Self::prepare_nested_access(Some(self), expr, schema)?;
             return Ok(
                 NamedExpr::new(vec![projection_name], expr).with_expression_name(expression_name)
             );
@@ -242,7 +243,7 @@ impl PlanResolver<'_> {
             &mut expression_name,
         )?;
         let expr = if !inner.is_empty() {
-            Self::guard_nested_parent_nulls(expr, schema)?
+            Self::prepare_nested_access(Some(self), expr, schema)?
         } else {
             expr
         };
@@ -271,15 +272,58 @@ impl PlanResolver<'_> {
         expr: expr::Expr,
         schema: &DFSchemaRef,
     ) -> PlanResult<expr::Expr> {
+        Self::prepare_nested_access(None, expr, schema)
+    }
+
+    // Dotted map names are STRING literals. Resolve the cast with the same
+    // ANSI setting as CAST and leave its evaluation in the expression.
+    // Wildcard expansion only needs the nullable-parent guard.
+    fn prepare_nested_access(
+        resolver: Option<&Self>,
+        expr: expr::Expr,
+        schema: &DFSchemaRef,
+    ) -> PlanResult<expr::Expr> {
         Ok(expr
             .transform_up(|mut expr| -> datafusion_common::Result<_> {
                 if let expr::Expr::ScalarFunction(function) = &mut expr
                     && function.func.inner().is::<GetFieldFunc>()
                     && let Some(base) = function.args.first()
-                    && base.nullable(schema)?
                 {
-                    function.func = Arc::new(ScalarUDF::from(GetFieldWithParentNulls::new()));
-                    return Ok(Transformed::yes(expr));
+                    if let Some(resolver) = resolver
+                        && let [_, name @ expr::Expr::Literal(ScalarValue::Utf8(Some(_)), _)] =
+                            function.args.as_slice()
+                        && let DataType::Map(entries, _) = base.get_type(schema)?
+                        && let DataType::Struct(fields) = entries.data_type()
+                        && let [field, _] = fields.as_ref()
+                        && matches!(
+                            field.data_type(),
+                            DataType::Int8
+                                | DataType::Int16
+                                | DataType::Int32
+                                | DataType::Int64
+                                | DataType::Decimal128(..)
+                                | DataType::Float32
+                                | DataType::Float64
+                                | DataType::Date32
+                        )
+                    {
+                        let lookup = resolver
+                            .cast_resolved_expression(
+                                name.clone(),
+                                field.data_type().clone(),
+                                false,
+                                schema,
+                            )
+                            .map_err(|e| datafusion_common::DataFusionError::Plan(e.to_string()))?;
+                        return Ok(Transformed::yes(array_element(
+                            map_extract(base.clone(), lookup),
+                            lit(1),
+                        )));
+                    }
+                    if base.nullable(schema)? {
+                        function.func = Arc::new(ScalarUDF::from(GetFieldWithParentNulls::new()));
+                        return Ok(Transformed::yes(expr));
+                    }
                 }
                 Ok(Transformed::no(expr))
             })?

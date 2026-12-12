@@ -93,3 +93,12 @@ async fn sliding_bit_xor() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn typed_dotted_map_access() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/2962.sql.json"),
+        include_str!("fixtures/sail-regressions/2962.spark.json"),
+    )
+    .await
+}

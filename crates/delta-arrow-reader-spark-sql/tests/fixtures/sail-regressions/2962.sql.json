@@ -1,0 +1,342 @@
+[
+  {
+    "id": "f4_0_0_0",
+    "sql": "SELECT m.a, m.missing FROM VALUES (map('a', 'x')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_1_0_0",
+    "sql": "SELECT m.A FROM VALUES (map('a', 'x', 'A', 'y')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_2_0_0",
+    "sql": "SELECT t.m.a FROM VALUES (map('a', 'x')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_3_0_0",
+    "sql": "SELECT id FROM VALUES (1, map('a', 'x')), (2, map('a', 'y')) AS t(id, m) WHERE m.a = 'x'",
+    "ordered": false
+  },
+  {
+    "id": "f4_4_0_0",
+    "sql": "SELECT m.a.s FROM VALUES (map('a', named_struct('s', 1))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_4_0_1",
+    "sql": "SELECT m.missing.s FROM VALUES (map('a', named_struct('s', 1))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_5_0_0",
+    "sql": "SELECT m.a.x FROM VALUES (map('a', named_struct('s', 1))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_6_0_0",
+    "sql": "SELECT s.m.a FROM VALUES (named_struct('m', map('a', 1))) AS t(s)",
+    "ordered": false
+  },
+  {
+    "id": "f4_7_0_0",
+    "sql": "SELECT map('a', 1) AS m, m.a + 1 AS n",
+    "ordered": false
+  },
+  {
+    "id": "f4_8_0_0",
+    "sql": "SELECT id FROM VALUES (1, map('a', 'x')), (2, map('a', 'y')) AS t(id, m) WHERE EXISTS (SELECT 1 FROM range(1) WHERE t.m.a = 'x')",
+    "ordered": false
+  },
+  {
+    "id": "f4_9_0_0",
+    "sql": "SELECT m.`1`, m.`2` FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_0",
+    "sql": "SELECT m.`1` AS v FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_1",
+    "sql": "SELECT m.`x` AS v FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_2",
+    "sql": "SELECT m.`1.9` AS v FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_4",
+    "sql": "SELECT m.`1` AS v FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_5",
+    "sql": "SELECT m.`x` AS v FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_6",
+    "sql": "SELECT m.`1.9` AS v FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_7",
+    "sql": "SELECT m.`-1.9` AS v FROM VALUES (map(CAST(-1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_8",
+    "sql": "SELECT m.`1.x` AS v FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_10",
+    "sql": "SELECT m.`1.9` AS v FROM VALUES (map(CAST(1 AS SMALLINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_11",
+    "sql": "SELECT m.`65537` AS v FROM VALUES (map(CAST(1 AS SMALLINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_12",
+    "sql": "SELECT m.`1.9` AS v FROM VALUES (map(CAST(1 AS TINYINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_13",
+    "sql": "SELECT m.`257` AS v FROM VALUES (map(CAST(1 AS TINYINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_14",
+    "sql": "SELECT m.`1` AS v FROM VALUES (map(CAST(1 AS DECIMAL(3)), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_15",
+    "sql": "SELECT m.`1.5` AS v FROM VALUES (map(1.5D, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_16",
+    "sql": "SELECT m.`2024-01-01` AS v FROM VALUES (map(DATE '2024-01-01', 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_10_0_17",
+    "sql": "SELECT m.`x` AS v FROM VALUES (map(DATE '2024-01-01', 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_11_0_0",
+    "sql": "SELECT m.` 1 ` AS v FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_11_0_2",
+    "sql": "SELECT m.` 1 ` AS v FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_11_0_4",
+    "sql": "SELECT m.` 1 ` AS v FROM VALUES (map(CAST(1 AS DECIMAL(3)), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_11_0_6",
+    "sql": "SELECT m.` 1.5 ` AS v FROM VALUES (map(1.5D, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_11_0_8",
+    "sql": "SELECT m.` 2024-01-01 ` AS v FROM VALUES (map(DATE '2024-01-01', 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_12_0_0",
+    "sql": "SELECT m.` a` AS v, m.`a` AS w FROM VALUES (map(' a', 'b')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_13_0_0",
+    "sql": "SELECT m.`x` FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_13_0_1",
+    "sql": "SELECT m.`1.9` FROM VALUES (map(1, 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_13_0_2",
+    "sql": "SELECT m.`x` FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_13_0_3",
+    "sql": "SELECT m.`1.9` FROM VALUES (map(CAST(1 AS BIGINT), 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "f4_13_0_4",
+    "sql": "SELECT m.`x` FROM VALUES (map(DATE '2024-01-01', 'a')) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "nested_maps",
+    "sql": "SELECT m.a.b AS v FROM VALUES (map('a',map('b',12))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "missing_nested",
+    "sql": "SELECT m.b.c AS v FROM VALUES (map('a',map('b',12))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "nullable_map",
+    "sql": "SELECT id,m.a AS v FROM VALUES (0,map('a',12)),(1,map('a',CAST(NULL AS INT))),(2,NULL),(3,map('b',4)) AS t(id,m) ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "dotted_label",
+    "sql": "SELECT m.`a.b` AS v FROM VALUES (map('a.b',7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "quoted_col",
+    "sql": "SELECT `m.a` AS x, m.a AS y FROM VALUES (5,map('a',6)) AS t(`m.a`,m)",
+    "ordered": false
+  },
+  {
+    "id": "bracket",
+    "sql": "SELECT m['a'] AS v FROM VALUES (map('a',4)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "nested_arr",
+    "sql": "SELECT m.a[0] AS v FROM VALUES (map('a',array(4,5))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "shadow",
+    "sql": "SELECT map('a',9) AS m,m.a AS v FROM VALUES (map('a',7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "tinyint_min",
+    "sql": "SELECT m.`-128` AS v FROM VALUES (map(CAST('-128' AS tinyint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "tinyint_fraction",
+    "sql": "SELECT m.`-1.9` AS v FROM VALUES (map(CAST('-1' AS tinyint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "tinyint_overflow",
+    "sql": "SELECT m.`9223372036854775808` AS v FROM VALUES (map(CAST('0' AS tinyint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "smallint_min",
+    "sql": "SELECT m.`-32768` AS v FROM VALUES (map(CAST('-32768' AS smallint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "smallint_fraction",
+    "sql": "SELECT m.`-1.9` AS v FROM VALUES (map(CAST('-1' AS smallint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "smallint_overflow",
+    "sql": "SELECT m.`9223372036854775808` AS v FROM VALUES (map(CAST('0' AS smallint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "int_min",
+    "sql": "SELECT m.`-2147483648` AS v FROM VALUES (map(CAST('-2147483648' AS int),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "int_fraction",
+    "sql": "SELECT m.`-1.9` AS v FROM VALUES (map(CAST('-1' AS int),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "int_overflow",
+    "sql": "SELECT m.`9223372036854775808` AS v FROM VALUES (map(CAST('0' AS int),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "bigint_min",
+    "sql": "SELECT m.`-9223372036854775808` AS v FROM VALUES (map(CAST('-9223372036854775808' AS bigint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "bigint_fraction",
+    "sql": "SELECT m.`-1.9` AS v FROM VALUES (map(CAST('-1' AS bigint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "bigint_overflow",
+    "sql": "SELECT m.`9223372036854775808` AS v FROM VALUES (map(CAST('0' AS bigint),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "nested_typed",
+    "sql": "SELECT m.`1`.s AS v FROM VALUES (map(1, named_struct('s',7))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "mixed_nest",
+    "sql": "SELECT m.a.`1` AS v FROM VALUES (map('a',map(1,7))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "double_typed",
+    "sql": "SELECT m.`1`.`2` AS v FROM VALUES (map(1,map(2,7))) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "qualified",
+    "sql": "SELECT t.m.`1` AS v FROM VALUES (map(1,9)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "nullable_typed",
+    "sql": "SELECT id,m.`1` AS v FROM VALUES (0,map(1,7)), (1, map(1,CAST(NULL AS INT))), (2,NULL),(3,map(3,9)) AS t(id,m) ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "filter_typed",
+    "sql": "SELECT id FROM VALUES (0,map(1,7)), (1,NULL), (2,map(1,8)) AS t(id,m) WHERE m.`1` = 7",
+    "ordered": false
+  },
+  {
+    "id": "double_float",
+    "sql": "SELECT m.`1.5` AS v FROM VALUES (map(CAST(1.5 AS FLOAT),7)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "typed_struct",
+    "sql": "SELECT s.m.`1` AS v FROM VALUES (named_struct('m',map(1,7))) AS t(s)",
+    "ordered": false
+  },
+  {
+    "id": "typed_decimal",
+    "sql": "SELECT m.`1.23` AS v FROM VALUES (map(CAST(1.23 AS DECIMAL(5,2)),9)) AS t(m)",
+    "ordered": false
+  },
+  {
+    "id": "typed_bracket",
+    "sql": "SELECT m[1] AS v FROM VALUES (map(1,9)) AS t(m)",
+    "ordered": false
+  }
+]
