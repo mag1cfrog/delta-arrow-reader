@@ -1,0 +1,1926 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "map_zip_with_01",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "ax"
+            ],
+            [
+              "2",
+              "by"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_zip_with_02",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "a",
+              "1"
+            ],
+            [
+              "b",
+              "5"
+            ],
+            [
+              "c",
+              "4"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "string",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_01",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "a",
+              "1"
+            ],
+            [
+              "b",
+              "2"
+            ],
+            [
+              "c",
+              "3"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "y",
+                    "type": "string",
+                    "nullable": true,
+                    "metadata": {}
+                  },
+                  {
+                    "name": "x",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_02",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "4",
+            "6"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_03",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "ad",
+            "be",
+            "cf"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "string",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_short_left",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "1",
+            "20",
+            "30"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_short_right",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "4",
+            null,
+            null
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_only_left",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            null,
+            null
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "string",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_constant",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "9",
+            "9",
+            "9"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_nested",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "11",
+              "12"
+            ],
+            [
+              "23"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "array",
+                "elementType": "integer",
+                "containsNull": true
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_rows",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          [
+            "6",
+            "3"
+          ]
+        ],
+        [
+          "2",
+          [
+            "22",
+            "14"
+          ]
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_null",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "long",
+              "containsNull": true
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_wrong_arity",
+      "ansi": false,
+      "condition": "INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH"
+    },
+    {
+      "id": "array_non_list",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "array_division",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            null
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "long",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_mixed",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "6"
+            ],
+            [
+              "2",
+              "5"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "long",
+              "valueType": "long",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_only_key",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "3",
+              "3"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_only_right",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "4",
+              null
+            ],
+            [
+              "1",
+              "z"
+            ],
+            [
+              "3",
+              "d"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_null_value",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              null
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_empty",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_null",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "long",
+              "valueContainsNull": true
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_rows",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          [
+            [
+              "3",
+              "7"
+            ],
+            [
+              "1",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ]
+        ],
+        [
+          "2",
+          [
+            [
+              "1",
+              "18"
+            ],
+            [
+              "4",
+              "19"
+            ],
+            [
+              "3",
+              "17"
+            ]
+          ]
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_constant",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_wrong_arity",
+      "ansi": false,
+      "condition": "INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH"
+    },
+    {
+      "id": "map_non_map",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "map_division",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              null
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "long",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_empty_left",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              "6"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_empty_right",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              null
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_empty",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_unequal_nested",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "7",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "x",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  },
+                  {
+                    "name": "y",
+                    "type": "string",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_reordered",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              null
+            ],
+            [
+              "1",
+              "y"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_zip_with_01",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "ax"
+            ],
+            [
+              "2",
+              "by"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_zip_with_02",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "a",
+              "1"
+            ],
+            [
+              "b",
+              "5"
+            ],
+            [
+              "c",
+              "4"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "string",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_01",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "a",
+              "1"
+            ],
+            [
+              "b",
+              "2"
+            ],
+            [
+              "c",
+              "3"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "y",
+                    "type": "string",
+                    "nullable": true,
+                    "metadata": {}
+                  },
+                  {
+                    "name": "x",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_02",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "4",
+            "6"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zip_with_03",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "ad",
+            "be",
+            "cf"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "string",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_short_left",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "1",
+            "20",
+            "30"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_short_right",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "4",
+            null,
+            null
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_only_left",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            null,
+            null
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "string",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_constant",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            "9",
+            "9",
+            "9"
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_nested",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "11",
+              "12"
+            ],
+            [
+              "23"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "array",
+                "elementType": "integer",
+                "containsNull": true
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_rows",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          [
+            "6",
+            "3"
+          ]
+        ],
+        [
+          "2",
+          [
+            "22",
+            "14"
+          ]
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_null",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "long",
+              "containsNull": true
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_wrong_arity",
+      "ansi": true,
+      "condition": "INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH"
+    },
+    {
+      "id": "array_non_list",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "array_division",
+      "ansi": true,
+      "execution_error": "DIVIDE_BY_ZERO"
+    },
+    {
+      "id": "map_mixed",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "6"
+            ],
+            [
+              "2",
+              "5"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "long",
+              "valueType": "long",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_only_key",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "3",
+              "3"
+            ],
+            [
+              "2",
+              "2"
+            ],
+            [
+              "1",
+              "1"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_only_right",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "4",
+              null
+            ],
+            [
+              "1",
+              "z"
+            ],
+            [
+              "3",
+              "d"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_null_value",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "4"
+            ],
+            [
+              "2",
+              "3"
+            ],
+            [
+              "3",
+              null
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_empty",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_null",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "long",
+              "valueContainsNull": true
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_rows",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          [
+            [
+              "3",
+              "7"
+            ],
+            [
+              "1",
+              "7"
+            ],
+            [
+              "2",
+              "9"
+            ]
+          ]
+        ],
+        [
+          "2",
+          [
+            [
+              "1",
+              "18"
+            ],
+            [
+              "4",
+              "19"
+            ],
+            [
+              "3",
+              "17"
+            ]
+          ]
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_constant",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "1",
+              "5"
+            ],
+            [
+              "2",
+              "5"
+            ],
+            [
+              "3",
+              "5"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_wrong_arity",
+      "ansi": true,
+      "condition": "INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH"
+    },
+    {
+      "id": "map_non_map",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "map_division",
+      "ansi": true,
+      "execution_error": "DIVIDE_BY_ZERO"
+    },
+    {
+      "id": "map_empty_left",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              "6"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_empty_right",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              null
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "integer",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_empty",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          []
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "array_unequal_nested",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "7",
+              "a"
+            ],
+            [
+              null,
+              "b"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "x",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  },
+                  {
+                    "name": "y",
+                    "type": "string",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "map_reordered",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          [
+            [
+              "2",
+              null
+            ],
+            [
+              "1",
+              "y"
+            ]
+          ]
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": {
+              "type": "map",
+              "keyType": "integer",
+              "valueType": "string",
+              "valueContainsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    }
+  ]
+}

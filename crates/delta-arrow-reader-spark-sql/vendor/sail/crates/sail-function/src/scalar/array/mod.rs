@@ -18,3 +18,4 @@ pub mod spark_array_sort;
 pub mod spark_array_subscript;
 pub mod spark_array_transform;
 pub mod spark_sequence;
+pub mod zip_with;

@@ -103,7 +103,11 @@ impl PlanResolver<'_> {
                     })?;
                     if matches!(
                         function_name,
-                        "map_filter" | "transform_keys" | "transform_values"
+                        "zip_with"
+                            | "map_zip_with"
+                            | "map_filter"
+                            | "transform_keys"
+                            | "transform_values"
                     ) && arguments.len() != param_fields.len()
                     {
                         return Err(PlanError::invalid(format!(

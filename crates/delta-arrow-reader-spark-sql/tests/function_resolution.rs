@@ -146,3 +146,12 @@ async fn map_lambdas_match_spark() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn zip_lambdas_match_spark() -> TestResult {
+    check_queries(
+        include_str!("fixtures/function-resolution/zip-lambdas.sql.json"),
+        include_str!("fixtures/function-resolution/zip-lambdas.spark.json"),
+    )
+    .await
+}

@@ -46,7 +46,7 @@ impl MapLambda {
     }
 }
 
-fn map_fields(ty: &DataType) -> Result<(&FieldRef, &Fields, bool)> {
+pub(crate) fn map_fields(ty: &DataType) -> Result<(&FieldRef, &Fields, bool)> {
     if let DataType::Map(entries, sorted) = ty
         && let DataType::Struct(fields) = entries.data_type()
         && fields.len() == 2
