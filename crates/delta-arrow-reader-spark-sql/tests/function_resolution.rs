@@ -51,3 +51,42 @@ async fn aggregates_distinguish_casts_with_the_same_internal_name() -> TestResul
     )
     .await
 }
+
+#[tokio::test]
+async fn btrim_accepts_binary_source_and_trim_set() -> TestResult {
+    check_queries(
+        include_str!("fixtures/function-resolution/btrim.sql.json"),
+        include_str!("fixtures/function-resolution/btrim.spark.json"),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn btrim_keeps_the_documented_utf8_boundary() -> TestResult {
+    let queries: Value = serde_json::from_str(include_str!(
+        "fixtures/function-resolution/btrim-malformed.sql.json"
+    ))?;
+    let reference: Value = serde_json::from_str(include_str!(
+        "fixtures/function-resolution/btrim-malformed.spark.json"
+    ))?;
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    let cases = reference["cases"].as_array().ok_or("missing cases")?;
+    assert_eq!(cases.len(), 4);
+    for case in cases {
+        let id = case["id"].as_str().ok_or("missing case ID")?;
+        // Spark can keep malformed bytes in STRING. Arrow cannot represent
+        // that result. Never replace those bytes or silently return NULL.
+        assert!(case["rows"][0][0].is_string());
+        let input = json!({"sql":queries[id], "ansi":case["ansi"]});
+        let error = capture_executed_query_result(&session, &input)
+            .await
+            .expect_err("malformed binary input must fail the checked cast");
+        assert!(
+            error.to_string().contains("invalid utf-8 sequence"),
+            "{id}: {error}"
+        );
+    }
+    Ok(())
+}

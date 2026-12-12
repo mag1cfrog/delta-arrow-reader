@@ -1341,6 +1341,46 @@ fn in_str_out_i32(
     move |input: ScalarFunctionInput| Ok(cast(func(validate_utf8(input)?), DataType::Int32))
 }
 
+fn btrim(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
+    let arguments = input.arguments;
+    if !(1..=2).contains(&arguments.len()) {
+        return Ok(expr_fn::btrim(arguments));
+    }
+    let schema = input.function_context.schema;
+    let mut binary = false;
+    let mut large = false;
+    for argument in &arguments {
+        let data_type = argument.get_type(schema)?;
+        match data_type {
+            DataType::Binary
+            | DataType::BinaryView
+            | DataType::FixedSizeBinary(_)
+            | DataType::LargeBinary => binary = true,
+            DataType::Utf8 | DataType::Utf8View | DataType::LargeUtf8 | DataType::Null => {}
+            _ => return Ok(expr_fn::btrim(arguments)),
+        }
+        large |= matches!(data_type, DataType::LargeBinary | DataType::LargeUtf8);
+    }
+    if !binary {
+        return Ok(expr_fn::btrim(arguments));
+    }
+    // Spark interprets binary arguments as strings. Both arguments of the
+    // trim kernel must use the same offset width. BTRIM takes the source first.
+    let string_type = if large {
+        DataType::LargeUtf8
+    } else {
+        DataType::Utf8
+    };
+    let arguments = arguments
+        .into_iter()
+        .map(|argument| argument.cast_to(&string_type, schema))
+        .collect::<datafusion_common::Result<Vec<_>>>()?;
+    Ok(call_null_propagating_string(
+        native_string::btrim(),
+        arguments,
+    ))
+}
+
 fn build_trim_function(
     function_name: &'static str,
     native_function: Arc<ScalarUDF>,
@@ -1418,7 +1458,7 @@ pub(super) fn list_built_in_string_functions() -> Vec<(&'static str, ScalarFunct
         ("ascii", F::custom(ascii)),
         ("base64", F::udf(SparkBase64::new())),
         ("bit_length", F::custom(bit_length)),
-        ("btrim", F::var_arg(expr_fn::btrim)),
+        ("btrim", F::custom(btrim)),
         ("char", F::unary(expr_fn::chr)),
         ("char_length", F::custom(length)),
         ("character_length", F::custom(length)),

@@ -1,0 +1,4 @@
+{
+  "invalid_source": "SELECT hex(btrim(X'20FF6120')) AS bytes, length(btrim(X'20FF6120')) AS chars",
+  "invalid_trim": "SELECT hex(btrim(X'FF61FF', X'FF')) AS bytes"
+}
