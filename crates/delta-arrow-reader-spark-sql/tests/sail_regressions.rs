@@ -84,3 +84,12 @@ async fn correlated_aggregate_outer_fields() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn sliding_bit_xor() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/3134.sql.json"),
+        include_str!("fixtures/sail-regressions/3134.spark.json"),
+    )
+    .await
+}

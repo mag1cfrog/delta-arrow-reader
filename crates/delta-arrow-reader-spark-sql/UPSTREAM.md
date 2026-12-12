@@ -6,6 +6,14 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The Spark window for BIT_XOR adapts the non-null count from
+[Sail #3134](https://github.com/lakehq/sail/pull/3134) at
+`f01196c8a38dcb62604287549e4f934366cbcc7f`. The local sliding
+accumulator delegates the XOR operation to DataFusion. It returns a
+typed NULL when no value remains in the frame. The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/3134.sql.json)
+adapt upstream aggregate and window examples and exercise all four
+signed integer widths with ROWS and RANGE frames.
+
 The correlated aggregate tests adapt [Sail #3029](https://github.com/lakehq/sail/pull/3029)
 at `d2f606767751cdc57f2ba92e99e1b9771a2415a9`. The local left join
 already handles inequalities over joined inputs. Its per-row aggregation
