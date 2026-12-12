@@ -34,7 +34,7 @@ async fn compare(inputs: &str, reference: &str) -> TestResult {
         input["ansi"] = json!(ansi);
         let actual = capture_executed_query_result(&session, &input).await;
         if let Some(condition) = case["condition"].as_str() {
-            let error = actual.expect_err("expected Spark failure").to_string();
+            let error = actual.err().ok_or("expected Spark failure")?.to_string();
             assert!(
                 error.contains(&format!("[{condition}]")),
                 "{id} ANSI={ansi}: {condition}"
