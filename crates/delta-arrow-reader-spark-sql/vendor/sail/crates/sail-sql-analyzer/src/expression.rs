@@ -112,6 +112,15 @@ pub const DATETIME_UNIT_KEYWORDS: [&str; 11] = [
     "MICROSECOND",
 ];
 
+/// Single named parameter accepted by Spark's array and map generators.
+pub fn generator_parameter(canonical_name: &str) -> Option<&'static str> {
+    match canonical_name {
+        "explode" | "explode_outer" | "posexplode" | "posexplode_outer" => Some("collection"),
+        "inline" | "inline_outer" => Some("input"),
+        _ => None,
+    }
+}
+
 /// Names Spark spells only in its datetime unit grammar: an ordinary call names no routine.
 pub const DATETIME_UNIT_FUNCTIONS_WITHOUT_ROUTINE: [&str; 3] =
     ["timestampdiff", "timediff", "timestampadd"];
