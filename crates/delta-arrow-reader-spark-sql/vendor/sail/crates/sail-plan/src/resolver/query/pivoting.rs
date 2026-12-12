@@ -217,6 +217,7 @@ impl PlanResolver<'_> {
                     expr,
                     metadata: vec![],
                     interval_qualifier: None,
+                    interval_fields: Default::default(),
                     column_origin: None,
                 });
             }
@@ -489,6 +490,7 @@ impl PlanResolver<'_> {
                 expr: expr.clone(),
                 metadata: vec![],
                 interval_qualifier: None,
+                interval_fields: Default::default(),
                 column_origin: None,
             })
             .collect::<Vec<_>>();

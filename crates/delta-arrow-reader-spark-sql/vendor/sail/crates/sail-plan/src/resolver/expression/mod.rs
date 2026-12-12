@@ -15,7 +15,7 @@ use sail_function::scalar::multi_expr::MultiExpr;
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{drop_inherited_column_metadata, set_result_metadata};
 use crate::resolver::PlanResolver;
-use crate::resolver::interval_qualifier::{IntervalOperand, IntervalQualifier};
+use crate::resolver::interval_qualifier::{IntervalFields, IntervalOperand, IntervalQualifier};
 use crate::resolver::state::PlanResolverState;
 
 mod attribute;
@@ -52,6 +52,7 @@ pub(super) struct NamedExpr {
     pub metadata: Vec<(String, String)>,
     /// The Spark qualifier of an interval value, where the resolver knows it (#1152).
     pub interval_qualifier: Option<IntervalQualifier>,
+    pub interval_fields: IntervalFields,
     /// Set before rewriting only for bare input columns and star expansion.
     pub column_origin: Option<ColumnOrigin>,
     /// Slot to materialize after aggregate and window producers have been lowered.
@@ -88,6 +89,7 @@ impl NamedExpr {
             expr,
             metadata,
             interval_qualifier: None,
+            interval_fields: Default::default(),
             column_origin: None,
             lateral_alias_id: None,
         }
@@ -104,6 +106,7 @@ impl NamedExpr {
                     .map(|x| x.to_hashmap().into_iter().collect())
                     .unwrap_or(vec![]),
                 interval_qualifier: None,
+                interval_fields: Default::default(),
                 column_origin: None,
                 lateral_alias_id: None,
             }),
@@ -144,6 +147,12 @@ impl NamedExpr {
 
     pub fn with_expression_name(mut self, name: String) -> Self {
         self.expression_name = Some(name);
+        self
+    }
+
+    pub fn with_interval_fields(mut self, fields: IntervalFields) -> Self {
+        self.interval_qualifier = fields.extracted().or(self.interval_qualifier);
+        self.interval_fields = fields;
         self
     }
 
@@ -283,7 +292,9 @@ impl PlanResolver<'_> {
             } => self
                 .resolve_expression_attribute(name, is_metadata_column, schema, state)
                 .map(|named| {
-                    let qualifier = column_interval_qualifier(&named.expr, state);
+                    let qualifier = named
+                        .interval_qualifier
+                        .or_else(|| column_interval_qualifier(&named.expr, state));
                     named.with_interval_qualifier(qualifier)
                 }),
             // Outside the call that reads it as a unit, a unit keyword is a column name, as Spark
@@ -872,6 +883,7 @@ mod tests {
                 ))),
                 metadata: Default::default(),
                 interval_qualifier: None,
+                interval_fields: Default::default(),
                 column_origin: None,
             }
         );
@@ -941,6 +953,7 @@ mod tests {
                 }),
                 metadata: Default::default(),
                 interval_qualifier: None,
+                interval_fields: Default::default(),
                 column_origin: None,
             },
         );

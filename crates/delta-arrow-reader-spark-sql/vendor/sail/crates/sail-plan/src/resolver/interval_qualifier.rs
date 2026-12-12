@@ -316,6 +316,123 @@ pub(crate) fn resolved_qualifier(
     }
 }
 
+/// Interval qualifiers below a STRUCT, ARRAY or MAP. Paths use struct field
+/// ordinals and zero for an array element or map value. The resolver holds
+/// these separately so internal annotations never appear in Arrow metadata.
+#[derive(Debug, Clone, Default, PartialEq)]
+pub(crate) struct IntervalFields(std::collections::BTreeMap<Vec<usize>, IntervalQualifier>);
+
+impl IntervalFields {
+    pub(crate) fn from_argument(named: &super::expression::NamedExpr) -> Self {
+        let mut fields = named.interval_fields.clone();
+        if let Some(q) = named.interval_qualifier {
+            fields.0.insert(vec![], q);
+        }
+        fields
+    }
+
+    pub(crate) fn member(&self, index: usize) -> Self {
+        Self(
+            self.0
+                .iter()
+                .filter_map(|(path, q)| {
+                    let (head, tail) = path.split_first()?;
+                    (*head == index).then(|| (tail.to_vec(), *q))
+                })
+                .collect(),
+        )
+    }
+
+    pub(crate) fn field(&self, ty: &DataType, name: &str) -> Self {
+        if let DataType::Struct(fields) = ty
+            && let Some(i) = fields
+                .iter()
+                .position(|f| f.name().eq_ignore_ascii_case(name))
+        {
+            return self.member(i);
+        }
+        Self::default()
+    }
+
+    pub(crate) fn extracted(&self) -> Option<IntervalQualifier> {
+        self.0
+            .get(&[][..])
+            .copied()
+            .filter(|q| q.retains_sql_type())
+    }
+
+    fn prepend(&mut self, index: usize, fields: Self) {
+        for (mut path, q) in fields.0 {
+            path.insert(0, index);
+            self.0.insert(path, q);
+        }
+    }
+
+    /// Only keep paths known on every input. Match Spark's type widening
+    /// independently at each path as sibling numbers are promoted.
+    fn common(mut inputs: impl Iterator<Item = Self>) -> Self {
+        let Some(mut out) = inputs.next() else {
+            return Self::default();
+        };
+        for other in inputs {
+            out.0.retain(|path, q| {
+                let Some(&r) = other.0.get(path) else {
+                    return false;
+                };
+                let operand = |v: IntervalQualifier| IntervalOperand::Interval {
+                    year_month: v.is_year_month(),
+                    qualifier: Some(v),
+                };
+                if let Some(wide) = IntervalQualifier::widen([operand(*q), operand(r)]) {
+                    *q = wide;
+                    true
+                } else {
+                    false
+                }
+            });
+        }
+        out
+    }
+
+    pub(crate) fn result(name: &str, inputs: Vec<Self>) -> Self {
+        let mut fields = Self::default();
+        let count = inputs.len();
+        if inputs.iter().all(|x| x.0.is_empty()) {
+            return fields;
+        }
+        match name {
+            "struct" | "named_struct" => {
+                let pairs = name == "named_struct";
+                for (i, input) in inputs.into_iter().enumerate() {
+                    if !pairs || i % 2 == 1 {
+                        fields.prepend(if pairs { i / 2 } else { i }, input);
+                    }
+                }
+            }
+            "array" | "map" => {
+                let values = inputs
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(|(i, fields)| (name == "array" || i % 2 == 1).then_some(fields));
+                fields.prepend(0, Self::common(values));
+            }
+            "when" | "if" => {
+                let branches = inputs
+                    .into_iter()
+                    .enumerate()
+                    .filter_map(|(i, fields)| (i % 2 == 1 || i + 1 == count).then_some(fields));
+                fields = Self::common(branches);
+                fields.0.remove(&[][..]);
+                for q in fields.0.values_mut() {
+                    q.retain_sql_type = true;
+                }
+            }
+            _ => {}
+        }
+        fields
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use sail_common::spec::IntervalFieldType::{Day, Hour, Minute, Month, Second, Year};

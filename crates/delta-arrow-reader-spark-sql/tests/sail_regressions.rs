@@ -66,3 +66,12 @@ async fn floating_point_decimal_rounding() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn nested_case_intervals() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/2955.sql.json"),
+        include_str!("fixtures/sail-regressions/2955.spark.json"),
+    )
+    .await
+}

@@ -1,13 +1,16 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::sync::Arc;
 
+use crate::scalar::datetime::interval_text::interval_literal_text;
 use datafusion::arrow::array::{
     Array, ArrayRef, GenericStringBuilder, OffsetSizeTrait, StringViewBuilder,
 };
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::Result;
 use datafusion::logical_expr::{ColumnarValue, ScalarUDFImpl, Signature, Volatility};
+use datafusion_common::ScalarValue;
 use datafusion_expr::ScalarFunctionArgs;
+use sail_common::spec::IntervalFieldType;
 use sail_common_datafusion::display::ArrayFormatter;
 use sail_common_datafusion::utils::items::ItemTaker;
 
@@ -16,6 +19,7 @@ macro_rules! define_to_string_udf {
         #[derive(Debug, PartialEq, Eq, Hash)]
         pub struct $udf {
             signature: Signature,
+            interval: Option<(IntervalFieldType, IntervalFieldType)>,
         }
 
         impl Default for $udf {
@@ -25,8 +29,16 @@ macro_rules! define_to_string_udf {
         }
 
         impl $udf {
+            pub fn for_interval(start: IntervalFieldType, end: IntervalFieldType) -> Self {
+                Self {
+                    interval: Some((start, end)),
+                    ..Self::new()
+                }
+            }
+
             pub fn new() -> Self {
                 Self {
+                    interval: None,
                     signature: Signature::any(1, Volatility::Immutable),
                 }
             }
@@ -49,6 +61,22 @@ macro_rules! define_to_string_udf {
                 let ScalarFunctionArgs { args, .. } = args;
                 let args = ColumnarValue::values_to_arrays(&args)?;
                 let arg = args.one()?;
+                if let Some((start, end)) = self.interval {
+                    let mut builder = GenericStringBuilder::<i32>::new();
+                    for i in 0..arg.len() {
+                        if arg.is_null(i) {
+                            builder.append_null();
+                        } else {
+                            let value = ScalarValue::try_from_array(&arg, i)?;
+                            builder.append_value(interval_literal_text(&value, start, end)?);
+                        }
+                    }
+                    let text = builder.finish();
+                    return Ok(ColumnarValue::Array(datafusion::arrow::compute::cast(
+                        &text,
+                        &$return_type,
+                    )?));
+                }
                 let array = $func(&arg)?;
                 Ok(ColumnarValue::Array(array))
             }

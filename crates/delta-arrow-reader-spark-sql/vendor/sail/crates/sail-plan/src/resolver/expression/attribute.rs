@@ -247,7 +247,19 @@ impl PlanResolver<'_> {
             expr
         };
         let projection_name = inner.last().unwrap_or(name).as_ref().to_string();
-        let named = NamedExpr::new(vec![projection_name], expr);
+        let mut fields = state.interval_fields(field.name());
+        let mut ty = field.data_type();
+        for part in inner {
+            fields = fields.field(ty, part.as_ref());
+            if let DataType::Struct(members) = ty
+                && let Some(member) = members
+                    .iter()
+                    .find(|m| m.name().eq_ignore_ascii_case(part.as_ref()))
+            {
+                ty = member.data_type();
+            }
+        }
+        let named = NamedExpr::new(vec![projection_name], expr).with_interval_fields(fields);
         Ok(Some(if inner.is_empty() {
             named.with_column_origin()
         } else {

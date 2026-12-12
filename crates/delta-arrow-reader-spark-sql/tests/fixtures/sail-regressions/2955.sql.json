@@ -1,0 +1,98 @@
+[
+  {
+    "id": "f10_4_0_0",
+    "sql": "SELECT x, if(x < 0, array(named_struct('a', 1)), array(CAST(NULL AS STRUCT<a: INT>))) AS v, if(x > 5, array(named_struct('a', 1)), array(CAST(NULL AS STRUCT<a: INT>))) AS w FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_0",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(named_struct('a', 1)) ELSE array(CAST(NULL AS STRUCT<a: INT>)) END AS v FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_1",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(named_struct('a', 1)) ELSE array(CAST(NULL AS STRUCT<a: INT>)) END AS v FROM VALUES (1), (2) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_2",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(named_struct('a', 1)) ELSE array(CAST(NULL AS STRUCT<a: INT>)) END AS v FROM VALUES (-2), (-1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_3",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(CASE WHEN x < -5 THEN named_struct('a', x) END) ELSE array(named_struct('a', 0)) END AS v FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_4",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(CASE WHEN x < -5 THEN named_struct('a', x) END) ELSE array(named_struct('a', 0)) END AS v FROM VALUES (1), (2) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_5",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(CASE WHEN x < -5 THEN named_struct('a', x) END) ELSE array(named_struct('a', 0)) END AS v FROM VALUES (-2), (-1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_6",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN array(CASE WHEN true THEN 1 END) ELSE array(CAST(NULL AS INT)) END AS v FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_7",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN named_struct('f', array(named_struct('a', 1))) ELSE named_struct('f', array(CAST(NULL AS STRUCT<a: INT>))) END AS v FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_9_0_8",
+    "sql": "SELECT x, CASE WHEN 0 > x THEN map('k', array(named_struct('a', 1))) ELSE map('k', array(CAST(NULL AS STRUCT<a: INT>))) END AS v FROM VALUES (-1), (1) AS t(x) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_10_0_0",
+    "sql": "SELECT x, CASE WHEN x < 0 THEN v ELSE array(CAST(NULL AS STRUCT<a: INT>)) END AS w FROM (SELECT x, array(named_struct('a', 1)) AS v FROM VALUES (-1), (1) AS t(x)) ORDER BY x",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_11_0_0",
+    "sql": "SELECT explode( CASE WHEN x < 0 THEN array(named_struct('a', 1)) ELSE array(CAST(NULL AS STRUCT<a: INT>), named_struct('a', 2)) END ) AS e FROM VALUES (-1), (1) AS t(x)",
+    "ordered": false,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_12_0_0",
+    "sql": "SELECT id, CAST(c.v AS INT) AS years, c.n AS n, typeof(c.n) AS n_type FROM ( SELECT id, CASE WHEN id = 0 THEN struct(INTERVAL '1' YEAR AS v, 1 AS n) ELSE struct(CAST(NULL AS INTERVAL YEAR) AS v, 2L AS n) END AS c FROM range(2) ) ORDER BY id",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_12_0_1",
+    "sql": "SELECT id, CAST(c[0].v AS INT) AS years, c[0].n AS n, typeof(c[0].n) AS n_type FROM ( SELECT id, CASE WHEN id = 0 THEN array(struct(INTERVAL '1' YEAR AS v, 1 AS n)) ELSE array(struct(CAST(NULL AS INTERVAL YEAR) AS v, 2L AS n)) END AS c FROM range(2) ) ORDER BY id",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_12_0_2",
+    "sql": "SELECT id, CAST(c['k'].v AS INT) AS years, c['k'].n AS n, typeof(c['k'].n) AS n_type FROM ( SELECT id, CASE WHEN id = 0 THEN map('k', struct(INTERVAL '1' YEAR AS v, 1 AS n)) ELSE map('k', struct(CAST(NULL AS INTERVAL YEAR) AS v, 2L AS n)) END AS c FROM range(2) ) ORDER BY id",
+    "ordered": true,
+    "timezone": "UTC"
+  },
+  {
+    "id": "f11_13_0_0",
+    "sql": "SELECT id, CAST(c.v AS STRING) AS days FROM ( SELECT id, CASE WHEN id = 0 THEN struct(INTERVAL '1' DAY AS v, 1 AS n) ELSE struct(CAST(NULL AS INTERVAL DAY) AS v, 2L AS n) END AS c FROM range(2) ) ORDER BY id",
+    "ordered": true,
+    "timezone": "UTC"
+  }
+]

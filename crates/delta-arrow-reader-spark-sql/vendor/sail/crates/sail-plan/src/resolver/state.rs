@@ -10,7 +10,7 @@ use sail_common::spec;
 use crate::error::{PlanError, PlanResult};
 use crate::resolver::expression::NamedExpr;
 use crate::resolver::file_metadata::{FileMetadataColumn, FileMetadataKind};
-use crate::resolver::interval_qualifier::IntervalQualifier;
+use crate::resolver::interval_qualifier::{IntervalFields, IntervalQualifier};
 
 /// The field information for fields in the logical plan.
 #[derive(Debug, Clone)]
@@ -26,6 +26,7 @@ pub(super) struct FieldInfo {
     hidden: bool,
     /// The Spark qualifier of an interval field, where the resolver knows it (#1152).
     interval_qualifier: Option<IntervalQualifier>,
+    interval_fields: IntervalFields,
     /// The source qualifier of a USING key whose plan alias is unqualified.
     using_key_qualifier: Option<TableReference>,
     file_metadata: Option<FileMetadataColumn>,
@@ -139,6 +140,7 @@ impl PlanResolverState {
             column_identity: field_id.clone(),
             hidden,
             interval_qualifier: None,
+            interval_fields: Default::default(),
             using_key_qualifier: None,
             file_metadata: None,
         };
@@ -208,6 +210,18 @@ impl PlanResolverState {
             .and_then(|info| info.interval_qualifier)
     }
 
+    pub fn interval_fields(&self, id: &str) -> IntervalFields {
+        self.fields
+            .get(id)
+            .map(|f| f.interval_fields.clone())
+            .unwrap_or_default()
+    }
+    pub fn set_interval_fields(&mut self, id: &str, fields: IntervalFields) {
+        if let Some(info) = self.fields.get_mut(id) {
+            info.interval_fields = fields;
+        }
+    }
+
     pub fn register_field(&mut self, field: impl AsRef<Field>) -> String {
         self.register_field_info(field.as_ref().name(), false)
     }
@@ -246,6 +260,7 @@ impl PlanResolverState {
                             column_identity: id.clone(),
                             hidden: true,
                             interval_qualifier: None,
+                            interval_fields: Default::default(),
                             using_key_qualifier: None,
                             file_metadata: Some(FileMetadataColumn { source_id, kind }),
                         },
@@ -347,6 +362,7 @@ impl PlanResolverState {
             let producer = &self.projection_aliases[index].producer;
             let field = producer.clone().into_alias(id.clone()).to_field(schema)?.1;
             let qualifier = producer.interval_qualifier;
+            self.set_interval_fields(&id, producer.interval_fields.clone());
             self.set_interval_qualifier(&id, qualifier);
             self.projection_aliases[index].reference =
                 Some(Placeholder::new_with_field(id, Some(field)));
@@ -355,6 +371,7 @@ impl PlanResolverState {
         Ok(alias.reference.as_ref().map(|reference| {
             NamedExpr::new(vec![name.to_string()], Expr::Placeholder(reference.clone()))
                 .with_interval_qualifier(alias.producer.interval_qualifier)
+                .with_interval_fields(alias.producer.interval_fields.clone())
         }))
     }
 

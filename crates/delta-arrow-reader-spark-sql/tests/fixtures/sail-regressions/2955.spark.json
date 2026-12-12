@@ -1,0 +1,1638 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "f10_4_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "w",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ],
+          [
+            null
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_1",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          [
+            null
+          ]
+        ],
+        [
+          "2",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_2",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-2",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_3",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            null
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              "0"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_4",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          [
+            [
+              "0"
+            ]
+          ]
+        ],
+        [
+          "2",
+          [
+            [
+              "0"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_5",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-2",
+          [
+            null
+          ]
+        ],
+        [
+          "-1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_6",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            "1"
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_7",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "struct",
+              "fields": [
+                {
+                  "name": "f",
+                  "type": {
+                    "type": "array",
+                    "elementType": {
+                      "type": "struct",
+                      "fields": [
+                        {
+                          "name": "a",
+                          "type": "integer",
+                          "nullable": true,
+                          "metadata": {}
+                        }
+                      ]
+                    },
+                    "containsNull": true
+                  },
+                  "nullable": false,
+                  "metadata": {}
+                }
+              ]
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              [
+                "1"
+              ]
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              null
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_8",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "map",
+              "keyType": "string",
+              "valueType": {
+                "type": "array",
+                "elementType": {
+                  "type": "struct",
+                  "fields": [
+                    {
+                      "name": "a",
+                      "type": "integer",
+                      "nullable": true,
+                      "metadata": {}
+                    }
+                  ]
+                },
+                "containsNull": true
+              },
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "k",
+              [
+                [
+                  "1"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              "k",
+              [
+                null
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_10_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "w",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_11_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "e",
+            "type": {
+              "type": "struct",
+              "fields": [
+                {
+                  "name": "a",
+                  "type": "integer",
+                  "nullable": true,
+                  "metadata": {}
+                }
+              ]
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          [
+            "1"
+          ]
+        ],
+        [
+          [
+            "2"
+          ]
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_1",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_2",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_13_0_0",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "days",
+            "type": "string",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "INTERVAL '1' DAY"
+        ],
+        [
+          "1",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "f10_4_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "w",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ],
+          [
+            null
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_1",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          [
+            null
+          ]
+        ],
+        [
+          "2",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_2",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-2",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_3",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            null
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              "0"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_4",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          [
+            [
+              "0"
+            ]
+          ]
+        ],
+        [
+          "2",
+          [
+            [
+              "0"
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_5",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": false,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-2",
+          [
+            null
+          ]
+        ],
+        [
+          "-1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_6",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "array",
+              "elementType": "integer",
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            "1"
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_7",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "struct",
+              "fields": [
+                {
+                  "name": "f",
+                  "type": {
+                    "type": "array",
+                    "elementType": {
+                      "type": "struct",
+                      "fields": [
+                        {
+                          "name": "a",
+                          "type": "integer",
+                          "nullable": true,
+                          "metadata": {}
+                        }
+                      ]
+                    },
+                    "containsNull": true
+                  },
+                  "nullable": false,
+                  "metadata": {}
+                }
+              ]
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              [
+                "1"
+              ]
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              null
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_9_0_8",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "v",
+            "type": {
+              "type": "map",
+              "keyType": "string",
+              "valueType": {
+                "type": "array",
+                "elementType": {
+                  "type": "struct",
+                  "fields": [
+                    {
+                      "name": "a",
+                      "type": "integer",
+                      "nullable": true,
+                      "metadata": {}
+                    }
+                  ]
+                },
+                "containsNull": true
+              },
+              "valueContainsNull": false
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "k",
+              [
+                [
+                  "1"
+                ]
+              ]
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            [
+              "k",
+              [
+                null
+              ]
+            ]
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_10_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "x",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "w",
+            "type": {
+              "type": "array",
+              "elementType": {
+                "type": "struct",
+                "fields": [
+                  {
+                    "name": "a",
+                    "type": "integer",
+                    "nullable": true,
+                    "metadata": {}
+                  }
+                ]
+              },
+              "containsNull": true
+            },
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-1",
+          [
+            [
+              "1"
+            ]
+          ]
+        ],
+        [
+          "1",
+          [
+            null
+          ]
+        ]
+      ]
+    },
+    {
+      "id": "f11_11_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "e",
+            "type": {
+              "type": "struct",
+              "fields": [
+                {
+                  "name": "a",
+                  "type": "integer",
+                  "nullable": true,
+                  "metadata": {}
+                }
+              ]
+            },
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          [
+            "1"
+          ]
+        ],
+        [
+          [
+            "2"
+          ]
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_1",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_12_0_2",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "years",
+            "type": "integer",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "n_type",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "1",
+          "1",
+          "bigint"
+        ],
+        [
+          "1",
+          null,
+          "2",
+          "bigint"
+        ]
+      ]
+    },
+    {
+      "id": "f11_13_0_0",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "long",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "days",
+            "type": "string",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0",
+          "INTERVAL '1' DAY"
+        ],
+        [
+          "1",
+          null
+        ]
+      ]
+    }
+  ]
+}

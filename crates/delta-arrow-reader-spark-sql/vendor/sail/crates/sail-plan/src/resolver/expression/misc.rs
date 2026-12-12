@@ -92,6 +92,7 @@ impl PlanResolver<'_> {
             metadata: inner_metadata,
             expression_name,
             interval_qualifier,
+            interval_fields,
             column_origin,
             lateral_alias_id,
         } = named_expr;
@@ -102,6 +103,7 @@ impl PlanResolver<'_> {
                 expr,
                 metadata: metadata.unwrap_or(inner_metadata),
                 interval_qualifier,
+                interval_fields,
                 column_origin,
                 lateral_alias_id,
             });
@@ -118,7 +120,9 @@ impl PlanResolver<'_> {
         } else {
             expr
         };
-        Ok(NamedExpr::new(name, expr).with_interval_qualifier(interval_qualifier))
+        Ok(NamedExpr::new(name, expr)
+            .with_interval_qualifier(interval_qualifier)
+            .with_interval_fields(interval_fields))
     }
 
     pub(super) async fn resolve_expression_placeholder(
@@ -214,6 +218,7 @@ impl PlanResolver<'_> {
         state: &mut PlanResolverState,
     ) -> PlanResult<NamedExpr> {
         let named = self.resolve_named_expression(child, schema, state).await?;
+        let child_fields = named.interval_fields.clone();
         let name = named.expression_name()?;
         let expr = named.expr;
         let data_type = expr.get_type(schema)?;
@@ -226,7 +231,8 @@ impl PlanResolver<'_> {
             let result_name = format!("{}[{}]", name, extraction.expression_name()?);
             // Use map_extract which supports dynamic keys, then extract first element
             let result_expr = array_element(map_extract(expr, extraction.expr), lit(1));
-            return Ok(NamedExpr::new(vec![result_name], result_expr));
+            return Ok(NamedExpr::new(vec![result_name], result_expr)
+                .with_interval_fields(child_fields.member(0)));
         }
 
         if data_type.is_list() && !matches!(extraction, spec::Expr::Literal(_)) {
@@ -242,7 +248,9 @@ impl PlanResolver<'_> {
             let name = format!("{name}[{}]", index.expression_name()?);
             let expr = ScalarUDF::from(SparkArraySubscript::new(self.config.ansi_mode))
                 .call(vec![expr, cast(index.expr, DataType::Int64)]);
-            return Ok(NamedExpr::new(vec![name], expr));
+            return Ok(
+                NamedExpr::new(vec![name], expr).with_interval_fields(child_fields.member(0))
+            );
         }
 
         // Keep literal array subscripts and struct fields on their existing path.
@@ -281,7 +289,8 @@ impl PlanResolver<'_> {
                 &mut discarded_display,
             )?;
             let expr = Self::guard_nested_parent_nulls(expr, schema)?;
-            return Ok(NamedExpr::new(vec![name], expr));
+            return Ok(NamedExpr::new(vec![name], expr)
+                .with_interval_fields(child_fields.field(&data_type, field_name)));
         }
         let expr = match data_type {
             DataType::List(field)
@@ -335,6 +344,6 @@ impl PlanResolver<'_> {
                 )));
             }
         };
-        Ok(NamedExpr::new(vec![name], expr))
+        Ok(NamedExpr::new(vec![name], expr).with_interval_fields(child_fields.member(0)))
     }
 }

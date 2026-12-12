@@ -188,6 +188,7 @@ impl PlanResolver<'_> {
                         arguments,
                         schema,
                         state,
+                        &mut vec![],
                     )
                     .await?;
                 // A window function over an interval, as LAG or MAX, keeps its qualifier.
