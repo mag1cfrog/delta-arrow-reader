@@ -1186,6 +1186,7 @@ impl PlanResolver<'_> {
             metadata,
             expression_name,
             interval_qualifier,
+            interval_fields,
             column_origin,
             lateral_alias_id,
         } in grouping
@@ -1205,6 +1206,7 @@ impl PlanResolver<'_> {
                 metadata: metadata.clone(),
                 expression_name: expression_name.clone(),
                 interval_qualifier,
+                interval_fields: interval_fields.clone(),
                 column_origin: column_origin.clone(),
                 lateral_alias_id: lateral_alias_id.clone(),
             }));

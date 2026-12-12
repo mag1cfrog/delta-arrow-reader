@@ -6,6 +6,14 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The nested interval rules for CASE and IF adapt [Sail #2955](https://github.com/lakehq/sail/pull/2955)
+at `5411f84330e8172acb22dd477044f42c07fcc2e5`. The local resolver tracks
+qualifiers by field position through structs, arrays and map values.
+It widens each known interval independently when combining branches.
+Casts of extracted fields use the existing number conversion and
+interval literal formatter. The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/2955.sql.json)
+adapt upstream examples and check nested types, values and NULLs.
+
 The INTERVAL overloads of APPROX_PERCENTILE and PERCENTILE_APPROX adapt
 [Sail 0.8.0](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/aggregate/approx_percentile.rs)
 at `2880211d67f8e95eba23636080d06e23dcc3efb7`. The local implementation

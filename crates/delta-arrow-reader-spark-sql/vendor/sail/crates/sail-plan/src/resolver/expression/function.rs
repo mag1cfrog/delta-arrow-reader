@@ -30,7 +30,7 @@ use crate::resolver::expression::NamedExpr;
 use crate::resolver::expression::day_time_interval::cast_date_beside_time_interval;
 use crate::resolver::expression::lambda::is_spec_lambda_argument;
 use crate::resolver::interval_qualifier::{
-    IntervalOperand, function_qualifier, resolved_qualifier,
+    IntervalFields, IntervalOperand, function_qualifier, resolved_qualifier,
 };
 use crate::resolver::state::PlanResolverState;
 
@@ -177,11 +177,12 @@ impl PlanResolver<'_> {
 
         // Each argument's interval qualifier decides the qualifier of an interval result, and
         // a day-time interval's end field decides Spark's DATE arithmetic (#952, #1152).
+        let mut nested = Vec::new();
         let (argument_display_names, arguments, interval_operands) = if canonical_function_name
             == "struct"
         {
             let (names, arguments) = self
-                .resolve_struct_arguments(arguments, schema, state)
+                .resolve_struct_arguments(arguments, schema, state, &mut nested)
                 .await?;
             (names, arguments, vec![])
         } else if has_spec_lambda_argument && is_higher_order_function(&canonical_function_name) {
@@ -195,8 +196,14 @@ impl PlanResolver<'_> {
                 .await?;
             (names, arguments, vec![])
         } else {
-            self.resolve_function_call_arguments(&canonical_function_name, arguments, schema, state)
-                .await?
+            self.resolve_function_call_arguments(
+                &canonical_function_name,
+                arguments,
+                schema,
+                state,
+                &mut nested,
+            )
+            .await?
         };
         if let Some(expected) = expected_arity
             && arguments.len() != expected
@@ -460,6 +467,7 @@ impl PlanResolver<'_> {
         };
 
         let named = NamedExpr::new(vec![generator_name.unwrap_or(name)], func)
+            .with_interval_fields(IntervalFields::result(&canonical_function_name, nested))
             .with_interval_qualifier(interval_qualifier);
         if !metadata.is_empty() {
             Ok(named.with_metadata(metadata))
@@ -497,6 +505,7 @@ impl PlanResolver<'_> {
         expressions: Vec<spec::Expr>,
         schema: &DFSchemaRef,
         state: &mut PlanResolverState,
+        nested: &mut Vec<IntervalFields>,
     ) -> PlanResult<(Vec<String>, Vec<expr::Expr>, Vec<IntervalOperand>)> {
         // COUNT(*) counts rows; its DISTINCT expansion remains with aggregate resolution.
         if function_name == "count"
@@ -537,6 +546,12 @@ impl PlanResolver<'_> {
                 } else {
                     IntervalOperand::of(&argument.expr, argument.interval_qualifier, schema)
                 };
+                if matches!(
+                    function_name,
+                    "when" | "if" | "map" | "array" | "named_struct"
+                ) {
+                    nested.push(IntervalFields::from_argument(&argument));
+                }
                 operands.push(operand);
                 arguments.push(argument.expr);
             }
@@ -583,6 +598,7 @@ impl PlanResolver<'_> {
         expressions: Vec<spec::Expr>,
         schema: &DFSchemaRef,
         state: &mut PlanResolverState,
+        nested: &mut Vec<IntervalFields>,
     ) -> PlanResult<(Vec<String>, Vec<expr::Expr>)> {
         let mut scope = state.enter_config_scope();
         let state = scope.state();
@@ -646,6 +662,7 @@ impl PlanResolver<'_> {
                     None,
                 ),
             };
+            let fields = IntervalFields::from_argument(&named);
             let NamedExpr {
                 name,
                 expression_name,
@@ -665,6 +682,7 @@ impl PlanResolver<'_> {
                     let wildcard = NamedExpr::new(name, Expr::Wildcard { qualifier, options });
                     let (_, expanded) = self.rewrite_wildcard(plan, vec![wildcard], state)?;
                     for named in expanded {
+                        nested.push(IntervalFields::from_argument(&named));
                         names.push(named.name.one()?);
                         exprs.push(named.expr);
                     }
@@ -689,6 +707,7 @@ impl PlanResolver<'_> {
                                 }
                                 None => n.clone(),
                             });
+                            nested.push(IntervalFields::default());
                             exprs.push(arg.alias(n));
                         }
                     } else {
@@ -701,6 +720,7 @@ impl PlanResolver<'_> {
                 }
 
                 other => {
+                    nested.push(fields);
                     let projection_name = name.one()?;
                     names.push(
                         alias_display_name

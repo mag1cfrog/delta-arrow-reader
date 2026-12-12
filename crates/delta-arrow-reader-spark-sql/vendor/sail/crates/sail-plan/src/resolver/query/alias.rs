@@ -47,6 +47,7 @@ impl PlanResolver<'_> {
                     let qualifier = state.interval_qualifier(col.name());
                     let field_id = state.register_field_name(name);
                     state.set_interval_qualifier(&field_id, qualifier);
+                    state.set_interval_fields(&field_id, state.interval_fields(col.name()));
                     Expr::Column(col.clone()).alias(field_id)
                 })
                 .collect();

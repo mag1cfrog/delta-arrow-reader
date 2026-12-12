@@ -284,6 +284,7 @@ impl PlanResolver<'_> {
                 metadata,
                 expression_name,
                 interval_qualifier,
+                interval_fields,
                 column_origin,
                 lateral_alias_id,
             } = e;
@@ -311,6 +312,7 @@ impl PlanResolver<'_> {
                             metadata,
                             expression_name,
                             interval_qualifier,
+                            interval_fields,
                             column_origin,
                             lateral_alias_id,
                         });
@@ -323,6 +325,7 @@ impl PlanResolver<'_> {
                         metadata,
                         expression_name,
                         interval_qualifier,
+                        interval_fields,
                         column_origin,
                         lateral_alias_id,
                     });
@@ -383,6 +386,11 @@ impl PlanResolver<'_> {
                     state.set_column_identity(&field_id, identity);
                 }
                 state.set_interval_qualifier(&field_id, qualifier);
+                let fields = match &e.expr {
+                    Expr::Column(column) => state.interval_fields(&column.name),
+                    _ => e.interval_fields.clone(),
+                };
+                state.set_interval_fields(&field_id, fields);
                 Ok(e.into_alias(field_id))
             })
             .collect()

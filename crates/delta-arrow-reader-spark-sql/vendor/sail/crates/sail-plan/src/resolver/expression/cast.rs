@@ -199,6 +199,28 @@ impl PlanResolver<'_> {
             let qualifier = source_qualifier
                 .filter(|qualifier| qualifier.is_exact())
                 .unwrap_or(default);
+            if let Some(fields) = named.interval_fields.extracted().filter(|q| q.is_exact()) {
+                let (start, end) = (fields.start(), fields.end());
+                let formatter = match &cast_to_type {
+                    DataType::Utf8 => Some(ScalarUDF::from(SparkToUtf8::for_interval(start, end))),
+                    DataType::Utf8View => {
+                        Some(ScalarUDF::from(SparkToUtf8View::for_interval(start, end)))
+                    }
+                    DataType::LargeUtf8 => {
+                        Some(ScalarUDF::from(SparkToLargeUtf8::for_interval(start, end)))
+                    }
+                    _ => None,
+                };
+                if let Some(formatter) = formatter {
+                    return Ok((
+                        NamedExpr::new(
+                            name,
+                            drop_inherited_column_metadata(formatter.call(vec![expr])),
+                        ),
+                        named_input,
+                    ));
+                }
+            }
             match &cast_to_type {
                 DataType::Int8
                 | DataType::Int16
