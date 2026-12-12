@@ -15,13 +15,17 @@
 // specific language governing permissions and limitations
 // under the License.
 
+// Interval input support adapted from Sail v0.8.0. See UPSTREAM.md.
 // Rust adaptation of Spark 4.2.0 QuantileSummaries rank, compression, and merge rules.
 // Source and retained Apache Spark NOTICE: crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 use std::mem::size_of;
 use std::sync::Arc;
 
 use datafusion::arrow::array::{Array, ArrayRef, AsArray, Float64Array, ListArray, UInt64Array};
-use datafusion::arrow::datatypes::{DataType, Field, FieldRef};
+use datafusion::arrow::datatypes::{
+    DataType, DurationMicrosecondType, Field, FieldRef, IntervalUnit, IntervalYearMonthType,
+    TimeUnit,
+};
 use datafusion::common::utils::SingleRowListArrayBuilder;
 use datafusion::common::{DataFusionError, Result, ScalarValue};
 use datafusion::logical_expr::function::{AccumulatorArgs, StateFieldsArgs};
@@ -61,10 +65,17 @@ impl AggregateUDFImpl for ApproxPercentile {
     }
 
     fn coerce_types(&self, types: &[DataType]) -> Result<Vec<DataType>> {
-        if !(2..=3).contains(&types.len()) || !(types[0].is_numeric() || types[0] == DataType::Null)
+        if !(2..=3).contains(&types.len())
+            || !(types[0].is_numeric()
+                || matches!(
+                    types[0],
+                    DataType::Null
+                        | DataType::Interval(IntervalUnit::YearMonth)
+                        | DataType::Duration(TimeUnit::Microsecond)
+                ))
         {
             return Err(DataFusionError::Plan(
-                "approx_percentile requires a numeric value, percentile, and optional accuracy"
+                "approx_percentile requires a numeric or ANSI interval value, percentile, and optional accuracy"
                     .into(),
             ));
         }
@@ -180,6 +191,31 @@ struct ApproxPercentileAccumulator {
 
 impl Accumulator for ApproxPercentileAccumulator {
     fn update_batch(&mut self, values: &[ArrayRef]) -> Result<()> {
+        // Spark inserts month counts and microsecond counts into the same
+        // double-valued summary it uses for numeric inputs.
+        match values[0].data_type() {
+            DataType::Interval(IntervalUnit::YearMonth) => {
+                for value in values[0]
+                    .as_primitive::<IntervalYearMonthType>()
+                    .iter()
+                    .flatten()
+                {
+                    self.summary.insert(f64::from(value));
+                }
+                return Ok(());
+            }
+            DataType::Duration(TimeUnit::Microsecond) => {
+                for value in values[0]
+                    .as_primitive::<DurationMicrosecondType>()
+                    .iter()
+                    .flatten()
+                {
+                    self.summary.insert(value as f64);
+                }
+                return Ok(());
+            }
+            _ => {}
+        }
         let values = datafusion::arrow::compute::cast(&values[0], &DataType::Float64)?;
         for value in values
             .as_primitive::<datafusion::arrow::datatypes::Float64Type>()
@@ -201,7 +237,16 @@ impl Accumulator for ApproxPercentileAccumulator {
             });
         }
         let cast_percentile = |percentile| {
-            ScalarValue::Float64(Some(self.summary.query(percentile))).cast_to(&self.value_type)
+            let value = self.summary.query(percentile);
+            match self.value_type {
+                DataType::Interval(IntervalUnit::YearMonth) => {
+                    Ok(ScalarValue::IntervalYearMonth(Some(value as i32)))
+                }
+                DataType::Duration(TimeUnit::Microsecond) => {
+                    Ok(ScalarValue::DurationMicrosecond(Some(value as i64)))
+                }
+                _ => ScalarValue::Float64(Some(value)).cast_to(&self.value_type),
+            }
         };
         if self.returns_array {
             let values = self

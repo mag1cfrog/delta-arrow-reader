@@ -395,7 +395,9 @@ impl PlanResolver<'_> {
                 };
                 let interval_qualifier = match IntervalOperand::of(&window, None, schema) {
                     IntervalOperand::Interval { .. } => interval_qualifier,
-                    IntervalOperand::NotInterval => None,
+                    IntervalOperand::NotInterval => {
+                        interval_qualifier.filter(|q| q.retains_sql_type())
+                    }
                 };
                 (name?, window, interval_qualifier)
             }

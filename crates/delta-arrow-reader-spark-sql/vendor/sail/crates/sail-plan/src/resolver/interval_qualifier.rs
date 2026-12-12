@@ -29,6 +29,9 @@ pub(crate) struct IntervalQualifier {
     /// interval whose qualifier is unknown: Spark's end field is then `end` or a later one,
     /// and its start field is unknown.
     exact: bool,
+    // Some functions preserve the declared SQL type, including a list's
+    // element qualifier. Keep that separate from arithmetic inference.
+    retain_sql_type: bool,
 }
 
 /// What a value contributes to the qualifier of an expression over it: nothing when it is not
@@ -48,16 +51,19 @@ impl IntervalQualifier {
         start: IntervalFieldType::Day,
         end: IntervalFieldType::Day,
         exact: true,
+        retain_sql_type: false,
     };
     pub(crate) const DAY_TO_SECOND: Self = Self {
         start: IntervalFieldType::Day,
         end: IntervalFieldType::Second,
         exact: true,
+        retain_sql_type: false,
     };
     pub(crate) const YEAR_TO_MONTH: Self = Self {
         start: IntervalFieldType::Year,
         end: IntervalFieldType::Month,
         exact: true,
+        retain_sql_type: false,
     };
 
     /// The qualifier from `start` to `end`, or of the one field given, as the SQL writes it.
@@ -71,6 +77,42 @@ impl IntervalQualifier {
             start,
             end,
             exact: true,
+            retain_sql_type: false,
+        })
+    }
+
+    pub(crate) fn retains_sql_type(self) -> bool {
+        self.retain_sql_type
+    }
+
+    pub(crate) fn retained_type(self, ty: &DataType) -> Option<String> {
+        if !self.retain_sql_type || !self.exact {
+            return None;
+        }
+        let (value, array) = match ty {
+            DataType::List(field) => (field.data_type(), true),
+            other => (other, false),
+        };
+        if Self::default_for_type(value)?.is_year_month() != self.is_year_month() {
+            return None;
+        }
+        let field = |unit| match unit {
+            IntervalFieldType::Year => "year",
+            IntervalFieldType::Month => "month",
+            IntervalFieldType::Day => "day",
+            IntervalFieldType::Hour => "hour",
+            IntervalFieldType::Minute => "minute",
+            IntervalFieldType::Second => "second",
+        };
+        let mut name = format!("interval {}", field(self.start));
+        if self.start != self.end {
+            name.push_str(" to ");
+            name.push_str(field(self.end));
+        }
+        Some(if array {
+            format!("array<{name}>")
+        } else {
+            name
         })
     }
 
@@ -132,6 +174,7 @@ impl IntervalQualifier {
                     start: current.start.min(qualifier.start),
                     end: current.end.max(qualifier.end),
                     exact: current.exact && qualifier.exact,
+                    retain_sql_type: false,
                 },
                 Some(_) => return None,
             });
@@ -198,6 +241,12 @@ pub(crate) fn function_qualifier(
     // Spark scales an interval or averages intervals into the family's widest qualifier.
     let family_default = || operands.iter().find_map(|operand| operand.family_default());
     match (function, operands) {
+        ("approx_percentile" | "percentile_approx", [value, ..]) => {
+            value.qualifier().map(|q| IntervalQualifier {
+                retain_sql_type: true,
+                ..q
+            })
+        }
         ("-" | "+" | "negative" | "positive" | "abs", [operand]) => operand.qualifier(),
         ("-" | "+" | "try_add" | "try_subtract", [_, _])
         | ("coalesce" | "nvl" | "ifnull" | "greatest" | "least", _) => {

@@ -155,3 +155,12 @@ async fn zip_lambdas_match_spark() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn interval_percentiles_match_spark() -> TestResult {
+    check_queries(
+        include_str!("fixtures/function-resolution/interval-percentiles.sql.json"),
+        include_str!("fixtures/function-resolution/interval-percentiles.spark.json"),
+    )
+    .await
+}

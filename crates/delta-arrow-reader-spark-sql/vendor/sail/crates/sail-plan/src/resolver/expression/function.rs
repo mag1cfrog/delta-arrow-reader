@@ -34,6 +34,78 @@ use crate::resolver::interval_qualifier::{
 };
 use crate::resolver::state::PlanResolverState;
 
+// Validate the new interval overloads while resolving the call. A window
+// or a TYPEOF projection can otherwise hide invalid accumulator options.
+fn validate_interval_percentile(args: &[Expr], schema: &DFSchemaRef) -> PlanResult<()> {
+    use datafusion::arrow::datatypes::DataType;
+    use datafusion::optimizer::simplify_expressions::ExprSimplifier;
+    use datafusion_common::ScalarValue;
+    use datafusion_expr::simplify::SimplifyContextBuilder;
+    use sail_common_datafusion::literal::LiteralEvaluator;
+
+    let [_, fraction, rest @ ..] = args else {
+        return Ok(());
+    };
+    let fold = |expr: &Expr| -> PlanResult<ScalarValue> {
+        if !expr.column_refs().is_empty()
+            || expr.contains_outer()
+            || expr.contains_scalar_subquery()
+            || expr.is_volatile()
+        {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.NON_FOLDABLE_INPUT] Percentage and accuracy must be constant",
+            ));
+        }
+        let context = SimplifyContextBuilder::default()
+            .with_schema(schema.clone())
+            .build();
+        let coerced = ExprSimplifier::new(context).coerce(expr.clone(), schema)?;
+        let value = LiteralEvaluator::new().evaluate(&coerced)?;
+        if value.is_null() {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.UNEXPECTED_NULL] Percentage and accuracy cannot be NULL",
+            ));
+        }
+        Ok(value)
+    };
+    if let [accuracy] = rest {
+        let value = fold(accuracy)?;
+        if !value.data_type().is_integer() {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] Accuracy must be an integer",
+            ));
+        }
+        if !matches!(
+            value.cast_to(&DataType::Int64)?,
+            ScalarValue::Int64(Some(1..=2147483647))
+        ) {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE] Accuracy must be a positive INT",
+            ));
+        }
+    }
+    let check = |value: ScalarValue| -> PlanResult<()> {
+        if !value.is_null()
+            && !matches!(value.cast_to(&DataType::Float64)?, ScalarValue::Float64(Some(v)) if (0.0..=1.0).contains(&v))
+        {
+            return Err(PlanError::analysis(
+                "[DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE] Percentage must be between 0 and 1",
+            ));
+        }
+        Ok(())
+    };
+    match fold(fraction)? {
+        ScalarValue::List(list) => {
+            let values = list.value(0);
+            for index in 0..values.len() {
+                check(ScalarValue::try_from_array(&values, index)?)?;
+            }
+            Ok(())
+        }
+        value => check(value),
+    }
+}
+
 impl PlanResolver<'_> {
     pub(super) async fn resolve_expression_function(
         &self,
@@ -207,7 +279,17 @@ impl PlanResolver<'_> {
                     schema,
                 },
             };
-            if matches!(
+            if canonical_function_name == "typeof"
+                && let [
+                    IntervalOperand::Interval {
+                        qualifier: Some(q), ..
+                    },
+                ] = interval_operands.as_slice()
+                && let [arg] = input.arguments.as_slice()
+                && let Some(sql_type) = q.retained_type(&arg.get_type(schema)?)
+            {
+                datafusion_expr::lit(sql_type)
+            } else if matches!(
                 canonical_function_name.as_str(),
                 "date_part" | "datepart" | "extract"
             ) && let [
@@ -369,12 +451,12 @@ impl PlanResolver<'_> {
         };
 
         // Spark's qualifier of an interval result, from the function or what computed it.
+        let qualifier = function_qualifier(&canonical_function_name, &interval_operands);
         let interval_qualifier = match IntervalOperand::of(&func, None, schema) {
             IntervalOperand::Interval { .. } => {
-                function_qualifier(&canonical_function_name, &interval_operands)
-                    .or_else(|| resolved_qualifier(&func, schema))
+                qualifier.or_else(|| resolved_qualifier(&func, schema))
             }
-            IntervalOperand::NotInterval => None,
+            IntervalOperand::NotInterval => qualifier.filter(|q| q.retains_sql_type()),
         };
 
         let named = NamedExpr::new(vec![generator_name.unwrap_or(name)], func)
@@ -443,13 +525,26 @@ impl PlanResolver<'_> {
                 .await?;
             for argument in self.expand_function_argument(named, schema, state)? {
                 names.push(argument.expression_name()?);
-                operands.push(IntervalOperand::of(
-                    &argument.expr,
-                    argument.interval_qualifier,
-                    schema,
-                ));
+                // TYPEOF reads a preserved qualifier even on an array result.
+                // A list must not act as a scalar interval in other calls.
+                let operand = if function_name == "typeof"
+                    && let Some(q) = argument.interval_qualifier
+                {
+                    IntervalOperand::Interval {
+                        year_month: q.is_year_month(),
+                        qualifier: Some(q),
+                    }
+                } else {
+                    IntervalOperand::of(&argument.expr, argument.interval_qualifier, schema)
+                };
+                operands.push(operand);
                 arguments.push(argument.expr);
             }
+        }
+        if matches!(function_name, "approx_percentile" | "percentile_approx")
+            && matches!(operands.first(), Some(IntervalOperand::Interval { .. }))
+        {
+            validate_interval_percentile(&arguments, schema)?;
         }
         Ok((names, arguments, operands))
     }
