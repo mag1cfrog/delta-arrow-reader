@@ -15,11 +15,17 @@ use sail_function::scalar::array::spark_array_forall::SparkArrayForall;
 use sail_function::scalar::array::spark_array_sort::SparkArraySort;
 use sail_function::scalar::array::spark_array_transform::SparkArrayTransform;
 
+use sail_function::scalar::array::zip_with::{ZipMode, ZipWith};
 use sail_function::scalar::map::map_lambda::{MapLambda, MapOperation};
 
 use crate::config::MapKeyDedupPolicy;
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{ScalarFunction, ScalarFunctionInput};
+
+static SPARK_ZIP_WITH: LazyLock<Arc<HigherOrderUDF>> =
+    LazyLock::new(|| Arc::new(HigherOrderUDF::new_from_impl(ZipWith::new(ZipMode::Array))));
+static SPARK_MAP_ZIP_WITH: LazyLock<Arc<HigherOrderUDF>> =
+    LazyLock::new(|| Arc::new(HigherOrderUDF::new_from_impl(ZipWith::new(ZipMode::Map))));
 
 static SPARK_MAP_FILTER: LazyLock<Arc<HigherOrderUDF>> = LazyLock::new(|| {
     Arc::new(HigherOrderUDF::new_from_impl(MapLambda::new(
@@ -92,6 +98,8 @@ pub(crate) fn is_higher_order_function(name: &str) -> bool {
             | "exists"
             | "forall"
             | "array_sort"
+            | "map_zip_with"
+            | "zip_with"
             | "map_filter"
             | "transform_keys"
             | "transform_values"
@@ -113,6 +121,8 @@ pub(crate) fn get_lambda_parameters(
         "exists" => &SPARK_ARRAY_EXISTS_UDF,
         "forall" => &SPARK_ARRAY_FORALL_UDF,
         "array_sort" => &SPARK_ARRAY_SORT_UDF,
+        "map_zip_with" => &SPARK_MAP_ZIP_WITH,
+        "zip_with" => &SPARK_ZIP_WITH,
         "map_filter" => &SPARK_MAP_FILTER,
         "transform_keys" => &SPARK_TRANSFORM_KEYS,
         "transform_values" => &SPARK_TRANSFORM_VALUES,
@@ -217,6 +227,14 @@ fn transform(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
         &SPARK_ARRAY_TRANSFORM_UDF,
         &SPARK_ARRAY_TRANSFORM_INDEX_FIRST_UDF,
     )
+}
+
+fn zip_with(input: ScalarFunctionInput, udf: &Arc<HigherOrderUDF>) -> PlanResult<expr::Expr> {
+    let (left, right, lambda) = input.arguments.three()?;
+    Ok(expr::Expr::HigherOrderFunction(HigherOrderFunction::new(
+        Arc::clone(udf),
+        vec![left, right, lambda],
+    )))
 }
 
 fn map_lambda(input: ScalarFunctionInput, udf: &Arc<HigherOrderUDF>) -> PlanResult<expr::Expr> {
@@ -415,7 +433,10 @@ pub(super) fn list_built_in_lambda_functions() -> Vec<(&'static str, ScalarFunct
             "map_filter",
             F::custom(|input| map_lambda(input, &SPARK_MAP_FILTER)),
         ),
-        ("map_zip_with", F::unknown("map_zip_with")),
+        (
+            "map_zip_with",
+            F::custom(|input| zip_with(input, &SPARK_MAP_ZIP_WITH)),
+        ),
         ("reduce", F::custom(aggregate)),
         ("transform", F::custom(transform)),
         ("transform_keys", F::custom(transform_keys)),
@@ -423,6 +444,9 @@ pub(super) fn list_built_in_lambda_functions() -> Vec<(&'static str, ScalarFunct
             "transform_values",
             F::custom(|input| map_lambda(input, &SPARK_TRANSFORM_VALUES)),
         ),
-        ("zip_with", F::unknown("zip_with")),
+        (
+            "zip_with",
+            F::custom(|input| zip_with(input, &SPARK_ZIP_WITH)),
+        ),
     ]
 }

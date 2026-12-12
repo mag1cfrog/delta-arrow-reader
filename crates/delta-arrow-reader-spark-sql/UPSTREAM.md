@@ -6,6 +6,16 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local ZIP_WITH and MAP_ZIP_WITH implementation adapts Sail 0.8.0
+at `2880211d67f8e95eba23636080d06e23dcc3efb7`.
+The upstream [array](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/array/array_zip_with.rs)
+and [map](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/map_zip_with.rs)
+functions use separate evaluators. Here both build pairs of input positions
+for the local lambda evaluator. Arrays align by position. Maps match by key,
+keeping left entries in order and appending keys unique to the right.
+The [Spark 4.2.0 queries](tests/fixtures/function-resolution/zip-lambdas.sql.json)
+check missing values, nested results, captures, NULL inputs and failures.
+
 The Sail map lambda implementation adapts [MAP_FILTER](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/map_filter.rs),
 [TRANSFORM_KEYS](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/transform_keys.rs)
 and [TRANSFORM_VALUES](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/transform_values.rs)
