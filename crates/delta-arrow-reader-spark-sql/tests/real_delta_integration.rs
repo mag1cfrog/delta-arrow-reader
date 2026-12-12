@@ -8,7 +8,7 @@ use std::{
 
 use arrow::{
     array::{ArrayRef, Int32Array, Int64Array},
-    datatypes::{DataType, Field, Fields, Schema},
+    datatypes::{DataType, Field, Schema},
     record_batch::RecordBatch,
 };
 use datafusion::{
@@ -30,6 +30,7 @@ use parquet::{
     file::properties::{EnabledStatistics, WriterProperties, WriterVersion},
 };
 use serde_json::{Value, json};
+use spark_sql_conformance::{Outcome, QueryResult, registered_queries};
 
 #[allow(dead_code)]
 #[path = "support/delta_reads.rs"]
@@ -84,9 +85,8 @@ struct TableScanEvidence {
     metrics: DeltaScanMetricsSnapshot,
 }
 
-struct QueryEvidence {
-    executed_fields: Fields,
-    result: Value,
+struct QueryEvidence<T = Value> {
+    result: T,
     branches: BTreeMap<String, TableScanEvidence>,
 }
 
@@ -111,6 +111,47 @@ async fn execute(
     sql: &str,
     inputs: &[DeltaBinding<'_>],
 ) -> TestResult<QueryEvidence> {
+    execute_with(frontend, sql, inputs, native_result).await
+}
+
+fn native_result(schema: &Schema, batches: &[RecordBatch]) -> TestResult<Value> {
+    let mut rows = vec![];
+    for batch in batches {
+        let values = batch
+            .columns()
+            .iter()
+            .map(|column| {
+                if let DataType::Dictionary(_, value_type) = column.data_type() {
+                    arrow::compute::cast(column, value_type)
+                } else {
+                    Ok(Arc::clone(column))
+                }
+            })
+            .collect::<Result<Vec<_>, _>>()?;
+        for row in 0..batch.num_rows() {
+            rows.push(
+                values
+                    .iter()
+                    .map(|column| encode_value(column.as_ref(), row))
+                    .collect::<Result<Vec<_>, _>>()
+                    .map_err(|error| error as Box<dyn std::error::Error>)?,
+            );
+        }
+    }
+    let schema = schema
+        .fields()
+        .iter()
+        .map(|field| json!({"name":field.name(),"type":executed_type(field.data_type())}))
+        .collect::<Vec<_>>();
+    Ok(json!({"schema":schema,"rows":rows}))
+}
+
+async fn execute_with<T>(
+    frontend: QueryPath,
+    sql: &str,
+    inputs: &[DeltaBinding<'_>],
+    encode: impl FnOnce(&Schema, &[RecordBatch]) -> TestResult<T>,
+) -> TestResult<QueryEvidence<T>> {
     let ctx = context(frontend);
     let mut observed = BTreeMap::new();
     for input in inputs {
@@ -170,31 +211,12 @@ async fn execute(
     };
     let scans = collect_scan_metrics(physical.as_ref());
     let schema = physical.schema();
-    let mut rows = vec![];
-    for batch in collect(physical, ctx.task_ctx()).await? {
-        validate_batch(schema.as_ref(), &batch)
+    let batches = collect(physical, ctx.task_ctx()).await?;
+    for batch in &batches {
+        validate_batch(schema.as_ref(), batch)
             .map_err(|error| error as Box<dyn std::error::Error>)?;
-        let values = batch
-            .columns()
-            .iter()
-            .map(|column| {
-                if let DataType::Dictionary(_, value_type) = column.data_type() {
-                    arrow::compute::cast(column, value_type)
-                } else {
-                    Ok(Arc::clone(column))
-                }
-            })
-            .collect::<Result<Vec<_>, _>>()?;
-        for row in 0..batch.num_rows() {
-            rows.push(
-                values
-                    .iter()
-                    .map(|column| encode_value(column.as_ref(), row))
-                    .collect::<Result<Vec<_>, _>>()
-                    .map_err(|error| error as Box<dyn std::error::Error>)?,
-            );
-        }
     }
+    let result = encode(schema.as_ref(), &batches)?;
     let mut branches = BTreeMap::new();
     for scan in scans {
         let name = scan
@@ -227,16 +249,7 @@ async fn execute(
             "unexpected repeated scan branch"
         );
     }
-    let executed_fields = schema.fields().clone();
-    let schema = executed_fields
-        .iter()
-        .map(|field| json!({"name":field.name(),"type":executed_type(field.data_type())}))
-        .collect::<Vec<_>>();
-    Ok(QueryEvidence {
-        executed_fields,
-        result: json!({"schema":schema,"rows":rows}),
-        branches,
-    })
+    Ok(QueryEvidence { result, branches })
 }
 
 fn columns(names: &[&str]) -> BTreeSet<String> {
@@ -1091,11 +1104,9 @@ async fn real_delta_in_and_or_keep_known_core_pruning_limits_explicit() -> TestR
 async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> TestResult {
     // The Spark capture uses VALUES views. The two input queries check that
     // the registered Delta snapshots expose exactly those rows and types.
-    let capture: Value = serde_json::from_str(include_str!(
-        "fixtures/real-delta-integration/registered-queries.json"
-    ))?;
-    assert_eq!(capture["spark_version"], "4.2.0");
-    assert_eq!(capture["timezone"], "UTC");
+    let suite = registered_queries()?;
+    assert_eq!(suite.spark_version, "4.2.0");
+    assert_eq!(suite.timezone, "UTC");
     let customers = RealParquetDeltaTable::new_with_partition_truth_table("sql-customers")?;
     let active = RealParquetDeltaTable::new_with_two_files_and_deletion_vector("sql-active", &[1])?;
     let tables = [
@@ -1111,34 +1122,43 @@ async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> Test
         },
     ];
     let mut seen = BTreeSet::new();
-    for case in capture["cases"].as_array().ok_or("missing cases")? {
-        let id = case["id"].as_str().ok_or("missing case name")?;
-        let ansi_mode = case["ansi"].as_bool().ok_or("missing ANSI mode")?;
-        assert!(seen.insert((id, ansi_mode)));
-        let sql = case["sql"].as_str().ok_or("missing SQL")?;
-        let evidence = execute(QueryPath::Spark { ansi_mode }, sql, &tables).await?;
-        let label = format!("{id} ANSI={ansi_mode}");
-        let scans = match id {
-            "partition_input" | "running_totals" | "empty_rollup" | "regional_totals"
-            | "monthly_totals" | "ranked_customers" | "cleaned_names" => columns(&["customers"]),
-            "deleted_input" => columns(&["active"]),
-            "active_by_region" | "unmatched" | "nullable_measure" | "all_ids" => {
-                columns(&["customers", "active"])
-            }
-            _ => return Err(format!("unknown case {id}").into()),
-        };
-        assert_eq!(
-            evidence.branches.keys().cloned().collect::<BTreeSet<_>>(),
-            scans,
-            "{label}"
-        );
-        assert_eq!(evidence.result["rows"], case["rows"], "{label}");
-        let mut schema = spark_results::capture_schema(&evidence.executed_fields, None)
-            .map_err(|error| error as Box<dyn std::error::Error>)?;
-        spark_results::remove_nullability_and_metadata(&mut schema);
-        assert_eq!(schema["fields"], case["schema"], "{label}");
-    }
-    assert_eq!(seen.len(), 24);
-    assert!(seen.iter().all(|&(id, ansi)| seen.contains(&(id, !ansi))));
+    let report = suite
+        .run_async(async |query| -> TestResult<Outcome<QueryResult>> {
+            let id = query.id;
+            let ansi_mode = query.ansi;
+            assert!(seen.insert((id.to_owned(), ansi_mode)));
+            let evidence = execute_with(
+                QueryPath::Spark { ansi_mode },
+                query.sql,
+                &tables,
+                |schema, batches| Ok(Outcome::from_arrow(schema, batches)?),
+            )
+            .await?;
+            let label = format!("{id} ANSI={ansi_mode}");
+            let scans = match id {
+                "partition_input" | "running_totals" | "empty_rollup" | "regional_totals"
+                | "monthly_totals" | "ranked_customers" | "cleaned_names" => {
+                    columns(&["customers"])
+                }
+                "deleted_input" => columns(&["active"]),
+                "active_by_region" | "unmatched" | "nullable_measure" | "all_ids" => {
+                    columns(&["customers", "active"])
+                }
+                _ => return Err(format!("unknown case {id}").into()),
+            };
+            assert_eq!(
+                evidence.branches.keys().cloned().collect::<BTreeSet<_>>(),
+                scans,
+                "{label}"
+            );
+            Ok(evidence.result)
+        })
+        .await?;
+    assert_eq!(report.total(), 24);
+    assert!(report.is_success(), "{:?}", report.failures());
+    assert!(
+        seen.iter()
+            .all(|(id, ansi)| seen.contains(&(id.clone(), !ansi)))
+    );
     Ok(())
 }
