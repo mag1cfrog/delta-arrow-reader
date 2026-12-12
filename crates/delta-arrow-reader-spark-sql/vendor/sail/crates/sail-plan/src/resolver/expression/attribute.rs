@@ -75,7 +75,7 @@ impl PlanResolver<'_> {
             );
         }
         if let Some((name, expr)) =
-            self.resolve_aggregate_field(&name, state.get_grouping_for_having())?
+            self.resolve_grouping_field(&name, state.get_grouping_for_having())?
         {
             return Ok(NamedExpr::new(vec![name], expr));
         }
@@ -272,6 +272,26 @@ impl PlanResolver<'_> {
                 Ok(Transformed::no(expr))
             })?
             .data)
+    }
+
+    // A HAVING reference to a grouping column wins over a cast
+    // which inherited that column's display name (Sail #2934).
+    fn resolve_grouping_field(
+        &self,
+        name: &spec::ObjectName,
+        grouping: &[NamedExpr],
+    ) -> PlanResult<Option<(String, expr::Expr)>> {
+        if grouping.len() > 1 {
+            let columns = grouping
+                .iter()
+                .filter(|x| matches!(x.expr, expr::Expr::Column(_)))
+                .cloned()
+                .collect::<Vec<_>>();
+            if let Some(field) = self.resolve_aggregate_field(name, &columns)? {
+                return Ok(Some(field));
+            }
+        }
+        self.resolve_aggregate_field(name, grouping)
     }
 
     fn resolve_aggregate_field(
