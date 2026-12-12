@@ -16,6 +16,16 @@ aggregates and windows. It checks percentage and accuracy arguments
 before execution for these overloads. The [Spark 4.2.0 queries](tests/fixtures/function-resolution/interval-percentiles.sql.json)
 cover TYPEOF, numeric casts, fractional seconds, NULL inputs and errors.
 
+FLOAT and DOUBLE casts to DECIMAL adapt [Sail #3024](https://github.com/lakehq/sail/pull/3024)
+at `309b01a128232b1b39de6ab0376e1308deb7f298`. The local numeric cast widens
+FLOAT to DOUBLE. It rounds small products directly when the rounding
+boundary is outside the error margin. For ties and large products it uses
+the local Spark floating-point formatter and the existing HALF_UP decimal
+parser. Non-finite values give NULL in both modes. Finite overflow after
+rounding raises an ANSI error or gives NULL in TRY_CAST and legacy mode.
+The [Spark 4.2.0 cases](tests/fixtures/sail-regressions/3024.sql.json) include
+literal and column inputs, a guarded expression and overflow in both modes.
+
 The GROUP BY resolver adapts [Sail #2934](https://github.com/lakehq/sail/pull/2934)
 at `48d23992510e710e3acbde958b92d22c52cc241e`. A grouped column keeps its
 name when a cast would reuse it. The resolver names the computed output,

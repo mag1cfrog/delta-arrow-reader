@@ -1,0 +1,1539 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "positive",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15",
+          "0.15"
+        ]
+      ]
+    },
+    {
+      "id": "negative",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-0.15",
+          "-0.15"
+        ]
+      ]
+    },
+    {
+      "id": "tie",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.01",
+          "1.01"
+        ]
+      ]
+    },
+    {
+      "id": "four",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.1476",
+          "0.1476"
+        ]
+      ]
+    },
+    {
+      "id": "small",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0002",
+          "0.0002"
+        ]
+      ]
+    },
+    {
+      "id": "integer",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(31,15)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(31,15)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "295161.000000000000000",
+          "295161.000000000000000"
+        ]
+      ]
+    },
+    {
+      "id": "large",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "110000000000000000000.0000",
+          "110000000000000000000.0000"
+        ]
+      ]
+    },
+    {
+      "id": "float",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,18)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.100000001490116120",
+          "0.100000001490116120"
+        ]
+      ]
+    },
+    {
+      "id": "nan",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "neg_inf",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "float_nan",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "inf",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "zero",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(12,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(12,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0000",
+          "0.0000"
+        ]
+      ]
+    },
+    {
+      "id": "underflow",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,16)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,16)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0000000000000000",
+          "0.0000000000000000"
+        ]
+      ]
+    },
+    {
+      "id": "down",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.14",
+          "0.14"
+        ]
+      ]
+    },
+    {
+      "id": "precision",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,24)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,24)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.234567891234567000000000",
+          "1.234567891234567000000000"
+        ]
+      ]
+    },
+    {
+      "id": "column",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15"
+        ],
+        [
+          "-0.15"
+        ],
+        [
+          "10.00"
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nested",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "d",
+            "type": "string",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-0.15"
+        ],
+        [
+          "0.15"
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_positive",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "try_cast_positive",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_negative",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "try_cast_negative",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_large",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "try_cast_large",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "legacy_control",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "original",
+            "type": "decimal(12,3)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "parsed",
+            "type": "decimal(8,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15",
+          "123.000",
+          "0.15"
+        ]
+      ]
+    },
+    {
+      "id": "column_float",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0.100000001490116120"
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "edge_rows",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "9.99"
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "huge",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "positive_half",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,0)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "other",
+            "type": "decimal(38,0)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "-1"
+        ]
+      ]
+    },
+    {
+      "id": "guard",
+      "ansi": false,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.01"
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "positive",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15",
+          "0.15"
+        ]
+      ]
+    },
+    {
+      "id": "negative",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-0.15",
+          "-0.15"
+        ]
+      ]
+    },
+    {
+      "id": "tie",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.01",
+          "1.01"
+        ]
+      ]
+    },
+    {
+      "id": "four",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.1476",
+          "0.1476"
+        ]
+      ]
+    },
+    {
+      "id": "small",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0002",
+          "0.0002"
+        ]
+      ]
+    },
+    {
+      "id": "integer",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(31,15)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(31,15)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "295161.000000000000000",
+          "295161.000000000000000"
+        ]
+      ]
+    },
+    {
+      "id": "large",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "110000000000000000000.0000",
+          "110000000000000000000.0000"
+        ]
+      ]
+    },
+    {
+      "id": "float",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,18)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.100000001490116120",
+          "0.100000001490116120"
+        ]
+      ]
+    },
+    {
+      "id": "nan",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "neg_inf",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "float_nan",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "inf",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "id": "zero",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(12,4)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(12,4)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0000",
+          "0.0000"
+        ]
+      ]
+    },
+    {
+      "id": "underflow",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,16)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,16)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.0000000000000000",
+          "0.0000000000000000"
+        ]
+      ]
+    },
+    {
+      "id": "down",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.14",
+          "0.14"
+        ]
+      ]
+    },
+    {
+      "id": "precision",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,24)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "try_result",
+            "type": "decimal(38,24)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.234567891234567000000000",
+          "1.234567891234567000000000"
+        ]
+      ]
+    },
+    {
+      "id": "column",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15"
+        ],
+        [
+          "-0.15"
+        ],
+        [
+          "10.00"
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "nested",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "d",
+            "type": "string",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "-0.15"
+        ],
+        [
+          "0.15"
+        ],
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_positive",
+      "ansi": true,
+      "condition": "NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION"
+    },
+    {
+      "id": "try_cast_positive",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_negative",
+      "ansi": true,
+      "condition": "NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION"
+    },
+    {
+      "id": "try_cast_negative",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "cast_large",
+      "ansi": true,
+      "condition": "NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION"
+    },
+    {
+      "id": "try_cast_large",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "legacy_control",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(10,2)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "original",
+            "type": "decimal(12,3)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "parsed",
+            "type": "decimal(8,2)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "0.15",
+          "123.000",
+          "0.15"
+        ]
+      ]
+    },
+    {
+      "id": "column_float",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "0.100000001490116120"
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "edge_rows",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "9.99"
+        ],
+        [
+          "2",
+          null
+        ],
+        [
+          "3",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "5",
+          null
+        ]
+      ]
+    },
+    {
+      "id": "huge",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,18)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          null
+        ]
+      ]
+    },
+    {
+      "id": "positive_half",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(38,0)",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "other",
+            "type": "decimal(38,0)",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1",
+          "-1"
+        ]
+      ]
+    },
+    {
+      "id": "guard",
+      "ansi": true,
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "result",
+            "type": "decimal(3,2)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      },
+      "rows": [
+        [
+          "1.01"
+        ],
+        [
+          null
+        ]
+      ]
+    }
+  ]
+}

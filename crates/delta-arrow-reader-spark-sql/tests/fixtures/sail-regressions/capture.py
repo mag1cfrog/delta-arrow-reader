@@ -1,5 +1,6 @@
 """Capture ordered rows and executed types on Apache Spark 4.2.0."""
 import datetime
+import decimal
 import json
 import math
 from pathlib import Path
@@ -25,6 +26,8 @@ def encode(value, kind):
         if kind == "timestamp":
             return value.astimezone(datetime.timezone.utc).isoformat().replace("+00:00", "Z")
         return str(value)
+    if isinstance(value, decimal.Decimal):
+        return format(value, "f")
     if isinstance(value, float):
         if math.isnan(value):
             return "nan"

@@ -1,7 +1,9 @@
-//! Numeric Decimal casts retain Spark schemas and error modes around Arrow conversion.
+//! Numeric Decimal casts retain Spark schemas and error modes.
+// Floating-point rounding adapted from Sail #3024. See UPSTREAM.md.
 use std::sync::Arc;
 
-use arrow::array::{ArrayRef, ArrowNativeTypeOp, AsArray, PrimitiveArray};
+use super::spark_cast_string_to_decimal::parse_ascii_decimal;
+use arrow::array::{ArrayRef, ArrowNativeTypeOp, AsArray, Decimal128Array, PrimitiveArray};
 use arrow::compute::CastOptions;
 use arrow::datatypes::{
     ArrowNativeType, ArrowPrimitiveType, DataType, Decimal128Type, Decimal256Type, DecimalType,
@@ -14,6 +16,7 @@ use datafusion_expr::{
     ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
 };
 use num::traits::AsPrimitive;
+use sail_common_datafusion::formatter::format_float64;
 
 use crate::functions_utils::make_scalar_function;
 
@@ -94,6 +97,32 @@ impl SparkDecimalCast {
                     _ => error,
                 });
         }
+        if let DataType::Decimal128(precision @ 1..=38, scale @ 0..=38) = self.target
+            && matches!(arg.data_type(), DataType::Float32 | DataType::Float64)
+        {
+            let mode = self.mode;
+            return make_scalar_function(
+                move |arrays| match arrays[0].data_type() {
+                    DataType::Float32 => float_decimal(
+                        arrays[0]
+                            .as_primitive::<Float32Type>()
+                            .iter()
+                            .map(|v| v.map(f64::from)),
+                        precision,
+                        scale,
+                        mode,
+                    ),
+                    DataType::Float64 => float_decimal(
+                        arrays[0].as_primitive::<Float64Type>().iter(),
+                        precision,
+                        scale,
+                        mode,
+                    ),
+                    _ => exec_err!("Expected a FLOAT or DOUBLE input"),
+                },
+                vec![],
+            )(std::slice::from_ref(arg));
+        }
         if let (DataType::Decimal128(precision, scale), ColumnarValue::Array(array)) =
             (&self.target, arg)
             && let DataType::Decimal128(source_precision, source_scale) = array.data_type()
@@ -127,6 +156,50 @@ impl SparkDecimalCast {
             }
         }
     }
+}
+
+// Spark widens FLOAT to DOUBLE, then rounds its shortest decimal representation.
+// For a small product far from a half, binary and decimal rounding agree.
+// Use the Spark formatter and HALF_UP parser at ties and for large products.
+fn float_decimal(
+    values: impl Iterator<Item = Option<f64>>,
+    precision: u8,
+    scale: i8,
+    mode: DecimalCastMode,
+) -> Result<ArrayRef> {
+    let mut output = Decimal128Array::builder(values.size_hint().0)
+        .with_precision_and_scale(precision, scale)?;
+    let limit = 10_i128.pow(u32::from(precision));
+    // Powers of ten through 10^22 are exactly representable in binary64.
+    let factor = (scale <= 22).then(|| 10_u128.pow(scale as u32) as f64);
+    for value in values {
+        let Some(value) = value.filter(|v| v.is_finite()) else {
+            output.append_null();
+            continue;
+        };
+        let unscaled = if let Some(scaled) = factor.map(|f| value * f)
+            && scaled.is_finite()
+            && (scaled.fract().abs() - 0.5).abs() > 4.0 * f64::EPSILON * scaled.abs()
+        {
+            let rounded = scaled.round() as i128;
+            (rounded.abs() < limit).then_some(rounded)
+        } else {
+            parse_ascii_decimal(&format_float64(value), precision, scale)?
+        };
+        match unscaled {
+            Some(v) => output.append_value(v),
+            None if mode == DecimalCastMode::Ansi => {
+                return exec_err!(
+                    "[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION] {} cannot be represented as Decimal({}, {}) without overflow",
+                    format_float64(value),
+                    precision,
+                    scale
+                );
+            }
+            None => output.append_null(),
+        }
+    }
+    Ok(Arc::new(output.finish()))
 }
 
 /// A FLOAT or DOUBLE argument with its NaN and infinite values replaced by NULL, which the cast
