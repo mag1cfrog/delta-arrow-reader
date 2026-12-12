@@ -111,7 +111,7 @@ impl PlanResolver<'_> {
         let sorts = self
             .resolve_query_sort_orders_by_plan(&input, &order, resolve_ordinals, state)
             .await?;
-        let sorts = Self::rebase_query_sort_orders(sorts, &mut input)?;
+        let sorts = Self::rebase_query_sort_orders(sorts, &mut input, state)?;
         let mut plan = LogicalPlanBuilder::from(input).sort(sorts)?.build()?;
         if let LogicalPlan::Projection(project) = plan {
             // Hidden ORDER BY columns add an output projection with its own nested declaration.
@@ -177,7 +177,11 @@ impl PlanResolver<'_> {
     }
 
     /// Add aggregates used only by ORDER BY, then rebase the sort to the available outputs.
-    fn rebase_query_sort_orders(sorts: Vec<Sort>, plan: &mut LogicalPlan) -> PlanResult<Vec<Sort>> {
+    fn rebase_query_sort_orders(
+        sorts: Vec<Sort>,
+        plan: &mut LogicalPlan,
+        state: &mut PlanResolverState,
+    ) -> PlanResult<Vec<Sort>> {
         let LogicalPlan::Projection(Projection { input, expr, .. }) = plan else {
             return Ok(sorts);
         };
@@ -202,10 +206,16 @@ impl PlanResolver<'_> {
         if let Some(aggregate) = aggregate {
             let missing = find_aggregate_exprs(sorts.iter().map(|sort| &sort.expr))
                 .into_iter()
-                .filter(|expr| !aggregate.aggr_expr.contains(expr))
+                .filter(|expr| {
+                    !aggregate
+                        .aggr_expr
+                        .iter()
+                        .any(|output| Self::matches_aggregate_output(output, expr))
+                })
                 .collect::<Vec<_>>();
             let mut aggregate = aggregate.clone();
             if !missing.is_empty() {
+                let missing = Self::name_aggregate_outputs(missing, &aggregate.aggr_expr, state);
                 aggregate = Self::append_sort_aggregates(aggregate, missing)?;
                 *input = Arc::new(Self::replace_sort_aggregate(input, &aggregate)?);
             }

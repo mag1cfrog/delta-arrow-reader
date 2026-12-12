@@ -1,0 +1,15 @@
+{
+  "typed_null": "SELECT sum(CAST(NULL AS INT)) AS a, sum(CAST(NULL AS DECIMAL(8,2))) AS b, sum(CAST(NULL AS DOUBLE)) AS c",
+  "reverse_order": "SELECT sum(CAST(NULL AS DOUBLE)) AS c, sum(CAST(NULL AS INT)) AS a, sum(CAST(NULL AS DECIMAL(8,2))) AS b",
+  "different_values": "SELECT sum(CAST(v AS INT)) AS whole, sum(CAST(v AS DOUBLE)) AS fractional, sum(CAST(v AS DECIMAL(8,2))) AS cents FROM VALUES (1.25), (2.50), (NULL) AS t(v)",
+  "reuse": "SELECT sum(CAST(v AS INT)) AS a, sum(CAST(v AS DOUBLE)) AS b, sum(CAST(v AS DOUBLE)) AS again, sum(CAST(v AS DOUBLE)) + 1D AS next_value FROM VALUES (1.25), (2.50) AS t(v)",
+  "having": "SELECT g, sum(CAST(v AS INT)) AS whole FROM VALUES (1, 1.50), (2, 1.00), (3, NULL) AS t(g,v) GROUP BY g HAVING sum(CAST(v AS DOUBLE)) > 1.25D ORDER BY g",
+  "grouped": "SELECT g, min(CAST(v AS INT)) AS whole, min(CAST(v AS DOUBLE)) AS fractional FROM VALUES (1, 1.75), (1, 1.25), (2, NULL) AS t(g,v) GROUP BY g ORDER BY g",
+  "empty": "SELECT sum(CAST(v AS INT)) AS whole, sum(CAST(v AS DOUBLE)) AS fractional FROM VALUES (1.25) AS t(v) WHERE false",
+  "distinct": "SELECT sum(DISTINCT CAST(v AS INT)) AS whole, sum(DISTINCT CAST(v AS DOUBLE)) AS fractional FROM VALUES (1.25), (1.75), (1.25) AS t(v)",
+  "unchanged": "SELECT sum(v) AS a, sum(v) AS b, min(v) AS c, count(*) AS n FROM VALUES (1), (NULL), (3) AS t(v)",
+  "order_reuse": "SELECT g, sum(CAST(v AS INT)) AS whole, sum(CAST(v AS DOUBLE)) AS precise FROM VALUES (1, 1.25), (2, 1.75) AS t(g,v) GROUP BY g ORDER BY sum(CAST(v AS DOUBLE)) DESC, g",
+  "order_only": "SELECT g, sum(CAST(v AS INT)) AS whole FROM VALUES (1, 1.25), (2, 1.75) AS t(g,v) GROUP BY g ORDER BY sum(CAST(v AS DOUBLE)) DESC, g",
+  "order_null": "SELECT g, sum(CAST(NULL AS INT)) AS whole FROM VALUES (1), (2) AS t(g) GROUP BY g ORDER BY sum(CAST(NULL AS DOUBLE)), g",
+  "grouping_sets": "SELECT g, sum(CAST(NULL AS INT)) AS a, sum(CAST(NULL AS DOUBLE)) AS b, count(*) AS n FROM VALUES (1), (1), (2) AS t(g) GROUP BY GROUPING SETS ((g), ()) ORDER BY g NULLS LAST"
+}

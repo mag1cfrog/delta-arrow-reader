@@ -6,6 +6,15 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The aggregate resolver adapts [Sail #2925](https://github.com/lakehq/sail/pull/2925)
+from commit `6f09e46213b06fed332b7b82d202f2ba039c1f3c`. DataFusion can give
+different casts of the same input the same aggregate field name. Sail assigns
+a private column ID to each colliding expression and resolves its references
+by expression. DAR also checks aggregates added for ORDER BY against the
+existing outputs. The [Spark 4.2.0 cases](tests/fixtures/function-resolution/aggregate-names.sql.json)
+cover projections, HAVING, grouping sets, repeated expressions and sort keys
+in both ANSI modes.
+
 Sail casts a single untyped SUM argument to DOUBLE before aggregate or
 window planning. A typed NULL keeps its declared input type. The
 [Spark 4.2.0 capture](tests/fixtures/documented-replay/sum-null.json)
