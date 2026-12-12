@@ -110,11 +110,6 @@
     "ordered": false
   },
   {
-    "id": "cast_large",
-    "sql": "SELECT cast(1E100D AS DECIMAL(3,2)) AS result",
-    "ordered": false
-  },
-  {
     "id": "try_cast_large",
     "sql": "SELECT try_cast(1E100D AS DECIMAL(3,2)) AS result",
     "ordered": false

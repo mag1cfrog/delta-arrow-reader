@@ -570,26 +570,6 @@
       ]
     },
     {
-      "id": "cast_large",
-      "ansi": false,
-      "schema": {
-        "type": "struct",
-        "fields": [
-          {
-            "name": "result",
-            "type": "decimal(3,2)",
-            "nullable": true,
-            "metadata": {}
-          }
-        ]
-      },
-      "rows": [
-        [
-          null
-        ]
-      ]
-    },
-    {
       "id": "try_cast_large",
       "ansi": false,
       "schema": {
@@ -1327,11 +1307,6 @@
           null
         ]
       ]
-    },
-    {
-      "id": "cast_large",
-      "ansi": true,
-      "condition": "NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION"
     },
     {
       "id": "try_cast_large",

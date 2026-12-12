@@ -23,6 +23,8 @@ boundary is outside the error margin. For ties and large products it uses
 the local Spark floating-point formatter and the existing HALF_UP decimal
 parser. Non-finite values give NULL in both modes. Finite overflow after
 rounding raises an ANSI error or gives NULL in TRY_CAST and legacy mode.
+Existing ANSI overflow errors keep their previous diagnostics. A value
+that overflows only after rounding gets Spark's explicit condition.
 The [Spark 4.2.0 cases](tests/fixtures/sail-regressions/3024.sql.json) include
 literal and column inputs, a guarded expression and overflow in both modes.
 

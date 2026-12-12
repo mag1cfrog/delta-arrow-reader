@@ -104,16 +104,13 @@ impl SparkDecimalCast {
             return make_scalar_function(
                 move |arrays| match arrays[0].data_type() {
                     DataType::Float32 => float_decimal(
-                        arrays[0]
-                            .as_primitive::<Float32Type>()
-                            .iter()
-                            .map(|v| v.map(f64::from)),
+                        arrays[0].as_primitive::<Float32Type>(),
                         precision,
                         scale,
                         mode,
                     ),
                     DataType::Float64 => float_decimal(
-                        arrays[0].as_primitive::<Float64Type>().iter(),
+                        arrays[0].as_primitive::<Float64Type>(),
                         precision,
                         scale,
                         mode,
@@ -161,19 +158,22 @@ impl SparkDecimalCast {
 // Spark widens FLOAT to DOUBLE, then rounds its shortest decimal representation.
 // For a small product far from a half, binary and decimal rounding agree.
 // Use the Spark formatter and HALF_UP parser at ties and for large products.
-fn float_decimal(
-    values: impl Iterator<Item = Option<f64>>,
+fn float_decimal<T: ArrowPrimitiveType>(
+    values: &PrimitiveArray<T>,
     precision: u8,
     scale: i8,
     mode: DecimalCastMode,
-) -> Result<ArrayRef> {
-    let mut output = Decimal128Array::builder(values.size_hint().0)
+) -> Result<ArrayRef>
+where
+    f64: From<T::Native>,
+{
+    let mut output = Decimal128Array::builder(values.values().len())
         .with_precision_and_scale(precision, scale)?;
     let limit = 10_i128.pow(u32::from(precision));
     // Powers of ten through 10^22 are exactly representable in binary64.
     let factor = (scale <= 22).then(|| 10_u128.pow(scale as u32) as f64);
-    for value in values {
-        let Some(value) = value.filter(|v| v.is_finite()) else {
+    for (row, value) in values.iter().enumerate() {
+        let Some(value) = value.map(f64::from).filter(|v| v.is_finite()) else {
             output.append_null();
             continue;
         };
@@ -189,6 +189,16 @@ fn float_decimal(
         match unscaled {
             Some(v) => output.append_value(v),
             None if mode == DecimalCastMode::Ansi => {
+                // Keep the original diagnostic if this row already overflowed.
+                // Only a newly overflowing rounded value needs a new error.
+                let original = ColumnarValue::Array(Arc::new(values.slice(row, 1)));
+                original.cast_to(
+                    &DataType::Decimal128(precision, scale),
+                    Some(&CastOptions {
+                        safe: false,
+                        ..DEFAULT_CAST_OPTIONS
+                    }),
+                )?;
                 return exec_err!(
                     "[NUMERIC_VALUE_OUT_OF_RANGE.WITH_SUGGESTION] {} cannot be represented as Decimal({}, {}) without overflow",
                     format_float64(value),
