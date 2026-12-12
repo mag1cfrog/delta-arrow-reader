@@ -1,0 +1,82 @@
+[
+  {
+    "id": "inner_count",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k) x WHERE x.v > a.v) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "left_count",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p LEFT JOIN (SELECT * FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) r WHERE r.k < 5) q ON p.k = q.k) x WHERE x.k >= a.v) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "values_count",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT CAST(c1 AS BIGINT) AS k, CAST(c2 AS BIGINT) AS v FROM VALUES (0, 0), (1, 10), (2, 20), (3, 30) AS t(c1, c2)) p JOIN (SELECT CAST(c1 AS BIGINT) AS k, CAST(c2 AS BIGINT) AS v FROM VALUES (0, 0), (1, 10), (2, 20), (3, 30) AS t(c1, c2)) q ON p.k = q.k) x WHERE x.v >= a.v) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "cross_count",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p CROSS JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q WHERE q.v >= a.v AND p.k < 2) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "eq_ineq",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k) x WHERE x.k = a.k AND x.v >= a.v) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "outer_filter",
+    "sql": "SELECT a.k FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a WHERE a.v < (SELECT max(q.v) FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k WHERE q.v >= a.v)",
+    "ordered": false
+  },
+  {
+    "id": "cnt_duplicates",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.v > a.v) AS ans FROM (SELECT * FROM VALUES (0,1), (0,1), (1,2), (2,NULL), (3,17), (4,-1) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "distinct_duplicates",
+    "sql": "SELECT a.k, (SELECT count(DISTINCT x.v) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.v > a.v) AS ans FROM (SELECT * FROM VALUES (0,1), (0,1), (1,2), (2,NULL), (3,17), (4,-1) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "eq_only",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.k = a.k) AS ans FROM (SELECT * FROM VALUES (0,1), (0,1), (1,2), (2,NULL), (3,17), (4,-1) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "direct",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) x WHERE x.v > a.v) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "empty",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k) x WHERE x.v > a.v AND x.k < 0) AS ans FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  },
+  {
+    "id": "nullable_outer",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.v > a.v) AS ans FROM (SELECT * FROM VALUES (1, 1), (NULL, 3), (1, NULL), (NULL, NULL) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "empty_outer",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.v > a.v) AS ans FROM (SELECT * FROM (SELECT * FROM VALUES (0,1), (0,1), (1,2), (2,NULL), (3,17), (4,-1) AS t(k,v)) s WHERE false) a",
+    "ordered": false
+  },
+  {
+    "id": "two_scalars",
+    "sql": "SELECT a.k, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k) x WHERE x.v > a.v) AS greater, (SELECT count(*) FROM (SELECT p.k, q.v FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) p JOIN (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) q ON p.k = q.k) y WHERE y.v < a.v) AS less FROM (SELECT * FROM VALUES (0,1), (0,1), (1,2), (2,NULL), (3,17), (4,-1) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "nullable_inner",
+    "sql": "SELECT a.k, (SELECT count(x.v) FROM (SELECT p.k, q.v FROM VALUES (1), (2), (3) AS p(k) JOIN VALUES (1,1), (1,2), (2,NULL), (3,10) AS q(k,v) ON p.k = q.k) x WHERE x.k > a.v) AS ans FROM (SELECT * FROM VALUES (1, 1), (NULL, 3), (1, NULL), (NULL, NULL) AS t(k,v)) a",
+    "ordered": false
+  },
+  {
+    "id": "plain_range",
+    "sql": "SELECT a.k FROM (SELECT id AS k, id AS v FROM range(0, 10, 1, 2)) a",
+    "ordered": false
+  }
+]
