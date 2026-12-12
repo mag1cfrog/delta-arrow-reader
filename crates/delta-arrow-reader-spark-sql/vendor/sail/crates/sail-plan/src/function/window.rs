@@ -58,6 +58,7 @@ use crate::function::transform_count_star_wildcard_expr;
 
 use self::offset::{spark_lag_udwf, spark_lead_udwf};
 
+mod bit_xor;
 mod offset;
 
 lazy_static! {
@@ -744,7 +745,7 @@ fn list_built_in_window_functions() -> Vec<(&'static str, WinFunction)> {
         ("avg", F::custom(avg)),
         ("bit_and", F::aggregate(bit_and_or_xor::bit_and_udaf)),
         ("bit_or", F::aggregate(bit_and_or_xor::bit_or_udaf)),
-        ("bit_xor", F::aggregate(bit_and_or_xor::bit_xor_udaf)),
+        ("bit_xor", F::aggregate(bit_xor::window_udaf)),
         (
             "bitmap_and_agg",
             F::aggregate(|| Arc::new(AggregateUDF::from(BitmapAndAggFunction::new()))),
