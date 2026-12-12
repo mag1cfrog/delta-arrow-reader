@@ -6,6 +6,14 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The correlated aggregate tests adapt [Sail #3029](https://github.com/lakehq/sail/pull/3029)
+at `d2f606767751cdc57f2ba92e99e1b9771a2415a9`. The local left join
+already handles inequalities over joined inputs. Its per-row aggregation
+uses FIRST_VALUE to carry outer columns. The local resolver restores
+required outer fields after that step for global aggregates, since each
+group contains a left row. The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/3029.sql.json)
+include nullable and repeated rows, empty inputs and multiple scalars.
+
 The nested interval rules for CASE and IF adapt [Sail #2955](https://github.com/lakehq/sail/pull/2955)
 at `5411f84330e8172acb22dd477044f42c07fcc2e5`. The local resolver tracks
 qualifiers by field position through structs, arrays and map values.

@@ -75,3 +75,12 @@ async fn nested_case_intervals() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn correlated_aggregate_outer_fields() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/3029.sql.json"),
+        include_str!("fixtures/sail-regressions/3029.spark.json"),
+    )
+    .await
+}

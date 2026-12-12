@@ -1,3 +1,4 @@
+// Local Spark correlated subqueries. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
@@ -15,6 +16,7 @@ use datafusion_expr::{
     Expr, ExprFunctionExt, LogicalPlan, LogicalPlanBuilder, ScalarUDF, cast, lit, when,
 };
 use sail_function::scalar::misc::raise_error::RaiseError;
+use sail_function::scalar::spark_known_not_null::SparkKnownNotNull;
 use sail_logical_plan::monotonic_id::{MonotonicIdNode, MonotonicIdPurpose};
 
 use crate::expression_errors::SparkSqlExpressionSemantics;
@@ -402,8 +404,48 @@ fn lower_scalar(
         )?
         .build()?;
 
+    let grouped = if outer_match_marker.is_none()
+        && matches!(input, LogicalPlan::Aggregate(a) if a.group_expr.is_empty())
+    {
+        preserve_outer_nullability(grouped, outer)?
+    } else {
+        grouped
+    };
+
     let data_type = schema.field(0).data_type();
     let value = when(Expr::Column(match_count).eq(lit(1i64)), value)
         .otherwise(lit(ScalarValue::try_new_null(data_type)?))?;
     Ok(Some((grouped, value)))
+}
+
+/// FIRST_VALUE can be nullable for an empty group. Each group here has a
+/// left row, even when the scalar aggregate has no matching inner rows.
+/// Leave columns with metadata to the existing metadata handling.
+fn preserve_outer_nullability(grouped: LogicalPlan, outer: &LogicalPlan) -> Result<LogicalPlan> {
+    let required = outer
+        .schema()
+        .iter()
+        .filter(|(_, field)| !field.is_nullable() && field.metadata().is_empty())
+        .map(Column::from)
+        .collect::<BTreeSet<_>>();
+    if required.is_empty() {
+        return Ok(grouped);
+    }
+
+    let known = ScalarUDF::from(SparkKnownNotNull::new());
+    let columns = grouped
+        .schema()
+        .columns()
+        .into_iter()
+        .map(|col| {
+            if required.contains(&col) {
+                known
+                    .call(vec![Expr::Column(col.clone())])
+                    .alias_qualified(col.relation, col.name)
+            } else {
+                Expr::Column(col)
+            }
+        })
+        .collect::<Vec<_>>();
+    LogicalPlanBuilder::from(grouped).project(columns)?.build()
 }
