@@ -1,0 +1,1808 @@
+{
+  "spark_version": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "aggregate_aggregate_approx_percentile_03",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_approx_percentile_04",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_percentile_approx_03",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_percentile_approx_04",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_approx_percentile_03",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_approx_percentile_04",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_percentile_approx_03",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_percentile_approx_04",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative_month",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "-17"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_month",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty_seconds",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "grouped_months",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          "interval month",
+          "1"
+        ],
+        [
+          "2",
+          "interval month",
+          "4"
+        ],
+        [
+          "3",
+          "interval month",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "grp",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "year_unit",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval year",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "minutes",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval minute",
+          "5"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "month_list",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval month>",
+          "6",
+          "-3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_seconds",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          "interval second",
+          "3"
+        ],
+        [
+          "2",
+          "interval second",
+          "3"
+        ],
+        [
+          "3",
+          "interval second",
+          "2"
+        ],
+        [
+          "4",
+          "interval second",
+          "-3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "microseconds",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          "-1.123456"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "seconds",
+            "type": "decimal(20,6)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_interval",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          "9007199254.740992"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "seconds",
+            "type": "decimal(20,6)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "hour_second",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval hour to second",
+          "3723"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "numeric_control",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "int",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "numeric_list",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<int>",
+          "2",
+          "3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_list",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "empty",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zero_accuracy",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "fractional_accuracy",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "invalid_fraction",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "invalid_list",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "empty_list",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "empty",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct_scalar",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct_list",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval minute>"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_accuracy",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_NULL"
+    },
+    {
+      "id": "null_percentage",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_NULL"
+    },
+    {
+      "id": "null_element",
+      "ansi": false,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval month>",
+          "2",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "dynamic_fraction",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.NON_FOLDABLE_INPUT"
+    },
+    {
+      "id": "dynamic_accuracy",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.NON_FOLDABLE_INPUT"
+    },
+    {
+      "id": "window_invalid_fraction",
+      "ansi": false,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "aggregate_aggregate_approx_percentile_03",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_approx_percentile_04",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_percentile_approx_03",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "aggregate_aggregate_percentile_approx_04",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_approx_percentile_03",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_approx_percentile_04",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_percentile_approx_03",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ],
+        [
+          "interval month",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_window_percentile_approx_04",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ],
+        [
+          "array<interval second>",
+          "1",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative_month",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          "-17"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_month",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "empty_seconds",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "grouped_months",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          "interval month",
+          "1"
+        ],
+        [
+          "2",
+          "interval month",
+          "4"
+        ],
+        [
+          "3",
+          "interval month",
+          null
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "grp",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "year_unit",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval year",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "minutes",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval minute",
+          "5"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "month_list",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval month>",
+          "6",
+          "-3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "window_seconds",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "1",
+          "interval second",
+          "3"
+        ],
+        [
+          "2",
+          "interval second",
+          "3"
+        ],
+        [
+          "3",
+          "interval second",
+          "2"
+        ],
+        [
+          "4",
+          "interval second",
+          "-3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "microseconds",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          "-1.123456"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "seconds",
+            "type": "decimal(20,6)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "large_interval",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval second",
+          "9007199254.740992"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "seconds",
+            "type": "decimal(20,6)",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "hour_second",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval hour to second",
+          "3723"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "numeric_control",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "int",
+          "2"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "amount",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "numeric_list",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<int>",
+          "2",
+          "3"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_list",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "empty",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "zero_accuracy",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "fractional_accuracy",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+    },
+    {
+      "id": "invalid_fraction",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "invalid_list",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    },
+    {
+      "id": "empty_list",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval second>",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "empty",
+            "type": "integer",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct_scalar",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "interval month"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "direct_list",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval minute>"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "null_accuracy",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_NULL"
+    },
+    {
+      "id": "null_percentage",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.UNEXPECTED_NULL"
+    },
+    {
+      "id": "null_element",
+      "ansi": true,
+      "ordered": true,
+      "rows": [
+        [
+          "array<interval month>",
+          "2",
+          "1"
+        ]
+      ],
+      "schema": {
+        "type": "struct",
+        "fields": [
+          {
+            "name": "kind",
+            "type": "string",
+            "nullable": false,
+            "metadata": {}
+          },
+          {
+            "name": "low",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          },
+          {
+            "name": "high",
+            "type": "long",
+            "nullable": true,
+            "metadata": {}
+          }
+        ]
+      }
+    },
+    {
+      "id": "dynamic_fraction",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.NON_FOLDABLE_INPUT"
+    },
+    {
+      "id": "dynamic_accuracy",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.NON_FOLDABLE_INPUT"
+    },
+    {
+      "id": "window_invalid_fraction",
+      "ansi": true,
+      "condition": "DATATYPE_MISMATCH.VALUE_OUT_OF_RANGE"
+    }
+  ]
+}

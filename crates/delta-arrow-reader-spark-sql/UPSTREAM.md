@@ -6,6 +6,16 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The INTERVAL overloads of APPROX_PERCENTILE and PERCENTILE_APPROX adapt
+[Sail 0.8.0](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/aggregate/approx_percentile.rs)
+at `2880211d67f8e95eba23636080d06e23dcc3efb7`. The local implementation
+feeds month or microsecond counts into the existing Spark 4.2.0 quantile
+summary. It restores the interval storage type after selecting a rank.
+The resolver keeps the SQL qualifier on scalar and array results for
+aggregates and windows. It checks percentage and accuracy arguments
+before execution for these overloads. The [Spark 4.2.0 queries](tests/fixtures/function-resolution/interval-percentiles.sql.json)
+cover TYPEOF, numeric casts, fractional seconds, NULL inputs and errors.
+
 The local ZIP_WITH and MAP_ZIP_WITH implementation adapts Sail 0.8.0
 at `2880211d67f8e95eba23636080d06e23dcc3efb7`.
 The upstream [array](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/array/array_zip_with.rs)
