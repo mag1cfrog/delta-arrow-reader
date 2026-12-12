@@ -101,6 +101,17 @@ impl PlanResolver<'_> {
                             "missing lambda parameters for a lambda argument of {function_name}"
                         ))
                     })?;
+                    if matches!(
+                        function_name,
+                        "map_filter" | "transform_keys" | "transform_values"
+                    ) && arguments.len() != param_fields.len()
+                    {
+                        return Err(PlanError::invalid(format!(
+                            "[INVALID_LAMBDA_FUNCTION_CALL.NUM_ARGS_MISMATCH] {function_name} requires {} lambda arguments, got {}",
+                            param_fields.len(),
+                            arguments.len()
+                        )));
+                    }
                     self.resolve_expression_lambda_function(
                         function,
                         arguments,

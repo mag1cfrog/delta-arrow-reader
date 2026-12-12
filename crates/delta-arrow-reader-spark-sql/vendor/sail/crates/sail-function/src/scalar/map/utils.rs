@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::borrow::Cow;
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -140,7 +141,7 @@ pub fn map_from_keys_values_offsets_nulls(
 }
 
 #[allow(clippy::allow_attributes, clippy::mutable_key_type)]
-fn map_deduplicate_keys(
+pub(super) fn map_deduplicate_keys(
     flat_keys: &ArrayRef,
     flat_values: &ArrayRef,
     keys_offsets: &[i32],

@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::sync::{Arc, LazyLock};
 
 use datafusion_common::ScalarValue;
@@ -14,8 +15,32 @@ use sail_function::scalar::array::spark_array_forall::SparkArrayForall;
 use sail_function::scalar::array::spark_array_sort::SparkArraySort;
 use sail_function::scalar::array::spark_array_transform::SparkArrayTransform;
 
+use sail_function::scalar::map::map_lambda::{MapLambda, MapOperation};
+
+use crate::config::MapKeyDedupPolicy;
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{ScalarFunction, ScalarFunctionInput};
+
+static SPARK_MAP_FILTER: LazyLock<Arc<HigherOrderUDF>> = LazyLock::new(|| {
+    Arc::new(HigherOrderUDF::new_from_impl(MapLambda::new(
+        MapOperation::Filter,
+    )))
+});
+static SPARK_TRANSFORM_VALUES: LazyLock<Arc<HigherOrderUDF>> = LazyLock::new(|| {
+    Arc::new(HigherOrderUDF::new_from_impl(MapLambda::new(
+        MapOperation::TransformValues,
+    )))
+});
+static SPARK_TRANSFORM_KEYS: LazyLock<Arc<HigherOrderUDF>> =
+    LazyLock::new(|| transform_keys_udf(false));
+static SPARK_TRANSFORM_KEYS_LAST: LazyLock<Arc<HigherOrderUDF>> =
+    LazyLock::new(|| transform_keys_udf(true));
+
+fn transform_keys_udf(last_value_wins: bool) -> Arc<HigherOrderUDF> {
+    Arc::new(HigherOrderUDF::new_from_impl(MapLambda::new(
+        MapOperation::TransformKeys { last_value_wins },
+    )))
+}
 
 static SPARK_ARRAY_FILTER_UDF: LazyLock<Arc<HigherOrderUDF>> =
     LazyLock::new(|| Arc::new(HigherOrderUDF::new_from_impl(SparkArrayFilter::new())));
@@ -60,7 +85,16 @@ static SPARK_ARRAY_SORT_SWAPPED_UDF: LazyLock<Arc<HigherOrderUDF>> =
 pub(crate) fn is_higher_order_function(name: &str) -> bool {
     matches!(
         name.trim().to_lowercase().as_str(),
-        "aggregate" | "reduce" | "filter" | "transform" | "exists" | "forall" | "array_sort"
+        "aggregate"
+            | "reduce"
+            | "filter"
+            | "transform"
+            | "exists"
+            | "forall"
+            | "array_sort"
+            | "map_filter"
+            | "transform_keys"
+            | "transform_values"
     )
 }
 
@@ -79,6 +113,9 @@ pub(crate) fn get_lambda_parameters(
         "exists" => &SPARK_ARRAY_EXISTS_UDF,
         "forall" => &SPARK_ARRAY_FORALL_UDF,
         "array_sort" => &SPARK_ARRAY_SORT_UDF,
+        "map_filter" => &SPARK_MAP_FILTER,
+        "transform_keys" => &SPARK_TRANSFORM_KEYS,
+        "transform_values" => &SPARK_TRANSFORM_VALUES,
         other => {
             return Err(PlanError::internal(format!(
                 "not a higher-order function: {other}"
@@ -180,6 +217,24 @@ fn transform(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
         &SPARK_ARRAY_TRANSFORM_UDF,
         &SPARK_ARRAY_TRANSFORM_INDEX_FIRST_UDF,
     )
+}
+
+fn map_lambda(input: ScalarFunctionInput, udf: &Arc<HigherOrderUDF>) -> PlanResult<expr::Expr> {
+    let (map, lambda) = input.arguments.two()?;
+    Ok(expr::Expr::HigherOrderFunction(HigherOrderFunction::new(
+        Arc::clone(udf),
+        vec![map, lambda],
+    )))
+}
+
+fn transform_keys(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
+    let udf =
+        if input.function_context.plan_config.map_key_dedup_policy == MapKeyDedupPolicy::LastWin {
+            &SPARK_TRANSFORM_KEYS_LAST
+        } else {
+            &SPARK_TRANSFORM_KEYS
+        };
+    map_lambda(input, udf)
 }
 
 fn exists(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
@@ -356,12 +411,18 @@ pub(super) fn list_built_in_lambda_functions() -> Vec<(&'static str, ScalarFunct
         ("exists", F::custom(exists)),
         ("filter", F::custom(filter)),
         ("forall", F::custom(forall)),
-        ("map_filter", F::unknown("map_filter")),
+        (
+            "map_filter",
+            F::custom(|input| map_lambda(input, &SPARK_MAP_FILTER)),
+        ),
         ("map_zip_with", F::unknown("map_zip_with")),
         ("reduce", F::custom(aggregate)),
         ("transform", F::custom(transform)),
-        ("transform_keys", F::unknown("transform_keys")),
-        ("transform_values", F::unknown("transform_values")),
+        ("transform_keys", F::custom(transform_keys)),
+        (
+            "transform_values",
+            F::custom(|input| map_lambda(input, &SPARK_TRANSFORM_VALUES)),
+        ),
         ("zip_with", F::unknown("zip_with")),
     ]
 }

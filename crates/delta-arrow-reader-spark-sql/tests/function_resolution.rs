@@ -51,6 +51,21 @@ async fn check_queries(queries: &str, reference: &str) -> TestResult {
             }
             continue;
         }
+        if let Some(condition) = case["execution_error"].as_str() {
+            let error = capture_executed_query_result(&session, case)
+                .await
+                .err()
+                .map(|error| error.to_string());
+            // The native integer DIV kernel reports Arrow's typed failure.
+            let matched = error.as_deref().is_some_and(|message| match condition {
+                "DIVIDE_BY_ZERO" => message.contains("Arrow error: Divide by zero error"),
+                _ => message.contains(&format!("[{condition}]")),
+            });
+            if !matched {
+                differences.push(format!("{id} ANSI={ansi}: expected failure [{condition}]"));
+            }
+            continue;
+        }
         let expected = json!({"schema":case["schema"], "rows":case["rows"]});
         let actual = capture_executed_query_result(&session, case)
             .await
@@ -119,6 +134,15 @@ async fn named_arguments_bind_only_to_their_generator_parameter() -> TestResult 
     check_queries(
         include_str!("fixtures/function-resolution/generators.sql.json"),
         include_str!("fixtures/function-resolution/generators.spark.json"),
+    )
+    .await
+}
+
+#[tokio::test]
+async fn map_lambdas_match_spark() -> TestResult {
+    check_queries(
+        include_str!("fixtures/function-resolution/map-lambdas.sql.json"),
+        include_str!("fixtures/function-resolution/map-lambdas.spark.json"),
     )
     .await
 }
