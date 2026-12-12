@@ -313,8 +313,13 @@ async fn map_lookup_names_match_recorded_contracts() -> TestResult {
                         && control["ansi"] == case["ansi"]
                         && control["batch_size"] == batch_size
                 })
-                // #757 now matches Spark instead of preserving the old col1 children.
-                .filter(|_| !matches!(id, "nested_consumers" | "struct_paths"));
+                // Check corrected cases against their original Spark records.
+                .filter(|_| {
+                    !matches!(
+                        id,
+                        "nested_consumers" | "struct_paths" | "numeric_dotted_key"
+                    )
+                });
             let contract_matches = if let Some(control) = control {
                 assert_eq!(control["reference"], *case);
                 assert!(preserved.insert((id.to_string(), ansi, batch_size)));
@@ -419,7 +424,7 @@ async fn map_lookup_names_match_recorded_contracts() -> TestResult {
         }
     }
     assert_eq!(completed.len(), 176);
-    assert_eq!(preserved.len(), 64);
+    assert_eq!(preserved.len(), 60);
     assert!(differences.is_empty(), "{}", differences.join("\n"));
     Ok(())
 }

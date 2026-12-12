@@ -6,6 +6,16 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+Dotted access to maps with numeric or DATE keys adapts
+[Sail #2962](https://github.com/lakehq/sail/pull/2962) at
+`3cc7777b5afa5311f9fa9ca056fa9e04764fd7f1`. For bound attributes
+the local resolver uses the existing Spark cast for the lookup literal,
+then the same extraction as a bracket lookup. ANSI errors stay in the
+expression. String lookups keep the original spelling and whitespace.
+The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/2962.sql.json)
+cover quoted names, nested maps, missing values, overflow and invalid
+casts in both ANSI modes.
+
 The Spark window for BIT_XOR adapts the non-null count from
 [Sail #3134](https://github.com/lakehq/sail/pull/3134) at
 `f01196c8a38dcb62604287549e4f934366cbcc7f`. The local sliding
