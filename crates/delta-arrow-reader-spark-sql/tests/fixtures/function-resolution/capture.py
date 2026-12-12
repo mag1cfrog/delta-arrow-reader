@@ -3,13 +3,18 @@ import json
 import struct
 from pathlib import Path
 
-from pyspark.errors import AnalysisException
+from pyspark.errors import AnalysisException, PySparkException
+from pyspark.sql.types import MapType
 from pyspark.sql import SparkSession
 
 
 def encode(value):
     if value is None:
         return None
+    if isinstance(value, (list, tuple)):
+        return [encode(element) for element in value]
+    if isinstance(value, dict):
+        return [[encode(k), encode(v)] for k, v in value.items()]
     if isinstance(value, float):
         return struct.pack(">d", value).hex()
     return str(value)
@@ -34,7 +39,21 @@ def main():
                     except AnalysisException as error:
                         cases.append(dict(id=name, ansi=ansi, condition=error.getCondition()))
                         continue
-                    rows = [[encode(v) for v in row] for row in frame.collect()]
+                    try:
+                        # Read entry arrays before the Python client converts maps to dicts.
+                        # This preserves order and the original SQL's executed field types.
+                        data = frame.collect()
+                        if any(isinstance(field.dataType, MapType) for field in frame.schema):
+                            projection = [
+                                f"map_entries(`{field.name}`)" if isinstance(field.dataType, MapType)
+                                else f"`{field.name}`" for field in frame.schema
+                            ]
+                            data = frame.selectExpr(*projection).collect()
+                        rows = [[encode(v) for v in row] for row in data]
+                    except PySparkException as error:
+                        assert error.getCondition()
+                        cases.append(dict(id=name, ansi=ansi, execution_error=error.getCondition()))
+                        continue
                     plan = frame._jdf.queryExecution().executedPlan()
                     cases.append(dict(id=name, ansi=ansi, ordered=True, rows=rows,
                                       schema=json.loads(plan.schema().json())))

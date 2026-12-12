@@ -6,6 +6,17 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The Sail map lambda implementation adapts [MAP_FILTER](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/map_filter.rs),
+[TRANSFORM_KEYS](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/transform_keys.rs)
+and [TRANSFORM_VALUES](https://github.com/lakehq/sail/blob/v0.8.0/crates/sail-function/src/scalar/map/transform_values.rs)
+from Sail 0.8.0 at `2880211d67f8e95eba23636080d06e23dcc3efb7`.
+The local implementation shares one evaluator for the three functions.
+It skips entries hidden by NULL maps, expands captured columns for visible
+entries and reuses the local array filter and map duplicate policy.
+The [Spark 4.2.0 queries](tests/fixtures/function-resolution/map-lambdas.sql.json)
+cover typed results, captures, empty and NULL maps, invalid lambdas,
+duplicate or NULL map keys and ANSI arithmetic errors.
+
 The local Sail SQL analyzer and function resolver accept `collection` on
 EXPLODE and POSEXPLODE and `input` on INLINE, including all three OUTER
 forms. The resolver checks named arguments before passing their values
