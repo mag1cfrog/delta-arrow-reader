@@ -249,7 +249,7 @@ fn parse_unicode_decimal(input: &str, precision: u8, scale: i8) -> Result<Option
     parse_ascii_decimal(&normalized, precision, scale)
 }
 
-fn parse_ascii_decimal(input: &str, precision: u8, scale: i8) -> Result<Option<i128>> {
+pub(super) fn parse_ascii_decimal(input: &str, precision: u8, scale: i8) -> Result<Option<i128>> {
     let Some(decimal) = parse_input(input) else {
         return Ok(None);
     };

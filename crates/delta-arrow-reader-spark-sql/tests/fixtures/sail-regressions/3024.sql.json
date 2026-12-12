@@ -1,0 +1,147 @@
+[
+  {
+    "id": "positive",
+    "sql": "SELECT CAST(0.145D AS DECIMAL(10,2)) AS result, TRY_CAST(0.145D AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "negative",
+    "sql": "SELECT CAST(-0.145D AS DECIMAL(10,2)) AS result, TRY_CAST(-0.145D AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "tie",
+    "sql": "SELECT CAST(1.005D AS DECIMAL(10,2)) AS result, TRY_CAST(1.005D AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "four",
+    "sql": "SELECT CAST(0.14755D AS DECIMAL(38,4)) AS result, TRY_CAST(0.14755D AS DECIMAL(38,4)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "small",
+    "sql": "SELECT CAST(0.00015D AS DECIMAL(38,4)) AS result, TRY_CAST(0.00015D AS DECIMAL(38,4)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "integer",
+    "sql": "SELECT CAST(295161.0D AS DECIMAL(31,15)) AS result, TRY_CAST(295161.0D AS DECIMAL(31,15)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "large",
+    "sql": "SELECT CAST(1.1E20D AS DECIMAL(38,4)) AS result, TRY_CAST(1.1E20D AS DECIMAL(38,4)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "float",
+    "sql": "SELECT CAST(CAST(0.1 AS FLOAT) AS DECIMAL(38,18)) AS result, TRY_CAST(CAST(0.1 AS FLOAT) AS DECIMAL(38,18)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "nan",
+    "sql": "SELECT CAST(CAST('NaN' AS DOUBLE) AS DECIMAL(10,2)) AS result, TRY_CAST(CAST('NaN' AS DOUBLE) AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "neg_inf",
+    "sql": "SELECT CAST(CAST('-Infinity' AS DOUBLE) AS DECIMAL(10,2)) AS result, TRY_CAST(CAST('-Infinity' AS DOUBLE) AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "float_nan",
+    "sql": "SELECT CAST(CAST('NaN' AS FLOAT) AS DECIMAL(10,2)) AS result, TRY_CAST(CAST('NaN' AS FLOAT) AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "inf",
+    "sql": "SELECT CAST(CAST('Infinity' AS DOUBLE) AS DECIMAL(10,2)) AS result, TRY_CAST(CAST('Infinity' AS DOUBLE) AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "zero",
+    "sql": "SELECT CAST(-0.0D AS DECIMAL(12,4)) AS result, TRY_CAST(-0.0D AS DECIMAL(12,4)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "underflow",
+    "sql": "SELECT CAST(1.0E-120D AS DECIMAL(38,16)) AS result, TRY_CAST(1.0E-120D AS DECIMAL(38,16)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "down",
+    "sql": "SELECT CAST(0.14499999999999996D AS DECIMAL(10,2)) AS result, TRY_CAST(0.14499999999999996D AS DECIMAL(10,2)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "precision",
+    "sql": "SELECT CAST(1.234567891234567D AS DECIMAL(38,24)) AS result, TRY_CAST(1.234567891234567D AS DECIMAL(38,24)) AS try_result",
+    "ordered": false
+  },
+  {
+    "id": "column",
+    "sql": "SELECT CAST(d AS DECIMAL(10,2)) AS result FROM VALUES (0.145D), (-0.145D), (9.995D), (CAST(NULL AS DOUBLE)) AS t(d)",
+    "ordered": true
+  },
+  {
+    "id": "nested",
+    "sql": "SELECT CAST(CAST(d AS DECIMAL(10,2)) AS STRING) AS d FROM VALUES (0.145D),(-0.145D),(NULL) AS t(d)",
+    "ordered": false
+  },
+  {
+    "id": "cast_positive",
+    "sql": "SELECT cast(9.995D AS DECIMAL(3,2)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "try_cast_positive",
+    "sql": "SELECT try_cast(9.995D AS DECIMAL(3,2)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "cast_negative",
+    "sql": "SELECT cast(-9.995D AS DECIMAL(3,2)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "try_cast_negative",
+    "sql": "SELECT try_cast(-9.995D AS DECIMAL(3,2)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "try_cast_large",
+    "sql": "SELECT try_cast(1E100D AS DECIMAL(3,2)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "legacy_control",
+    "sql": "SELECT CAST(0.145 AS DECIMAL(10,2)) AS result, CAST(123 AS DECIMAL(12,3)) AS original, CAST('0.145' AS DECIMAL(8,2)) AS parsed",
+    "ordered": false
+  },
+  {
+    "id": "column_float",
+    "sql": "SELECT id, CAST(v AS DECIMAL(38,18)) AS result FROM VALUES (1,CAST(0.1 AS FLOAT)),(2,CAST(NULL AS FLOAT)),(3,CAST('NaN' AS FLOAT)) AS t(id,v) ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "edge_rows",
+    "sql": "SELECT id,TRY_CAST(d AS DECIMAL(3,2)) AS result FROM VALUES (1,9.994D),(2,9.995D),(3,-9.995D),(4,CAST('NaN' AS DOUBLE)),(5,CAST(NULL AS DOUBLE)) AS t(id,d) ORDER BY id",
+    "ordered": true
+  },
+  {
+    "id": "huge",
+    "sql": "SELECT TRY_CAST(1.6E308D AS DECIMAL(38,18)) AS result",
+    "ordered": false
+  },
+  {
+    "id": "positive_half",
+    "sql": "SELECT CAST(0.5D AS DECIMAL(38,0)) AS result, CAST(-0.5D AS DECIMAL(38,0)) AS other",
+    "ordered": false
+  },
+  {
+    "id": "guard",
+    "sql": "SELECT IF(id=1, CAST(d AS DECIMAL(3,2)), CAST(NULL AS DECIMAL(3,2))) AS result FROM VALUES (1,1.005D),(2,9.995D) AS t(id,d)",
+    "ordered": false
+  }
+]

@@ -57,3 +57,12 @@ async fn grouping_cast_names() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn floating_point_decimal_rounding() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/3024.sql.json"),
+        include_str!("fixtures/sail-regressions/3024.spark.json"),
+    )
+    .await
+}
