@@ -384,11 +384,22 @@ impl PlanResolverState {
     }
 
     pub fn get_cte(&self, table_ref: &TableReference) -> Option<&LogicalPlan> {
-        self.ctes.get(table_ref).map(|cte| cte.as_ref())
+        if self.ctes.is_empty() || !matches!(table_ref, TableReference::Bare { .. }) {
+            return None;
+        }
+        self.ctes
+            .get(&TableReference::bare(
+                table_ref.table().to_ascii_lowercase(),
+            ))
+            .map(Arc::as_ref)
     }
 
     pub fn insert_cte(&mut self, table_ref: TableReference, plan: LogicalPlan) {
-        self.ctes.insert(table_ref, Arc::new(plan));
+        // A local CTE shadows the catalog even when the reference changes case.
+        self.ctes.insert(
+            TableReference::bare(table_ref.table().to_ascii_lowercase()),
+            Arc::new(plan),
+        );
     }
 
     pub fn enter_config_scope(&mut self) -> ConfigScope<'_> {

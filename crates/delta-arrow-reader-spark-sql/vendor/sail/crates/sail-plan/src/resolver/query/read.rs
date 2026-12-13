@@ -52,7 +52,31 @@ impl PlanResolver<'_> {
         if let Some(cte) = state.get_cte(&table_reference) {
             return Ok(cte.clone());
         }
-        let provider = self.ctx.table_provider(table_reference.clone()).await?;
+        // Ask the selected schema for the exact spelling first. A host can
+        // register distinct providers whose names differ only in case.
+        let schema = self
+            .ctx
+            .state_ref()
+            .read()
+            .schema_for_ref(table_reference.clone())?;
+        let requested = table_reference.table();
+        let missing =
+            || datafusion_common::DataFusionError::Plan(format!("No table named '{requested}'"));
+        let provider = if let Some(provider) = schema.table(requested).await? {
+            provider
+        } else {
+            let mut matches = schema
+                .table_names()
+                .into_iter()
+                .filter(|name| name.eq_ignore_ascii_case(requested));
+            let name = matches.next().ok_or_else(missing)?;
+            if matches.next().is_some() {
+                return Err(PlanError::analysis(format!(
+                    "[AMBIGUOUS_REFERENCE] multiple registered tables match {requested:?}"
+                )));
+            }
+            schema.table(&name).await?.ok_or_else(missing)?
+        };
         self.resolve_table_provider_with_rename(
             provider,
             table_reference,

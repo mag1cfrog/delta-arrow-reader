@@ -6,6 +6,14 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail resolver checks the selected schema for an exact table name before
+trying a unique ASCII case-insensitive match. A non-exact reference with two
+matches fails as ambiguous. Bare CTE names use the same case folding so a local
+definition still shadows a registered table. Catalog and schema selection remain
+unchanged. The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1904.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 Dotted access to maps with numeric or DATE keys adapts
 [Sail #2962](https://github.com/lakehq/sail/pull/2962) at
 `3cc7777b5afa5311f9fa9ca056fa9e04764fd7f1`. For bound attributes
