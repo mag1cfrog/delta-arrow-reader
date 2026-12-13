@@ -58,6 +58,20 @@ async fn run(ctx: &SessionContext, sql: &str, ansi_mode: bool) -> TestResult<Val
         validate_batch(schema.as_ref(), batch)
             .map_err(|error| error as Box<dyn std::error::Error>)?;
     }
+    // Preserve months, days and sub-day time independently. Converting a
+    // calendar interval to a duration would lose the executed type.
+    if let [field] = schema.fields().as_ref()
+        && field.data_type() == &DataType::Interval(arrow::datatypes::IntervalUnit::MonthDayNano)
+    {
+        use arrow::array::{AsArray, types::IntervalMonthDayNanoType};
+        let mut rows = vec![];
+        for batch in &batches {
+            for value in batch.column(0).as_primitive::<IntervalMonthDayNanoType>() {
+                rows.push(json!([value.map(|v| (v.months, v.days, v.nanoseconds))]));
+            }
+        }
+        return Ok(json!({"schema": [{"name": field.name(), "type":"interval"}], "rows": rows}));
+    }
     let result: Outcome<QueryResult> = Outcome::from_arrow(schema.as_ref(), &batches)?;
     let Outcome::Success { result } = result else {
         return Err("failed to convert the executed result".into());
@@ -185,4 +199,32 @@ async fn single_grouping_expressions() -> TestResult {
         "../fixtures/real-delta-integration/release/1902.sql.json"
     ))
     .await
+}
+
+#[tokio::test]
+async fn try_calendar_interval() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1899.sql.json"
+    ))
+    .await
+}
+
+// #1899 keeps the ordinary CAST failure separate from TRY_CAST.
+#[tokio::test]
+async fn ordinary_invalid_calendar_cast_still_fails() -> TestResult {
+    let suite: Value = serde_json::from_str(include_str!(
+        "../fixtures/real-delta-integration/release/1899-cast.sql.json"
+    ))?;
+    let case = &suite["cases"][0];
+    assert_eq!(case["expected"]["schema"][0]["type"], "interval");
+    assert_eq!(case["expected"]["rows"], json!([[null]]));
+    assert!(case.get("ansi_on").is_none());
+    let (ctx, _tables, _stores) = analytics_session().await?;
+    for ansi in [false, true] {
+        let Err(error) = run(&ctx, case["sql"].as_str().ok_or("missing SQL")?, ansi).await else {
+            return Err("ordinary CAST must retain its parse error".into());
+        };
+        assert!(error.to_string().contains("error in SQL parser"));
+    }
+    Ok(())
 }

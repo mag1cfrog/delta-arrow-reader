@@ -1,0 +1,23 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "ordinary_invalid",
+      "sql": "SELECT CAST('abc' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}

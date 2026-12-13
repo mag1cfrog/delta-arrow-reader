@@ -516,6 +516,21 @@ async fn spark_casts_and_date_format_match_frozen_conversion_paths() -> TestResu
                                         .iter()
                                         .map(|value| value.as_deref())
                                         .collect::<Vec<_>>();
+                                    // #1899 changes only SQL TRY_CAST to a calendar
+                                    // interval. Keep the frozen parser for each value.
+                                    if is_try && matches!(kind, StringConversion::CalendarInterval)
+                                    {
+                                        let expected = values.iter().map(|value| {
+                                            ScalarValue::IntervalMonthDayNano(value.and_then(
+                                                |text| {
+                                                    original::string_to_calendar_interval(text).ok()
+                                                },
+                                            ))
+                                        });
+                                        return Ok(ColumnarValue::Array(
+                                            ScalarValue::iter_to_array(expected)?,
+                                        ));
+                                    }
                                     Ok(ColumnarValue::Array(original_array_conversion(
                                         kind, &values, ansi, is_try, &zone,
                                     )?))

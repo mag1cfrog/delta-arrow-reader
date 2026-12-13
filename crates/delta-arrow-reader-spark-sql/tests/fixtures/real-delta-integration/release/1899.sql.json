@@ -1,0 +1,347 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "interval_try",
+      "sql": "SELECT id, TRY_CAST('abc' AS INTERVAL) IS NULL AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "true"
+          ],
+          [
+            "2",
+            "true"
+          ],
+          [
+            "3",
+            "true"
+          ],
+          [
+            "4",
+            "true"
+          ],
+          [
+            "5",
+            "true"
+          ],
+          [
+            "6",
+            "true"
+          ],
+          [
+            "7",
+            "true"
+          ],
+          [
+            "8",
+            "true"
+          ],
+          [
+            "9",
+            "true"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal",
+      "sql": "SELECT TRY_CAST('abc' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid",
+      "sql": "SELECT TRY_CAST(customer_name AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT TRY_CAST(CASE id WHEN 1 THEN '2 months' WHEN 2 THEN 'abc' WHEN 3 THEN '3 days' WHEN 4 THEN '10 seconds' WHEN 5 THEN '' WHEN 6 THEN '-2 months' WHEN 7 THEN '1 month 2 days 3 seconds' ELSE NULL END AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              10000000000
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            [
+              -2,
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3000000000
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "valid",
+      "sql": "SELECT TRY_CAST('2 months' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            [
+              2,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "ordinary_valid",
+      "sql": "SELECT CAST('2 months' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            [
+              2,
+              0,
+              0
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_literal",
+      "sql": "SELECT TRY_CAST(CAST(NULL AS STRING) AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "dated",
+      "sql": "SELECT id, date_add(DATE '2024-02-25', id) AS d FROM customers WHERE date_add(DATE '2024-02-25', id) >= DATE '2024-03-01' ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "d",
+            "type": "date"
+          }
+        ],
+        "rows": [
+          [
+            "5",
+            "2024-03-01"
+          ],
+          [
+            "6",
+            "2024-03-02"
+          ],
+          [
+            "7",
+            "2024-03-03"
+          ],
+          [
+            "8",
+            "2024-03-04"
+          ],
+          [
+            "9",
+            "2024-03-05"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "by_date",
+      "sql": "WITH t AS (SELECT date_add(DATE '2024-02-24',id) AS d,id FROM customers) SELECT d, sum(id) OVER (ORDER BY d RANGE BETWEEN INTERVAL '1' DAY PRECEDING AND CURRENT ROW) AS amount FROM t ORDER BY d",
+      "expected": {
+        "schema": [
+          {
+            "name": "d",
+            "type": "date"
+          },
+          {
+            "name": "amount",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "2024-02-25",
+            "1"
+          ],
+          [
+            "2024-02-26",
+            "3"
+          ],
+          [
+            "2024-02-27",
+            "5"
+          ],
+          [
+            "2024-02-28",
+            "7"
+          ],
+          [
+            "2024-02-29",
+            "9"
+          ],
+          [
+            "2024-03-01",
+            "11"
+          ],
+          [
+            "2024-03-02",
+            "13"
+          ],
+          [
+            "2024-03-03",
+            "15"
+          ],
+          [
+            "2024-03-04",
+            "17"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid_unit",
+      "sql": "SELECT TRY_CAST('1 nonsense' AS INTERVAL) AS v FROM active WHERE id=1",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}

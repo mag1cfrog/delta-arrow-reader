@@ -14,7 +14,7 @@ use sail_function::scalar::datetime::interval_text::interval_fields_text;
 use sail_function::scalar::datetime::spark_date::SparkDate;
 use sail_function::scalar::datetime::spark_date_timestamp_ntz_cast::SparkDateTimestampNtzCast;
 use sail_function::scalar::datetime::spark_interval::{
-    SparkCalendarInterval, SparkDayTimeInterval, SparkYearMonthInterval,
+    SparkCalendarInterval, SparkDayTimeInterval, SparkTryCalendarInterval, SparkYearMonthInterval,
 };
 use sail_function::scalar::datetime::spark_interval_to_number::SparkIntervalToNumber;
 use sail_function::scalar::datetime::spark_interval_truncate::SparkIntervalTruncate;
@@ -495,8 +495,15 @@ impl PlanResolver<'_> {
             (
                 DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View,
                 DataType::Interval(IntervalUnit::MonthDayNano),
-                _,
-            ) => ScalarUDF::new_from_impl(SparkCalendarInterval::new()).call(vec![expr]),
+                is_try,
+            ) => {
+                let udf = if is_try {
+                    ScalarUDF::new_from_impl(SparkTryCalendarInterval::new())
+                } else {
+                    ScalarUDF::new_from_impl(SparkCalendarInterval::new())
+                };
+                udf.call(vec![expr])
+            }
             (
                 DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View,
                 DataType::Date32,
