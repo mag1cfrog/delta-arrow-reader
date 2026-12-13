@@ -3666,7 +3666,7 @@
                         "nonTerminal": "Operator(LeftParenthesis)"
                       },
                       {
-                        "nonTerminal": "Sequence(GroupingSet, Operator(Comma))"
+                        "nonTerminal": "Sequence(GroupingSetItem, Operator(Comma))"
                       },
                       {
                         "nonTerminal": "Operator(RightParenthesis)"
@@ -3715,6 +3715,27 @@
                   },
                   {
                     "nonTerminal": "Operator(RightParenthesis)"
+                  }
+                ]
+              }
+            },
+            {
+              "name": "GroupingSetItem",
+              "node": {
+                "choice": [
+                  {
+                    "sequence": [
+                      {
+                        "nonTerminal": "GroupingSet"
+                      }
+                    ]
+                  },
+                  {
+                    "sequence": [
+                      {
+                        "nonTerminal": "Expression"
+                      }
+                    ]
                   }
                 ]
               }
@@ -8990,11 +9011,11 @@
               }
             },
             {
-              "name": "Sequence(GroupingSet, Operator(Comma))",
+              "name": "Sequence(GroupingSetItem, Operator(Comma))",
               "node": {
                 "sequence": [
                   {
-                    "nonTerminal": "GroupingSet"
+                    "nonTerminal": "GroupingSetItem"
                   },
                   {
                     "zeroOrMore": {
@@ -9003,7 +9024,7 @@
                           "nonTerminal": "Operator(Comma)"
                         },
                         {
-                          "nonTerminal": "GroupingSet"
+                          "nonTerminal": "GroupingSetItem"
                         }
                       ]
                     }

@@ -605,7 +605,8 @@ pub enum GroupingExpr {
         Grouping,
         Sets,
         LeftParenthesis,
-        #[parser(function = |e, o| sequence(compose(e, o), unit(o)))] Sequence<GroupingSet, Comma>,
+        #[parser(function = |e, o| sequence(compose(e, o), unit(o)))]
+        Sequence<GroupingSetItem, Comma>,
         RightParenthesis,
     ),
     Cube(Cube, #[parser(function = |e, o| compose(e, o))] GroupingSet),
@@ -614,6 +615,15 @@ pub enum GroupingExpr {
         #[parser(function = |e, o| compose(e, o))] GroupingSet,
     ),
     Default(#[parser(function = |e, _| e)] Expr),
+}
+
+// CUBE and ROLLUP still require a parenthesized list. Only GROUPING SETS
+// permits a single expression as an alternative to a complete group.
+#[derive(Debug, Clone, TreeParser, TreeSyntax)]
+#[parser(dependency = "Expr")]
+pub enum GroupingSetItem {
+    Group(#[parser(function = |e, o| compose(e, o))] GroupingSet),
+    Single(#[parser(function = |e, _| e)] Expr),
 }
 
 // TODO: support nested grouping sets
