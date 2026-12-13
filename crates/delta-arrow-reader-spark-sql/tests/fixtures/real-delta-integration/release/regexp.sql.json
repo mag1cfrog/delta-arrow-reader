@@ -1,0 +1,395 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "regex_null",
+      "sql": "SELECT id, regexp_count(customer_name, 'a') AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "regex_guard",
+      "sql": "SELECT id, CASE WHEN customer_name IS NULL THEN CAST(NULL AS INT) ELSE regexp_count(customer_name, 'a') END AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_pattern",
+      "sql": "SELECT id, regexp_count('abc', customer_name) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "both_columns",
+      "sql": "SELECT id, regexp_count(customer_name, IF(id=3,NULL,'a')) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "constant_null",
+      "sql": "SELECT id, regexp_count(CAST(NULL AS STRING),'a') AS v, regexp_count(customer_name, CAST(NULL AS STRING)) AS p FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          },
+          {
+            "name": "p",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null
+          ],
+          [
+            "5",
+            null,
+            null
+          ],
+          [
+            "6",
+            null,
+            null
+          ],
+          [
+            "7",
+            null,
+            null
+          ],
+          [
+            "8",
+            null,
+            null
+          ],
+          [
+            "9",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "untyped_null",
+      "sql": "SELECT regexp_count(NULL,'a') AS v, regexp_count('abc',NULL) AS p FROM customers WHERE id=1",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "integer"
+          },
+          {
+            "name": "p",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "none",
+      "sql": "SELECT id, regexp_count(coalesce(customer_name, ''),'x') AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "2",
+            "0"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "5",
+            "0"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            "0"
+          ],
+          [
+            "8",
+            "0"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "matches",
+      "sql": "SELECT id, regexp_count(customer_name,'[a-z]') AS v FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "5"
+          ],
+          [
+            "3",
+            "5"
+          ],
+          [
+            "4",
+            "5"
+          ]
+        ]
+      }
+    }
+  ]
+}

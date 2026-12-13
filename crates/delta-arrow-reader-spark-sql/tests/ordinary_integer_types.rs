@@ -132,6 +132,12 @@ async fn regex_counts_and_positions_return_int() -> TestResult {
     let open: Vec<OpenValueDifference> = serde_json::from_str(include_str!(
         "fixtures/ordinary-integer-types/regexp-integers/open-values.json"
     ))?;
+    // Only the empty-pattern REGEXP_INSTR difference is still open.
+    let open: Vec<_> = open
+        .into_iter()
+        .filter(|case| case.sql.starts_with("SELECT regexp_instr("))
+        .collect();
+    assert_eq!(open.len(), 1);
     compare(
         include_bytes!("fixtures/ordinary-integer-types/regexp-integers/spark.json.gz"),
         &open,

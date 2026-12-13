@@ -138,3 +138,11 @@ async fn regression_variance() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn regexp_count_nulls() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/regexp.sql.json"
+    ))
+    .await
+}
