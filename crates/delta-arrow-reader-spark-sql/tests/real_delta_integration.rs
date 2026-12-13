@@ -1162,3 +1162,6 @@ async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> Test
     );
     Ok(())
 }
+
+#[path = "real_delta_integration/analytics.rs"]
+mod analytics;
