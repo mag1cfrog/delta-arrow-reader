@@ -170,3 +170,11 @@ async fn qualify_windows() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn correlated_join_predicates() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1903.sql.json"
+    ))
+    .await
+}

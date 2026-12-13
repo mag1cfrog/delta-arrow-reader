@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail join resolver evaluates each correlated EXISTS or IN on the input
+that supplies its outer references. The boolean stays in ON. A final projection
+removes the private columns. The existing projected-subquery support handles the
+comparison without a dependency change (#1903). The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1903.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail parser and analyzer place QUALIFY after SELECT and before DISTINCT.
 The resolver binds output names first, carries the extra columns needed by the
 predicate and removes them after the filter. The WHERE path stays unchanged
