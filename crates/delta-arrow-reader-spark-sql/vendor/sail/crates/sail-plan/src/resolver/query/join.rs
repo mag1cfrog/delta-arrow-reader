@@ -2,6 +2,7 @@
 use std::collections::HashSet;
 use std::sync::Arc;
 
+use datafusion_common::tree_node::{Transformed, TreeNode};
 use datafusion_common::{Column, JoinType, NullEquality};
 use datafusion_expr::{Expr, LogicalPlan, LogicalPlanBuilder, Operator, build_join_schema};
 use sail_common::spec;
@@ -81,10 +82,7 @@ impl PlanResolver<'_> {
                     .unalias_nested()
                     .data;
 
-                let plan = LogicalPlanBuilder::from(left)
-                    .join_on(right, join_type, Some(condition))?
-                    .build()?;
-                Ok(plan)
+                Self::join_on_condition(left, right, join_type, condition, state)
             }
             (Some(join_type), Some(spec::JoinCriteria::Natural)) => {
                 let left_names = Self::get_field_names(left.schema(), state)?;
@@ -109,6 +107,68 @@ impl PlanResolver<'_> {
                 self.resolve_query_join_using(left, right, join_type, join_columns, state)
             }
         }
+    }
+
+    fn join_on_condition(
+        left: LogicalPlan,
+        right: LogicalPlan,
+        join_type: JoinType,
+        condition: Expr,
+        state: &mut PlanResolverState,
+    ) -> PlanResult<LogicalPlan> {
+        // Resolve each predicate on the input that supplies its correlation.
+        // Keep the boolean in ON so an unmatched outer row survives and a
+        // subquery with duplicate matches cannot multiply the joined rows.
+        let mut left_predicates = Vec::new();
+        let mut right_predicates = Vec::new();
+        let condition = condition.transform_up(|expr| {
+            let subquery = match &expr {
+                Expr::Exists(e) => &e.subquery,
+                Expr::InSubquery(e) => &e.subquery,
+                _ => return Ok(Transformed::no(expr)),
+            };
+            if subquery.outer_ref_columns.is_empty() {
+                return Ok(Transformed::no(expr));
+            }
+            let mut columns = expr.column_refs();
+            for reference in &subquery.outer_ref_columns {
+                if let Expr::OuterReferenceColumn(_, column) = reference {
+                    columns.insert(column);
+                }
+            }
+            let on_left = columns.iter().any(|c| left.schema().has_column(c));
+            let on_right = columns.iter().any(|c| right.schema().has_column(c));
+            let predicates = match (on_left, on_right) {
+                (true, false) => &mut left_predicates,
+                (false, true) => &mut right_predicates,
+                (false, false) => return Ok(Transformed::no(expr)),
+                (true, true) => return datafusion_common::plan_err!(
+                    "[UNSUPPORTED_SUBQUERY_EXPRESSION_CATEGORY.UNSUPPORTED_CORRELATED_EXPRESSION_IN_JOIN_CONDITION] A correlated join subquery cannot reference both inputs"
+                ),
+            };
+            let id = state.register_hidden_field_name("__join_predicate");
+            predicates.push(expr.alias(&id));
+            Ok(Transformed::yes(Expr::Column(Column::from_name(id))))
+        })?.data;
+        if left_predicates.is_empty() && right_predicates.is_empty() {
+            return Ok(LogicalPlanBuilder::from(left)
+                .join_on(right, join_type, [condition])?
+                .build()?);
+        }
+        let output = build_join_schema(left.schema(), right.schema(), &join_type)?;
+        let project = |input: LogicalPlan, predicates: Vec<Expr>| {
+            if predicates.is_empty() {
+                return Ok(input);
+            }
+            let columns = input.schema().columns().into_iter().map(Expr::Column);
+            LogicalPlanBuilder::from(input)
+                .project(columns.chain(predicates))?
+                .build()
+        };
+        Ok(LogicalPlanBuilder::from(project(left, left_predicates)?)
+            .join_on(project(right, right_predicates)?, join_type, [condition])?
+            .project(output.columns().into_iter().map(Expr::Column))?
+            .build()?)
     }
 
     fn resolve_query_join_using_columns(
