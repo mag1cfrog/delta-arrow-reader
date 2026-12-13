@@ -1,6 +1,7 @@
 //! Private boundary for stability-sensitive `delta_kernel` APIs.
 
 mod deletion_vector;
+mod partition_values;
 mod s3;
 mod versioned_engine;
 
@@ -125,6 +126,7 @@ pub(crate) struct KernelPhysicalToLogicalTransform(Option<ExpressionRef>);
 #[allow(dead_code)]
 pub(crate) struct KernelScan {
     scan: DeltaKernelScan,
+    normalize_partitions: bool,
     schemas: KernelScanSchemas,
     logical_schema: SchemaRef,
     physical_schema: SchemaRef,
@@ -215,12 +217,22 @@ impl KernelScan {
         self.scan.physical_predicate().map(DeltaKernelPredicate)
     }
 
+    fn log_engine(&self, context: &DeltaKernelEngineContext) -> Arc<dyn Engine + Send + Sync> {
+        let inner = Arc::clone(context.engine());
+        if self.normalize_partitions {
+            Arc::new(partition_values::PartitionLog(inner))
+        } else {
+            inner
+        }
+    }
+
     pub(crate) fn collect_file_metadata(
         &self,
         engine_context: &DeltaKernelEngineContext,
         snapshot_version: u64,
         eager_scan_metadata: Option<&[RecordBatch]>,
     ) -> delta_kernel::DeltaResult<KernelScanFileCollection> {
+        let engine = self.log_engine(engine_context);
         match eager_scan_metadata {
             Some(batches) => {
                 let data = batches
@@ -229,13 +241,13 @@ impl KernelScan {
                     .map(|batch| Box::new(ArrowEngineData::new(batch)) as Box<dyn EngineData>)
                     .collect::<Vec<_>>();
                 collect_scan_files(self.scan.scan_metadata_from(
-                    engine_context.engine().as_ref(),
+                    engine.as_ref(),
                     snapshot_version,
                     data,
                     None,
                 )?)
             }
-            None => collect_scan_files(self.scan.scan_metadata(engine_context.engine().as_ref())?),
+            None => collect_scan_files(self.scan.scan_metadata(engine.as_ref())?),
         }
     }
 
@@ -243,7 +255,8 @@ impl KernelScan {
         &self,
         engine_context: &DeltaKernelEngineContext,
     ) -> delta_kernel::DeltaResult<Arc<[RecordBatch]>> {
-        materialize_scan_metadata(self.scan.scan_metadata(engine_context.engine().as_ref())?)
+        let engine = self.log_engine(engine_context);
+        materialize_scan_metadata(self.scan.scan_metadata(engine.as_ref())?)
     }
 
     pub(crate) fn materialize_scan_metadata_from(
@@ -252,13 +265,14 @@ impl KernelScan {
         existing_version: u64,
         existing_metadata: &[RecordBatch],
     ) -> delta_kernel::DeltaResult<Arc<[RecordBatch]>> {
+        let engine = self.log_engine(engine_context);
         let existing_data = existing_metadata
             .iter()
             .cloned()
             .map(|batch| Box::new(ArrowEngineData::new(batch)) as Box<dyn EngineData>)
             .collect::<Vec<_>>();
         materialize_scan_metadata(self.scan.scan_metadata_from(
-            engine_context.engine().as_ref(),
+            engine.as_ref(),
             existing_version,
             existing_data,
             None,
@@ -816,6 +830,13 @@ impl KernelSnapshot {
 
         Ok(KernelScan {
             scan,
+            normalize_partitions: self.partition_columns().iter().any(|name| {
+                self.0.schema().field(name).is_some_and(|f| {
+                    let ty = f.data_type();
+                    ty == &delta_kernel::schema::DataType::STRING
+                        || ty == &delta_kernel::schema::DataType::BINARY
+                })
+            }),
             schemas,
             logical_schema,
             physical_schema,

@@ -521,7 +521,12 @@ fn checkpoint_with_empty_partition(
     decoder.serialize(&actions)?;
     let batch = decoder.flush()?.ok_or("empty checkpoint")?;
     let file = fs::File::create(log.join("00000000000000000001.checkpoint.parquet"))?;
-    let mut writer = parquet::arrow::ArrowWriter::try_new(file, schema, None)?;
+    // Keep the Add in its own row group. Nulls from the metadata and protocol
+    // rows would otherwise mask an incorrect footer-based IS NULL decision.
+    let properties = parquet::file::properties::WriterProperties::builder()
+        .set_max_row_group_row_count(Some(1))
+        .build();
+    let mut writer = parquet::arrow::ArrowWriter::try_new(file, schema, Some(properties))?;
     writer.write(&batch)?;
     writer.close()?;
     Ok(fixture)
@@ -564,17 +569,23 @@ async fn checkpoint_empty_partitions_obey_null_predicates() -> TestResult {
                 ParquetReaderBackend::DeltaKernel,
             ] {
                 for (predicate, expected) in &cases {
-                    let (batches, _) =
+                    let (batches, metrics) =
                         read(&table, predicate.clone(), &["id", "part"], backend, None).await?;
                     let actual = ids(&batches)?;
                     let nulls: usize = batches
                         .iter()
                         .map(|batch| batch.column(1).null_count())
                         .sum();
-                    if &actual != expected || nulls != expected.len() {
+                    let files = u64::from(!expected.is_empty());
+                    if &actual != expected
+                        || nulls != expected.len()
+                        || metrics.files_planned != files
+                    {
                         failures.push(format!(
                             "{data_type}, {warmup:?}, {backend:?}, {predicate:?}: \
-                             expected ids {expected:?} with NULL partitions, got {actual:?} with {nulls} nulls"
+                             expected {files} files and ids {expected:?} with NULL partitions, \
+                             got {} files and {actual:?} with {nulls} nulls",
+                            metrics.files_planned
                         ));
                     }
                 }
