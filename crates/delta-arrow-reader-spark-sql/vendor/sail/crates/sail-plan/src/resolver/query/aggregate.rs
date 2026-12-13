@@ -138,7 +138,49 @@ impl PlanResolver<'_> {
             .resolve_projections_deferring(&projections, schema, state)
             .await?;
 
-        let grouping = {
+        // A local column or SELECT alias wins over ALL. An outer column does
+        // not: expand the current SELECT before looking in the enclosing query.
+        let expand_all = matches!(grouping.as_slice(),
+            [spec::Expr::UnresolvedAttribute { name, plan_id: None, is_metadata_column: false }]
+            if matches!(name.parts(), [part] if part.as_ref().eq_ignore_ascii_case("all")))
+            && !schema.fields().iter().any(|field| {
+                state
+                    .get_field_info(field.name())
+                    .is_ok_and(|info| info.name().eq_ignore_ascii_case("all"))
+            })
+            && !resolved_projections
+                .iter()
+                .flatten()
+                .any(|p| matches!(p.name.as_slice(), [name] if name.eq_ignore_ascii_case("all")));
+        let (input, resolved_projections) = if expand_all && deferred_projections.is_empty() {
+            let resolved = resolved_projections.into_iter().flatten().collect();
+            let (input, expanded) = self.rewrite_wildcard(input, resolved, state)?;
+            (input, expanded.into_iter().map(Some).collect())
+        } else {
+            (input, resolved_projections)
+        };
+        let schema = input.schema();
+        let grouping = if expand_all {
+            let mut groups = Vec::new();
+            for (index, projection) in resolved_projections.iter().enumerate() {
+                let Some(projection) = projection else {
+                    continue;
+                };
+                if !find_aggregate_exprs(std::slice::from_ref(&projection.expr)).is_empty() {
+                    continue;
+                }
+                let mut group = projection.clone();
+                // Ordinal resolution below must pick this literal's own slot.
+                if matches!(
+                    group.expr,
+                    Expr::Literal(ScalarValue::Int32(Some(_)) | ScalarValue::Int64(Some(_)), _)
+                ) {
+                    group.expr = lit((index + 1) as i64);
+                }
+                groups.push(group);
+            }
+            groups
+        } else {
             let projections = resolved_projections.iter().flatten().cloned().collect();
             let mut scope = state.enter_aggregate_scope(AggregateState::Grouping { projections });
             let state = scope.state();
