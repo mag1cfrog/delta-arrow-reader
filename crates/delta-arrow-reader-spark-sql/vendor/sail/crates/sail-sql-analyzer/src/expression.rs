@@ -5,9 +5,9 @@ use sail_common::spec::{self};
 use sail_sql_parser::ast::expression::{
     AtomExpr, BinaryOperator, CaseElse, CaseWhen, DuplicateTreatment, Expr, FilterClause,
     FunctionArgument, FunctionArgumentList, FunctionExpr, GroupingExpr, GroupingSet,
-    LambdaFunctionParameters, NullTreatment, OrderByExpr, OrderDirection, OrderNulls, OverClause,
-    PatternEscape, PatternQuantifier, TableExpr, TrimExpr, UnaryOperator, WindowFrame,
-    WindowFrameBound, WindowModifier, WindowSpec, WithinGroupClause,
+    GroupingSetItem, LambdaFunctionParameters, NullTreatment, OrderByExpr, OrderDirection,
+    OrderNulls, OverClause, PatternEscape, PatternQuantifier, TableExpr, TrimExpr, UnaryOperator,
+    WindowFrame, WindowFrameBound, WindowModifier, WindowSpec, WithinGroupClause,
 };
 use sail_sql_parser::ast::identifier::ObjectName;
 use sail_sql_parser::ast::query::{
@@ -1221,7 +1221,10 @@ pub(crate) fn from_ast_grouping_expression(expr: GroupingExpr) -> SqlResult<spec
         GroupingExpr::GroupingSets(_, _, _, grouping, _) => {
             let expr = grouping
                 .into_items()
-                .map(from_ast_grouping_set)
+                .map(|item| match item {
+                    GroupingSetItem::Group(group) => from_ast_grouping_set(group),
+                    GroupingSetItem::Single(expr) => Ok(vec![from_ast_expression(expr)?]),
+                })
                 .collect::<SqlResult<Vec<_>>>()?;
             Ok(spec::Expr::GroupingSets(expr))
         }

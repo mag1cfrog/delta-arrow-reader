@@ -178,3 +178,11 @@ async fn correlated_join_predicates() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn single_grouping_expressions() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1902.sql.json"
+    ))
+    .await
+}

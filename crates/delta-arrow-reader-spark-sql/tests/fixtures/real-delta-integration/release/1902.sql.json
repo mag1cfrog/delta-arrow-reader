@@ -1,0 +1,591 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "group_sets",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY GROUPING SETS (region) ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nested_sets",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY GROUPING SETS ((region)) ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal",
+      "sql": "SELECT c1, sum(c2) AS v FROM (VALUES ('x', 10, 0), ('y', 20, 0)) AS t (c1, c2, c3) GROUP BY GROUPING SETS (c1) ORDER BY c1",
+      "expected": {
+        "schema": [
+          {
+            "name": "c1",
+            "type": "string"
+          },
+          {
+            "name": "v",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "x",
+            "10"
+          ],
+          [
+            "y",
+            "20"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT region, customer_name, count(*) AS n, grouping_id() AS gid FROM customers GROUP BY GROUPING SETS (region, (customer_name), (region, customer_name), ()) ORDER BY gid,region,customer_name",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "gid",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "1",
+            "0"
+          ],
+          [
+            null,
+            "a",
+            "1",
+            "0"
+          ],
+          [
+            null,
+            "z",
+            "1",
+            "0"
+          ],
+          [
+            "us-east",
+            null,
+            "1",
+            "0"
+          ],
+          [
+            "us-east",
+            "a",
+            "1",
+            "0"
+          ],
+          [
+            "us-east",
+            "z",
+            "1",
+            "0"
+          ],
+          [
+            "us-west",
+            null,
+            "1",
+            "0"
+          ],
+          [
+            "us-west",
+            "a",
+            "1",
+            "0"
+          ],
+          [
+            "us-west",
+            "z",
+            "1",
+            "0"
+          ],
+          [
+            null,
+            null,
+            "3",
+            "1"
+          ],
+          [
+            "us-east",
+            null,
+            "3",
+            "1"
+          ],
+          [
+            "us-west",
+            null,
+            "3",
+            "1"
+          ],
+          [
+            null,
+            null,
+            "3",
+            "2"
+          ],
+          [
+            null,
+            "a",
+            "3",
+            "2"
+          ],
+          [
+            null,
+            "z",
+            "3",
+            "2"
+          ],
+          [
+            null,
+            null,
+            "9",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "expr",
+      "sql": "SELECT upper(region) AS r, sum(id) AS n FROM customers GROUP BY GROUPING SETS (upper(region)) ORDER BY r",
+      "expected": {
+        "schema": [
+          {
+            "name": "r",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "6"
+          ],
+          [
+            "US-EAST",
+            "24"
+          ],
+          [
+            "US-WEST",
+            "15"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "SELECT count(*) AS n FROM active GROUP BY GROUPING SETS (())",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "total",
+      "sql": "SELECT region, grouping_id() AS g, count(*) AS n FROM customers GROUP BY GROUPING SETS (region,()) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "repeat",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY GROUPING SETS (region,(region)) ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "two",
+      "sql": "SELECT region, customer_name, count(*) AS n FROM customers GROUP BY GROUPING SETS (region,customer_name) ORDER BY region,customer_name,n",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "3"
+          ],
+          [
+            null,
+            null,
+            "3"
+          ],
+          [
+            null,
+            "a",
+            "3"
+          ],
+          [
+            null,
+            "z",
+            "3"
+          ],
+          [
+            "us-east",
+            null,
+            "3"
+          ],
+          [
+            "us-west",
+            null,
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rollup",
+      "sql": "SELECT region, grouping_id() AS g,count(*) AS n FROM customers GROUP BY ROLLUP(region) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cube",
+      "sql": "SELECT customer_name, grouping(customer_name) AS g,count(*) AS n FROM customers GROUP BY CUBE(customer_name) ORDER BY g,customer_name",
+      "expected": {
+        "schema": [
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "a",
+            "0",
+            "3"
+          ],
+          [
+            "z",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "name_total",
+      "sql": "SELECT customer_name, grouping(customer_name) AS g, count(*) AS n FROM customers GROUP BY GROUPING SETS (customer_name,()) ORDER BY g,customer_name",
+      "expected": {
+        "schema": [
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "a",
+            "0",
+            "3"
+          ],
+          [
+            "z",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "parenthesized",
+      "sql": "SELECT region, grouping_id() AS g, count(*) AS n FROM customers GROUP BY GROUPING SETS ((region),()) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "arithmetic",
+      "sql": "SELECT id % 2 AS parity, count(*) AS n FROM active GROUP BY GROUPING SETS (id % 2) ORDER BY parity",
+      "expected": {
+        "schema": [
+          {
+            "name": "parity",
+            "type": "integer"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "0",
+            "1"
+          ],
+          [
+            "1",
+            "2"
+          ]
+        ]
+      }
+    }
+  ]
+}
