@@ -474,6 +474,117 @@ async fn partition_predicates_preserve_typed_partition_values() -> TestResult {
     Ok(())
 }
 
+// A foreign writer can copy "" into both partitionValues and the typed checkpoint
+// field. Build that checkpoint directly so Kernel's writer cannot normalize the input.
+fn checkpoint_with_empty_partition(
+    data_type: delta_kernel::schema::DataType,
+) -> TestResult<RealParquetDeltaTable> {
+    use arrow::datatypes::Schema;
+    use delta_kernel::{
+        actions::get_commit_schema,
+        engine::arrow_conversion::TryFromKernel,
+        schema::{DataType, StructField, StructType},
+    };
+
+    let fixture = RealParquetDeltaTable::new_default("partition-empty-checkpoint")?;
+    add_partition(&fixture, "part", json!(data_type), Some(""), None)?;
+    let log = fixture.path().join("_delta_log");
+    let mut actions = Vec::new();
+    for version in [0, 1] {
+        let path = log.join(format!("{version:020}.json"));
+        for line in fs::read_to_string(&path)?.lines() {
+            let mut action: Value = serde_json::from_str(line)?;
+            if let Some(metadata) = action.get_mut("metaData") {
+                metadata["configuration"]["delta.checkpoint.writeStatsAsStruct"] = json!("true");
+            }
+            if let Some(add) = action.get_mut("add") {
+                add["dataChange"] = json!(false);
+                add["partitionValues_parsed"] = json!({"part": ""});
+            }
+            actions.push(action);
+        }
+        // Make falling back to JSON replay impossible.
+        fs::remove_file(path)?;
+    }
+
+    let commit = get_commit_schema();
+    let DataType::Struct(add) = commit.field("add").ok_or("missing add")?.data_type() else {
+        return Err("expected struct for add".into());
+    };
+    let parsed = StructType::try_new([StructField::nullable("part", data_type)])?;
+    let add = add.add([StructField::nullable("partitionValues_parsed", parsed)])?;
+    let checkpoint = commit
+        .project_as_struct(&["protocol", "metaData"])?
+        .add([StructField::nullable("add", add)])?;
+    let schema = std::sync::Arc::new(Schema::try_from_kernel(&checkpoint)?);
+    let mut decoder = arrow::json::ReaderBuilder::new(schema.clone()).build_decoder()?;
+    decoder.serialize(&actions)?;
+    let batch = decoder.flush()?.ok_or("empty checkpoint")?;
+    let file = fs::File::create(log.join("00000000000000000001.checkpoint.parquet"))?;
+    let mut writer = parquet::arrow::ArrowWriter::try_new(file, schema, None)?;
+    writer.write(&batch)?;
+    writer.close()?;
+    Ok(fixture)
+}
+
+#[tokio::test]
+async fn checkpoint_empty_partitions_obey_null_predicates() -> TestResult {
+    use delta_kernel::schema::DataType;
+    // Check both file pruning and the projected partition values. An empty
+    // serialized partition must be NULL even if its checkpoint field is non-null.
+    let mut failures = Vec::new();
+    for (data_type, other) in [
+        (DataType::STRING, S::Utf8("west".into())),
+        (DataType::BINARY, S::Binary(b"west".to_vec())),
+    ] {
+        let fixture = checkpoint_with_empty_partition(data_type.clone())?;
+        let cases = [
+            (P::Constant(true), vec![1, 2, 3]),
+            (
+                P::IsNull {
+                    column: "part".into(),
+                },
+                vec![1, 2, 3],
+            ),
+            (
+                P::IsNotNull {
+                    column: "part".into(),
+                },
+                vec![],
+            ),
+            (compare("part", C::NotEq, other), vec![]),
+        ];
+        for warmup in [WarmupMode::None, WarmupMode::QueryPlanning] {
+            let table = DeltaTableBuilder::new(fixture.path().to_string_lossy())
+                .with_warmup(warmup)
+                .load_table()
+                .await?;
+            for backend in [
+                ParquetReaderBackend::Direct,
+                ParquetReaderBackend::DeltaKernel,
+            ] {
+                for (predicate, expected) in &cases {
+                    let (batches, _) =
+                        read(&table, predicate.clone(), &["id", "part"], backend, None).await?;
+                    let actual = ids(&batches)?;
+                    let nulls: usize = batches
+                        .iter()
+                        .map(|batch| batch.column(1).null_count())
+                        .sum();
+                    if &actual != expected || nulls != expected.len() {
+                        failures.push(format!(
+                            "{data_type}, {warmup:?}, {backend:?}, {predicate:?}: \
+                             expected ids {expected:?} with NULL partitions, got {actual:?} with {nulls} nulls"
+                        ));
+                    }
+                }
+            }
+        }
+    }
+    assert!(failures.is_empty(), "{}", failures.join("\n"));
+    Ok(())
+}
+
 #[tokio::test]
 async fn partition_predicates_preserve_dv_projection_and_limit_order() -> TestResult {
     let fixture = RealParquetDeltaTable::new_with_rows_and_deletion_vector(
