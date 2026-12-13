@@ -228,3 +228,11 @@ async fn ordinary_invalid_calendar_cast_still_fails() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn bitwise_window_null_types() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/bitnull.sql.json"
+    ))
+    .await
+}

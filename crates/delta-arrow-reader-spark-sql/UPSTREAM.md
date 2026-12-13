@@ -77,6 +77,14 @@ The [Spark 4.2.0 queries](tests/fixtures/sail-regressions/2962.sql.json)
 cover quoted names, nested maps, missing values, overflow and invalid
 casts in both ANSI modes.
 
+The local Sail window resolver in `sail-plan/src/function/window.rs`
+casts a VOID argument to INT for BIT_AND, BIT_OR and BIT_XOR. This
+matches Spark 4.2.0 even when the frame is empty. Explicit integer
+types keep their width. The [window cases](tests/fixtures/real-delta-integration/release/bitnull.sql.json)
+cover the [untyped NULL example on #168](https://github.com/mag1cfrog/delta-arrow-reader/issues/168#issuecomment-7663224133)
+and registered Delta tables in both ANSI modes. The accumulators and
+ordinary aggregate registrations are unchanged.
+
 The Spark window for BIT_XOR adapts the non-null count from
 [Sail #3134](https://github.com/lakehq/sail/pull/3134) at
 `f01196c8a38dcb62604287549e4f934366cbcc7f`. The local sliding
