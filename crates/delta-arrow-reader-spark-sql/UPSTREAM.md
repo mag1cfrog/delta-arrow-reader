@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail string adapter restores missing values for two-argument
+REGEXP_COUNT. The native counter supplies the match counts. Neither argument is
+evaluated twice. The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/regexp.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail regression accumulator checks the variance of x first for ordinary
 REGR_R2(y, x), as it already did for windows. The update, merge and frame
 algorithms stay unchanged (#1898). The [Spark 4.2.0

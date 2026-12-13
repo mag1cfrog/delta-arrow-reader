@@ -329,6 +329,53 @@ fn cast_string_function_int(
     })
 }
 
+// The native counter uses zero for missing text or pattern. Keep its matching
+// rules, but propagate the original nulls without evaluating arguments twice.
+#[derive(Debug, PartialEq, Eq, Hash)]
+struct SparkRegexpCount(RegexpCountFunc);
+
+impl ScalarUDFImpl for SparkRegexpCount {
+    fn name(&self) -> &str {
+        self.0.name()
+    }
+
+    fn signature(&self) -> &Signature {
+        self.0.signature()
+    }
+
+    fn return_type(&self, types: &[DataType]) -> datafusion_common::Result<DataType> {
+        self.0.return_type(types)
+    }
+
+    fn invoke_with_args(
+        &self,
+        args: ScalarFunctionArgs,
+    ) -> datafusion_common::Result<ColumnarValue> {
+        use datafusion::arrow::{array::BooleanArray, buffer::NullBuffer, compute::nullif};
+        if args.args.len() != 2 {
+            return self.0.invoke_with_args(args);
+        }
+        let mut nulls = None;
+        for arg in &args.args {
+            match arg {
+                ColumnarValue::Scalar(s) if s.is_null() => {
+                    return Ok(ColumnarValue::Scalar(ScalarValue::Int64(None)));
+                }
+                ColumnarValue::Array(a) => {
+                    nulls = NullBuffer::union(nulls.as_ref(), a.logical_nulls().as_ref());
+                }
+                _ => {}
+            }
+        }
+        let result = self.0.invoke_with_args(args)?;
+        if let (Some(nulls), ColumnarValue::Array(array)) = (nulls, &result) {
+            let mask = BooleanArray::new(!nulls.inner(), None);
+            return Ok(ColumnarValue::Array(nullif(array.as_ref(), &mask)?));
+        }
+        Ok(result)
+    }
+}
+
 fn regexp_integer_result(
     implementation: impl ScalarUDFImpl + 'static,
     max_arity: usize,
@@ -1500,7 +1547,7 @@ pub(super) fn list_built_in_string_functions() -> Vec<(&'static str, ScalarFunct
         ("randstr", F::udf(Randstr::new())),
         (
             "regexp_count",
-            regexp_integer_result(RegexpCountFunc::new(), 2),
+            regexp_integer_result(SparkRegexpCount(RegexpCountFunc::new()), 2),
         ),
         ("regexp_extract", F::custom(regexp_extract)),
         ("regexp_extract_all", F::udf(SparkRegexpExtractAll::new())),
