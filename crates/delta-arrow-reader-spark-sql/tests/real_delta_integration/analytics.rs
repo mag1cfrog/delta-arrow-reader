@@ -130,3 +130,11 @@ async fn exact_match_wins_and_ambiguous_spelling_fails() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn regression_variance() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1898.sql.json"
+    ))
+    .await
+}

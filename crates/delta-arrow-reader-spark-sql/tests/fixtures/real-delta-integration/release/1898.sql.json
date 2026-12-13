@@ -1,0 +1,253 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "r2",
+      "sql": "SELECT regr_r2(id, 2) AS v FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "constant_y",
+      "sql": "SELECT regr_r2(10,id) AS v FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "sql": "SELECT regr_r2(10,2) AS v FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "singleton",
+      "sql": "SELECT regr_r2(id, id) AS v FROM customers WHERE id=1",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "SELECT regr_r2(id, id) AS v FROM customers WHERE id<0",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_pairs",
+      "sql": "SELECT regr_r2(IF(id=1, NULL, id), IF(id=1,1,2)) AS v FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "grouped",
+      "sql": "SELECT region, regr_r2(id, 2) AS rx, regr_r2(10,id) AS ry, regr_r2(id,id) AS r FROM customers GROUP BY region ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "rx",
+            "type": "double"
+          },
+          {
+            "name": "ry",
+            "type": "double"
+          },
+          {
+            "name": "r",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "1.0",
+            "1.0"
+          ],
+          [
+            "us-east",
+            null,
+            "1.0",
+            "1.0"
+          ],
+          [
+            "us-west",
+            null,
+            "1.0",
+            "1.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "running",
+      "sql": "SELECT id, regr_r2(id,2) OVER (ORDER BY id) AS rx, regr_r2(10,id) OVER (ORDER BY id) AS ry FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "rx",
+            "type": "double"
+          },
+          {
+            "name": "ry",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            "1.0"
+          ],
+          [
+            "3",
+            null,
+            "1.0"
+          ],
+          [
+            "4",
+            null,
+            "1.0"
+          ],
+          [
+            "5",
+            null,
+            "1.0"
+          ],
+          [
+            "6",
+            null,
+            "1.0"
+          ],
+          [
+            "7",
+            null,
+            "1.0"
+          ],
+          [
+            "8",
+            null,
+            "1.0"
+          ],
+          [
+            "9",
+            null,
+            "1.0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "regr_guard",
+      "sql": "SELECT CASE WHEN min(id-id)=max(id-id) THEN CAST(NULL AS DOUBLE) ELSE regr_r2(id, id-id) END AS v FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal",
+      "sql": "SELECT regr_r2(y, x) AS v FROM VALUES (10, 2), (20, 2), (30, 2) AS t(y, x)",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}
