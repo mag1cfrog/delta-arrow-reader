@@ -15,3 +15,8 @@ The integration test compares column names, SQL types, NULLs and ordered
 rows. For expected failures it checks the Spark error category. A
 separate host test distinguishes exact table names from ambiguous
 spellings that cannot coexist in a case-insensitive Spark session.
+
+For queries that depend on the partition count, `verify_partitions` sets
+both the session and the registered Delta scan to the requested count.
+The 1915 cases run with 1, 2 and 4 target partitions. Earlier tests keep
+their single-partition setup.

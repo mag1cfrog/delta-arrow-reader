@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail aggregate resolver uses the input name of a grouped column
+when binding HAVING after GROUP BY ALL (#1915). Projection aliases remain
+available when no grouped column matches. The [reference queries](tests/fixtures/real-delta-integration/release/1915.sql.json)
+include cases 8, 29 and 35 of the [Spark 4.2.0 name precedence suite](https://github.com/apache/spark/blob/v4.2.0/sql/core/src/test/resources/sql-tests/inputs/name-precedence-in-order-by-and-having-with-conflicting-attributes.sql).
+CTEs supply the original temporary view rows.
+
 The local Sail resolver selects a separate calendar interval converter for
 TRY_CAST. Its scalar and array paths turn an invalid conversion into a NULL at
 that position. CAST, day-time intervals and year-month intervals keep their
