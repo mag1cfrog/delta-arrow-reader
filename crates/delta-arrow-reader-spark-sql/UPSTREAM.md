@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail generator uses InlineOuter for VARIANT_EXPLODE_OUTER. The analyzer
+keeps plain VARIANT_EXPLODE on the inner path for lateral table calls without a
+join predicate. The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/variant.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail string adapter restores missing values for two-argument
 REGEXP_COUNT. The native counter supplies the match counts. Neither argument is
 evaluated twice. The [Spark 4.2.0

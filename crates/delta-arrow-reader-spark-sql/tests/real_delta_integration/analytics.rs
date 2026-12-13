@@ -146,3 +146,11 @@ async fn regexp_count_nulls() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn variant_outer_rows() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/variant.sql.json"
+    ))
+    .await
+}

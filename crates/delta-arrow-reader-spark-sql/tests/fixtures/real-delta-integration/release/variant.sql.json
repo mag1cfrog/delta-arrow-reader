@@ -1,0 +1,351 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "variant_outer",
+      "sql": "SELECT c.id, t.pos FROM customers c, LATERAL variant_explode_outer(parse_json(CASE WHEN c.customer_name IS NULL THEN CAST(NULL AS STRING) ELSE '[]' END)) AS t ORDER BY c.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty_object",
+      "sql": "SELECT c.id, t.pos, t.key, t.value IS NULL AS missing FROM active c, LATERAL variant_explode_outer(parse_json(IF(c.id=1,'{}','[]'))) AS t ORDER BY c.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "missing",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "3",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "4",
+            null,
+            null,
+            "true"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT c.id, t.pos, t.key, t.value IS NULL AS missing FROM customers c, LATERAL variant_explode_outer(parse_json(CASE c.id WHEN 1 THEN NULL WHEN 2 THEN 'null' WHEN 3 THEN '[]' WHEN 4 THEN '{}' WHEN 5 THEN '7' WHEN 6 THEN '[1,2]' WHEN 7 THEN '{\"a\":2}' WHEN 8 THEN 'false' ELSE '[null]' END)) AS t ORDER BY c.id,t.pos",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "missing",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "2",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "3",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "4",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "5",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "6",
+            "0",
+            null,
+            "false"
+          ],
+          [
+            "6",
+            "1",
+            null,
+            "false"
+          ],
+          [
+            "7",
+            "0",
+            "a",
+            "false"
+          ],
+          [
+            "8",
+            null,
+            null,
+            "true"
+          ],
+          [
+            "9",
+            "0",
+            null,
+            "false"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "inner_same",
+      "sql": "SELECT c.id, t.pos, t.key, t.value IS NULL AS missing FROM customers c, LATERAL variant_explode(parse_json(CASE c.id WHEN 1 THEN NULL WHEN 2 THEN 'null' WHEN 3 THEN '[]' WHEN 4 THEN '{}' WHEN 5 THEN '7' WHEN 6 THEN '[1,2]' WHEN 7 THEN '{\"a\":2}' WHEN 8 THEN 'false' ELSE '[null]' END)) AS t ORDER BY c.id,t.pos",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "missing",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "0",
+            null,
+            "false"
+          ],
+          [
+            "6",
+            "1",
+            null,
+            "false"
+          ],
+          [
+            "7",
+            "0",
+            "a",
+            "false"
+          ],
+          [
+            "9",
+            "0",
+            null,
+            "false"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scalar",
+      "sql": "SELECT t.pos, t.key, t.value IS NULL AS missing FROM variant_explode_outer(parse_json('7')) AS t",
+      "expected": {
+        "schema": [
+          {
+            "name": "pos",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "missing",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "true"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "array_rows",
+      "sql": "SELECT t.pos, t.key, CAST(t.value AS INT) AS val FROM variant_explode_outer(parse_json('[7,9]')) AS t ORDER BY t.pos",
+      "expected": {
+        "schema": [
+          {
+            "name": "pos",
+            "type": "integer"
+          },
+          {
+            "name": "key",
+            "type": "string"
+          },
+          {
+            "name": "val",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "0",
+            null,
+            "7"
+          ],
+          [
+            "1",
+            null,
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cross_inner",
+      "sql": "SELECT c.id, t.pos FROM active c CROSS JOIN LATERAL variant_explode(parse_json(IF(c.id=3,'[]','[1]'))) AS t ORDER BY c.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "4",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "left_inner",
+      "sql": "SELECT c.id, t.pos FROM active c LEFT JOIN LATERAL variant_explode(parse_json(IF(c.id=3,'[]','[1]'))) AS t ORDER BY c.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "pos",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "4",
+            "0"
+          ]
+        ]
+      }
+    }
+  ]
+}
