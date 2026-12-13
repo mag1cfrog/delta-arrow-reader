@@ -5793,6 +5793,14 @@
               }
             },
             {
+              "name": "Keyword(Qualify)",
+              "node": {
+                "terminal": {
+                  "keyword": "QUALIFY"
+                }
+              }
+            },
+            {
               "name": "Keyword(Query)",
               "node": {
                 "terminal": {
@@ -7778,6 +7786,14 @@
               }
             },
             {
+              "name": "Option(QualifyClause)",
+              "node": {
+                "optional": {
+                  "nonTerminal": "QualifyClause"
+                }
+              }
+            },
+            {
               "name": "Option(Sequence(Expression, Operator(Comma)))",
               "node": {
                 "optional": {
@@ -8513,6 +8529,19 @@
               }
             },
             {
+              "name": "QualifyClause",
+              "node": {
+                "sequence": [
+                  {
+                    "nonTerminal": "Keyword(Qualify)"
+                  },
+                  {
+                    "nonTerminal": "Expression"
+                  }
+                ]
+              }
+            },
+            {
               "name": "Query",
               "node": {
                 "sequence": [
@@ -8635,6 +8664,9 @@
                   },
                   {
                     "nonTerminal": "Option(HavingClause)"
+                  },
+                  {
+                    "nonTerminal": "Option(QualifyClause)"
                   }
                 ]
               }

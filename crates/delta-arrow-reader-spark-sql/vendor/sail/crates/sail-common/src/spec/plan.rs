@@ -35,6 +35,10 @@ pub enum QueryNode {
         input: Box<QueryPlan>,
         condition: Expr,
     },
+    Qualify {
+        input: Box<QueryPlan>,
+        condition: Expr,
+    },
     Join(Join),
     SetOperation(SetOperation),
     Sort {

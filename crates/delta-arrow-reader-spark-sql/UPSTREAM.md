@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail parser and analyzer place QUALIFY after SELECT and before DISTINCT.
+The resolver binds output names first, carries the extra columns needed by the
+predicate and removes them after the filter. The WHERE path stays unchanged
+(#1900). The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1900.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail aggregate resolver expands an unbound ALL into the nonaggregate
 SELECT expressions. Local input columns and SELECT aliases take precedence. The
 resolver expands wildcards first and preserves integer literals across ordinal
