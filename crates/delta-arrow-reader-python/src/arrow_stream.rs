@@ -46,12 +46,16 @@ pub(crate) fn export_reader(reader: Box<dyn RecordBatchReader + Send>) -> FFI_Ar
     let native_stream = FFI_ArrowArrayStream::new(reader);
     let owner = Arc::new(Mutex::new(native_stream));
     let owner_pointer = Box::into_raw(Box::new(owner));
-    FFI_ArrowArrayStream {
-        get_schema: Some(get_schema),
-        get_next: Some(get_next),
-        get_last_error: Some(get_last_error),
-        release: Some(release),
-        private_data: owner_pointer.cast(),
+    // SAFETY: All callbacks use this boxed owner. release clears the owner
+    // and the release callback under OWNER_POINTER_LOCK before dropping it.
+    unsafe {
+        FFI_ArrowArrayStream::new_unchecked(
+            Some(get_schema),
+            Some(get_next),
+            Some(get_last_error),
+            Some(release),
+            owner_pointer.cast(),
+        )
     }
 }
 
@@ -71,7 +75,7 @@ unsafe extern "C" fn get_schema(
     unsafe {
         with_native_stream(exported_stream, |native| {
             native
-                .get_schema
+                .get_schema()
                 .map_or(EINVAL, |callback| callback(native, out_schema))
         })
     }
@@ -80,7 +84,7 @@ unsafe extern "C" fn get_schema(
 
 /// Write the next record batch to `out_array` in Arrow's C representation.
 ///
-/// Returns 0 for both a batch and end of stream. `out_array.release == None`
+/// Returns 0 for both a batch and end of stream. `out_array.release() == None`
 /// signals end of stream; otherwise the consumer must release the returned batch.
 /// A nonzero return is an error, with details available through `get_last_error`.
 ///
@@ -95,7 +99,7 @@ unsafe extern "C" fn get_next(
     unsafe {
         with_native_stream(exported_stream, |native| {
             native
-                .get_next
+                .get_next()
                 .map_or(EINVAL, |callback| callback(native, out_array))
         })
     }
@@ -116,7 +120,7 @@ unsafe extern "C" fn get_last_error(exported_stream: *mut FFI_ArrowArrayStream) 
     unsafe {
         with_native_stream(exported_stream, |native| {
             native
-                .get_last_error
+                .get_last_error()
                 .map_or(STREAM_UNAVAILABLE_MESSAGE.as_ptr(), |callback| {
                     callback(native)
                 })
@@ -149,7 +153,7 @@ unsafe fn with_native_stream<T>(
         // SAFETY: The lock prevents release from freeing the boxed owner during this clone.
         unsafe {
             (*exported_stream)
-                .private_data
+                .private_data()
                 .cast::<NativeStreamOwner>()
                 .as_ref()
                 .cloned()
@@ -181,8 +185,8 @@ unsafe extern "C" fn release(exported_stream: *mut FFI_ArrowArrayStream) {
         // SAFETY: Arrow supplies a live stream. Take the owner exactly once and
         // mark the outer stream released before any destructor can invoke logging.
         unsafe {
-            let owner_pointer = ptr::replace(&mut (*exported_stream).private_data, ptr::null_mut());
-            (*exported_stream).release = None;
+            let owner_pointer = (*exported_stream).set_private_data(ptr::null_mut());
+            (*exported_stream).set_release(None);
             if owner_pointer.is_null() {
                 return;
             }
@@ -261,17 +265,30 @@ mod tests {
         // SAFETY: The stream stays live and every callback has exclusive access.
         unsafe {
             with_native_stream(&mut stream, |native| {
-                native.get_schema = None;
-                native.get_next = None;
-                native.get_last_error = None;
+                // Transfer ownership of Arrow's private data and matching
+                // release callback to a stream with no read callbacks.
+                let original = std::mem::ManuallyDrop::new(std::mem::replace(
+                    native,
+                    FFI_ArrowArrayStream::empty(),
+                ));
+                *native = FFI_ArrowArrayStream::new_unchecked(
+                    None,
+                    None,
+                    None,
+                    original.release(),
+                    original.private_data(),
+                );
             })
             .unwrap();
             let mut schema = FFI_ArrowSchema::empty();
             let mut array = FFI_ArrowArray::empty();
-            assert_eq!(stream.get_schema.unwrap()(&mut stream, &mut schema), EINVAL);
-            assert_eq!(stream.get_next.unwrap()(&mut stream, &mut array), EINVAL);
             assert_eq!(
-                CStr::from_ptr(stream.get_last_error.unwrap()(&mut stream)),
+                stream.get_schema().unwrap()(&mut stream, &mut schema),
+                EINVAL
+            );
+            assert_eq!(stream.get_next().unwrap()(&mut stream, &mut array), EINVAL);
+            assert_eq!(
+                CStr::from_ptr(stream.get_last_error().unwrap()(&mut stream)),
                 STREAM_UNAVAILABLE_MESSAGE
             );
         }
@@ -296,20 +313,20 @@ mod tests {
                 let stream = address as *mut FFI_ArrowArrayStream;
                 unsafe {
                     let mut nested = FFI_ArrowArray::empty();
-                    assert_eq!((*stream).get_next.unwrap()(stream, &mut nested), EINVAL);
+                    assert_eq!((*stream).get_next().unwrap()(stream, &mut nested), EINVAL);
                     let mut nested_schema = FFI_ArrowSchema::empty();
                     assert_eq!(
-                        (*stream).get_schema.unwrap()(stream, &mut nested_schema),
+                        (*stream).get_schema().unwrap()(stream, &mut nested_schema),
                         EINVAL
                     );
                     assert_eq!(
-                        CStr::from_ptr((*stream).get_last_error.unwrap()(stream)),
+                        CStr::from_ptr((*stream).get_last_error().unwrap()(stream)),
                         STREAM_UNAVAILABLE_MESSAGE
                     );
-                    let release = (*stream).release.unwrap();
+                    let release = (*stream).release().unwrap();
                     release(stream);
                     release(stream);
-                    assert!((*stream).release.is_none());
+                    assert!((*stream).release().is_none());
                     assert_eq!(observed.load(Ordering::SeqCst), 0);
                 }
                 Some(Ok(batch.clone()))
@@ -318,7 +335,7 @@ mod tests {
         unsafe {
             ptr::write(stream, export_reader(Box::new(reader)));
             let mut array = FFI_ArrowArray::empty();
-            assert_eq!((*stream).get_next.unwrap()(stream, &mut array), 0);
+            assert_eq!((*stream).get_next().unwrap()(stream, &mut array), 0);
             assert_eq!(dropped.load(Ordering::SeqCst), 1);
             drop(Box::from_raw(stream));
             let data = from_ffi(array, &schema).unwrap();
@@ -339,7 +356,7 @@ mod tests {
                 next: Box::new(move || {
                     if close_in_next {
                         let stream = address as *mut FFI_ArrowArrayStream;
-                        unsafe { (*stream).release.unwrap()(stream) };
+                        unsafe { (*stream).release().unwrap()(stream) };
                     }
                     Some(Err(ArrowError::ComputeError("redacted failure".into())))
                 }),
@@ -347,11 +364,11 @@ mod tests {
             let mut exported = export_reader(Box::new(reader));
             unsafe {
                 ptr::write(stream, FFI_ArrowArrayStream::from_raw(&mut exported));
-                assert!(exported.release.is_none());
+                assert!(exported.release().is_none());
                 for _ in 0..2 {
                     let mut array = FFI_ArrowArray::empty();
-                    assert_eq!((*stream).get_next.unwrap()(stream, &mut array), EINVAL);
-                    let error = CStr::from_ptr((*stream).get_last_error.unwrap()(stream));
+                    assert_eq!((*stream).get_next().unwrap()(stream, &mut array), EINVAL);
+                    let error = CStr::from_ptr((*stream).get_last_error().unwrap()(stream));
                     if close_in_next {
                         assert_eq!(error, STREAM_UNAVAILABLE_MESSAGE);
                     } else {
@@ -432,16 +449,16 @@ mod tests {
                     )
                     .unwrap();
                 locals
-                    .set_item("get_next", stream.get_next.unwrap() as usize)
+                    .set_item("get_next", stream.get_next().unwrap() as usize)
                     .unwrap();
                 locals
-                    .set_item("get_schema", stream.get_schema.unwrap() as usize)
+                    .set_item("get_schema", stream.get_schema().unwrap() as usize)
                     .unwrap();
                 locals
-                    .set_item("get_error", stream.get_last_error.unwrap() as usize)
+                    .set_item("get_error", stream.get_last_error().unwrap() as usize)
                     .unwrap();
                 locals
-                    .set_item("release", stream.release.unwrap() as usize)
+                    .set_item("release", stream.release().unwrap() as usize)
                     .unwrap();
                 py.run(
                     c"
@@ -477,7 +494,7 @@ logger.propagate = False
                     tracing::dispatcher::with_default(&dispatch, || unsafe {
                         let stream = address as *mut FFI_ArrowArrayStream;
                         let mut array = FFI_ArrowArray::empty();
-                        assert_eq!((*stream).get_next.unwrap()(stream, &mut array), 0);
+                        assert_eq!((*stream).get_next().unwrap()(stream, &mut array), 0);
                     });
                 });
                 py.run(
@@ -490,8 +507,8 @@ assert results == [(22, b'reader operations cannot be called from a logging call
                     None,
                 )
                 .unwrap();
-                assert!(stream.release.is_none());
-                assert!(idle.release.is_none());
+                assert!(stream.release().is_none());
+                assert!(idle.release().is_none());
                 assert!(gil_on_drop.load(Ordering::SeqCst));
                 assert_eq!(dropped.load(Ordering::SeqCst), 2);
             });

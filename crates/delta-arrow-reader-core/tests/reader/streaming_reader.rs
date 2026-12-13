@@ -109,7 +109,7 @@ impl TestTable {
 
     fn unsupported(name: &str) -> TestResult<Self> {
         let table = Self::empty(name)?;
-        table.write_log(0, &[protocol(4), metadata()])?;
+        table.write_log(0, &[super::support::variant_protocol(), metadata()])?;
         Ok(table)
     }
 
@@ -433,11 +433,36 @@ fn refresh_returns_a_new_latest_table_and_keeps_the_original_immutable() -> Test
 }
 
 #[test]
+fn kernel_rejects_future_reader_versions_before_load_or_refresh() -> TestResult {
+    runtime()?.block_on(async {
+        let fixture = TestTable::empty("future-reader-version")?;
+        fixture.write_log(0, &[protocol(1), metadata()])?;
+        let original = DeltaTableBuilder::new(fixture.uri()).load_table().await?;
+        fixture.write_log(1, &[protocol(4)])?;
+        for result in [
+            original.refresh().await,
+            DeltaTableBuilder::new(fixture.uri()).load_table().await,
+            DeltaTableBuilder::new(fixture.uri())
+                .with_warmup(WarmupMode::QueryPlanning)
+                .load_table()
+                .await,
+        ] {
+            let error = result.expect_err("Kernel must reject an unknown reader version");
+            assert_eq!(error.phase(), DeltaReaderPhase::Snapshot);
+            assert_eq!(error.source_kind(), Some("unsupported"));
+        }
+        assert_eq!(original.version(), 0);
+        let _ = original.scan().build().await?;
+        Ok::<_, Box<dyn Error>>(())
+    })
+}
+
+#[test]
 fn lazy_refresh_keeps_a_new_unsupported_protocol_inspectable() -> TestResult {
     runtime()?.block_on(async {
         let fixture = TestTable::empty("refresh-unsupported-protocol")?;
         fixture.write_log(0, &[protocol(1), metadata()])?;
-        fixture.write_log(1, &[protocol(4)])?;
+        fixture.write_log(1, &[super::support::variant_protocol()])?;
         let original = DeltaTableBuilder::new(fixture.uri())
             .with_snapshot_selection(DeltaSnapshotSelection::Version(0))
             .load_table()
@@ -783,7 +808,10 @@ fn unsupported_protocol_is_inspectable_but_never_scannable() -> TestResult {
     let table = runtime.block_on(DeltaTableBuilder::new(fixture.uri()).load_table())?;
 
     assert_eq!(table.version(), 0);
-    assert_eq!(table.protocol().min_reader_version(), 4);
+    assert_eq!(
+        table.protocol().first_unsupported_reader_feature(),
+        Some("variantType")
+    );
     let validation = table.validate_protocol().expect_err("protocol must fail");
     assert_eq!(validation.phase(), DeltaReaderPhase::Protocol);
     let build = runtime.block_on(table.scan().build());
@@ -828,7 +856,7 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
     ] {
         let options = DeltaScanExecutionOptions::new().with_parquet_backend(backend);
         for (fixture, selection, expected) in [
-            (&empty, DeltaSnapshotSelection::Latest, "unknown"),
+            (&empty, DeltaSnapshotSelection::Latest, "empty_log"),
             (
                 &valid,
                 DeltaSnapshotSelection::Version(99),
@@ -851,13 +879,25 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
             assert_eq!(error.source_kind(), Some(expected));
             let source = error
                 .source()
-                .and_then(|source| source.downcast_ref::<delta_kernel::Error>())
+                .and_then(|source| source.downcast_ref::<delta_kernel::KernelError>())
                 .expect("snapshot failures preserve the Kernel source");
-            if expected == "unknown" {
-                // Kernel 0.25 exposes an empty log as Generic; revisit on upgrade.
-                assert!(matches!(source, delta_kernel::Error::Generic(_)));
+            if expected == "empty_log" {
+                let mut cause = error.source();
+                while let Some(current) = cause {
+                    if matches!(
+                        current.downcast_ref::<delta_kernel::KernelError>(),
+                        Some(delta_kernel::KernelError::EmptyLog)
+                    ) {
+                        break;
+                    }
+                    cause = current.source();
+                }
+                assert!(cause.is_some(), "missing typed empty log cause");
             } else if expected == "missing_version" {
-                assert!(matches!(source, delta_kernel::Error::MissingVersion));
+                assert!(matches!(
+                    source,
+                    delta_kernel::KernelError::MissingVersion(_)
+                ));
             }
             assert!(!format!("{error:?}").contains("secret-invalid-json"));
         }
@@ -892,7 +932,7 @@ fn eager_metadata_failure_returns_no_table_and_redacts_the_source() -> TestResul
     assert!(
         error
             .source()
-            .is_some_and(|source| source.downcast_ref::<delta_kernel::Error>().is_some())
+            .is_some_and(|source| source.downcast_ref::<delta_kernel::KernelError>().is_some())
     );
     assert!(!error.to_string().contains(INVALID_SIZE));
     assert!(!format!("{error:?}").contains(INVALID_SIZE));

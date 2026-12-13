@@ -92,7 +92,7 @@ impl ParquetSchemaAlignment {
     pub(super) fn reshape_batch_to_target_schema(
         &self,
         batch: RecordBatch,
-    ) -> Result<RecordBatch, delta_kernel::Error> {
+    ) -> Result<RecordBatch, delta_kernel::KernelError> {
         let columns = self
             .target_column_plans
             .iter()
@@ -116,7 +116,7 @@ impl ParquetSchemaAlignment {
             columns,
             &RecordBatchOptions::new().with_row_count(Some(batch.num_rows())),
         )
-        .map_err(delta_kernel::Error::from)
+        .map_err(delta_kernel::KernelError::from)
     }
 }
 
@@ -124,7 +124,7 @@ pub(super) fn build_schema_alignment(
     parquet_schema: &SchemaDescriptor,
     parquet_arrow_schema: &SchemaRef,
     target_schema: SchemaRef,
-) -> Result<ParquetSchemaAlignment, delta_kernel::Error> {
+) -> Result<ParquetSchemaAlignment, delta_kernel::KernelError> {
     let root_matches = target_schema
         .fields()
         .iter()
@@ -158,12 +158,12 @@ pub(super) fn build_schema_alignment(
                     field_plan: root_match.field_plan.clone(),
                 })
                 .ok_or_else(|| {
-                    delta_kernel::Error::InternalError(
+                    delta_kernel::KernelError::InternalError(
                         "matched Parquet root was not projected".into(),
                     )
                 }),
             None if target_field.is_nullable() => Ok(TargetColumnPlan::Null),
-            None => Err(delta_kernel::Error::MissingColumn(format!(
+            None => Err(delta_kernel::KernelError::MissingColumn(format!(
                 "non-nullable target field '{}' is missing from the Parquet file",
                 target_field.name()
             ))),
@@ -205,7 +205,7 @@ fn match_target_field_to_parquet_root(
     target_field: &Field,
     parquet_roots: &[TypePtr],
     parquet_arrow_schema: &SchemaRef,
-) -> Result<Option<RootMatch>, delta_kernel::Error> {
+) -> Result<Option<RootMatch>, delta_kernel::KernelError> {
     if let Some(field_id) = arrow_field_id(target_field)? {
         let matches = parquet_roots
             .iter()
@@ -226,7 +226,7 @@ fn match_target_field_to_parquet_root(
             }
             [] => {}
             _ => {
-                return Err(delta_kernel::Error::Schema(format!(
+                return Err(delta_kernel::KernelError::Schema(format!(
                     "multiple Parquet fields matched target field id {field_id}"
                 )));
             }
@@ -261,7 +261,7 @@ fn build_matched_field_plan(
     file_field: &Field,
     parquet_field: &parquet::schema::types::Type,
     path: &str,
-) -> Result<FieldPlan, delta_kernel::Error> {
+) -> Result<FieldPlan, delta_kernel::KernelError> {
     match (target_field.data_type(), file_field.data_type()) {
         (DataType::Struct(target_fields), DataType::Struct(file_fields)) => {
             build_matched_struct_field_plan(
@@ -311,7 +311,7 @@ fn build_matched_map_field_plan(
     file_entries: &Arc<Field>,
     parquet_field: &parquet::schema::types::Type,
     path: &str,
-) -> Result<FieldPlan, delta_kernel::Error> {
+) -> Result<FieldPlan, delta_kernel::KernelError> {
     let (target_key, target_value) = map_entry_fields(target_entries, path)?;
     let (file_key, file_value) = map_entry_fields(file_entries, path)?;
     let key_plan = build_matched_field_plan(
@@ -343,15 +343,15 @@ fn build_matched_map_field_plan(
 fn map_entry_fields<'a>(
     entries: &'a Field,
     path: &str,
-) -> Result<(&'a Field, &'a Field), delta_kernel::Error> {
+) -> Result<(&'a Field, &'a Field), delta_kernel::KernelError> {
     let DataType::Struct(fields) = entries.data_type() else {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected map entries struct but has type {}",
             entries.data_type()
         )));
     };
     if fields.len() != 2 {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected map entries to contain key and value fields but found {}",
             fields.len()
         )));
@@ -363,22 +363,22 @@ fn parquet_map_entry_field<'a>(
     parquet_field: &'a parquet::schema::types::Type,
     path: &str,
     entry_index: usize,
-) -> Result<&'a parquet::schema::types::Type, delta_kernel::Error> {
+) -> Result<&'a parquet::schema::types::Type, delta_kernel::KernelError> {
     let parquet_children = parquet_field.get_fields();
     let Some(repeated_child) = parquet_children.first() else {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected Parquet map entry metadata"
         )));
     };
     if parquet_children.len() != 1 {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected one Parquet map entry child but found {}",
             parquet_children.len()
         )));
     }
     let entry_children = repeated_child.get_fields();
     if entry_children.len() != 2 {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected Parquet map entry to contain two fields but found {}",
             entry_children.len()
         )));
@@ -387,7 +387,7 @@ fn parquet_map_entry_field<'a>(
         .get(entry_index)
         .map(AsRef::as_ref)
         .ok_or_else(|| {
-            delta_kernel::Error::Schema(format!(
+            delta_kernel::KernelError::Schema(format!(
                 "target field '{path}' expected Parquet map entry key and value fields"
             ))
         })
@@ -400,7 +400,7 @@ fn build_matched_list_field_plan(
     file_element: &Arc<Field>,
     parquet_field: &parquet::schema::types::Type,
     path: &str,
-) -> Result<FieldPlan, delta_kernel::Error> {
+) -> Result<FieldPlan, delta_kernel::KernelError> {
     let element_path = format!("{path}.element");
     let element_plan = build_matched_field_plan(
         target_element,
@@ -420,7 +420,7 @@ fn build_matched_list_field_plan(
 fn parquet_list_element_field<'a>(
     parquet_field: &'a Type,
     path: &str,
-) -> Result<&'a Type, delta_kernel::Error> {
+) -> Result<&'a Type, delta_kernel::KernelError> {
     let is_repeated = |field: &Type| {
         let info = field.get_basic_info();
         info.has_repetition() && info.repetition() == Repetition::REPEATED
@@ -436,25 +436,25 @@ fn parquet_list_element_field<'a>(
         return Ok(parquet_field);
     }
     let Type::GroupType { fields, .. } = parquet_field else {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected a Parquet list group or repeated element"
         )));
     };
     if is_repeated(parquet_field)
         && parquet_field.get_basic_info().converted_type() == ConvertedType::LIST
     {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected a required or optional Parquet list group"
         )));
     }
     let [repeated_child] = fields.as_slice() else {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected one Parquet list child but found {}",
             fields.len()
         )));
     };
     if !is_repeated(repeated_child) {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected a repeated Parquet list child"
         )));
     }
@@ -462,7 +462,7 @@ fn parquet_list_element_field<'a>(
         return Ok(repeated_child);
     };
     if fields.is_empty() {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected a non-empty Parquet list element group"
         )));
     }
@@ -493,10 +493,10 @@ fn build_matched_struct_field_plan(
     file_fields: &Fields,
     parquet_field: &parquet::schema::types::Type,
     path: &str,
-) -> Result<FieldPlan, delta_kernel::Error> {
+) -> Result<FieldPlan, delta_kernel::KernelError> {
     let parquet_children = parquet_field.get_fields();
     if parquet_children.len() != file_fields.len() {
-        return Err(delta_kernel::Error::Schema(format!(
+        return Err(delta_kernel::KernelError::Schema(format!(
             "target field '{path}' expected Parquet struct field metadata to match Arrow child count"
         )));
     }
@@ -543,7 +543,7 @@ fn match_target_struct_child(
     file_fields: &Fields,
     parquet_children: &[TypePtr],
     path: &str,
-) -> Result<StructChildPlan, delta_kernel::Error> {
+) -> Result<StructChildPlan, delta_kernel::KernelError> {
     if let Some(field_id) = arrow_field_id(target_child)? {
         let matches = parquet_children
             .iter()
@@ -555,7 +555,7 @@ fn match_target_struct_child(
         match matches.as_slice() {
             [index] => {
                 let file_child = file_fields.get(*index).ok_or_else(|| {
-                    delta_kernel::Error::Schema(format!(
+                    delta_kernel::KernelError::Schema(format!(
                         "target field '{path}' matched Parquet field id {field_id} without Arrow metadata"
                     ))
                 })?;
@@ -571,7 +571,7 @@ fn match_target_struct_child(
             }
             [] => {}
             _ => {
-                return Err(delta_kernel::Error::Schema(format!(
+                return Err(delta_kernel::KernelError::Schema(format!(
                     "multiple Parquet fields matched target field id {field_id} at '{path}'"
                 )));
             }
@@ -585,7 +585,7 @@ fn match_target_struct_child(
         return if target_child.is_nullable() {
             Ok(StructChildPlan::Null)
         } else {
-            Err(delta_kernel::Error::MissingColumn(format!(
+            Err(delta_kernel::KernelError::MissingColumn(format!(
                 "non-nullable target field '{path}' is missing from the Parquet file"
             )))
         };
@@ -605,8 +605,8 @@ fn incompatible_parquet_type(
     path: &str,
     target_type: &DataType,
     file_type: &DataType,
-) -> delta_kernel::Error {
-    delta_kernel::Error::UnexpectedColumnType(format!(
+) -> delta_kernel::KernelError {
+    delta_kernel::KernelError::UnexpectedColumnType(format!(
         "target field '{path}' expected Parquet type {target_type} but found {file_type}"
     ))
 }
@@ -656,13 +656,13 @@ fn can_upcast_to_decimal(source_type: &DataType, target_precision: u8, target_sc
         && target_precision - source_precision >= (target_scale - source_scale) as u8
 }
 
-fn arrow_field_id(field: &Field) -> Result<Option<i32>, delta_kernel::Error> {
+fn arrow_field_id(field: &Field) -> Result<Option<i32>, delta_kernel::KernelError> {
     field
         .metadata()
         .get(PARQUET_FIELD_ID_META_KEY)
         .map(|field_id| {
             field_id.parse::<i32>().map_err(|error| {
-                delta_kernel::Error::Schema(format!(
+                delta_kernel::KernelError::Schema(format!(
                     "invalid target field id metadata on '{}': {error}",
                     field.name()
                 ))
@@ -714,15 +714,15 @@ fn reshape_array_to_target_field(
     array: ArrayRef,
     target_field: &Field,
     field_plan: &FieldPlan,
-) -> Result<ArrayRef, delta_kernel::Error> {
+) -> Result<ArrayRef, delta_kernel::KernelError> {
     match field_plan {
         FieldPlan::Identity => Ok(array),
         FieldPlan::Cast { target_type } => {
-            cast_leaf_array(array.as_ref(), target_type).map_err(delta_kernel::Error::from)
+            cast_leaf_array(array.as_ref(), target_type).map_err(delta_kernel::KernelError::from)
         }
         FieldPlan::Struct { child_plans } => {
             let DataType::Struct(target_fields) = target_field.data_type() else {
-                return Err(delta_kernel::Error::Schema(format!(
+                return Err(delta_kernel::KernelError::Schema(format!(
                     "target field '{}' expected struct reshape plan but has type {}",
                     target_field.name(),
                     target_field.data_type()
@@ -732,7 +732,7 @@ fn reshape_array_to_target_field(
                 .as_any()
                 .downcast_ref::<StructArray>()
                 .ok_or_else(|| {
-                    delta_kernel::Error::Schema(format!(
+                    delta_kernel::KernelError::Schema(format!(
                         "target field '{}' expected Parquet struct array but found {}",
                         target_field.name(),
                         array.data_type()
@@ -763,14 +763,14 @@ fn reshape_array_to_target_field(
         }
         FieldPlan::List { element_plan } => {
             let DataType::List(target_element) = target_field.data_type() else {
-                return Err(delta_kernel::Error::Schema(format!(
+                return Err(delta_kernel::KernelError::Schema(format!(
                     "target field '{}' expected list reshape plan but has type {}",
                     target_field.name(),
                     target_field.data_type()
                 )));
             };
             let list_array = array.as_any().downcast_ref::<ListArray>().ok_or_else(|| {
-                delta_kernel::Error::Schema(format!(
+                delta_kernel::KernelError::Schema(format!(
                     "target field '{}' expected Parquet list array but found {}",
                     target_field.name(),
                     array.data_type()
@@ -788,21 +788,21 @@ fn reshape_array_to_target_field(
                 list_array.nulls().cloned(),
             )
             .map(|array| Arc::new(array) as ArrayRef)
-            .map_err(delta_kernel::Error::from)
+            .map_err(delta_kernel::KernelError::from)
         }
         FieldPlan::Map {
             key_plan,
             value_plan,
         } => {
             let DataType::Map(target_entries, target_ordered) = target_field.data_type() else {
-                return Err(delta_kernel::Error::Schema(format!(
+                return Err(delta_kernel::KernelError::Schema(format!(
                     "target field '{}' expected map reshape plan but has type {}",
                     target_field.name(),
                     target_field.data_type()
                 )));
             };
             let map_array = array.as_any().downcast_ref::<MapArray>().ok_or_else(|| {
-                delta_kernel::Error::Schema(format!(
+                delta_kernel::KernelError::Schema(format!(
                     "target field '{}' expected Parquet map array but found {}",
                     target_field.name(),
                     array.data_type()
@@ -829,7 +829,7 @@ fn reshape_array_to_target_field(
                 *target_ordered,
             )
             .map(|array| Arc::new(array) as ArrayRef)
-            .map_err(delta_kernel::Error::from)
+            .map_err(delta_kernel::KernelError::from)
         }
     }
 }
@@ -1400,8 +1400,9 @@ mod tests {
                 }
             );
             if timezone == "America/New_York" {
-                assert!(values.is_null(1)); // Nonexistent local time.
-                assert!(values.is_null(2)); // Ambiguous local time.
+                // Arrow shifts a gap forward and picks the later instant in a fold.
+                assert_eq!(values.value(1), gap + 5 * 3_600_000_000);
+                assert_eq!(values.value(2), fold + 5 * 3_600_000_000);
             }
         }
         assert!(

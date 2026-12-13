@@ -12,7 +12,7 @@ pub(super) fn table_with_fields(
     let directory = tempfile::tempdir().unwrap();
     fs::create_dir(directory.path().join("_delta_log")).unwrap();
     let protocol = if unsupported_protocol {
-        json!({"minReaderVersion": 3, "minWriterVersion": 7, "readerFeatures": ["secret-feature"], "writerFeatures": ["secret-feature"]})
+        json!({"minReaderVersion": 3, "minWriterVersion": 7, "readerFeatures": ["variantType"], "writerFeatures": ["variantType"]})
     } else {
         json!({"minReaderVersion": 1, "minWriterVersion": 2})
     };

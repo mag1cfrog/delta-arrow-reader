@@ -109,7 +109,7 @@ for supported platforms.
 
 ### Rust
 
-Install the reader and Tokio (Rust 1.94 or later):
+Install the reader and Tokio (Rust 1.95 or later):
 
 ```bash
 cargo add delta-arrow-reader

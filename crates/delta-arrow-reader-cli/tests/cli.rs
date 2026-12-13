@@ -622,7 +622,7 @@ fn assert_fixture_schema_fields(actual: &Fields, oracle: &Fields, delta: &[Value
     for ((actual, expected), delta) in actual.iter().zip(oracle).zip(delta) {
         assert_eq!(actual.name(), expected.name());
         assert_eq!(actual.is_nullable(), expected.is_nullable());
-        let metadata = delta["metadata"]
+        let metadata: arrow::datatypes::Metadata = delta["metadata"]
             .as_object()
             .unwrap()
             .iter()

@@ -113,7 +113,7 @@ toolchain. This prepares native wheel data for the packager; it does not build a
 wheel. For a local Linux development build:
 
 ```console
-cargo +1.94.1 xtask stage-python-cli \
+cargo +1.95.0 xtask stage-python-cli \
   --target x86_64-unknown-linux-gnu --profile dev \
   --destination target/python-cli
 target/python-cli/scripts/dar --version
@@ -158,8 +158,8 @@ The focused tests run without building the reader. To also build and exercise
 the native Linux CLI against a checked-in table from outside the checkout, run:
 
 ```console
-cargo +1.94.1 test --locked --package xtask --bin xtask python_cli::
-cargo +1.94.1 test --locked --package xtask --bin xtask \
+cargo +1.95.0 test --locked --package xtask --bin xtask python_cli::
+cargo +1.95.0 test --locked --package xtask --bin xtask \
   python_cli::tests::native_cli_stages_and_reads_a_fixture_outside_the_checkout \
   -- --ignored --exact
 ```

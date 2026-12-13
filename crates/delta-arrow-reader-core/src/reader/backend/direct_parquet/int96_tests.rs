@@ -832,13 +832,10 @@ fn int96_decode_schema_preserves_embedded_hints_and_field_identity() -> TestResu
                 let schema = |unit| {
                     let element = Arc::new(
                         Field::new("element", DataType::Timestamp(unit, timezone.clone()), true)
-                            .with_metadata(
-                                [
-                                    (PARQUET_FIELD_ID_META_KEY.into(), "2".into()),
-                                    ("leaf-key".into(), "leaf-value".into()),
-                                ]
-                                .into(),
-                            ),
+                            .with_metadata([
+                                (PARQUET_FIELD_ID_META_KEY, "2"),
+                                ("leaf-key", "leaf-value"),
+                            ]),
                     );
                     let list = match kind {
                         0 => DataType::List(element),
@@ -850,19 +847,16 @@ fn int96_decode_schema_preserves_embedded_hints_and_field_identity() -> TestResu
                     };
                     Schema::new_with_metadata(
                         vec![
-                            Field::new("items", list, true).with_metadata(
-                                [
-                                    (PARQUET_FIELD_ID_META_KEY.into(), "1".into()),
-                                    ("root-key".into(), "root-value".into()),
-                                ]
-                                .into(),
-                            ),
+                            Field::new("items", list, true).with_metadata([
+                                (PARQUET_FIELD_ID_META_KEY, "1"),
+                                ("root-key", "root-value"),
+                            ]),
                             Field::new(
                                 "nanos",
                                 DataType::Timestamp(TimeUnit::Nanosecond, None),
                                 false,
                             )
-                            .with_metadata([(PARQUET_FIELD_ID_META_KEY.into(), "3".into())].into()),
+                            .with_metadata([(PARQUET_FIELD_ID_META_KEY, "3")]),
                             Field::new(
                                 "label",
                                 DataType::Dictionary(
@@ -871,10 +865,10 @@ fn int96_decode_schema_preserves_embedded_hints_and_field_identity() -> TestResu
                                 ),
                                 true,
                             )
-                            .with_metadata([(PARQUET_FIELD_ID_META_KEY.into(), "4".into())].into()),
+                            .with_metadata([(PARQUET_FIELD_ID_META_KEY, "4")]),
                             Field::new(ORIGINAL_ROW_INDEX_COLUMN, DataType::Int32, false),
                         ],
-                        [("schema-key".into(), "schema-value".into())].into(),
+                        [("schema-key", "schema-value")],
                     )
                 };
                 let mut properties = WriterProperties::default();

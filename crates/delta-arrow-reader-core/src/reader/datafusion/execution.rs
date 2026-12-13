@@ -37,8 +37,8 @@ use datafusion::{
     execution::TaskContext,
     physical_expr::EquivalenceProperties,
     physical_plan::{
-        DisplayAs, DisplayFormatType, ExecutionPlan, Partitioning, PlanProperties,
-        SendableRecordBatchStream,
+        ChildrenPropertiesMode, DisplayAs, DisplayFormatType, ExecutionPlan, Partitioning,
+        PlanProperties, ReplaceChildrenOptions, SendableRecordBatchStream,
         execution_plan::{Boundedness, EmissionType, SchedulingType},
         filter_pushdown::{
             ChildPushdownResult, FilterPushdownPhase, FilterPushdownPropagation, PushedDown,
@@ -610,9 +610,33 @@ impl ExecutionPlan for DeltaScanExec {
         vec![]
     }
 
+    fn apply_expressions(
+        &self,
+        f: &mut dyn FnMut(
+            &Arc<dyn datafusion::physical_expr::PhysicalExpr>,
+        )
+            -> DataFusionResult<datafusion::common::tree_node::TreeNodeRecursion>,
+    ) -> DataFusionResult<datafusion::common::tree_node::TreeNodeRecursion> {
+        datafusion::physical_plan::execution_plan::apply_expression_roots(
+            self.dynamic_filters.iter().map(|v| &v.physical_expr),
+            f,
+        )
+    }
+
     fn with_new_children(
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
+    ) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
+        self.replace_children(
+            children,
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )
+    }
+
+    fn replace_children(
+        self: Arc<Self>,
+        children: Vec<Arc<dyn ExecutionPlan>>,
+        _options: ReplaceChildrenOptions,
     ) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
         let operation = self.start_plan_trace(OperationKind::DataFusionReplaceChildren);
         let result: Result<Arc<dyn ExecutionPlan>, _> = if children.is_empty() {
@@ -940,7 +964,7 @@ mod tests {
         datatypes::{DataType, Field, Schema},
         record_batch::RecordBatch,
     };
-    use datafusion::physical_plan::filter::FilterExec;
+    use datafusion::physical_plan::{StatisticsArgs, StatisticsContext, filter::FilterExec};
     use datafusion::{
         common::config::ConfigOptions,
         datasource::TableProvider,
@@ -2173,7 +2197,7 @@ mod tests {
         assert_eq!(plan.schema().field(1).name(), "id");
         assert_eq!(plan.properties().output_partitioning().partition_count(), 2);
         assert_eq!(
-            plan.partition_statistics(None)?,
+            StatisticsContext::new().compute(plan.as_ref(), &StatisticsArgs::new())?,
             Arc::new(datafusion::common::Statistics::new_unknown(&plan.schema()))
         );
         let context = session(1);
@@ -2371,7 +2395,10 @@ mod tests {
             &ConfigOptions::new(),
         )?;
         let updated = pushed.updated_node.ok_or("expected updated scan")?;
-        let rebuilt = Arc::clone(&updated).with_new_children(Vec::new())?;
+        let rebuilt = Arc::clone(&updated).replace_children(
+            Vec::new(),
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )?;
         let reset = updated.reset_state()?;
 
         for candidate in [&rebuilt, &reset] {
@@ -2386,7 +2413,10 @@ mod tests {
         assert!(!display.contains("DynamicFilter"), "{display}");
         assert!(
             Arc::clone(&rebuilt)
-                .with_new_children(vec![Arc::clone(&rebuilt)])
+                .replace_children(
+                    vec![Arc::clone(&rebuilt)],
+                    ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute)
+                )
                 .is_err()
         );
         Ok(())

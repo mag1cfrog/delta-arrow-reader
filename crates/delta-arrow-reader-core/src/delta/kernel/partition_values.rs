@@ -12,9 +12,9 @@ use arrow::{
     record_batch::RecordBatch,
 };
 use delta_kernel::{
-    DeltaResult, DeltaResultIterator, DeltaResultIteratorStatic, Engine, EngineData,
-    EvaluationHandler, FileDataReadResultIterator, FileMeta, FilteredEngineData, JsonHandler,
-    ParquetFooter, ParquetHandler, StorageHandler,
+    Engine, EngineData, EvaluationHandler, FileDataReadResultIterator, FileMeta, FileSize,
+    FilteredEngineData, JsonHandler, KernelResult, KernelResultIterator, ParquetFooter,
+    ParquetHandler, StorageHandler,
     engine::arrow_data::ArrowEngineData,
     expressions::{Predicate, PredicateRef},
     schema::SchemaRef,
@@ -54,7 +54,7 @@ impl JsonHandler for PartitionLog {
         &self,
         json: Box<dyn EngineData>,
         schema: SchemaRef,
-    ) -> DeltaResult<Box<dyn EngineData>> {
+    ) -> KernelResult<Box<dyn EngineData>> {
         self.0.json_handler().parse_json(json, schema)
     }
 
@@ -63,7 +63,7 @@ impl JsonHandler for PartitionLog {
         files: &[FileMeta],
         schema: SchemaRef,
         predicate: Option<PredicateRef>,
-    ) -> DeltaResult<FileDataReadResultIterator> {
+    ) -> KernelResult<FileDataReadResultIterator> {
         let batches = self
             .0
             .json_handler()
@@ -74,9 +74,9 @@ impl JsonHandler for PartitionLog {
     fn write_json_file(
         &self,
         path: &Url,
-        data: DeltaResultIterator<'_, FilteredEngineData>,
+        data: Box<dyn KernelResultIterator<FilteredEngineData> + '_>,
         overwrite: bool,
-    ) -> DeltaResult<()> {
+    ) -> KernelResult<FileSize> {
         self.0.json_handler().write_json_file(path, data, overwrite)
     }
 }
@@ -87,7 +87,7 @@ impl ParquetHandler for PartitionLog {
         files: &[FileMeta],
         schema: SchemaRef,
         predicate: Option<PredicateRef>,
-    ) -> DeltaResult<FileDataReadResultIterator> {
+    ) -> KernelResult<FileDataReadResultIterator> {
         // Checkpoint footer null counts cannot account for empty partition values.
         let predicate = predicate.filter(|p| !tests_partition_nulls(p));
         let batches = self
@@ -97,15 +97,15 @@ impl ParquetHandler for PartitionLog {
         Ok(normalize_batches(batches))
     }
 
-    fn read_parquet_footer(&self, file: &FileMeta) -> DeltaResult<ParquetFooter> {
+    fn read_parquet_footer(&self, file: &FileMeta) -> KernelResult<ParquetFooter> {
         self.0.parquet_handler().read_parquet_footer(file)
     }
 
     fn write_parquet_file(
         &self,
         location: Url,
-        data: DeltaResultIteratorStatic<Box<dyn EngineData>>,
-    ) -> DeltaResult<()> {
+        data: Box<dyn KernelResultIterator<Box<dyn EngineData>>>,
+    ) -> KernelResult<FileSize> {
         self.0.parquet_handler().write_parquet_file(location, data)
     }
 }

@@ -10,7 +10,7 @@ use crate::{DeltaReaderError, DeltaStorageOptions, error::InvalidTableLocationSn
 pub(crate) fn file_resolution_url(
     mut table_url: Url,
     storage_options: &DeltaStorageOptions,
-) -> delta_kernel::DeltaResult<Url> {
+) -> delta_kernel::KernelResult<Url> {
     if table_url.scheme() != "https"
         || table_url.path() != "/"
         || !matches!(
@@ -33,7 +33,7 @@ pub(crate) fn file_resolution_url(
     // parsing rules for paths that contain backslashes or another authority.
     table_url
         .path_segments_mut()
-        .map_err(|()| delta_kernel::Error::generic("invalid configured Azure container"))?
+        .map_err(|()| delta_kernel::KernelError::generic("invalid configured Azure container"))?
         .clear()
         .push(container)
         .push("");
@@ -69,12 +69,12 @@ fn s3_virtual_host_path_workaround(url: &Url) -> object_store::Result<Option<Pat
 /// Replaces the URL path with a store-relative object key for Kernel I/O.
 /// Encodes the key once, preserves the URL's trailing directory slash, and
 /// removes query strings and fragments.
-pub(crate) fn with_object_store_path(mut url: Url, path: &Path) -> delta_kernel::DeltaResult<Url> {
+pub(crate) fn with_object_store_path(mut url: Url, path: &Path) -> delta_kernel::KernelResult<Url> {
     let directory = url.path().ends_with('/');
     {
-        let mut segments = url
-            .path_segments_mut()
-            .map_err(|()| delta_kernel::Error::generic("object store URL cannot contain a path"))?;
+        let mut segments = url.path_segments_mut().map_err(|()| {
+            delta_kernel::KernelError::generic("object store URL cannot contain a path")
+        })?;
         segments.clear().extend(path.parts());
         if directory {
             segments.push("");

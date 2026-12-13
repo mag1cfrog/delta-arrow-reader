@@ -56,7 +56,7 @@ pub(crate) struct KernelProtocolMetadata {
     pub(crate) writer_features: Vec<String>,
 }
 
-pub(crate) fn parse_table_location(table_location: &str) -> delta_kernel::DeltaResult<Url> {
+pub(crate) fn parse_table_location(table_location: &str) -> delta_kernel::KernelResult<Url> {
     #[cfg(windows)]
     {
         use std::path::{Component, Path, Prefix};
@@ -68,11 +68,11 @@ pub(crate) fn parse_table_location(table_location: &str) -> delta_kernel::DeltaR
             // Kernel appends '/', which Windows verbatim paths cannot contain.
             let canonical_url =
                 Url::from_directory_path(std::fs::canonicalize(path)?).map_err(|()| {
-                    delta_kernel::Error::invalid_table_location("invalid local directory")
+                    delta_kernel::KernelError::invalid_table_location("invalid local directory")
                 })?;
             let resolved_url = try_parse_uri(canonical_url.as_str())?;
             if resolved_url != canonical_url {
-                return Err(delta_kernel::Error::invalid_table_location(
+                return Err(delta_kernel::KernelError::invalid_table_location(
                     "file URL resolves to a different local directory",
                 ));
             }
@@ -140,6 +140,16 @@ pub(crate) struct KernelScanSchemas {
 }
 
 impl KernelScanSchemas {
+    #[cfg(test)]
+    pub(crate) fn from_test_schema(schema: SchemaRef) -> delta_kernel::KernelResult<Self> {
+        use delta_kernel::{engine::arrow_conversion::TryFromArrow, schema::StructType};
+        let physical = Arc::new(StructType::try_from_arrow(schema)?);
+        Ok(Self {
+            logical: Arc::clone(&physical),
+            physical,
+        })
+    }
+
     pub(crate) fn physical(&self) -> KernelSchemaRef {
         Arc::clone(&self.physical)
     }
@@ -166,7 +176,7 @@ impl KernelPhysicalToLogicalTransform {
         engine_context: &DeltaKernelEngineContext,
         schemas: &KernelScanSchemas,
         batch: RecordBatch,
-    ) -> delta_kernel::DeltaResult<RecordBatch> {
+    ) -> delta_kernel::KernelResult<RecordBatch> {
         let Some(transform) = self.0.clone() else {
             return Ok(batch);
         };
@@ -186,7 +196,7 @@ impl KernelPhysicalToLogicalTransform {
         )?
         .try_into_record_batch()?;
         if batch.num_rows() != physical_rows {
-            return Err(delta_kernel::Error::generic(
+            return Err(delta_kernel::KernelError::generic(
                 "physical-to-logical transform changed the row count",
             ));
         }
@@ -231,7 +241,7 @@ impl KernelScan {
         engine_context: &DeltaKernelEngineContext,
         snapshot_version: u64,
         eager_scan_metadata: Option<&[RecordBatch]>,
-    ) -> delta_kernel::DeltaResult<KernelScanFileCollection> {
+    ) -> delta_kernel::KernelResult<KernelScanFileCollection> {
         let engine = self.log_engine(engine_context);
         match eager_scan_metadata {
             Some(batches) => {
@@ -240,23 +250,33 @@ impl KernelScan {
                     .cloned()
                     .map(|batch| Box::new(ArrowEngineData::new(batch)) as Box<dyn EngineData>)
                     .collect::<Vec<_>>();
-                collect_scan_files(self.scan.scan_metadata_from(
-                    engine.as_ref(),
-                    snapshot_version,
-                    data,
-                    None,
-                )?)
+                collect_scan_files(
+                    self.scan
+                        .scan_metadata_from(engine.as_ref(), snapshot_version, data, None)
+                        .map_err(kernel_source)?
+                        .map(|v| v.map_err(kernel_source)),
+                )
             }
-            None => collect_scan_files(self.scan.scan_metadata(engine.as_ref())?),
+            None => collect_scan_files(
+                self.scan
+                    .scan_metadata(engine.as_ref())
+                    .map_err(kernel_source)?
+                    .map(|v| v.map_err(kernel_source)),
+            ),
         }
     }
 
     pub(crate) fn materialize_scan_metadata(
         &self,
         engine_context: &DeltaKernelEngineContext,
-    ) -> delta_kernel::DeltaResult<Arc<[RecordBatch]>> {
+    ) -> delta_kernel::KernelResult<Arc<[RecordBatch]>> {
         let engine = self.log_engine(engine_context);
-        materialize_scan_metadata(self.scan.scan_metadata(engine.as_ref())?)
+        materialize_scan_metadata(
+            self.scan
+                .scan_metadata(engine.as_ref())
+                .map_err(kernel_source)?
+                .map(|v| v.map_err(kernel_source)),
+        )
     }
 
     pub(crate) fn materialize_scan_metadata_from(
@@ -264,25 +284,32 @@ impl KernelScan {
         engine_context: &DeltaKernelEngineContext,
         existing_version: u64,
         existing_metadata: &[RecordBatch],
-    ) -> delta_kernel::DeltaResult<Arc<[RecordBatch]>> {
+    ) -> delta_kernel::KernelResult<Arc<[RecordBatch]>> {
         let engine = self.log_engine(engine_context);
         let existing_data = existing_metadata
             .iter()
             .cloned()
             .map(|batch| Box::new(ArrowEngineData::new(batch)) as Box<dyn EngineData>)
             .collect::<Vec<_>>();
-        materialize_scan_metadata(self.scan.scan_metadata_from(
-            engine.as_ref(),
-            existing_version,
-            existing_data,
-            None,
-        )?)
+        materialize_scan_metadata(
+            self.scan
+                .scan_metadata_from(engine.as_ref(), existing_version, existing_data, None)
+                .map_err(kernel_source)?
+                .map(|v| v.map_err(kernel_source)),
+        )
+    }
+}
+
+fn kernel_source(error: delta_kernel::Error) -> delta_kernel::KernelError {
+    match error {
+        delta_kernel::Error::Kernel(source) => source,
+        other => delta_kernel::KernelError::generic_err(other),
     }
 }
 
 fn materialize_scan_metadata(
-    metadata: impl Iterator<Item = delta_kernel::DeltaResult<ScanMetadata>>,
-) -> delta_kernel::DeltaResult<Arc<[RecordBatch]>> {
+    metadata: impl Iterator<Item = delta_kernel::KernelResult<ScanMetadata>>,
+) -> delta_kernel::KernelResult<Arc<[RecordBatch]>> {
     let mut batches = Vec::new();
     for metadata in metadata {
         let metadata = metadata?;
@@ -333,8 +360,8 @@ pub(crate) fn sample_data_files(
 }
 
 fn collect_scan_files(
-    metadata: impl Iterator<Item = delta_kernel::DeltaResult<ScanMetadata>>,
-) -> delta_kernel::DeltaResult<KernelScanFileCollection> {
+    metadata: impl Iterator<Item = delta_kernel::KernelResult<ScanMetadata>>,
+) -> delta_kernel::KernelResult<KernelScanFileCollection> {
     let mut files = Vec::new();
     let mut excluded_add_actions = Some(0_u64);
     let mut saw_batch = false;
@@ -348,7 +375,7 @@ fn collect_scan_files(
         let mut descriptors = if scan_files.iter().any(|file| file.dv_info.has_vector()) {
             let descriptors = deletion_vector::scan_deletion_vectors(&metadata)?;
             if descriptors.len() != scan_files.len() {
-                return Err(delta_kernel::Error::internal_error(
+                return Err(delta_kernel::KernelError::internal_error(
                     "deletion-vector descriptors do not match visited scan files",
                 ));
             }
@@ -359,7 +386,7 @@ fn collect_scan_files(
         for file in scan_files {
             let descriptor = descriptors.as_mut().and_then(Iterator::next).flatten();
             if file.dv_info.has_vector() != descriptor.is_some() {
-                return Err(delta_kernel::Error::internal_error(
+                return Err(delta_kernel::KernelError::internal_error(
                     "deletion-vector presence does not match the visited scan file",
                 ));
             }
@@ -599,7 +626,7 @@ impl DeltaKernelEngineContext {
         public_table_url: Url,
         storage_options: &DeltaStorageOptions,
         credential_provider: Option<&DeltaStorageCredentialProvider>,
-    ) -> delta_kernel::DeltaResult<Self> {
+    ) -> delta_kernel::KernelResult<Self> {
         let (object_store, partial_read_builder): (Arc<dyn ObjectStore>, _) =
             match credential_provider {
                 Some(DeltaStorageCredentialProvider::Aws(provider)) => {
@@ -695,14 +722,14 @@ impl DeltaKernelEngineContext {
 
     pub(crate) fn evaluate_predicate(
         &self,
-        schemas: &KernelScanSchemas,
+        input_schema: &KernelSchemaRef,
         predicate: &DeltaKernelPredicate,
         batch: RecordBatch,
-    ) -> delta_kernel::DeltaResult<BooleanArray> {
-        let evaluator = self.engine().evaluation_handler().new_predicate_evaluator(
-            Arc::clone(&schemas.physical),
-            Arc::clone(predicate.as_ref()),
-        )?;
+    ) -> delta_kernel::KernelResult<BooleanArray> {
+        let evaluator = self
+            .engine()
+            .evaluation_handler()
+            .new_predicate_evaluator(Arc::clone(input_schema), Arc::clone(predicate.as_ref()))?;
         let selection = evaluator
             .evaluate(&ArrowEngineData::new(batch))?
             .try_into_record_batch()?;
@@ -712,7 +739,7 @@ impl DeltaKernelEngineContext {
             .and_then(|column| column.as_any().downcast_ref::<BooleanArray>())
             .cloned()
             .ok_or_else(|| {
-                delta_kernel::Error::generic(
+                delta_kernel::KernelError::generic(
                     "physical predicate evaluator did not return a BooleanArray",
                 )
             })
@@ -722,7 +749,7 @@ impl DeltaKernelEngineContext {
         &self,
         version: Option<u64>,
         catalog_snapshot: Option<&DeltaCatalogSnapshot>,
-    ) -> delta_kernel::DeltaResult<KernelSnapshot> {
+    ) -> delta_kernel::KernelResult<KernelSnapshot> {
         // Kernel's URL path must be relative to the already configured store.
         let store_relative_table_url = with_object_store_path(
             self.file_resolution_url.clone(),
@@ -736,35 +763,36 @@ impl DeltaKernelEngineContext {
             if let Some(version) = version {
                 builder = builder.at_version(version);
             }
-            let result = builder.build(self.engine().as_ref());
-            // shortcut: Kernel 0.25 rejects catalog caps on pre-enablement history; remove
-            // this bounded retry when Kernel can load those versions with catalog confirmation.
-            if let (Some(version), Err(delta_kernel::Error::Generic(message))) = (version, &result)
-                && version < catalog.max_version
-                && catalog
-                    .commits
-                    .first()
-                    .is_none_or(|commit| version < commit.version)
-                && message == "max_catalog_version must not be set for non-catalog-managed tables."
+            let snapshot = builder
+                .build(self.engine().as_ref())
+                .map_err(kernel_source)?;
+            // The catalog can confirm history from before catalog management
+            // was enabled. Its current version must still be a managed table.
+            if snapshot.version() == catalog.max_version
+                && !snapshot.table_configuration().is_catalog_managed()
             {
-                return self.load_snapshot(Some(version), None);
+                return Err(delta_kernel::KernelError::unsupported(
+                    "catalog snapshot supplied for an unmanaged table",
+                ));
             }
-            return result.map(KernelSnapshot);
+            return Ok(KernelSnapshot(snapshot));
         }
         let snapshot = match version {
-            None => builder.build(self.engine().as_ref())?,
+            None => builder
+                .build(self.engine().as_ref())
+                .map_err(kernel_source)?,
             Some(version) => {
                 if version == u64::MAX {
-                    return Err(delta_kernel::Error::unsupported(
+                    return Err(delta_kernel::KernelError::unsupported(
                         "snapshot version exceeds the supported Kernel range",
                     ));
                 }
                 // Load the latest snapshot within a bounded listing. Kernel's
                 // at_version searches backward across numeric gaps in the log.
                 let engine = VersionedEngine::new(Arc::clone(self.engine()), version);
-                let snapshot = builder.build(&engine)?;
+                let snapshot = builder.build(&engine).map_err(kernel_source)?;
                 if snapshot.version() != version {
-                    return Err(delta_kernel::Error::MissingVersion);
+                    return Err(delta_kernel::KernelError::MissingVersion(version));
                 }
                 snapshot
             }
@@ -775,9 +803,10 @@ impl DeltaKernelEngineContext {
     pub(crate) fn refresh_snapshot(
         &self,
         existing_snapshot: &KernelSnapshot,
-    ) -> delta_kernel::DeltaResult<KernelSnapshot> {
+    ) -> delta_kernel::KernelResult<KernelSnapshot> {
         Snapshot::builder_from(Arc::clone(&existing_snapshot.0))
             .build(self.engine().as_ref())
+            .map_err(kernel_source)
             .map(KernelSnapshot)
     }
 
@@ -785,9 +814,11 @@ impl DeltaKernelEngineContext {
     pub(crate) fn load_deletion_vector_rows(
         &self,
         deletion_vector: &KernelDeletionVectorHandle,
-    ) -> delta_kernel::DeltaResult<roaring::RoaringTreemap> {
+    ) -> delta_kernel::KernelResult<roaring::RoaringTreemap> {
         let descriptor = deletion_vector.descriptor_for_store(&self.file_resolution_url)?;
-        descriptor.read(self.engine().storage_handler(), &self.file_resolution_url)
+        descriptor
+            .read(self.engine().storage_handler(), &self.file_resolution_url)
+            .map_err(kernel_source)
     }
 }
 
@@ -808,7 +839,7 @@ impl KernelSnapshot {
         projection: Option<&[String]>,
         predicate: Option<DeltaKernelPredicate>,
         include_stats: bool,
-    ) -> delta_kernel::DeltaResult<KernelScan> {
+    ) -> delta_kernel::KernelResult<KernelScan> {
         let logical_schema = match projection {
             Some(names) => self.0.schema().project(names)?,
             None => self.0.schema(),
@@ -820,7 +851,7 @@ impl KernelSnapshot {
         if include_stats {
             builder = builder.with_stats(StatsOptions::all());
         }
-        let scan = builder.build()?;
+        let scan = builder.build().map_err(kernel_source)?;
         let schemas = KernelScanSchemas {
             logical: Arc::clone(scan.logical_schema()),
             physical: Arc::clone(scan.physical_schema()),
@@ -876,7 +907,7 @@ fn feature_name(feature: &TableFeature) -> String {
 
 #[cfg(test)]
 pub(crate) fn is_kernel_error(error: &(dyn std::error::Error + 'static)) -> bool {
-    error.downcast_ref::<delta_kernel::Error>().is_some()
+    error.downcast_ref::<delta_kernel::KernelError>().is_some()
 }
 
 #[cfg(test)]

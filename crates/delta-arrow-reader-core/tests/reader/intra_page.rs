@@ -744,16 +744,16 @@ async fn intra_page_datafusion_repartitioned_dv_scan_matches_baseline() -> TestR
 #[allow(deprecated)]
 #[tokio::test]
 async fn intra_page_corrupt_or_truncated_input_fails_the_scan() -> TestResult {
-    use parquet::{file::metadata::ParquetMetaDataReader, thrift::TSerializable};
+    use parquet::file::metadata::ParquetMetaDataReader;
+    use thrift::protocol::TInputProtocol;
     let root = create_table(fixture_properties(), None)?;
     let path = root.path().join(root.data_file_path());
     let original = Bytes::from(fs::read(&path)?);
     let metadata = ParquetMetaDataReader::new().parse_and_finish(&original)?;
     let offset = metadata.row_group(0).column(1).data_page_offset() as usize;
     let mut cursor = std::io::Cursor::new(&original[offset..]);
-    parquet::format::PageHeader::read_from_in_protocol(
-        &mut thrift::protocol::TCompactInputProtocol::new(&mut cursor),
-    )?;
+    thrift::protocol::TCompactInputProtocol::new(&mut cursor)
+        .skip(thrift::protocol::TType::Struct)?;
     let body = offset + cursor.position() as usize;
     let mut corrupt = original.to_vec();
     corrupt[body..body + 4].copy_from_slice(&u32::MAX.to_le_bytes());

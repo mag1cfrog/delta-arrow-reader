@@ -287,10 +287,10 @@ impl DeltaTableBuilder {
     /// A timed-out, failed, or incomplete network sample does not fail loading. The first
     /// later filtered scan that can use partial-page reads retries sampling once while it builds.
     ///
-    /// With [`WarmupMode::None`], this method loads the snapshot and converts its schema. Protocol
-    /// validation and scan metadata loading remain deferred until a scan is built. This allows an
-    /// application to inspect the version, schema, and protocol of a table that the reader cannot
-    /// scan.
+    /// Delta Kernel checks the reader version and required features when loading the snapshot.
+    /// With [`WarmupMode::None`], the reader converts the schema but defers its own protocol
+    /// checks and scan metadata loading until a scan is built. This lets you inspect tables
+    /// whose features Kernel understands but this reader cannot scan.
     ///
     /// A warmup mode validates the protocol while loading because it builds reusable query-planning
     /// state. Query-planning warmup retains active-file metadata.
@@ -371,7 +371,7 @@ impl DeltaTableBuilder {
     /// # Errors
     ///
     /// Returns an error if warmup was requested or if the table location, storage, or snapshot
-    /// cannot be loaded.
+    /// cannot be loaded. Delta Kernel rejects unsupported reader versions and features at load time.
     pub async fn load_snapshot(self) -> Result<DeltaTableSnapshot, DeltaReaderError> {
         let operation = OperationTrace::start(
             OperationKind::LoadSnapshot,

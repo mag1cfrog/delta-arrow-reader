@@ -479,11 +479,10 @@ category, such as `invalid_projection`.
 
 </details>
 
-`unknown` means a source exists but exposes no recognized classification. For
-example, Kernel 0.25 reports an empty log as `Generic(String)`. Classification
-does not infer a type from these messages. The reader's bounded-version adapter
-returns typed `MissingVersion` (`missing_version`) when it loads a snapshot whose
-version differs from the requested version.
+`empty_log` identifies a table with no Delta log entries. `missing_version`
+means the reader could not find the requested snapshot version. The reader
+classifies typed errors in the source chain and reports `unknown` when it
+cannot identify a cause.
 
 Categories such as `parquet`, `arrow`, and `worker_failed` can also reflect a
 dependency that retained a broad category but converted its detailed cause into

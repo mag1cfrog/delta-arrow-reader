@@ -406,7 +406,7 @@ impl TableProvider for DeltaTableProvider {
     async fn scan(
         &self,
         state: &dyn Session,
-        projection: Option<&Vec<usize>>,
+        projection: Option<&[usize]>,
         filters: &[Expr],
         limit: Option<usize>,
     ) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
@@ -427,7 +427,7 @@ impl TableProvider for DeltaTableProvider {
         );
         let session_target_partitions = state.config().target_partitions();
         let provider = self.clone();
-        let projection = projection.cloned();
+        let projection = projection.map(<[usize]>::to_vec);
         let filters = filters.to_vec();
         let result = async {
             let operation_fields = operation.shared_fields();

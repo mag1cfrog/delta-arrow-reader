@@ -171,9 +171,6 @@ impl Fixture {
     }
 
     fn with_counts(mut self, mode: &str) -> TestResult<Self> {
-        if mode == "missing" {
-            return Ok(self);
-        }
         let mut counts = vec![0_i64; self.metadata.num_row_groups()];
         for (index, group) in self.row_groups.iter().enumerate() {
             let nan = match self.values.data_type() {
@@ -200,7 +197,7 @@ impl Fixture {
             .map(|(group, count)| {
                 vec![
                     CountField::Missing,
-                    if mode == "mixed" && group % 3 == 0 {
+                    if mode == "missing" || (mode == "mixed" && group % 3 == 0) {
                         CountField::Missing
                     } else {
                         CountField::Count(count)
@@ -465,7 +462,8 @@ fn floating_statistics_all_comparisons_and_partial_bounds_preserve_matches() -> 
 #[test]
 fn floating_statistics_keep_equality_null_and_other_column_pruning() -> TestResult {
     for (source, target) in TYPES {
-        let mut fixture = Fixture::new(&source, &target, EnabledStatistics::Chunk)?;
+        let mut fixture =
+            Fixture::new(&source, &target, EnabledStatistics::Chunk)?.with_counts("missing")?;
         // The first two groups have indistinguishable counts and bounds, but
         // only the second contains a NaN. Both must remain candidates for >.
         assert_eq!(
@@ -705,14 +703,31 @@ async fn assert_datafusion_floating_statistics(stats: EnabledStatistics) -> Test
                 )?);
                 let context =
                     SessionContext::new_with_config(SessionConfig::new().with_target_partitions(1));
-                for (predicate, mask) in predicates(&values)? {
-                    let output = context
-                        .read_table(provider.clone())?
-                        .filter(datafusion_predicate(&predicate))?
+                // DataFusion treats signed zeros as equal. Compare the pushed
+                // scan to the same expression on a batch without a provider.
+                let batch = RecordBatch::try_new(
+                    fixture.schema.clone(),
+                    vec![
+                        Arc::new(Int32Array::from_iter_values(0..values.len() as i32)),
+                        values.clone(),
+                    ],
+                )?;
+                let unfiltered = context.read_batch(batch)?;
+                for (predicate, _) in predicates(&values)? {
+                    let expr = datafusion_predicate(&predicate);
+                    let reference = unfiltered
+                        .clone()
+                        .filter(expr.clone())?
                         .select_columns(&["id"])?
                         .collect()
                         .await?;
-                    let (actual, expected) = (ids(&output), expected_ids(&mask));
+                    let output = context
+                        .read_table(provider.clone())?
+                        .filter(expr)?
+                        .select_columns(&["id"])?
+                        .collect()
+                        .await?;
+                    let (actual, expected) = (ids(&output), ids(&reference));
                     if actual != expected {
                         failures.push(format!("{source:?}->{target:?}, {stats:?}, counts={count_mode}, views={use_arrow_view_types}, {predicate:?}: actual={actual:?}, expected={expected:?}"));
                     }
@@ -723,7 +738,7 @@ async fn assert_datafusion_floating_statistics(stats: EnabledStatistics) -> Test
     }
     assert!(
         failures.is_empty(),
-        "{}/{} DataFusion scans disagreed with Arrow:\n{}",
+        "{}/{} DataFusion scans disagreed with in-memory filtering:\n{}",
         failures.len(),
         checked,
         failures

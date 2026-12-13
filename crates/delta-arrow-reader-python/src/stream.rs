@@ -194,7 +194,11 @@ fn validate_requested_schema(requested: &Bound<'_, PyAny>, actual: &Schema) -> P
     // SAFETY: The named capsule promises an ArrowSchema and remains alive here.
     // Borrow without consuming it; no Python code runs while reading its fields.
     let ffi_schema = unsafe { pointer.cast::<FFI_ArrowSchema>().as_ref() };
-    if ffi_schema.release.is_none() || ffi_schema.format.is_null() {
+    // SAFETY: format is the first pointer in the ArrowSchema C ABI. Arrow's
+    // format() accessor panics on null, so check it before importing the schema.
+    if ffi_schema.release().is_none()
+        || unsafe { pointer.cast::<*const std::ffi::c_char>().read().is_null() }
+    {
         return Err(PyValueError::new_err(
             "requested schema is released or invalid",
         ));

@@ -4,7 +4,7 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use delta_kernel::{
-    DeltaResult, Engine, EvaluationHandler, FileMeta, FileSlice, JsonHandler, ParquetHandler,
+    Engine, EvaluationHandler, FileMeta, FileSlice, JsonHandler, KernelResult, ParquetHandler,
     StorageHandler,
     path::{LogPathFileType, ParsedLogPath},
 };
@@ -45,10 +45,11 @@ impl StorageHandler for VersionedEngine {
     fn list_from(
         &self,
         path: &Url,
-    ) -> DeltaResult<Box<dyn Iterator<Item = DeltaResult<FileMeta>>>> {
+        end: Option<&Url>,
+    ) -> KernelResult<Box<dyn delta_kernel::KernelResultIterator<FileMeta>>> {
         let log_file_depth = path.path_segments().map(|segments| segments.count());
         let version = self.version;
-        let files = self.engine.storage_handler().list_from(path)?;
+        let files = self.engine.storage_handler().list_from(path, end)?;
         let files = files
             // In a sorted listing, entries after '9' cannot be versioned log files.
             // Stop before filtering so auxiliary directories are never paged through.
@@ -68,7 +69,7 @@ impl StorageHandler for VersionedEngine {
                     file.location.path_segments().map(|segments| segments.count()) == log_file_depth
                 })
             })
-            .filter_map(|file| match file.and_then(ParsedLogPath::try_from) {
+            .filter_map(|file| match file.map(ParsedLogPath::new) {
                 Ok(Some(path)) => Some(Ok(path)),
                 Ok(None) => None,
                 Err(error) => Some(Err(error)),
@@ -86,26 +87,31 @@ impl StorageHandler for VersionedEngine {
     fn read_files(
         &self,
         files: Vec<FileSlice>,
-    ) -> DeltaResult<Box<dyn Iterator<Item = DeltaResult<Bytes>>>> {
+    ) -> KernelResult<Box<dyn delta_kernel::KernelResultIterator<Bytes>>> {
         if matches!(files.as_slice(), [(path, None)] if path.path().ends_with("/_last_checkpoint"))
         {
             // ponytail: one forward listing of retained log entries for time travel.
             // Ignore the latest-only hint; Kernel discovers complete checkpoints and
             // reads their schemas from the footers. Remove when Kernel bounds at_version.
-            return Ok(Box::new(std::iter::empty()));
+            return Ok(Box::new(std::iter::once(Err(
+                delta_kernel::KernelError::file_not_found("_last_checkpoint"),
+            ))));
         }
         self.engine.storage_handler().read_files(files)
     }
 
-    fn copy_atomic(&self, src: &Url, dest: &Url) -> DeltaResult<()> {
+    fn copy_atomic(&self, src: &Url, dest: &Url) -> KernelResult<()> {
         self.engine.storage_handler().copy_atomic(src, dest)
     }
 
-    fn put(&self, path: &Url, data: Bytes, overwrite: bool) -> DeltaResult<()> {
+    fn put(&self, path: &Url, data: Bytes, overwrite: bool) -> KernelResult<()> {
         self.engine.storage_handler().put(path, data, overwrite)
     }
 
-    fn head(&self, path: &Url) -> DeltaResult<FileMeta> {
+    fn delete(&self, _path: &Url) -> KernelResult<()> {
+        Err(delta_kernel::KernelError::unsupported("read-only storage"))
+    }
+    fn head(&self, path: &Url) -> KernelResult<FileMeta> {
         self.engine.storage_handler().head(path)
     }
 }

@@ -37,7 +37,7 @@ impl IntraPageReader {
         {
             return None;
         }
-        let offset_indexes = self.metadata.offset_index()?.get(group_index)?;
+        let offset_indexes = self.metadata.page_index_for_row_group(group_index);
         let row_group = self.metadata.row_group(group_index);
         let predicate_columns = state.predicate_columns.as_ref()?;
         let mut pages = Vec::new();
@@ -81,7 +81,7 @@ impl IntraPageReader {
                 .and_then(|stats| stats.null_count_opt())
                 .and_then(|nulls| group_row_count.checked_sub(nulls))
                 .unwrap_or(group_row_count);
-            let locations = &offset_indexes.get(column)?.page_locations;
+            let locations = &offset_indexes.offset_index(column)?.page_locations;
             for (i, location) in locations.iter().enumerate() {
                 let offset = u64::try_from(location.offset).ok()?;
                 let length = u64::try_from(location.compressed_page_size).ok()?;

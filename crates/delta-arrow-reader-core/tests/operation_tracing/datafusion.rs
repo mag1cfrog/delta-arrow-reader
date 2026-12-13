@@ -49,7 +49,7 @@ fn creation_and_registration_failures_have_one_owner() -> TestResult {
         ] {
             let fixture = LogTable::new()?;
             let table = runtime.block_on(fixture.builder(backend).load_table())?;
-            fixture.write_commit(1, &[protocol_action(4)])?;
+            fixture.write_commit(1, &[variant_protocol()])?;
             let unsupported = runtime
                 .block_on(fixture.builder(backend).load_snapshot())?
                 .into_table()?;
@@ -71,7 +71,7 @@ fn creation_and_registration_failures_have_one_owner() -> TestResult {
                 );
                 let error = DeltaTableProvider::try_new(unsupported.clone(), scan_options(backend))
                     .unwrap_err();
-                assert_eq!(error.reason(), "unsupported_reader_version");
+                assert_eq!(error.reason(), "unsupported_reader_feature");
                 assert_and_take_provider_failure(
                     &collector,
                     "provider_creation",
@@ -116,7 +116,7 @@ fn creation_and_registration_failures_have_one_owner() -> TestResult {
                     scan_options(backend),
                 )
                 .unwrap_err();
-                assert_eq!(error.reason(), "unsupported_reader_version");
+                assert_eq!(error.reason(), "unsupported_reader_feature");
                 assert_and_take_provider_failure(
                     &collector,
                     "provider_registration",
@@ -239,7 +239,7 @@ fn planning_validation_and_metadata_failures_remain_distinguishable() -> TestRes
                         error
                             .source()
                             .unwrap()
-                            .downcast_ref::<delta_kernel::Error>()
+                            .downcast_ref::<delta_kernel::KernelError>()
                             .is_some()
                     );
                     assert_and_take_provider_failure(
@@ -282,9 +282,9 @@ fn refresh_assigns_snapshot_and_provider_failures_to_their_own_boundaries() -> T
                 let event = assert_and_take_failure_event(&collector, "refresh", &error);
                 assert_eq!(event.fields["previous_snapshot_version"], 0);
 
-                fixture.write_commit(1, &[protocol_action(4)])?;
+                fixture.write_commit(1, &[variant_protocol()])?;
                 let error = runtime.block_on(provider.refresh()).unwrap_err();
-                assert_eq!(error.reason(), "unsupported_reader_version");
+                assert_eq!(error.reason(), "unsupported_reader_feature");
                 let event = assert_and_take_provider_failure(
                     &collector,
                     "provider_refresh",

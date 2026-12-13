@@ -122,13 +122,9 @@ These remain candidates, with their evidence and unresolved status intact:
 The Parquet predicate-cache finding
 [#223](https://github.com/mag1cfrog/delta-arrow-reader/issues/223) is closed after
 its unchanged original reproducer passed on Arrow/Parquet 59.0.0 and 60.0.0.
-The same test still panics on 58.4.0; applying only the runtime guard from
-[upstream PR #9983](https://github.com/apache/arrow-rs/pull/9983) to a private 58.4.0
-source copy makes it pass. This confirms the upstream fix for the reported case.
-The Reader remains pinned to 58.4.0 and affected; no upgrade or workaround was
-adopted. The original report, reproduction and verification remain in the closed
-issue. Any future dependency upgrade still needs normal correctness and
-performance validation.
+The reader now uses Parquet 60.2.0, which includes
+[the upstream fix](https://github.com/apache/arrow-rs/pull/9983).
+The original report and verification remain in the closed issue.
 
 No Reader implementation or upstream submission was started for these candidates
 during closeout. Isolated Sail findings and rejected prototypes remain in the experiment;
