@@ -1,0 +1,649 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "order_all",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY ALL ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_explicit",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY i, f ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_short",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY ALL ORDER BY i, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_ordinal",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY ALL ORDER BY 1, ci, 3",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_desc",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY ALL ORDER BY i, ci, f DESC",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_limit",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM VALUES (42, 9.75), (1337, 1.2345), (42, 13.37) AS t(i, f) GROUP BY ALL ORDER BY i, ci, f LIMIT 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_delta_all",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_delta_explicit",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY i, f ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_delta_short",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "order_delta_limit",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f LIMIT 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "apache_mosha_4",
+      "sql": "WITH stuff AS (SELECT * FROM VALUES (42, 9.75, 'hello world', '1970-08-07', '13.37', array(1,20,300)), (1337, 1.2345, 'oh no', '2000-01-01', '42.0', array(4000,50000,600000)), (42, 13.37, 'test', '1970-08-07', '1234567890', array(7000000,80000000,900000000)) AS stuff(i, f, s, t, d, a)) SELECT i AS i, COUNT(i) ci, f AS f, SUM(i + f) sif FROM stuff GROUP BY ALL ORDER BY 1, i, 2, ci, 3, f, 4, sif",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          },
+          {
+            "name": "sif",
+            "type": "decimal(25,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500",
+            "51.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700",
+            "55.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345",
+            "1338.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_desc",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f DESC",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_mixed",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY 1, i, 2, ci, 3, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_reordered",
+      "sql": "SELECT i, f, COUNT(i) AS ci FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "9.7500",
+            "1"
+          ],
+          [
+            "42",
+            "13.3700",
+            "1"
+          ],
+          [
+            "1337",
+            "1.2345",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_computed",
+      "sql": "SELECT i, COUNT(i)+1 AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "2",
+            "9.7500"
+          ],
+          [
+            "42",
+            "2",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "2",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_limit_desc",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, f DESC LIMIT 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "13.3700"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_duplicate",
+      "sql": "SELECT i, COUNT(i) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY ALL ORDER BY i, ci, ci, f, f DESC",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "long"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1",
+            "1.2345"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "delta_explicit_computed",
+      "sql": "SELECT i, CAST(COUNT(i) AS DOUBLE) AS ci, f FROM (SELECT CASE id WHEN 3 THEN 1337 ELSE 42 END AS i, CASE id WHEN 1 THEN 9.75 WHEN 3 THEN 1.2345 ELSE 13.37 END AS f FROM active) t GROUP BY i, f ORDER BY i, ci, f",
+      "expected": {
+        "schema": [
+          {
+            "name": "i",
+            "type": "integer"
+          },
+          {
+            "name": "ci",
+            "type": "double"
+          },
+          {
+            "name": "f",
+            "type": "decimal(6,4)"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            "1.0",
+            "9.7500"
+          ],
+          [
+            "42",
+            "1.0",
+            "13.3700"
+          ],
+          [
+            "1337",
+            "1.0",
+            "1.2345"
+          ]
+        ]
+      }
+    }
+  ]
+}

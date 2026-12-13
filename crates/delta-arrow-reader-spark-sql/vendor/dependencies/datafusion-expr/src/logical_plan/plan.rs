@@ -3939,10 +3939,19 @@ fn calc_func_dependencies_for_project(
     }
 
     let input_fields = input.schema().field_names();
-    // Calculate expression indices (if present) in the input schema.
-    let proj_indices = exprs
-        .iter()
-        .map(|expr| match expr {
+    // Each output occupies a position, including expressions that cannot be
+    // mapped to an input field. The first index past the input width cannot
+    // match a dependency. Dropping that position would shift later columns.
+    let unmapped = input_fields.len();
+    let input_index = |name: &str| {
+        input_fields
+            .iter()
+            .position(|field| field == name)
+            .unwrap_or(unmapped)
+    };
+    let mut proj_indices = Vec::with_capacity(exprs.len());
+    for expr in exprs {
+        match expr {
             #[expect(deprecated)]
             Expr::Wildcard { qualifier, options } => {
                 let wildcard_fields = exprlist_to_fields(
@@ -3952,41 +3961,18 @@ fn calc_func_dependencies_for_project(
                     }],
                     input,
                 )?;
-                Ok::<_, DataFusionError>(
-                    wildcard_fields
-                        .into_iter()
-                        .filter_map(|(qualifier, f)| {
-                            let flat_name = qualifier
-                                .map(|t| format!("{}.{}", t, f.name()))
-                                .unwrap_or_else(|| f.name().clone());
-                            input_fields.iter().position(|item| *item == flat_name)
-                        })
-                        .collect::<Vec<_>>(),
-                )
+                for (qualifier, field) in wildcard_fields {
+                    let name = qualifier
+                        .map(|t| format!("{}.{}", t, field.name()))
+                        .unwrap_or_else(|| field.name().clone());
+                    proj_indices.push(input_index(&name));
+                }
             }
-            Expr::Alias(alias) => {
-                let name = format!("{}", alias.expr);
-                Ok(input_fields
-                    .iter()
-                    .position(|item| *item == name)
-                    .map(|i| vec![i])
-                    .unwrap_or(vec![]))
-            }
-            _ => {
-                let name = format!("{expr}");
-                Ok(input_fields
-                    .iter()
-                    .position(|item| *item == name)
-                    .map(|i| vec![i])
-                    .unwrap_or(vec![]))
-            }
-        })
-        .collect::<Result<Vec<_>>>()?
-        .into_iter()
-        .flatten()
-        .collect::<Vec<_>>();
-
-    Ok(input_dependencies.project_functional_dependencies(&proj_indices, exprs.len()))
+            Expr::Alias(alias) => proj_indices.push(input_index(&alias.expr.to_string())),
+            _ => proj_indices.push(input_index(&expr.to_string())),
+        }
+    }
+    Ok(input_dependencies.project_functional_dependencies(&proj_indices, proj_indices.len()))
 }
 
 /// Sorts its input according to a list of sort expressions.
