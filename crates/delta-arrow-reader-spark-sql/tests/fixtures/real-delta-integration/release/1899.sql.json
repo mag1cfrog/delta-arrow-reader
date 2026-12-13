@@ -325,6 +325,23 @@
           ]
         ]
       }
+    },
+    {
+      "id": "invalid_unit",
+      "sql": "SELECT TRY_CAST('1 nonsense' AS INTERVAL) AS v FROM active WHERE id=1",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
     }
   ]
 }

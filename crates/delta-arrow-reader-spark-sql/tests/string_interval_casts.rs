@@ -110,10 +110,17 @@ async fn string_interval_casts_preserve_column_results_and_failures()
                 )
                 .await?;
                 let invalid = invalid.create_physical_plan(&session).await?;
-                assert!(
-                    collect(invalid, session.task_ctx()).await.is_err(),
-                    "{cast} {target}, ANSI={ansi_mode}"
-                );
+                let result = collect(invalid, session.task_ctx()).await;
+                if cast == "TRY_CAST" && target == "INTERVAL" {
+                    let batches = result?;
+                    assert_eq!(batches.iter().map(RecordBatch::num_rows).sum::<usize>(), 1);
+                    for batch in batches {
+                        assert_eq!(batch.column(0).data_type(), &expected[0].data_type());
+                        assert_eq!(batch.column(0).null_count(), batch.num_rows());
+                    }
+                } else {
+                    assert!(result.is_err(), "{cast} {target}, ANSI={ansi_mode}");
+                }
             }
         }
     }
