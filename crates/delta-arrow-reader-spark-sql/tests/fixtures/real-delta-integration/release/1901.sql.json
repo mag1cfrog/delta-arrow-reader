@@ -1,0 +1,685 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "all_group",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY ALL ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "norm_group",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY region ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT upper(region) AS r, customer_name IS NULL AS missing, SUM(id) AS n FROM customers GROUP BY aLl ORDER BY r,missing",
+      "expected": {
+        "schema": [
+          {
+            "name": "r",
+            "type": "string"
+          },
+          {
+            "name": "missing",
+            "type": "boolean"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "false",
+            "5"
+          ],
+          [
+            null,
+            "true",
+            "1"
+          ],
+          [
+            "US-EAST",
+            "false",
+            "17"
+          ],
+          [
+            "US-EAST",
+            "true",
+            "7"
+          ],
+          [
+            "US-WEST",
+            "false",
+            "11"
+          ],
+          [
+            "US-WEST",
+            "true",
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "only_aggregates",
+      "sql": "SELECT count(*) AS n, sum(id) AS v FROM active GROUP BY ALL",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          },
+          {
+            "name": "v",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "3",
+            "8"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "SELECT count(*) AS n FROM active WHERE id<0 GROUP BY ALL",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no_aggregate",
+      "sql": "SELECT region FROM customers GROUP BY ALL ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            "us-east"
+          ],
+          [
+            "us-west"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alias",
+      "sql": "SELECT region AS all, count(*) AS n FROM customers GROUP BY all ORDER BY all",
+      "expected": {
+        "schema": [
+          {
+            "name": "all",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named",
+      "sql": "SELECT count(*) AS n FROM (SELECT region AS all FROM customers) t GROUP BY ALL ORDER BY n",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "3"
+          ],
+          [
+            "3"
+          ],
+          [
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "quoted",
+      "sql": "SELECT count(*) AS n FROM (SELECT region AS all FROM customers) t GROUP BY `all` ORDER BY n",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "3"
+          ],
+          [
+            "3"
+          ],
+          [
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "outer_column",
+      "sql": "WITH v1 AS (SELECT 1 AS a, 2 AS b), v2 AS (SELECT 3 AS all) SELECT * FROM v2 WHERE EXISTS (SELECT a, b FROM v1 GROUP BY all)",
+      "expected": {
+        "schema": [
+          {
+            "name": "all",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal",
+      "sql": "SELECT k, COUNT(*) AS n FROM VALUES (1), (1), (2) AS t(k) GROUP BY ALL ORDER BY k",
+      "expected": {
+        "schema": [
+          {
+            "name": "k",
+            "type": "integer"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having",
+      "sql": "SELECT region, sum(id) AS n FROM customers GROUP BY ALL HAVING sum(id)>7 ORDER BY n",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "us-west",
+            "15"
+          ],
+          [
+            "us-east",
+            "24"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "avg_amount",
+      "sql": "SELECT region, avg(CAST(id AS DECIMAL(10,2))) AS avg_id, max(id) AS top_id FROM customers GROUP BY region ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "avg_id",
+            "type": "decimal(14,6)"
+          },
+          {
+            "name": "top_id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "2.000000",
+            "3"
+          ],
+          [
+            "us-east",
+            "8.000000",
+            "9"
+          ],
+          [
+            "us-west",
+            "5.000000",
+            "6"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "inner_sum",
+      "sql": "SELECT sum(CAST(NULL AS INT)) AS a,sum(CAST(NULL AS DECIMAL(8,2))) AS b,sum(NULL) AS c FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "long"
+          },
+          {
+            "name": "b",
+            "type": "decimal(18,2)"
+          },
+          {
+            "name": "c",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sum_distinct",
+      "sql": "SELECT region, count(DISTINCT customer_name) AS names, sum(id) AS n FROM customers GROUP BY region ORDER BY region NULLS FIRST",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "names",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "2",
+            "6"
+          ],
+          [
+            "us-east",
+            "2",
+            "24"
+          ],
+          [
+            "us-west",
+            "2",
+            "15"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "plain_filter",
+      "sql": "SELECT customer_name, count(*) AS n FROM customers WHERE id>1 GROUP BY customer_name HAVING count(*)>1 ORDER BY n DESC,customer_name ASC NULLS LAST",
+      "expected": {
+        "schema": [
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "a",
+            "3"
+          ],
+          [
+            "z",
+            "3"
+          ],
+          [
+            null,
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "between_filter",
+      "sql": "SELECT id FROM customers WHERE id BETWEEN 2 AND 6 AND region IS NOT NULL ORDER BY id DESC LIMIT 2",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "6"
+          ],
+          [
+            "5"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "quoted_names",
+      "sql": "SELECT `id`, `region` FROM customers WHERE region IS NOT NULL AND id>4 ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "region",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "5",
+            "us-west"
+          ],
+          [
+            "6",
+            "us-west"
+          ],
+          [
+            "7",
+            "us-east"
+          ],
+          [
+            "8",
+            "us-east"
+          ],
+          [
+            "9",
+            "us-east"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typedmap",
+      "sql": "SELECT id, map(1,id).`1` AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "2"
+          ],
+          [
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4"
+          ],
+          [
+            "5",
+            "5"
+          ],
+          [
+            "6",
+            "6"
+          ],
+          [
+            "7",
+            "7"
+          ],
+          [
+            "8",
+            "8"
+          ],
+          [
+            "9",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal_key",
+      "sql": "SELECT 42 AS meaning, region, count(*) AS n FROM customers GROUP BY ALL ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "meaning",
+            "type": "integer"
+          },
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "42",
+            null,
+            "3"
+          ],
+          [
+            "42",
+            "us-east",
+            "3"
+          ],
+          [
+            "42",
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "combined",
+      "sql": "SELECT region, sum(id) + 1 AS total FROM customers GROUP BY ALL ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "total",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "7"
+          ],
+          [
+            "us-east",
+            "25"
+          ],
+          [
+            "us-west",
+            "16"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "wildcard",
+      "sql": "SELECT * FROM active GROUP BY ALL ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "customer_name",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "file-a-1"
+          ],
+          [
+            "3",
+            "file-b-3"
+          ],
+          [
+            "4",
+            "file-b-4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named_distinct",
+      "sql": "SELECT count(*) AS n FROM (SELECT id % 2 AS ALL FROM customers) t GROUP BY all ORDER BY n",
+      "expected": {
+        "schema": [
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "4"
+          ],
+          [
+            "5"
+          ]
+        ]
+      }
+    }
+  ]
+}

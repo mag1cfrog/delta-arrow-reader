@@ -154,3 +154,11 @@ async fn variant_outer_rows() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn group_by_all() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1901.sql.json"
+    ))
+    .await
+}
