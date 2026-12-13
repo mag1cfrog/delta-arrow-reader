@@ -152,13 +152,15 @@ async fn variant_tables_declare_the_position_and_value_they_emit() -> TestResult
             let strings = variant_to_json_columnar(&ColumnarValue::Array(Arc::clone(variant)))?
                 .into_array(batch.num_rows())?;
             for i in 0..batch.num_rows() {
-                let text = spark_results::encode_value(strings.as_ref(), i)?;
-                assert!(
-                    !variant.is_null(i),
-                    "{id}: an emitted VARIANT entry is SQL NULL"
-                );
-                let value: Value =
-                    serde_json::from_str(text.as_str().ok_or("missing variant JSON")?)?;
+                let value: Value = if variant.is_null(i) {
+                    assert!(id.starts_with("variant_explode_outer-"));
+                    assert!(batch.column(0).is_null(i) && batch.column(1).is_null(i));
+                    Value::Null
+                } else {
+                    assert!(!batch.column(0).is_null(i));
+                    let text = spark_results::encode_value(strings.as_ref(), i)?;
+                    serde_json::from_str(text.as_str().ok_or("missing variant JSON")?)?
+                };
                 rows.push(json!([
                     spark_results::encode_value(batch.column(0).as_ref(), i)?,
                     spark_results::encode_value(batch.column(1).as_ref(), i)?,
@@ -167,18 +169,7 @@ async fn variant_tables_declare_the_position_and_value_they_emit() -> TestResult
             }
         }
         rows.sort_by_key(Value::to_string);
-        if matches!(
-            id,
-            "variant_explode_outer-empty"
-                | "variant_explode_outer-scalar"
-                | "variant_explode_outer-sql-null"
-        ) {
-            // The row-count difference is recorded separately on #168.
-            assert_eq!(case["rows"], json!([[null, null, null]]));
-            assert!(rows.is_empty());
-        } else {
-            assert_eq!(json!(rows), case["rows"], "{id}, ANSI {ansi}");
-        }
+        assert_eq!(json!(rows), case["rows"], "{id}, ANSI {ansi}");
         checked += 1;
     }
     assert_eq!(checked, 20);

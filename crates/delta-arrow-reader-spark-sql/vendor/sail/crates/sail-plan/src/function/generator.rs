@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use datafusion::arrow::datatypes::DataType;
 use datafusion_common::ScalarValue;
 use datafusion_expr::{Expr, ExprSchemable, ScalarUDF, lit};
@@ -68,11 +69,11 @@ fn stack(input: ScalarFunctionInput) -> PlanResult<Expr> {
     Ok(ScalarUDF::from(Explode::new(ExplodeKind::Inline)).call(vec![zipped]))
 }
 
-fn variant_explode(input: ScalarFunctionInput) -> PlanResult<Expr> {
+fn variant_explode(input: ScalarFunctionInput, kind: ExplodeKind) -> PlanResult<Expr> {
     let ScalarFunctionInput { arguments, .. } = input;
     let arg = arguments.one()?;
     let explode_arr = ScalarUDF::from(SparkVariantExplodeUdf::new()).call(vec![arg]);
-    Ok(ScalarUDF::from(Explode::new(ExplodeKind::Inline)).call(vec![explode_arr]))
+    Ok(ScalarUDF::from(Explode::new(kind)).call(vec![explode_arr]))
 }
 
 pub(super) fn list_built_in_generator_functions() -> Vec<(&'static str, ScalarFunction)> {
@@ -95,8 +96,14 @@ pub(super) fn list_built_in_generator_functions() -> Vec<(&'static str, ScalarFu
             F::udf(Explode::new(ExplodeKind::PosExplodeOuter)),
         ),
         ("stack", F::custom(stack)),
-        ("variant_explode", F::custom(variant_explode)),
-        ("variant_explode_outer", F::custom(variant_explode)),
+        (
+            "variant_explode",
+            F::custom(|input| variant_explode(input, ExplodeKind::Inline)),
+        ),
+        (
+            "variant_explode_outer",
+            F::custom(|input| variant_explode(input, ExplodeKind::InlineOuter)),
+        ),
     ]
 }
 

@@ -1083,10 +1083,11 @@ fn query_plan_with_lateral_table_factor(
         .map(|x| from_ast_function_arguments(x.into_items()))
         .transpose()?
         .unwrap_or_default();
-    // These named calls select their outer behavior by routine name.
-    // Without a join predicate Spark drops rows with empty collections
-    // unless the caller requested an explicit *_outer generator.
-    let outer = outer && !is_named_generator(&function, &named_arguments);
+    // Without a join predicate, Spark uses the generator name to choose
+    // whether a named call or VARIANT_EXPLODE retains empty collections.
+    let outer = outer
+        && !is_named_generator(&function, &named_arguments)
+        && !matches!(function.parts(), [name] if name.as_ref().eq_ignore_ascii_case("variant_explode"));
     let (table_alias, column_aliases) = if let Some(alias) = alias {
         let AliasClause {
             r#as: _,
