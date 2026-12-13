@@ -21,8 +21,25 @@ def cell(value):
 def capture(spark, sql):
     try:
         frame = spark.sql(sql)
+        plan = frame._jdf.queryExecution()
+        analyzed = json.loads(frame._jdf.schema().json())["fields"]
+        if len(analyzed) == 1 and analyzed[0]["type"] == "interval":
+            # Python Row conversion cannot represent a Spark calendar interval.
+            from py4j.java_gateway import get_field
+
+            rows = []
+            for row in frame._jdf.collectAsList():
+                value = row.get(0)
+                rows.append([None if value is None else [
+                    get_field(value, "months"),
+                    get_field(value, "days"),
+                    get_field(value, "microseconds") * 1000,
+                ]])
+            fields = json.loads(plan.executedPlan().schema().json())["fields"]
+            assert fields[0]["type"] == "interval"
+            return dict(schema=[dict(name=fields[0]["name"], type="interval")], rows=rows)
         rows = frame.collect()
-        fields = json.loads(frame._jdf.queryExecution().executedPlan().schema().json())["fields"]
+        fields = json.loads(plan.executedPlan().schema().json())["fields"]
         return dict(
             schema=[dict(name=f["name"], type=f["type"]) for f in fields],
             rows=[[cell(v) for v in row] for row in rows],

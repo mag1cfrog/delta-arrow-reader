@@ -17,8 +17,17 @@ use sail_common_datafusion::utils::items::ItemTaker;
 use sail_sql_analyzer::literal::interval::IntervalValue;
 use sail_sql_analyzer::parser::{interval_parser, parse_interval};
 
+// TRY_CAST suppresses conversion errors for the offending value only. Keep
+// array type checks and signature errors outside this conversion boundary.
+fn interval_value<T>(value: Result<Option<T>>, is_try: bool) -> Result<Option<T>> {
+    match value {
+        Err(_) if is_try => Ok(None),
+        other => other,
+    }
+}
+
 macro_rules! define_interval_udf {
-    ($udf:ident, $name:expr_2021, $return_type:expr_2021, $primitive_type:ty, $func:expr_2021, $convert:expr_2021, $scalar:expr_2021 $(,)?) => {
+    ($udf:ident, $name:expr_2021, $return_type:expr_2021, $primitive_type:ty, $func:expr_2021, $convert:expr_2021, $scalar:expr_2021, $is_try:literal $(,)?) => {
         #[derive(Debug, PartialEq, Eq, Hash)]
         pub struct $udf {
             signature: Signature,
@@ -71,15 +80,15 @@ macro_rules! define_interval_udf {
                         let array: PrimitiveArray<$primitive_type> = match array.data_type() {
                             DataType::Utf8 => as_string_array(&array)?
                                 .iter()
-                                .map(|x| x.map(&mut convert).transpose())
+                                .map(|x| interval_value(x.map(&mut convert).transpose(), $is_try))
                                 .collect::<Result<_>>()?,
                             DataType::LargeUtf8 => as_large_string_array(&array)?
                                 .iter()
-                                .map(|x| x.map(&mut convert).transpose())
+                                .map(|x| interval_value(x.map(&mut convert).transpose(), $is_try))
                                 .collect::<Result<_>>()?,
                             DataType::Utf8View => as_string_view_array(&array)?
                                 .iter()
-                                .map(|x| x.map(&mut convert).transpose())
+                                .map(|x| interval_value(x.map(&mut convert).transpose(), $is_try))
                                 .collect::<Result<_>>()?,
                             _ => return exec_err!("expected string array for intervals"),
                         };
@@ -87,7 +96,7 @@ macro_rules! define_interval_udf {
                     }
                     ColumnarValue::Scalar(scalar) => {
                         let value = match scalar.try_as_str() {
-                            Some(x) => x.map(|x| $func(x)).transpose()?,
+                            Some(x) => interval_value(x.map(|x| $func(x)).transpose(), $is_try)?,
                             _ => return exec_err!("expected string scalar for intervals"),
                         };
                         Ok(ColumnarValue::Scalar($scalar(value)))
@@ -106,6 +115,7 @@ define_interval_udf!(
     string_to_year_month_interval,
     year_month_interval,
     ScalarValue::IntervalYearMonth,
+    false,
 );
 
 define_interval_udf!(
@@ -116,6 +126,7 @@ define_interval_udf!(
     string_to_day_time_interval,
     day_time_interval,
     ScalarValue::DurationMicrosecond,
+    false,
 );
 
 define_interval_udf!(
@@ -126,6 +137,18 @@ define_interval_udf!(
     string_to_calendar_interval,
     calendar_interval,
     ScalarValue::IntervalMonthDayNano,
+    false,
+);
+
+define_interval_udf!(
+    SparkTryCalendarInterval,
+    "spark_try_calendar_interval",
+    DataType::Interval(IntervalUnit::MonthDayNano),
+    IntervalMonthDayNanoType,
+    string_to_calendar_interval,
+    calendar_interval,
+    ScalarValue::IntervalMonthDayNano,
+    true,
 );
 
 #[derive(Debug, PartialEq, Eq, Hash)]

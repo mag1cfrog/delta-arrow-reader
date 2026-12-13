@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail resolver selects a separate calendar interval converter for
+TRY_CAST. Its scalar and array paths turn an invalid conversion into a NULL at
+that position. CAST, day-time intervals and year-month intervals keep their
+existing behavior (#1899). The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1899.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail parser and analyzer allow either a parenthesized group or an
 individual expression inside GROUPING SETS. A single expression becomes a
 one-element group. The grammar snapshot records both choices. CUBE and ROLLUP keep
