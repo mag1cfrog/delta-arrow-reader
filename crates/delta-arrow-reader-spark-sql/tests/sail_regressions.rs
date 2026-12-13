@@ -102,3 +102,12 @@ async fn typed_dotted_map_access() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn date_range_interval_types() -> TestResult {
+    compare(
+        include_str!("fixtures/sail-regressions/3200.sql.json"),
+        include_str!("fixtures/sail-regressions/3200.spark.json"),
+    )
+    .await
+}
