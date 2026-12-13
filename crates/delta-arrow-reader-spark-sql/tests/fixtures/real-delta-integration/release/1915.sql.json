@@ -1,0 +1,541 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "having_int",
+      "sql": "SELECT col1 AS c, 2 AS col1 FROM VALUES (42), (55), (76), (99) AS v1(col1) GROUP BY ALL HAVING col1 > 50 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "col1",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "55",
+            "2"
+          ],
+          [
+            "76",
+            "2"
+          ],
+          [
+            "99",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_text",
+      "sql": "SELECT col1 AS c, 'col1' FROM VALUES ('apple'), ('banana'), ('cherry') AS v2(col1) GROUP BY ALL HAVING col1 > 'banana' ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "cherry",
+            "col1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_repeat",
+      "sql": "SELECT col1 AS c, 'col1', 'col1' FROM VALUES ('apple'), ('banana'), ('cherry') AS v2(col1) GROUP BY ALL HAVING col1 > 'banana' ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "cherry",
+            "col1",
+            "col1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_qualified",
+      "sql": "SELECT col1 AS c, 2 AS col1 FROM VALUES (42), (55), (76), (99) AS v1(col1) GROUP BY ALL HAVING v1.col1 > 50 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "col1",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "55",
+            "2"
+          ],
+          [
+            "76",
+            "2"
+          ],
+          [
+            "99",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_explicit",
+      "sql": "SELECT col1 AS c, 2 AS col1 FROM VALUES (42), (55), (76), (99) AS v1(col1) GROUP BY col1 HAVING col1 > 50 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "col1",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "55",
+            "2"
+          ],
+          [
+            "76",
+            "2"
+          ],
+          [
+            "99",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_delta",
+      "sql": "SELECT id AS c, 2 AS id FROM customers GROUP BY ALL HAVING id > 5 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "2"
+          ],
+          [
+            "7",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "9",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_delta_qualified",
+      "sql": "SELECT id AS c, 2 AS id FROM customers t GROUP BY ALL HAVING t.id > 5 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "2"
+          ],
+          [
+            "7",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "9",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_delta_explicit",
+      "sql": "SELECT id AS c, 2 AS id FROM customers GROUP BY id HAVING id > 5 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "2"
+          ],
+          [
+            "7",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "9",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having_delta_text",
+      "sql": "SELECT customer_name AS c, 'customer_name' FROM customers GROUP BY ALL HAVING customer_name > 'b' ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "string"
+          },
+          {
+            "name": "customer_name",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "z",
+            "customer_name"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "apache_8",
+      "sql": "WITH v1 AS (SELECT col1 FROM VALUES (42), (17), (99), (5), (42), (23), (8), (17), (76), (33), (99), (55), (3), (42), (8) AS input(col1)) SELECT * FROM (SELECT col1 AS c, 2 AS col1 FROM v1 GROUP BY ALL HAVING col1 > 50) ORDER BY 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "col1",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "55",
+            "2"
+          ],
+          [
+            "76",
+            "2"
+          ],
+          [
+            "99",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "apache_29",
+      "sql": "WITH v2 AS (SELECT col1 FROM VALUES ('apple'), ('banana'), ('cherry'), ('date'), ('apple'), ('fig'), ('grape'), ('banana'), ('kiwi'), ('lemon'), ('cherry'), ('mango'), ('orange'), ('apple'), ('grape') AS input(col1)) SELECT * FROM (SELECT col1 AS c, 'col1' FROM v2 GROUP BY ALL HAVING col1 > 'banana') ORDER BY 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "cherry",
+            "col1"
+          ],
+          [
+            "date",
+            "col1"
+          ],
+          [
+            "fig",
+            "col1"
+          ],
+          [
+            "grape",
+            "col1"
+          ],
+          [
+            "kiwi",
+            "col1"
+          ],
+          [
+            "lemon",
+            "col1"
+          ],
+          [
+            "mango",
+            "col1"
+          ],
+          [
+            "orange",
+            "col1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "apache_35",
+      "sql": "WITH v2 AS (SELECT col1 FROM VALUES ('apple'), ('banana'), ('cherry'), ('date'), ('apple'), ('fig'), ('grape'), ('banana'), ('kiwi'), ('lemon'), ('cherry'), ('mango'), ('orange'), ('apple'), ('grape') AS input(col1)) SELECT * FROM (SELECT col1 AS c, 'col1', 'col1' FROM v2 GROUP BY ALL HAVING col1 > 'banana') ORDER BY 1",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          },
+          {
+            "name": "col1",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "cherry",
+            "col1",
+            "col1"
+          ],
+          [
+            "date",
+            "col1",
+            "col1"
+          ],
+          [
+            "fig",
+            "col1",
+            "col1"
+          ],
+          [
+            "grape",
+            "col1",
+            "col1"
+          ],
+          [
+            "kiwi",
+            "col1",
+            "col1"
+          ],
+          [
+            "lemon",
+            "col1",
+            "col1"
+          ],
+          [
+            "mango",
+            "col1",
+            "col1"
+          ],
+          [
+            "orange",
+            "col1",
+            "col1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alias_fallback",
+      "sql": "SELECT id AS c, 2 AS id FROM customers GROUP BY ALL HAVING c > 5 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "2"
+          ],
+          [
+            "7",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "9",
+            "2"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "aggregate_alias",
+      "sql": "SELECT region AS r, count(*) AS n FROM customers GROUP BY ALL HAVING n>1 ORDER BY r",
+      "expected": {
+        "schema": [
+          {
+            "name": "r",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duplicated",
+      "sql": "SELECT id AS c, id AS d, 0 AS id FROM active GROUP BY ALL HAVING ID>1 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "d",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "3",
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            "4",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "conflicting_aggregate",
+      "sql": "SELECT id AS c, COUNT(*) AS id FROM customers GROUP BY ALL HAVING id>5 ORDER BY c",
+      "expected": {
+        "schema": [
+          {
+            "name": "c",
+            "type": "integer"
+          },
+          {
+            "name": "id",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            "6",
+            "1"
+          ],
+          [
+            "7",
+            "1"
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "1"
+          ]
+        ]
+      }
+    }
+  ]
+}

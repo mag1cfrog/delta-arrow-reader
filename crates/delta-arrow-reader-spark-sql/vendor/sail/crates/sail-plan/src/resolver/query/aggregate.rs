@@ -213,6 +213,19 @@ impl PlanResolver<'_> {
 
         let having = if let Some(having) = having {
             let mut grouping = Self::named_grouping_expressions(grouping.clone())?;
+            if expand_all {
+                // GROUP BY ALL copied SELECT aliases into the grouping list.
+                // HAVING binds grouped input columns first. SELECT aliases are
+                // still available through the separate projection lookup.
+                for group in &mut grouping {
+                    if let Expr::Column(column) = Self::unalias_grouping_expr(&group.expr)
+                        && let Ok(info) = state.get_field_info(&column.name)
+                    {
+                        group.name = vec![info.name().to_owned()];
+                        group.expr = Expr::Column(column.clone());
+                    }
+                }
+            }
             // Repeated sets share a name binding, but retain their result rows.
             let mut seen = HashSet::new();
             grouping.retain(|x| {

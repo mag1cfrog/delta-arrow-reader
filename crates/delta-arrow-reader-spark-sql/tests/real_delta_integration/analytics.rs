@@ -2,7 +2,9 @@
 use super::*;
 use datafusion::common::TableReference;
 
-async fn analytics_session() -> TestResult<(
+async fn analytics_session(
+    partitions: usize,
+) -> TestResult<(
     SessionContext,
     [RealParquetDeltaTable; 2],
     Vec<Arc<RecordingLocalStore>>,
@@ -10,7 +12,7 @@ async fn analytics_session() -> TestResult<(
     let customers = RealParquetDeltaTable::new_with_partition_truth_table("release-customers")?;
     let active =
         RealParquetDeltaTable::new_with_two_files_and_deletion_vector("release-active", &[1])?;
-    let ctx = context(QueryPath::Spark { ansi_mode: false });
+    let ctx = context_with_partitions(QueryPath::Spark { ansi_mode: false }, partitions);
     let mut stores = Vec::new();
     for (name, fixture) in [
         ("customers", &customers),
@@ -28,7 +30,7 @@ async fn analytics_session() -> TestResult<(
             name,
             table,
             ScanOptions {
-                target_partitions: Some(1),
+                target_partitions: Some(partitions),
                 ..Default::default()
             },
         )?;
@@ -80,35 +82,42 @@ async fn run(ctx: &SessionContext, sql: &str, ansi_mode: bool) -> TestResult<Val
 }
 
 async fn verify(raw: &str) -> TestResult {
+    verify_partitions(raw, &[1]).await
+}
+
+async fn verify_partitions(raw: &str, partitions: &[usize]) -> TestResult {
     let suite: Value = serde_json::from_str(raw)?;
     assert_eq!(suite["spark"], "4.2.0");
     assert_eq!(suite["timezone"], "UTC");
-    let (ctx, _tables, _stores) = analytics_session().await?;
-    let mut seen = BTreeSet::new();
+    assert!(!partitions.is_empty());
     let mut differences = Vec::new();
-    for case in suite["cases"].as_array().ok_or("no cases")? {
-        let id = case["id"].as_str().ok_or("missing case ID")?;
-        assert!(seen.insert(id));
-        for ansi in [false, true] {
-            let expected = if ansi {
-                case.get("ansi_on").unwrap_or(&case["expected"])
-            } else {
-                &case["expected"]
-            };
-            let actual = run(&ctx, case["sql"].as_str().ok_or("missing SQL")?, ansi).await;
-            let matches = match (&actual, expected.get("condition").and_then(Value::as_str)) {
-                (Ok(value), None) => value == expected,
-                (Err(error), Some(c)) => error.to_string().contains(&format!("[{c}]")),
-                _ => false,
-            };
-            if !matches {
-                differences.push(format!(
-                    "case {id} ANSI={ansi} expected {expected}, got {actual:?}"
+    for &count in partitions {
+        let (ctx, _tables, _stores) = analytics_session(count).await?;
+        let mut seen = BTreeSet::new();
+        for case in suite["cases"].as_array().ok_or("no cases")? {
+            let id = case["id"].as_str().ok_or("missing case ID")?;
+            assert!(seen.insert(id));
+            for ansi in [false, true] {
+                let expected = if ansi {
+                    case.get("ansi_on").unwrap_or(&case["expected"])
+                } else {
+                    &case["expected"]
+                };
+                let actual = run(&ctx, case["sql"].as_str().ok_or("missing SQL")?, ansi).await;
+                let matches = match (&actual, expected.get("condition").and_then(Value::as_str)) {
+                    (Ok(value), None) => value == expected,
+                    (Err(error), Some(c)) => error.to_string().contains(&format!("[{c}]")),
+                    _ => false,
+                };
+                if !matches {
+                    differences.push(format!(
+                    "partitions={count} case {id} ANSI={ansi} expected {expected}, got {actual:?}"
                 ));
+                }
             }
         }
+        assert!(!seen.is_empty());
     }
-    assert!(!seen.is_empty());
     assert!(differences.is_empty(), "{}", differences.join("\n"));
     Ok(())
 }
@@ -123,7 +132,7 @@ async fn registered_names() -> TestResult {
 
 #[tokio::test]
 async fn exact_match_wins_and_ambiguous_spelling_fails() -> TestResult {
-    let (ctx, _tables, _stores) = analytics_session().await?;
+    let (ctx, _tables, _stores) = analytics_session(1).await?;
     ctx.register_table(
         TableReference::bare("emp"),
         ctx.table_provider("active").await?,
@@ -219,7 +228,7 @@ async fn ordinary_invalid_calendar_cast_still_fails() -> TestResult {
     assert_eq!(case["expected"]["schema"][0]["type"], "interval");
     assert_eq!(case["expected"]["rows"], json!([[null]]));
     assert!(case.get("ansi_on").is_none());
-    let (ctx, _tables, _stores) = analytics_session().await?;
+    let (ctx, _tables, _stores) = analytics_session(1).await?;
     for ansi in [false, true] {
         let Err(error) = run(&ctx, case["sql"].as_str().ok_or("missing SQL")?, ansi).await else {
             return Err("ordinary CAST must retain its parse error".into());
@@ -234,5 +243,14 @@ async fn bitwise_window_null_types() -> TestResult {
     verify(include_str!(
         "../fixtures/real-delta-integration/release/bitnull.sql.json"
     ))
+    .await
+}
+
+#[tokio::test]
+async fn group_by_all_having_names() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/1915.sql.json"),
+        &[1, 2, 4],
+    )
     .await
 }

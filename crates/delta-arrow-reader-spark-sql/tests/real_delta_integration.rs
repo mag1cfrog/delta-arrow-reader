@@ -57,11 +57,15 @@ enum QueryPath {
 }
 
 fn context(frontend: QueryPath) -> SessionContext {
+    context_with_partitions(frontend, 1)
+}
+
+fn context_with_partitions(frontend: QueryPath, partitions: usize) -> SessionContext {
     let builder = SessionStateBuilder::new()
         .with_default_features()
         .with_config(
             SessionConfig::new()
-                .with_target_partitions(1)
+                .with_target_partitions(partitions)
                 .with_batch_size(256),
         );
     SessionContext::new_with_state(
