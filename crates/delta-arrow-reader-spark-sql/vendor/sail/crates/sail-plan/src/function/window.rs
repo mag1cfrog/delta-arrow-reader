@@ -155,6 +155,18 @@ fn avg(input: WinFunctionInput) -> PlanResult<expr::Expr> {
 }
 
 fn with_numeric_coercion(name: &'static str, function: WinFunction) -> WinFunction {
+    if matches!(name, "bit_and" | "bit_or" | "bit_xor") {
+        return Arc::new(move |mut input| {
+            // Spark infers INT for a VOID argument. Cast the expression so it
+            // still runs on the selected rows and typed integers keep their width.
+            if let [argument] = input.arguments.as_mut_slice()
+                && argument.get_type(input.function_context.schema).ok() == Some(DataType::Null)
+            {
+                *argument = cast(argument.clone(), DataType::Int32);
+            }
+            function(input)
+        });
+    }
     let numeric_arguments = string_numeric_argument_count(name);
     if numeric_arguments == 0 {
         return function;
