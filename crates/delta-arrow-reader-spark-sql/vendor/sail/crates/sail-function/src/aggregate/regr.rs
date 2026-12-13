@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 //! Spark-compatible linear regression aggregate functions.
 //!
 //! The UDAF skeleton is derived from the DataFusion implementation.
@@ -11,8 +12,7 @@
 //! - `Average` for `regr_avgx` and `regr_avgy`
 //!
 //! Spark regression windows rebuild moving frames when retraction changes the
-//! floating-point result. Their REGR_R2 uses Spark's zero-variance rule.
-//! Plain REGR_R2 retains the existing DAR rule.
+//! floating-point result. Aggregates and windows share Spark's REGR_R2 variance rule.
 //!
 //! The DataFusion formulas are algebraically equivalent, but floating-point
 //! rounding differs in the last bits whenever an expression is rearranged
@@ -318,15 +318,10 @@ impl Accumulator for RegrAccumulator {
             }
             RegrType::Count => Ok(ScalarValue::Int64(Some(self.count as i64))),
             RegrType::R2 => {
-                // Spark windows check the independent variance first in REGR_R2(y, x).
-                let (null_if_zero, one_if_zero) = if self.spark_window_semantics {
-                    (self.corr_m2_x, self.corr_m2_y)
-                } else {
-                    (self.corr_m2_y, self.corr_m2_x)
-                };
-                if null_if_zero == 0.0 {
+                // REGR_R2(y, x) is undefined for constant x, even if y is constant.
+                if self.corr_m2_x == 0.0 {
                     Ok(ScalarValue::Float64(None))
-                } else if one_if_zero == 0.0 {
+                } else if self.corr_m2_y == 0.0 {
                     Ok(ScalarValue::Float64(Some(1.0)))
                 } else {
                     let corr = self.corr_ck / (self.corr_m2_y * self.corr_m2_x).sqrt();

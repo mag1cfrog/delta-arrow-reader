@@ -196,6 +196,15 @@ async fn affected_regression_windows_match_spark_and_controls_match_dar() -> Tes
             assert_eq!(schema.fields().len(), expected_fields.len(), "{case}");
             let window = schema.field(0).name() == "id";
             let corrected = |name: &str| {
+                // #1898 also fixes the two constant-input aggregate controls.
+                if name == "regr_r2"
+                    && matches!(
+                        case,
+                        "constant_dependent_aggregate" | "constant_independent_aggregate"
+                    )
+                {
+                    return true;
+                }
                 window
                     && name != "id"
                     && matches!(

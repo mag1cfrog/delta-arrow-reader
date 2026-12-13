@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail regression accumulator checks the variance of x first for ordinary
+REGR_R2(y, x), as it already did for windows. The update, merge and frame
+algorithms stay unchanged (#1898). The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1898.sql.json) run against
+registered Delta tables in both ANSI modes.
+
 The local Sail resolver checks the selected schema for an exact table name before
 trying a unique ASCII case-insensitive match. A non-exact reference with two
 matches fails as ambiguous. Bare CTE names use the same case folding so a local
@@ -3513,9 +3519,9 @@ Other arguments and the non-TRY functions use the existing evaluation.
 The seven affected Spark regression windows use DataFusion's existing frame
 rebuild path when the lower bound moves. Rebuilding accumulates the frame's
 rows in order and avoids rounding from subtracting outgoing values.
-REGR_R2 windows check independent variance before dependent variance. The
-plain aggregates, REGR_AVGX and REGR_COUNT keep their existing accumulator
-behavior. [Attribution](benches/reports/regression-windows-1512-attribution.md).
+REGR_R2 windows check independent variance before dependent variance.
+The ordinary aggregate now uses the same rule (#1898). REGR_AVGX and
+REGR_COUNT keep their existing accumulator behavior. [Attribution](benches/reports/regression-windows-1512-attribution.md).
 
 ### Plain literal REGEXP_REPLACE (#1516)
 
