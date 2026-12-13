@@ -162,3 +162,11 @@ async fn group_by_all() -> TestResult {
     ))
     .await
 }
+
+#[tokio::test]
+async fn qualify_windows() -> TestResult {
+    verify(include_str!(
+        "../fixtures/real-delta-integration/release/1900.sql.json"
+    ))
+    .await
+}

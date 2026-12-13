@@ -276,6 +276,7 @@ fn from_ast_query_select(select: QuerySelect) -> SqlResult<spec::QueryPlan> {
         r#where,
         group_by,
         having,
+        qualify,
     } = select;
 
     let tables = from
@@ -344,6 +345,15 @@ fn from_ast_query_select(select: QuerySelect) -> SqlResult<spec::QueryPlan> {
             having,
             with_grouping_expressions: false,
         }))
+    };
+
+    let plan = if let Some(qualify) = qualify {
+        spec::QueryPlan::new(spec::QueryNode::Qualify {
+            input: Box::new(plan),
+            condition: from_ast_expression(qualify.condition)?,
+        })
+    } else {
+        plan
     };
 
     let plan = match quantifier {

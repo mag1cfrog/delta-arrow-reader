@@ -92,6 +92,9 @@ impl PlanResolver<'_> {
                 self.resolve_query_project(input.map(|x| *x), expressions, state)
                     .await?
             }
+            QueryNode::Qualify { input, condition } => {
+                self.resolve_query_qualify(*input, condition, state).await?
+            }
             QueryNode::Filter { input, condition } => {
                 self.resolve_query_filter(*input, condition, state).await?
             }
