@@ -1,0 +1,573 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "sets",
+      "sql": "SELECT region, grouping(region) AS g, count(*) AS n FROM customers GROUP BY GROUPING SETS (region,()) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "rollup",
+      "sql": "SELECT region, grouping(region) AS g, count(*) AS n FROM customers GROUP BY ROLLUP(region) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cube",
+      "sql": "SELECT c.region, grouping(c.region) AS g, grouping_id(c.region) AS gid, count(*) AS n FROM customers c GROUP BY CUBE(c.region) ORDER BY g,c.region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "gid",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "named_id",
+      "sql": "SELECT region, grouping_id(region) AS gid, count(*) AS n FROM customers GROUP BY ROLLUP(region) ORDER BY gid,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "gid",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "implicit_id",
+      "sql": "SELECT region, grouping_id() AS gid, count(*) AS n FROM customers GROUP BY ROLLUP(region) ORDER BY gid,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "gid",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT region, customer_name, grouping(region) AS r, grouping(customer_name) AS c, grouping_id() AS gid, count(*) AS n FROM customers GROUP BY ROLLUP(region,customer_name) ORDER BY gid,region,customer_name",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "r",
+            "type": "byte"
+          },
+          {
+            "name": "c",
+            "type": "byte"
+          },
+          {
+            "name": "gid",
+            "type": "long"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            null,
+            "a",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            null,
+            "z",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-east",
+            null,
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-east",
+            "a",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-east",
+            "z",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-west",
+            null,
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-west",
+            "a",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            "us-west",
+            "z",
+            "0",
+            "0",
+            "0",
+            "1"
+          ],
+          [
+            null,
+            null,
+            "0",
+            "1",
+            "1",
+            "3"
+          ],
+          [
+            "us-east",
+            null,
+            "0",
+            "1",
+            "1",
+            "3"
+          ],
+          [
+            "us-west",
+            null,
+            "0",
+            "1",
+            "1",
+            "3"
+          ],
+          [
+            null,
+            null,
+            "1",
+            "1",
+            "3",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "duplicates",
+      "sql": "SELECT region, grouping(region) AS g, count(*) AS n FROM customers GROUP BY GROUPING SETS ((region),(region),()) ORDER BY g,region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "having",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY ROLLUP(region) HAVING grouping(region)=1 ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "sort",
+      "sql": "SELECT region, count(*) AS n FROM customers GROUP BY ROLLUP(region) ORDER BY grouping(region), region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "3"
+          ],
+          [
+            "us-east",
+            "3"
+          ],
+          [
+            "us-west",
+            "3"
+          ],
+          [
+            null,
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cast_key",
+      "sql": "SELECT CAST(region AS STRING) AS r, grouping(CAST(region AS STRING)) AS g, count(*) AS n FROM customers GROUP BY ROLLUP(CAST(region AS STRING)) ORDER BY g,r",
+      "expected": {
+        "schema": [
+          {
+            "name": "r",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "us-east",
+            "0",
+            "3"
+          ],
+          [
+            "us-west",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cast_arg",
+      "sql": "SELECT grouping(CAST(region AS STRING)) AS g FROM customers GROUP BY ROLLUP(region) ORDER BY g",
+      "expected": {
+        "condition": "GROUPING_COLUMN_MISMATCH"
+      }
+    },
+    {
+      "id": "wrong_column",
+      "sql": "SELECT grouping(customer_name) AS g FROM customers GROUP BY ROLLUP(region)",
+      "expected": {
+        "condition": "GROUPING_COLUMN_MISMATCH"
+      }
+    },
+    {
+      "id": "ordinary",
+      "sql": "SELECT customer_name, grouping(customer_name) AS g, count(*) AS n FROM customers GROUP BY ROLLUP(customer_name) ORDER BY g,customer_name",
+      "expected": {
+        "schema": [
+          {
+            "name": "customer_name",
+            "type": "string"
+          },
+          {
+            "name": "g",
+            "type": "byte"
+          },
+          {
+            "name": "n",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "0",
+            "3"
+          ],
+          [
+            "a",
+            "0",
+            "3"
+          ],
+          [
+            "z",
+            "0",
+            "3"
+          ],
+          [
+            null,
+            "1",
+            "9"
+          ]
+        ]
+      }
+    }
+  ]
+}
