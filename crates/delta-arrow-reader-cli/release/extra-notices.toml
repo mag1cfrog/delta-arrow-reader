@@ -109,11 +109,17 @@ packages = ["arrow-arith", "arrow-array", "arrow-cast"]
 
 [[local]]
 project = "Apache DataFusion"
+revision = "7e7ae72a820e2bf87da1205b96639fba334ed2f7"
+version = "56.0.0"
+directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
+packages = ["datafusion-common"]
+
+[[local]]
+project = "Apache DataFusion"
 revision = "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a"
 version = "54.1.0"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = [
-    "datafusion-common",
     "datafusion-datasource",
     "datafusion-expr",
     "datafusion-functions",

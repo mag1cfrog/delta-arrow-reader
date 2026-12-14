@@ -5,8 +5,8 @@
   "dependency_origins": [
     {
       "package": "datafusion-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "ca43b263cdff57042cfa8fb817fb3469f4878933380dccff25f5e793580abbf9",
+      "version": "56.0.0",
+      "registry_archive_sha256": "9662d06bbe2dd999ec91ce363ca44798b6d0e30133d257486ec13eaff1811342",
       "source": "vendor/dependencies/datafusion-common"
     },
     {

@@ -55,7 +55,7 @@ fn typed_list_scalar_conversion_and_casts_preserve_complete_fields() -> Result<(
             }));
             let inner_element = Arc::new(
                 Field::new("nested_value", DataType::Int32, nullable)
-                    .with_metadata([("source".into(), "nested-literal-test".into())].into()),
+                    .with_metadata([("source", "nested-literal-test")]),
             );
             let nested = list_rows(
                 !large,
@@ -69,7 +69,7 @@ fn typed_list_scalar_conversion_and_casts_preserve_complete_fields() -> Result<(
                 children.push(Arc::new(StructArray::try_new(
                     vec![
                         Field::new("required_value", DataType::Int32, false)
-                            .with_metadata([("source".into(), "struct-child-test".into())].into()),
+                            .with_metadata([("source", "struct-child-test")]),
                     ]
                     .into(),
                     vec![Arc::new(Int32Array::from(vec![1, 2, 3]))],
@@ -78,9 +78,8 @@ fn typed_list_scalar_conversion_and_casts_preserve_complete_fields() -> Result<(
             }
             for values in children {
                 let element = Arc::new(
-                    Field::new("kept_element", values.data_type().clone(), nullable).with_metadata(
-                        [("source".into(), "constant-coordinate-test".into())].into(),
-                    ),
+                    Field::new("kept_element", values.data_type().clone(), nullable)
+                        .with_metadata([("source", "constant-coordinate-test")]),
                 );
                 let declared = if large {
                     DataType::LargeList(element.clone())
@@ -111,9 +110,7 @@ fn typed_list_scalar_conversion_and_casts_preserve_complete_fields() -> Result<(
                             .as_ref()
                             .clone()
                             .with_name("cast_element")
-                            .with_metadata(
-                                [("source".into(), "literal-cast-target-test".into())].into(),
-                            ),
+                            .with_metadata([("source", "literal-cast-target-test")]),
                     );
                     let target = if large {
                         DataType::List(target_element)
@@ -158,7 +155,7 @@ fn typed_list_literal_cast_folding_keeps_fields_and_native_rejections() -> Resul
     for large in [false, true] {
         let element = Arc::new(
             Field::new("kept_element", DataType::Int32, true)
-                .with_metadata([("source".into(), "literal-cast-test".into())].into()),
+                .with_metadata([("source", "literal-cast-test")]),
         );
         let input = list_rows(
             large,
@@ -229,7 +226,7 @@ fn single_row_list_builder_preserves_complete_field_and_last_setter_wins() -> Re
         &DataType::List(Arc::new(Field::new_list_field(DataType::Int32, true))),
     );
     let field = Field::new("kept_element", DataType::Int32, false)
-        .with_metadata([("source".into(), "single-row-builder-test".into())].into());
+        .with_metadata([("source", "single-row-builder-test")]);
     let builder = SingleRowListArrayBuilder::new(values).with_field(&field);
     for (array, expected_type) in [
         (
@@ -292,4 +289,38 @@ fn single_row_list_builder_rejects_incompatible_element_field() {
     SingleRowListArrayBuilder::new(Arc::new(Int32Array::from(vec![1])))
         .with_field(&Field::new("wrong_type", DataType::Int64, false))
         .build_list_array();
+}
+
+#[test]
+fn list_scalar_preserves_ordered_dictionary_elements() -> Result<()> {
+    use arrow::array::{DictionaryArray, Int8Array, StringArray};
+    use arrow::datatypes::Int8Type;
+
+    let dictionary = Arc::new(DictionaryArray::<Int8Type>::try_new(
+        Int8Array::from(vec![1, 0, 1]),
+        Arc::new(StringArray::from(vec!["blue", "red"])),
+    )?);
+    let field = Arc::new(
+        Field::new("tag", dictionary.data_type().clone(), false)
+            .with_dict_is_ordered(true)
+            .with_metadata([("source", "tags")]),
+    );
+    for large in [false, true] {
+        let list = list_rows(large, field.clone(), dictionary.clone(), &[1, 2], None)?;
+        list.to_data().validate_full()?;
+        let scalar = ScalarValue::try_from_array(list.as_ref(), 1)?;
+        let result = scalar.to_array()?;
+        result.to_data().validate_full()?;
+        assert_eq!(list.data_type(), result.data_type());
+        let (DataType::List(element) | DataType::LargeList(element)) = result.data_type() else {
+            unreachable!("test fixture must be a list");
+        };
+        // Arrow field equality ignores the dictionary ordering flag.
+        assert_eq!(element.dict_is_ordered(), Some(true));
+        assert_eq!(
+            list_value(result.as_ref(), 0).as_ref(),
+            &dictionary.slice(1, 2) as &dyn Array
+        );
+    }
+    Ok(())
 }
