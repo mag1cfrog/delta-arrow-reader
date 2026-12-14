@@ -173,7 +173,7 @@ fn local_no_fold_contract(case: &Value, actual: &Value) -> Option<&'static str> 
             } else {
                 "#6"
             },
-            true
+            !native
         )])
     };
     let names = if id == "mixed_nofold_then_required" {
@@ -259,7 +259,7 @@ fn local_no_fold_contract(case: &Value, actual: &Value) -> Option<&'static str> 
             native_field("deferred", true)
         ])
     } else {
-        json!([native_field("r", true)])
+        json!([native_field("r", !native)])
     };
     if (mixed && ansi)
         || actual.get("error").is_some()
@@ -322,9 +322,8 @@ fn local_no_fold_contract(case: &Value, actual: &Value) -> Option<&'static str> 
         };
         json!([{"callback":if producer {"producer_callback"} else {"index_callback"},"phase":"execute",
             "number_rows":1,"argument_type":"Utf8","argument":{"kind":"array","values":[if producer {"a"} else {"1"}]},
-            "arg_fields":[native_field(arg_name,native)],"return_field":[native_field(return_name,native)],
-            "raw_arg_fields":if native {"[Field { name: \"column1\", data_type: Utf8, nullable: true }]"}
-                else if producer {"[Field { name: \"column1\", data_type: Utf8 }]"}
+            "arg_fields":[native_field(arg_name,false)],"return_field":[native_field(return_name,false)],
+            "raw_arg_fields":if native || producer {"[Field { name: \"column1\", data_type: Utf8 }]"}
                 else {"[Field { name: \"column3\", data_type: Utf8 }]"}}])
     };
     if actual["invocations"] != expected_invocations {

@@ -104,6 +104,32 @@ async fn typed_dotted_map_access() -> TestResult {
 }
 
 #[tokio::test]
+async fn literal_map_alias_distinguishes_present_null_and_missing_fields() -> TestResult {
+    let session = SessionContext::new_with_state(
+        configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
+    );
+    for ansi in [false, true] {
+        let actual = capture_executed_query_result(
+            &session,
+            &json!({
+                "sql": "SELECT map('a', 1, 'b', CAST(NULL AS INT)) AS m, m.a, m.b, m.missing",
+                "ansi": ansi,
+            }),
+        )
+        .await?;
+        let fields = &actual["schema"]["fields"];
+        assert_eq!(fields[1]["nullable"], false);
+        assert_eq!(fields[2]["nullable"], true);
+        assert_eq!(fields[3]["nullable"], true);
+        assert_eq!(
+            actual["rows"],
+            json!([[[["a", "1"], ["b", null]], "1", null, null]])
+        );
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn date_range_interval_types() -> TestResult {
     compare(
         include_str!("fixtures/sail-regressions/3200.sql.json"),

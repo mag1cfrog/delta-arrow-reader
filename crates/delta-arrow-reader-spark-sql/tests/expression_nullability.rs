@@ -176,7 +176,10 @@ async fn capture_nullability_query(session: &SessionContext, case: &Value) -> Te
             assert_eq!(physical.data_type(), field.data_type());
             assert_eq!(physical.metadata(), field.metadata());
             // Constant folding can narrow physical nullability, as it does in Spark.
-            assert!(!physical.is_nullable() || field.is_nullable());
+            assert!(
+                !physical.is_nullable() || field.is_nullable(),
+                "case={case:?} field={field:?}"
+            );
             let data_type = match field.data_type() {
                 DataType::Int8 => "byte".to_owned(),
                 DataType::Int16 => "short".to_owned(),
@@ -263,7 +266,7 @@ fn register_numeric_inputs(session: &SessionContext, inputs: &Value) -> TestResu
                 .collect::<Vec<_>>(),
         );
         let array = arrow::compute::cast(&values, &data_type)?;
-        let metadata = input
+        let metadata: arrow::datatypes::Metadata = input
             .get("metadata")
             .map(|value| serde_json::from_value(value.clone()))
             .transpose()?

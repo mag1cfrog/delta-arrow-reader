@@ -458,37 +458,31 @@ fn native_cast_identity_keeps_explicit_target_field_validation()
         Fields::empty(),
         Fields::from(vec![Field::new("x", DataType::Int32, true)]),
     ] {
-        let empty_struct = fields.is_empty();
         let source_type = DataType::Struct(fields);
         let schema = Schema::new(vec![Field::new("s", source_type.clone(), false)]);
         let df_schema = DFSchema::try_from(schema.clone())?;
         let properties = ExecutionProps::new();
         let identity = cast(col("s"), source_type.clone());
-        let physical = create_physical_expr(&identity, &df_schema, &properties)?;
+        let physical =
+            create_physical_expr(&identity, &df_schema, &properties, &Default::default())?;
         assert!(physical.downcast_ref::<Column>().is_some());
         assert_eq!(physical.return_field(&schema)?.as_ref(), schema.field(0));
 
         let target = Arc::new(
             Field::new("explicit_target", source_type, true)
-                .with_metadata([("target_meta".into(), "retained".into())].into()),
+                .with_metadata([("target_meta", "retained")]),
         );
         let explicit = expr::Expr::Cast(expr::Cast::new_from_field(
             Box::new(col("s")),
             Arc::clone(&target),
         ));
-        let physical = create_physical_expr(&explicit, &df_schema, &properties);
-        if empty_struct {
-            assert!(
-                physical
-                    .as_ref()
-                    .is_err_and(|error| error.to_string().contains("Unsupported CAST")),
-                "{physical:?}"
-            );
-        } else {
-            let physical = physical?;
-            assert!(physical.downcast_ref::<CastExpr>().is_some());
-            assert_eq!(physical.return_field(&schema)?, target);
-        }
+        let physical =
+            create_physical_expr(&explicit, &df_schema, &properties, &Default::default())?;
+        assert!(physical.downcast_ref::<CastExpr>().is_some());
+        assert_eq!(
+            *physical.return_field(&schema)?,
+            target.as_ref().clone().with_name("s")
+        );
     }
     Ok(())
 }
@@ -507,7 +501,7 @@ async fn unsupported_union_casts_keep_storage_types_without_metadata() -> TestRe
         let fields = UnionFields::try_new(
             [7],
             [Field::new("payload", DataType::Binary, true)
-                .with_metadata([("private".into(), "metadata-sentinel".into())].into())],
+                .with_metadata([("private", "metadata-sentinel")])],
         )?;
         let schema = Arc::new(Schema::new(vec![Field::new(
             "u",
@@ -553,7 +547,7 @@ async fn rejected_casts_distinguish_nested_nullability_and_map_ordering() -> Tes
             vec![
                 Field::new("key", DataType::Int32, false),
                 Field::new("value", DataType::Int32, true)
-                    .with_metadata([("private".into(), "metadata-sentinel".into())].into()),
+                    .with_metadata([("private", "metadata-sentinel")]),
             ]
             .into(),
         ),
@@ -689,7 +683,7 @@ async fn cast_rejections_distinguish_interval_storage() -> TestResult {
 }
 
 #[tokio::test]
-async fn same_logical_type_rejections_explain_native_storage_limits() -> TestResult {
+async fn same_logical_type_casts_support_nested_empty_structs() -> TestResult {
     use arrow::datatypes::{DataType, Field, Fields, Schema};
     use datafusion::datasource::MemTable;
     use std::sync::Arc;
@@ -697,9 +691,9 @@ async fn same_logical_type_rejections_explain_native_storage_limits() -> TestRes
     let session = session(32);
     let empty_struct = DataType::Struct(Fields::empty());
     let private_child = Field::new("item", empty_struct.clone(), true)
-        .with_metadata([("private".into(), "metadata-sentinel".into())].into());
+        .with_metadata([("private", "metadata-sentinel")]);
     let private_struct_child = Field::new("x", empty_struct.clone(), true)
-        .with_metadata([("private".into(), "metadata-sentinel".into())].into());
+        .with_metadata([("private", "metadata-sentinel")]);
     let array_identity = DataType::List(Arc::new(Field::new("item", empty_struct.clone(), true)));
     let struct_identity =
         DataType::Struct(vec![Field::new("x", empty_struct.clone(), true)].into());
@@ -728,48 +722,26 @@ async fn same_logical_type_rejections_explain_native_storage_limits() -> TestRes
             ansi_mode,
             ..Default::default()
         };
-        for (column, target, logical_type) in [
-            ("array_name", "ARRAY<STRUCT<>>", "array<struct<>>"),
-            ("array_metadata", "ARRAY<STRUCT<>>", "array<struct<>>"),
-            (
-                "struct_metadata",
-                "STRUCT<x:STRUCT<>>",
-                "struct<x:struct<>>",
-            ),
-        ] {
-            let error = plan_query(
-                &session,
-                &format!("SELECT CAST({column} AS {target}) AS r FROM t"),
-                &options,
-            )
-            .await
-            .expect_err("unsupported nested native cast exposed Fields")
-            .to_string();
-            assert_eq!(
-                error,
-                format!(
-                    "External error: analysis error: [DATATYPE_MISMATCH.CAST_WITHOUT_SUGGESTION] cannot cast \"{logical_type}\" to \"{logical_type}\". The native cast does not support these Arrow representations. SQLSTATE: 42K09"
-                )
-            );
-            let query = plan_query(
-                &session,
-                &format!("SELECT TRY_CAST({column} AS {target}) AS r FROM t"),
-                &options,
-            )
-            .await?;
-            query.create_physical_plan(&session).await?;
-        }
         for (column, target) in [
+            ("array_name", "ARRAY<STRUCT<>>"),
+            ("array_metadata", "ARRAY<STRUCT<>>"),
+            ("struct_metadata", "STRUCT<x:STRUCT<>>"),
             ("array_identity", "ARRAY<STRUCT<>>"),
             ("struct_identity", "STRUCT<x:STRUCT<>>"),
         ] {
-            let query = plan_query(
-                &session,
-                &format!("SELECT CAST({column} AS {target}) AS r FROM t"),
-                &options,
-            )
-            .await?;
-            query.create_physical_plan(&session).await?;
+            for cast in ["CAST", "TRY_CAST"] {
+                let query = plan_query(
+                    &session,
+                    &format!("SELECT {cast}({column} AS {target}) AS r FROM t"),
+                    &options,
+                )
+                .await?;
+                let physical = query.create_physical_plan(&session).await?;
+                assert_eq!(
+                    physical.schema().field(0).data_type(),
+                    query.logical_plan.schema().field(0).data_type()
+                );
+            }
         }
     }
     Ok(())

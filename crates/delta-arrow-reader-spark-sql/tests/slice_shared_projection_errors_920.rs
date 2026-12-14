@@ -254,8 +254,7 @@ fn stage_schema_capture_keeps_actual_declarations_and_checks_output_names() -> T
     for field in [
         Field::new("#4", DataType::Int64, false),
         Field::new("#4", DataType::Int32, true),
-        Field::new("#4", DataType::Int32, false)
-            .with_metadata([("stage".into(), "changed".into())].into()),
+        Field::new("#4", DataType::Int32, false).with_metadata([("stage", "changed")]),
     ] {
         let changed: Fields = vec![field].into();
         assert_ne!(

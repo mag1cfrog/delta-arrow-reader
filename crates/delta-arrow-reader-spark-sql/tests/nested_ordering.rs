@@ -238,7 +238,7 @@ async fn ordinary_order_preserves_metadata_and_native_ordering() -> TestResult {
                 field
                     .as_ref()
                     .clone()
-                    .with_metadata([("origin".into(), "nested ordering".into())].into())
+                    .with_metadata([("origin", "nested ordering")])
             })
             .collect::<Vec<_>>();
         session.register_batch(

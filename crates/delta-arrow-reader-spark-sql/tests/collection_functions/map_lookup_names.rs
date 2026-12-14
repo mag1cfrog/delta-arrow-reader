@@ -78,6 +78,15 @@ fn matches_retained_map_observation(case: &Value, observed: &Value, retained: &V
     if observed == retained {
         return true;
     }
+    if case["id"] == "bad_integer_map_key" {
+        let mut expected = retained.clone();
+        for key in ["error", "optimized_error"] {
+            if let Some(error) = retained[key].as_str() {
+                expected[key] = json!(error.replace("Arrow error: Cast error:", "Failed to cast field 'lit' from Utf8 to Int32\ncaused by\nArrow error: Cast error:"));
+            }
+        }
+        return *observed == expected;
+    }
     if case["expected"]["condition"] != "INVALID_ARRAY_INDEX"
         || retained["native_phase"] != "collect"
     {

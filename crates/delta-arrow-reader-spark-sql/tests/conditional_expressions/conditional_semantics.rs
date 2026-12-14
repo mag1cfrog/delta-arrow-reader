@@ -300,13 +300,19 @@ async fn match_spark_conditional_results_and_admission() -> TestResult {
             .await?;
         assert_eq!(native.len(), 1);
         assert_eq!(native[0].num_rows(), 1);
-        assert_eq!(native[0].column(0).data_type(), &DataType::Float64);
+        assert_eq!(
+            native[0].column(0).data_type(),
+            &DataType::Decimal128(10, 2)
+        );
         assert_eq!(native[0].column(1).data_type(), &DataType::Float32);
         assert!(!native[0].column(0).is_null(0));
         assert!(!native[0].column(1).is_null(0));
         assert_eq!(
-            native[0].column(0).as_primitive::<Float64Type>().value(0),
-            1.23
+            native[0]
+                .column(0)
+                .as_primitive::<arrow::datatypes::Decimal128Type>()
+                .value(0),
+            123
         );
         assert_eq!(
             native[0].column(1).as_primitive::<Float32Type>().value(0),

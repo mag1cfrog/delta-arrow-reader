@@ -6,7 +6,7 @@ use arrow::compute::{cast, concat_batches};
 use datafusion::physical_plan::{collect, displayable};
 use delta_arrow_reader_spark_sql::{SparkSqlOptions, plan_query};
 
-use super::{DFSchema, DataType, Expr, Like, RecordBatch, ScalarValue, StringArray, TestResult};
+use super::{DFSchema, DataType, Operator, RecordBatch, ScalarValue, StringArray, TestResult};
 use super::{col, lit, session};
 
 #[tokio::test]
@@ -59,13 +59,11 @@ async fn literal_matches_agree_with_the_previous_scalar_regex() -> TestResult {
             ..Default::default()
         };
         for (pattern, pattern_sql, literal_word) in patterns {
-            let old = Expr::SimilarTo(Like::new(
-                false,
-                Box::new(col("s")),
-                Box::new(lit(ScalarValue::Utf8(pattern.map(str::to_owned)))),
-                None,
-                false,
-            ));
+            let old = datafusion::logical_expr::binary_expr(
+                col("s"),
+                Operator::RegexMatch,
+                lit(ScalarValue::Utf8(pattern.map(str::to_owned))),
+            );
             let old = session.create_physical_expr(old, &schema)?;
             for (name, batch) in [("regex_words", &input), ("empty_regex_words", &empty)] {
                 for function in ["regexp", "regexp_like", "rlike"] {
@@ -76,11 +74,18 @@ async fn literal_matches_agree_with_the_previous_scalar_regex() -> TestResult {
                             .logical_plan
                             .display_indent()
                             .to_string()
-                            .contains(" SIMILAR TO "),
+                            .contains(" ~ "),
                         !literal_word,
                         "{sql}; ANSI={ansi_mode}",
                     );
-                    let plan = query.create_physical_plan(&session).await?;
+                    let plan = query.create_physical_plan(&session).await;
+                    if pattern == Some("[") {
+                        let error =
+                            plan.expect_err("invalid literal regex must fail during planning");
+                        assert!(error.to_string().contains("unclosed character class"));
+                        continue;
+                    }
+                    let plan = plan?;
                     let result_schema = plan.schema();
                     assert_eq!(result_schema.field(0).data_type(), &DataType::Boolean);
                     if literal_word && name == "regex_words" {
@@ -148,7 +153,7 @@ async fn literal_matches_keep_the_regex_path_for_other_storage_and_types() -> Te
                         .logical_plan
                         .display_indent()
                         .to_string()
-                        .contains(" SIMILAR TO ")
+                        .contains(" ~ ")
                 );
                 let plan = query.create_physical_plan(&session).await?;
                 let schema = plan.schema();
@@ -162,13 +167,10 @@ async fn literal_matches_keep_the_regex_path_for_other_storage_and_types() -> Te
                 );
             }
             let sql = format!("SELECT {function}(42, 'item')");
-            let query = plan_query(&session, &sql, &options).await?;
-            let error = query
-                .create_physical_plan(&session)
+            let error = plan_query(&session, &sql, &options)
                 .await
-                .err()
-                .ok_or("expected the nonstring regexp operand to be rejected")?;
-            assert!(error.to_string().contains("SIMILAR TO expression"));
+                .expect_err("nonstring regexp operand must fail during resolution");
+            assert!(error.to_string().contains("regex operation"));
         }
     }
     Ok(())

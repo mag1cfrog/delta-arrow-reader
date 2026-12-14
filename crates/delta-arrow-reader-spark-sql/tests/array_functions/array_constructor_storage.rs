@@ -36,7 +36,7 @@ fn spark_array_matches_native_outer_list_storage() -> TestResult {
     let duplicate_struct: ArrayRef = Arc::new(StructArray::try_new(
         vec![
             Field::new("item", primitive.data_type().clone(), true)
-                .with_metadata([("position".to_owned(), "first".to_owned())].into()),
+                .with_metadata([("position", "first")]),
             Field::new("item", primitive.data_type().clone(), false),
         ]
         .into(),
@@ -49,7 +49,7 @@ fn spark_array_matches_native_outer_list_storage() -> TestResult {
     for values in [primitive, duplicate_struct] {
         let field = Arc::new(
             Field::new("element", values.data_type().clone(), true)
-                .with_metadata([("source".to_owned(), "retained".to_owned())].into()),
+                .with_metadata([("source", "retained")]),
         );
         let nulls = Some(NullBuffer::from(vec![true, false, true]));
         let children: Vec<ArrayRef> = vec![
@@ -116,8 +116,7 @@ fn spark_array_matches_native_outer_list_storage() -> TestResult {
 #[tokio::test]
 async fn spark_array_retains_large_list_columns_through_sql() -> TestResult {
     let fields: Fields = vec![
-        Field::new("X", DataType::Int32, true)
-            .with_metadata([("position".to_owned(), "first".to_owned())].into()),
+        Field::new("X", DataType::Int32, true).with_metadata([("position", "first")]),
         Field::new("Y", DataType::Int32, false),
     ]
     .into();
@@ -139,7 +138,7 @@ async fn spark_array_retains_large_list_columns_through_sql() -> TestResult {
     )?);
     let element = Arc::new(
         Field::new("element", left_values.data_type().clone(), true)
-            .with_metadata([("source".to_owned(), "retained".to_owned())].into()),
+            .with_metadata([("source", "retained")]),
     );
     let left_nulls = Some(NullBuffer::from(vec![true, false, true, true]));
     let left_list: ArrayRef = Arc::new(ListArray::try_new(

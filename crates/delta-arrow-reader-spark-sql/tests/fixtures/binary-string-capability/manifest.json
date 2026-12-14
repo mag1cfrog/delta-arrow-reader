@@ -55,7 +55,7 @@
   "fixture_sha256": {
     "boundary-spark.jsonl": "d39d1192957436c08fcf737bddcaa8adaf89ebfca5bb9d42a967327cabf6a3bb",
     "controls-spark.jsonl": "0d3a0650e6ff87447994df189f8972fa3f2c63582cc36abc451b7f2c2e1083dd",
-    "native-profiles.jsonl": "5879ee6ebbb80b506481e96167e500cdabaed47d35a16e79a385efb3bc30acaf",
+    "native-profiles.jsonl": "7d35cdd068eeab65226a8e97d49704784f9e8f49e153245fcf224ae83cc022ec",
     "references.json": "9b7de8aed3040e4ffa5e3ec0a93fbaf6ab9bd9eb6fc3b7389fe37e5100620ee1"
   }
 }

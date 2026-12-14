@@ -157,7 +157,24 @@ fn matches_recorded_outcome(
                     // Only this analyzer name changed during consolidation.
                     let normalized_error = if field == "error" {
                         actual_value.and_then(Value::as_str).map(|message| {
-                            Value::String(message.replace(
+                            // DataFusion wraps the same Arrow cast failure with its source field.
+                            let message = message.lines().collect::<Vec<_>>();
+                            let mut text = Vec::new();
+                            let mut lines = message.as_slice();
+                            while let Some((&first, rest)) = lines.split_first() {
+                                if first.starts_with("Failed to cast field '")
+                                    && let ["caused by", cause, ..] = rest
+                                    && (cause.starts_with("Arrow error: Cast error: ")
+                                        || cause
+                                            .starts_with("Arrow error: Invalid argument error: "))
+                                {
+                                    lines = &rest[1..];
+                                    continue;
+                                }
+                                text.push(first);
+                                lines = rest;
+                            }
+                            Value::String(text.join("\n").replace(
                                 "preserve_spark_expression_errors\n",
                                 "spark_decimal_null_propagation\n",
                             ))
@@ -184,6 +201,13 @@ async fn preserve_accepted_query_outcomes() -> TestResult {
     ))?;
     assert_eq!(cast_conditions.len(), 817);
     let mut checked = 0;
+    // DataFusion now folds these constants before dropping their empty input.
+    // The analyzed expressions are still nullable. Pin the narrower physical
+    // field for the reviewed cases without relaxing other empty results.
+    let mut folded_empty = include_str!("fixtures/accepted-runtime-folded-empty.txt")
+        .lines()
+        .collect::<std::collections::BTreeSet<_>>();
+    assert_eq!(folded_empty.len(), 79);
     let mut failures = Vec::new();
     for line in reader.lines() {
         let mut query: RecordedQuery = serde_json::from_str(&line?)?;
@@ -193,6 +217,12 @@ async fn preserve_accepted_query_outcomes() -> TestResult {
         apply_reviewed_integral_cast_condition(&mut query, &mut cast_conditions, &parallel_errors)?;
         if let Some(rows) = query.expected.get_mut("rows").and_then(Value::as_array_mut) {
             rows.sort_by_cached_key(Value::to_string);
+        }
+        if folded_empty.remove(query.id.as_str()) {
+            assert_eq!(query.expected["rows"], json!([]));
+            assert_eq!(query.expected["logical_nullable"], json!([true]));
+            assert_eq!(query.expected["physical_nullable"], json!([true]));
+            query.expected["physical_nullable"] = json!([false]);
         }
         let actual = observe(&query).await?;
         if !matches_recorded_outcome(&query, &actual, &parallel_errors) {
@@ -217,6 +247,7 @@ async fn preserve_accepted_query_outcomes() -> TestResult {
         }
     }
     let manifest: Value = serde_json::from_str(include_str!("fixtures/accepted-runtime.json"))?;
+    assert!(folded_empty.is_empty());
     assert!(
         corrections.is_empty(),
         "corrections must refer to replayed observations"

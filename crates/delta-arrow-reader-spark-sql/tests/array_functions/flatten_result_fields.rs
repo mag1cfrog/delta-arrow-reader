@@ -247,8 +247,7 @@ async fn flatten_whole_batches_match_guarded_projection() -> TestResult {
         Some(vec![Some(30)]),
     ];
     let leaf = Arc::new(
-        Field::new("reading", DataType::Int64, true)
-            .with_metadata([("origin".into(), "flatten-test".into())].into()),
+        Field::new("reading", DataType::Int64, true).with_metadata([("origin", "flatten-test")]),
     );
     for outer_large in [false, true] {
         for inner_large in [false, true] {

@@ -493,7 +493,7 @@ async fn native_field_access_and_invalid_field_validation_are_preserved() -> Tes
         expected["rows"]
             .as_array()
             .ok_or("missing native rows")?
-            .contains(&json!(["1", "31337"]))
+            .contains(&json!(["1", null]))
     );
     assert_eq!(
         capture_native_query_observation(&configured, sql).await?,
@@ -542,11 +542,8 @@ fn parent_masks_preserve_sliced_dictionary_children_and_runtime_validation() -> 
         Arc::new(StringArray::from(vec!["visible", "hidden", "tail"])),
     )?);
     let child_field = Arc::new(
-        Field::new("payload", dictionary.data_type().clone(), true).with_metadata(
-            [("source".to_owned(), "kept".to_owned())]
-                .into_iter()
-                .collect(),
-        ),
+        Field::new("payload", dictionary.data_type().clone(), true)
+            .with_metadata([("source", "kept")]),
     );
     let parent: ArrayRef = Arc::new(StructArray::try_new(
         vec![child_field].into(),

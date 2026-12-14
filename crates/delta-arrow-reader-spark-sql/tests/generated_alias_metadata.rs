@@ -349,8 +349,8 @@ async fn generated_aliases_preserve_arrow_extension_fields() -> TestResult {
         for (index, metadata) in expected.iter().enumerate() {
             let logical = query.logical_plan.schema().field(index);
             let field = physical.schema().field(index).clone();
-            assert_eq!(logical.metadata(), *metadata);
-            assert_eq!(field.metadata(), *metadata);
+            assert_eq!(logical.metadata(), *metadata, "logical {index}");
+            assert_eq!(field.metadata(), *metadata, "physical {index}");
             assert_eq!(field.data_type(), &DataType::Utf8);
             assert!(field.is_nullable());
         }

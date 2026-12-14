@@ -4198,16 +4198,10 @@ stages stay unavailable; reached native Fields remain in their own observations.
 The capture header and per-case settings retain runtime and input provenance.
 The existing `like-names-spark.jsonl` reference stays unchanged.
 
-The 12 constant invalid-pattern contexts retain a separate #1079 timing gap:
-Spark fails when obtaining its optimized schema; DAR fails during collection.
-Their raw `strict_spark_matches` grades remain false. The two target controls in
-`regexp-operator-names-inherited-contracts.jsonl` preserve each complete
-inherited observation with only the #1060 names and their schema grades updated
-to Spark requirements. They are expected contracts, not post-change captures.
-Any other field, raw error, phase, reference or grade change fails until the
-controls are deliberately retired. The other 120 contexts require strict
-comparison, including all runtime malformed-pattern contexts. Full regex
-compatibility remains incomplete while #1079 is open.
+All 132 contexts require a strict Spark match. The 12 cases with invalid
+constant patterns now fail when the optimizer prepares the expression.
+The 12 cases with invalid patterns from input rows fail during execution.
+The tests check the phase and cause in both groups (#1079).
 
 A separate native SQL test retains all 30 plain and configured DataFusion
 observations across the six layout and batch combinations. It requires complete

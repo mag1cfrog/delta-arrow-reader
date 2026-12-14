@@ -123,12 +123,12 @@ dependencies = [
  "arrow-cast",
  "arrow-csv",
  "arrow-data 60.2.0",
- "arrow-ipc",
+ "arrow-ipc 60.2.0",
  "arrow-json",
  "arrow-ord",
  "arrow-row",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "arrow-string",
 ]
 
@@ -213,7 +213,7 @@ dependencies = [
  "arrow-data 60.2.0",
  "arrow-ord",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "atoi",
  "base64 0.23.1",
  "chrono",
@@ -278,6 +278,20 @@ dependencies = [
 
 [[package]]
 name = "arrow-ipc"
+version = "58.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "5f92a5b194d0d0d263e4f72f7ce3aed3749578a943efd954d7a1e2400987347b"
+dependencies = [
+ "arrow-array 58.4.2",
+ "arrow-buffer 58.4.2",
+ "arrow-data 58.4.2",
+ "arrow-schema 58.4.2",
+ "arrow-select 58.4.2",
+ "flatbuffers",
+]
+
+[[package]]
+name = "arrow-ipc"
 version = "60.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3d6fe9198046b67abf4e3e3ef70de2d705099975bdc2a7d9f0661675a978a083"
@@ -286,7 +300,7 @@ dependencies = [
  "arrow-buffer 60.2.0",
  "arrow-data 60.2.0",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "flatbuffers",
  "lz4_flex",
  "zstd",
@@ -303,7 +317,7 @@ dependencies = [
  "arrow-cast",
  "arrow-ord",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "chrono",
  "half",
  "indexmap",
@@ -328,7 +342,7 @@ dependencies = [
  "arrow-cmp",
  "arrow-data 60.2.0",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
 ]
 
 [[package]]
@@ -357,8 +371,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "3e7574c4175cc731e0d26a8384bc25d455c5e220250988a772c1af843592444b"
 dependencies = [
  "bitflags",
+ "serde",
  "serde_core",
  "serde_json",
+]
+
+[[package]]
+name = "arrow-select"
+version = "58.4.2"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "7b8ec5029d5172a40e5a165f0d1bae144dcd68ce40807b29c80cc5216890049b"
+dependencies = [
+ "ahash",
+ "arrow-array 58.4.2",
+ "arrow-buffer 58.4.2",
+ "arrow-data 58.4.2",
+ "arrow-schema 58.4.2",
+ "num-traits",
 ]
 
 [[package]]
@@ -386,7 +415,7 @@ dependencies = [
  "arrow-buffer 60.2.0",
  "arrow-data 60.2.0",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "memchr",
  "num-traits",
  "regex",
@@ -1109,7 +1138,7 @@ name = "datafusion-common"
 version = "56.0.0"
 dependencies = [
  "arrow",
- "arrow-ipc",
+ "arrow-ipc 60.2.0",
  "arrow-schema 60.2.0",
  "chrono",
  "foldhash 0.2.0",
@@ -1175,7 +1204,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ce1ddc6a9aa6e157a3bffc41b57a7837015e87e7e2b473c8f55258fbb01354fd"
 dependencies = [
  "arrow",
- "arrow-ipc",
+ "arrow-ipc 60.2.0",
  "async-trait",
  "bytes",
  "datafusion-common",
@@ -1310,7 +1339,7 @@ version = "56.0.0"
 dependencies = [
  "arrow",
  "arrow-buffer 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "base64 0.23.1",
  "blake2",
  "blake3",
@@ -1342,7 +1371,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "032f0b56b1783d1b454bbb34f119b4157474948cf7e8e0f90f87287ddb27a0b9"
 dependencies = [
  "arrow",
- "arrow-select",
+ "arrow-select 60.2.0",
  "datafusion-common",
  "datafusion-doc",
  "datafusion-execution",
@@ -1543,10 +1572,10 @@ version = "56.0.0"
 dependencies = [
  "arrow",
  "arrow-data 60.2.0",
- "arrow-ipc",
+ "arrow-ipc 60.2.0",
  "arrow-ord",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "async-trait",
  "bytes",
  "datafusion-common",
@@ -1698,6 +1727,7 @@ name = "delta-arrow-reader-spark-sql"
 version = "0.1.0"
 dependencies = [
  "arrow",
+ "arrow-schema 60.2.0",
  "async-trait",
  "bytes",
  "datafusion",
@@ -2087,6 +2117,12 @@ name = "futures-task"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd"
+
+[[package]]
+name = "futures-timer"
+version = "3.0.4"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "af43fadb8a98512d547e37b4e92e0ced13e205c061b87b4623eff01d918d6968"
 
 [[package]]
 name = "futures-util"
@@ -3591,9 +3627,9 @@ dependencies = [
  "arrow-array 60.2.0",
  "arrow-buffer 60.2.0",
  "arrow-data 60.2.0",
- "arrow-ipc",
+ "arrow-ipc 60.2.0",
  "arrow-schema 60.2.0",
- "arrow-select",
+ "arrow-select 60.2.0",
  "base64 0.23.1",
  "brotli",
  "bytes",
@@ -3779,6 +3815,12 @@ name = "pkg-config"
 version = "0.3.34"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548"
+
+[[package]]
+name = "pollster"
+version = "0.4.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "2f3a9f18d041e6d0e102a0a46750538147e5e8992d3b4873aaafee2520b00ce3"
 
 [[package]]
 name = "polyval"
@@ -4741,6 +4783,26 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 
 [[package]]
+name = "signal-hook"
+version = "0.4.6"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "49f7447afd772ca79ad17ae0a3972a6b0df0cb4b80990fd82707593e9e012a74"
+dependencies = [
+ "libc",
+ "signal-hook-registry",
+]
+
+[[package]]
+name = "signal-hook-registry"
+version = "1.4.8"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b"
+dependencies = [
+ "errno",
+ "libc",
+]
+
+[[package]]
 name = "simd-adler32"
 version = "0.3.10"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -4819,17 +4881,25 @@ dependencies = [
 
 [[package]]
 name = "spark-sql-conformance"
-version = "0.1.0"
+version = "0.2.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "4319ea9f070edf4ca0db13163b70aef528805d8e5999aba54856bc2ab82cac19"
+checksum = "8fc09cba0ce8a99ed63982ae0cc71aee882f694019c6c00678e44630e67035a4"
 dependencies = [
  "arrow-array 58.4.2",
+ "arrow-buffer 58.4.2",
+ "arrow-ipc 58.4.2",
  "arrow-schema 58.4.2",
  "base64 0.22.1",
  "chrono",
+ "futures-timer",
+ "futures-util",
+ "libc",
+ "pollster",
+ "rustix",
  "serde",
  "serde_json",
  "sha2",
+ "signal-hook",
 ]
 
 [[package]]

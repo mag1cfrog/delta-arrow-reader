@@ -143,8 +143,14 @@ async fn literal_substring_limit_zero_keeps_empty_rows_and_required_false_filter
                     assert_eq!(physical.schema().field(0).name(), "r");
                     assert_eq!(physical.schema().field(0).data_type(), &DataType::Utf8);
                     assert!(physical.schema().field(0).metadata().is_empty());
-                    if !requires_error || ansi_mode {
-                        assert!(physical.schema().field(0).is_nullable());
+                    if !requires_error {
+                        // An outer LIMIT 0 drops the projection before folding. Over an
+                        // empty subquery a non-ANSI NaN cast folds to a non-null literal.
+                        assert_eq!(
+                            physical.schema().field(0).is_nullable(),
+                            ansi_mode || suffix == "LIMIT 0",
+                            "{sql}"
+                        );
                     }
                     receipt["before_collect"] = c06_receipts::schema(physical.schema().as_ref());
                     receipt["physical"] = c06_receipts::schema(physical.schema().as_ref());

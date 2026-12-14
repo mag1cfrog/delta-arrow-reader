@@ -1,5 +1,7 @@
 //! Stateful completion with the same global-row guarantee as LinearSearch.
 
+use datafusion::physical_plan::execution_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
+use datafusion::physical_plan::{StatisticsArgs, StatisticsContext};
 use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering as AtomicOrdering};
@@ -166,11 +168,11 @@ fn append_linear_batch(
         }
     }
     // LinearSearch shares the last globally ordered source row with every open partition.
-    for buffer in buffers.values_mut() {
-        assert!(!buffer.is_end);
-        buffer.set_most_recent_row(batch.slice(batch.num_rows() - 1, 1));
-    }
-    window.evaluate_stateful(buffers, states)?;
+    assert!(buffers.values().all(|buffer| !buffer.is_end));
+    let latest = batch.slice(batch.num_rows() - 1, 1);
+    let ctx = datafusion::physical_expr::window::WindowEvalContext::default()
+        .with_most_recent_row(Some(&latest));
+    window.evaluate_stateful(buffers, states, &ctx)?;
     Ok(())
 }
 
@@ -252,7 +254,7 @@ fn date_range_offsets_decline_reversal_of_either_bound() -> TestResult {
                     false,
                     None,
                 )?;
-                let optimized = get_best_fitting_window(&[window], &input, &[])?;
+                let optimized = get_best_fitting_window(&[window], &input, &[], None)?;
                 assert_eq!(
                     optimized.is_some(),
                     data_type == DataType::Int32 || offset == 0
@@ -311,7 +313,10 @@ fn date_range_wrap_does_not_infer_aggregate_output_ordering() -> TestResult {
                 expr: col("mx", &plan.schema())?,
                 options,
             }])?;
-        assert_eq!(inferred, data_type == DataType::Int32);
+        assert!(
+            !inferred,
+            "finite RANGE can include later peers for {data_type}"
+        );
     }
     Ok(())
 }
@@ -367,7 +372,7 @@ fn date_preceding_wrap_waits_for_builtin_window_values() -> TestResult {
                 for buffer in buffers.values_mut() {
                     buffer.is_end = true;
                 }
-                window.evaluate_stateful(&buffers, &mut states)?;
+                window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
                 for partition in [0, 1] {
                     let state = &states[&vec![ScalarValue::Int32(Some(partition))]].state;
                     let values = state
@@ -1009,7 +1014,7 @@ fn null_upper_last_and_true_unbounded_upper_wait_for_future_rows() -> TestResult
         for buffer in buffers.values_mut() {
             buffer.is_end = true;
         }
-        window.evaluate_stateful(&buffers, &mut states)?;
+        window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
         for state in states.values() {
             let values = state
                 .state
@@ -1203,7 +1208,7 @@ fn null_range_planning_selects_final_operator_and_declines_reversal() -> TestRes
                 false,
                 None,
             )?);
-            let plan = get_best_fitting_window(std::slice::from_ref(&window), &input, &[])?;
+            let plan = get_best_fitting_window(std::slice::from_ref(&window), &input, &[], None)?;
             if reverse {
                 assert!(plan.is_none());
             } else {
@@ -1258,7 +1263,7 @@ fn null_lower_builtin_true_unbounded_upper_does_not_complete_at_null_target() ->
     for buffer in buffers.values_mut() {
         buffer.is_end = true;
     }
-    window.evaluate_stateful(&buffers, &mut states)?;
+    window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
     for partition in [0, 1] {
         let state = &states[&vec![ScalarValue::Int32(Some(partition))]].state;
         let values = state
@@ -1310,7 +1315,7 @@ fn null_lower_numeric_upper_does_not_cache_row_dependent_completion() -> TestRes
     for buffer in buffers.values_mut() {
         buffer.is_end = true;
     }
-    window.evaluate_stateful(&buffers, &mut states)?;
+    window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
     for (partition, expected) in [(0, vec![2, 3, 3]), (1, vec![2, 2])] {
         let state = &states[&vec![ScalarValue::Int32(Some(partition))]].state;
         let values = state
@@ -1396,7 +1401,7 @@ fn null_lower_numeric_upper_waits_for_later_null_peers() -> TestResult {
         for buffer in buffers.values_mut() {
             buffer.is_end = true;
         }
-        window.evaluate_stateful(&buffers, &mut states)?;
+        window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
         for (partition, expected) in [(0, vec![2, 2]), (1, expected_partition_one)] {
             let state = &states[&vec![ScalarValue::Int32(Some(partition))]].state;
             let values = state
@@ -1693,17 +1698,19 @@ fn date_null_frame_completion_does_not_speculate_on_checked_targets() -> TestRes
         None,
     )?;
     let key = vec![ScalarValue::Int32(Some(0))];
-    let mut buffer = PartitionBatchState::new_with_batch(first);
+    let buffer = PartitionBatchState::new_with_batch(first);
     // A finite globally latest row in another partition must not prove a checked target safe.
-    buffer.set_most_recent_row(date_source_batch(&[(1, 1, Some(1))], true)?);
+    let latest = date_source_batch(&[(1, 1, Some(1))], true)?;
+    let ctx = datafusion::physical_expr::window::WindowEvalContext::default()
+        .with_most_recent_row(Some(&latest));
     let mut buffers = PartitionBatches::default();
     buffers.insert(key.clone(), buffer);
     let mut states = PartitionWindowAggStates::default();
-    window.evaluate_stateful(&buffers, &mut states)?;
+    window.evaluate_stateful(&buffers, &mut states, &ctx)?;
     assert!(counts(&states, 0)?.is_empty());
     assert_eq!(states[&key].state.n_row_result_missing, 1);
     buffers.get_mut(&key).ok_or("missing buffer")?.is_end = true;
-    window.evaluate_stateful(&buffers, &mut states)?;
+    window.evaluate_stateful(&buffers, &mut states, &ctx)?;
     let values = states[&key]
         .state
         .out_col
@@ -2305,7 +2312,8 @@ fn spark_integer_range_guards_are_derived_from_nonzero_offsets() -> TestResult {
             WindowFrameBound::Preceding(ScalarValue::Null),
             WindowFrameBound::Preceding(one.clone()),
         );
-        assert!(native.is_causal());
+        // DataFusion 56 accounts for later peers of a NULL ordering key.
+        assert!(!native.is_causal());
         assert!(!native.has_nonzero_spark_integer_range_offset());
         for ansi_mode in [false, true] {
             let spark = native
@@ -2594,7 +2602,7 @@ fn spark_finite_integer_completion_keeps_exhausted_upper_errors_lazy() -> TestRe
             for buffer in buffers.values_mut() {
                 buffer.is_end = true;
             }
-            window.evaluate_stateful(&buffers, &mut states)?;
+            window.evaluate_stateful(&buffers, &mut states, &Default::default())?;
             let values = &states[&key].state.out_col;
             assert_eq!(values.null_count(), 0);
             assert_eq!(
@@ -2674,8 +2682,8 @@ async fn spark_finite_integer_bounded_executor_emits_before_input_eof() -> TestR
             false,
             None,
         )?;
-        let plan =
-            get_best_fitting_window(&[window], &input, &[])?.ok_or("fitting window missing")?;
+        let plan = get_best_fitting_window(&[window], &input, &[], None)?
+            .ok_or("fitting window missing")?;
         assert!(plan.downcast_ref::<BoundedWindowAggExec>().is_some());
         let mut output = plan.execute(0, Arc::new(TaskContext::default()))?;
         let ready = output
@@ -2756,8 +2764,8 @@ async fn spark_finite_integer_output_fetch_preserves_following_lookahead_and_gro
                 None,
             )?);
         }
-        let plan =
-            get_best_fitting_window(&windows, &input, &[])?.ok_or("fitting window missing")?;
+        let plan = get_best_fitting_window(&windows, &input, &[], None)?
+            .ok_or("fitting window missing")?;
         assert_eq!(plan.fetch(), None);
         let native = count_window(
             schema.clone(),
@@ -2765,13 +2773,19 @@ async fn spark_finite_integer_output_fetch_preserves_following_lookahead_and_gro
             WindowFrameBound::Following(ScalarValue::Int32(Some(1))),
             SortOptions::default(),
         )?;
-        let native_plan = get_best_fitting_window(&[native], &input, &[])?
+        let native_plan = get_best_fitting_window(&[native], &input, &[], None)?
             .ok_or("native fitting window missing")?;
         assert!(native_plan.with_fetch(Some(3)).is_none());
         let limited = plan.with_fetch(Some(3)).ok_or("output fetch unsupported")?;
         assert_eq!(limited.fetch(), Some(3));
-        assert!(!limited.supports_limit_pushdown());
-        let rebuilt = limited.clone().with_new_children(vec![input.clone()])?;
+        assert_eq!(
+            limited.limit_behavior(),
+            datafusion::physical_plan::execution_plan::LimitBehavior::Window(None)
+        );
+        let rebuilt = limited.clone().replace_children(
+            vec![input.clone()],
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )?;
         assert_eq!(rebuilt.fetch(), Some(3));
         assert_eq!(
             rebuilt
@@ -2911,8 +2925,8 @@ async fn spark_finite_integer_bounded_batches_preserve_empty_frames_and_retracti
                 None,
             )?);
         }
-        let plan =
-            get_best_fitting_window(&windows, &input, &[])?.ok_or("fitting window missing")?;
+        let plan = get_best_fitting_window(&windows, &input, &[], None)?
+            .ok_or("fitting window missing")?;
         assert!(plan.downcast_ref::<BoundedWindowAggExec>().is_some());
         let batches =
             datafusion::physical_plan::collect(plan, Arc::new(TaskContext::default())).await?;
@@ -2993,7 +3007,8 @@ fn spark_finite_integer_planning_declines_reversal_and_result_ordering() -> Test
                 false,
                 None,
             )?);
-            let fitting = get_best_fitting_window(std::slice::from_ref(&window), &input, &[])?;
+            let fitting =
+                get_best_fitting_window(std::slice::from_ref(&window), &input, &[], None)?;
             assert_eq!(
                 fitting.is_some(),
                 !reverse || arithmetic == RangeOffsetArithmetic::DataFusion
@@ -3016,7 +3031,10 @@ fn spark_finite_integer_planning_declines_reversal_and_result_ordering() -> Test
                             nulls_first: false,
                         },
                     }])?;
-                assert_eq!(inferred, arithmetic == RangeOffsetArithmetic::DataFusion);
+                assert!(
+                    !inferred,
+                    "finite RANGE can include later peers for {arithmetic:?}"
+                );
             }
         }
     }
@@ -3071,8 +3089,8 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
         false,
         None,
     )?;
-    let plan =
-        get_best_fitting_window(&[window], &unbounded, &[])?.ok_or("fitting window missing")?;
+    let plan = get_best_fitting_window(&[window], &unbounded, &[], None)?
+        .ok_or("fitting window missing")?;
     assert_eq!(plan.fetch(), None);
     assert_eq!(plan.boundedness(), unbounded.boundedness());
     assert!(plan.boundedness().is_unbounded());
@@ -3097,7 +3115,10 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
         CardinalityEffect::Equal
     ));
 
-    let same = fetched.clone().with_new_children(vec![unbounded.clone()])?;
+    let same = fetched.clone().replace_children(
+        vec![unbounded.clone()],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     assert_eq!(same.fetch(), Some(1));
     assert_eq!(same.boundedness(), Boundedness::Bounded);
     assert_eq!(
@@ -3107,7 +3128,10 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
         unbounded.boundedness()
     );
 
-    let changed = fetched.with_new_children(vec![bounded.clone()])?;
+    let changed = fetched.replace_children(
+        vec![bounded.clone()],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     assert_eq!(changed.fetch(), Some(1));
     assert_eq!(changed.boundedness(), Boundedness::Bounded);
     assert_eq!(
@@ -3117,7 +3141,10 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
             .boundedness(),
         bounded.boundedness()
     );
-    let restored = changed.with_new_children(vec![unbounded.clone()])?;
+    let restored = changed.replace_children(
+        vec![unbounded.clone()],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     assert_eq!(restored.fetch(), Some(1));
     assert_eq!(restored.boundedness(), Boundedness::Bounded);
     assert_eq!(
@@ -3128,7 +3155,10 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
         unbounded.boundedness()
     );
 
-    let default_rebuilt = plan.with_new_children(vec![bounded.clone()])?;
+    let default_rebuilt = plan.replace_children(
+        vec![bounded.clone()],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     assert_eq!(default_rebuilt.fetch(), None);
     assert_eq!(default_rebuilt.boundedness(), bounded.boundedness());
     assert!(matches!(
@@ -3139,7 +3169,7 @@ fn spark_finite_integer_fetch_properties_follow_the_limit_and_current_input() ->
 }
 
 #[tokio::test]
-async fn spark_finite_integer_fetch_statistics_sum_physical_partition_outputs() -> TestResult {
+async fn spark_finite_integer_fetch_statistics_bound_physical_partition_outputs() -> TestResult {
     for (lengths, fetch) in [([3, 3], 1), ([1, 5], 2), ([0, 6], 2), ([0, 0], 2)] {
         let partitions = lengths
             .into_iter()
@@ -3194,22 +3224,37 @@ async fn spark_finite_integer_fetch_statistics_sum_physical_partition_outputs() 
             true,
         )?);
         assert_eq!(
-            plan.partition_statistics(None)?.num_rows,
+            StatisticsContext::new()
+                .compute(plan.as_ref(), &StatisticsArgs::new())?
+                .num_rows,
             Precision::Exact(lengths.into_iter().sum::<i32>() as usize)
         );
         let fetched = plan.with_fetch(Some(fetch)).ok_or("fetch unsupported")?;
         let expected = lengths.map(|length| (length as usize).min(fetch));
         for (partition, expected) in expected.into_iter().enumerate() {
             assert_eq!(
-                fetched.partition_statistics(Some(partition))?.num_rows,
+                StatisticsContext::new()
+                    .compute(
+                        fetched.as_ref(),
+                        &StatisticsArgs::new().with_partition(Some(partition))
+                    )?
+                    .num_rows,
                 Precision::Exact(expected)
             );
         }
         let expected_total = expected.into_iter().sum::<usize>();
         assert_eq!(fetched.output_partitioning().partition_count(), 2);
         assert_eq!(
-            fetched.partition_statistics(None)?.num_rows,
-            Precision::Exact(expected_total)
+            StatisticsContext::new()
+                .compute(fetched.as_ref(), &StatisticsArgs::new())?
+                .num_rows,
+            // Global input statistics do not describe the partition split.
+            // DataFusion reports an upper estimate unless no rows can be removed.
+            if lengths.iter().sum::<i32>() as usize <= fetch {
+                Precision::Exact(expected_total)
+            } else {
+                Precision::Inexact(fetch * lengths.len())
+            }
         );
         let batches =
             datafusion::physical_plan::collect(fetched.clone(), Arc::new(TaskContext::default()))
@@ -3255,7 +3300,7 @@ fn native_window_without_fetch_preserves_known_statistics_with_unknown_row_count
         ],
         source,
     )?);
-    let before = input.partition_statistics(None)?;
+    let before = StatisticsContext::new().compute(input.as_ref(), &StatisticsArgs::new())?;
     assert_eq!(before.num_rows, Precision::Absent);
     assert_eq!(
         before.column_statistics[3].min_value,
@@ -3270,7 +3315,7 @@ fn native_window_without_fetch_preserves_known_statistics_with_unknown_row_count
     )?;
     let plan = BoundedWindowAggExec::try_new(vec![window], input, InputOrderMode::Sorted, false)?;
     assert_eq!(plan.fetch(), None);
-    let after = plan.partition_statistics(None)?;
+    let after = StatisticsContext::new().compute(&plan, &StatisticsArgs::new())?;
     assert_eq!(after.num_rows, Precision::Absent);
     assert_eq!(
         &after.column_statistics[..before.column_statistics.len()],
@@ -3371,8 +3416,8 @@ async fn spark_finite_integer_fetch_releases_input_when_output_limit_is_reached(
             false,
             None,
         )?;
-        let plan =
-            get_best_fitting_window(&[window], &input, &[])?.ok_or("bounded window missing")?;
+        let plan = get_best_fitting_window(&[window], &input, &[], None)?
+            .ok_or("bounded window missing")?;
         let plan = if let Some(fetch) = fetch {
             plan.with_fetch(Some(fetch)).ok_or("fetch unsupported")?
         } else {

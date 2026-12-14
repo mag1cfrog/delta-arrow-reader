@@ -223,7 +223,7 @@ fn masks_invalidate_hash_keys_only_when_their_values_change() -> TestResult {
             .properties()
             .output_partitioning()
             .satisfaction(
-                &Distribution::HashPartitioned(vec![column(name, index)]),
+                &Distribution::KeyPartitioned(vec![column(name, index)]),
                 aggregate.properties().equivalence_properties(),
                 false,
             )

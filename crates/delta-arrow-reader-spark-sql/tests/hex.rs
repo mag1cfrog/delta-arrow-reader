@@ -5,7 +5,7 @@ use std::sync::Arc;
 use arrow::array::{
     Array, ArrayRef, BinaryViewArray, FixedSizeBinaryArray, Int32Array, StringViewArray,
 };
-use arrow::datatypes::{DataType, Field, Schema};
+use arrow::datatypes::{DataType, Field, Metadata, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::datasource::MemTable;
 use datafusion::execution::SessionStateBuilder;
@@ -173,8 +173,11 @@ fn register_fixed_inputs(
             .as_array()
             .ok_or("missing fields")?;
         let schema = Arc::new(Schema::new(vec![
-            Field::new("k", DataType::Int32, false)
-                .with_metadata(serde_json::from_value(fields[0]["metadata"].clone())?),
+            Field::new("k", DataType::Int32, false).with_metadata(serde_json::from_value::<
+                Metadata,
+            >(
+                fields[0]["metadata"].clone()
+            )?),
             Field::new(
                 "b",
                 DataType::FixedSizeBinary(width),
@@ -182,7 +185,9 @@ fn register_fixed_inputs(
                     .as_bool()
                     .ok_or("missing nullability")?,
             )
-            .with_metadata(serde_json::from_value(fields[1]["metadata"].clone())?),
+            .with_metadata(serde_json::from_value::<Metadata>(
+                fields[1]["metadata"].clone(),
+            )?),
         ]));
         let batch = RecordBatch::try_new(
             schema.clone(),

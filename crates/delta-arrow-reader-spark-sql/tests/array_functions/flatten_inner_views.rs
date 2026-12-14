@@ -102,7 +102,7 @@ fn inputs(
     let inner_nullable = layout.logical_inner.iter().any(Option::is_none);
     let leaf = Arc::new(
         Field::new("element", DataType::Int32, leaf_nullable)
-            .with_metadata([("origin".into(), "inner-view-leaf".into())].into()),
+            .with_metadata([("origin", "inner-view-leaf")]),
     );
     let nulls = inner_nullable.then(|| {
         NullBuffer::from(
@@ -176,7 +176,7 @@ fn inputs(
     for inner in [view, canonical] {
         let field = Arc::new(
             Field::new("inner", inner.data_type().clone(), inner_nullable)
-                .with_metadata([("origin".into(), "inner-view-array".into())].into()),
+                .with_metadata([("origin", "inner-view-array")]),
         );
         let nulls = layout.outer_validity.clone().map(NullBuffer::from);
         let array: ArrayRef = if large_outer {

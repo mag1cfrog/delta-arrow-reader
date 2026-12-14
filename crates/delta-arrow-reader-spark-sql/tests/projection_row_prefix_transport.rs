@@ -1,5 +1,6 @@
 //! A projection transports real rows and the same owned failure exactly once.
 
+use datafusion::physical_plan::execution_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
 use std::error::Error;
 use std::fmt::{self, Display};
 use std::hash::{Hash, Hasher};
@@ -163,9 +164,9 @@ fn batch() -> Result<RecordBatch> {
     let schema = Arc::new(Schema::new_with_metadata(
         vec![
             Field::new("value", DataType::Int32, true)
-                .with_metadata([("field_key".into(), "field_value".into())].into()),
+                .with_metadata([("field_key", "field_value")]),
         ],
-        [("schema_key".into(), "schema_value".into())].into(),
+        [("schema_key", "schema_value")],
     ));
     // The visible batch has a storage offset and a semantic NULL in its prefix.
     RecordBatch::try_new(
@@ -449,7 +450,10 @@ fn opt_in_survives_rebuilds_and_cannot_be_inlined_into_its_consumer() -> Result<
         ProjectionExec::try_new([ProjectionExpr::new(expr, "value")], child.clone())?
             .with_row_error_prefix(true),
     );
-    let rebuilt = producer.clone().with_new_children(vec![child.clone()])?;
+    let rebuilt = producer.clone().replace_children(
+        vec![child.clone()],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     assert!(
         rebuilt
             .downcast_ref::<ProjectionExec>()

@@ -34,7 +34,7 @@ fn source_metadata(id: &str) -> Option<Value> {
 fn open_cast_outcome(
     case: &Value,
     actual: &Value,
-    representation: usize,
+    _representation: usize,
     batch_size: usize,
 ) -> Option<&'static str> {
     let id = case["id"].as_str()?;
@@ -57,14 +57,9 @@ fn open_cast_outcome(
             id,
             "cast_binary_string_c06_strings_required" | "cast_binary_string_c06_strings_nullable"
         ) {
-            // The retained view path validates one value at a time at batch 1;
-            // other paths validate the concatenated byte buffer. Both offsets
-            // are pinned by the current native capture, not by displayed text.
-            let offset = if representation == 2 && batch_size == 1 {
-                0
-            } else {
-                26
-            };
+            // Single-row batches report the position in that row. Larger
+            // batches validate the entire byte buffer for all representations.
+            let offset = if batch_size == 1 { 0 } else { 26 };
             if invalid_utf8_error(
                 actual,
                 "execute",
@@ -113,7 +108,7 @@ fn binary_cast_gap_profiles_reject_unrelated_failures() -> TestResult {
     let mut actual = json!({
         "analyzed_schema":case["expected"]["analyzed_schema"],
         "physical_schema":null,"error_stage":"physical",
-        "error":"physical: Optimizer rule 'simplify_expressions' failed\ncaused by\nArrow error: Invalid argument error: Encountered non UTF-8 data: invalid utf-8 sequence of 1 bytes from index 1"
+        "error":"physical: Optimizer rule 'simplify_expressions' failed\ncaused by\nFailed to cast field 'lit' from Binary to Utf8\ncaused by\nArrow error: Invalid argument error: Encountered non UTF-8 data: invalid utf-8 sequence of 1 bytes from index 1"
     });
     assert!(open_cast_outcome(case, &actual, 0, 1).is_some());
     actual["analyzed_schema"]["fields"][0]["nullable"] = json!(true);

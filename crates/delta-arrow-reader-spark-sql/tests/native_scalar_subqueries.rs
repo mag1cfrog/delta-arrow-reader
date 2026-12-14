@@ -47,7 +47,11 @@ async fn spark_setup_preserves_native_scalar_names_schemas_and_rows() -> TestRes
         ("SELECT (SELECT 1)", "Int64(1)", Some(1)),
         ("SELECT (SELECT 1) AS value", "value", Some(1)),
     ] {
-        let schema = Arc::new(Schema::new(vec![Field::new(name, DataType::Int64, true)]));
+        let schema = Arc::new(Schema::new(vec![Field::new(
+            name,
+            DataType::Int64,
+            value.is_none(),
+        )]));
         let expected = (
             DFSchema::try_from(schema.as_ref().clone())?,
             schema.clone(),

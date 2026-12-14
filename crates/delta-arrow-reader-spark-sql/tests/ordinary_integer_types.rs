@@ -23,13 +23,6 @@ struct Case {
     rows: Vec<Value>,
 }
 
-#[derive(Deserialize)]
-struct OpenValueDifference {
-    sql: String,
-    spark_rows: Vec<Value>,
-    staging_rows: Vec<Value>,
-}
-
 fn captured_value(column: &dyn Array, row: usize) -> Result<Value, Box<dyn Error + Send + Sync>> {
     if column.is_null(row) {
         return Ok(Value::Null);
@@ -52,11 +45,11 @@ fn load_cases(capture: &[u8]) -> Result<Vec<Case>, Box<dyn Error + Send + Sync>>
     Ok(serde_json::from_reader(GzDecoder::new(capture))?)
 }
 
-async fn compare(capture: &[u8], open: &[OpenValueDifference]) -> TestResult {
-    compare_cases(load_cases(capture)?, open).await
+async fn compare(capture: &[u8]) -> TestResult {
+    compare_cases(load_cases(capture)?).await
 }
 
-async fn compare_cases(cases: Vec<Case>, open: &[OpenValueDifference]) -> TestResult {
+async fn compare_cases(cases: Vec<Case>) -> TestResult {
     let session = SessionContext::new_with_state(
         configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
     );
@@ -95,14 +88,7 @@ async fn compare_cases(cases: Vec<Case>, open: &[OpenValueDifference]) -> TestRe
                 rows.push(captured_value(column.as_ref(), i)?);
             }
         }
-        // Retain the separately recorded value differences while checking the Spark type on every row.
-        let reference = if let Some(known) = open.iter().find(|known| known.sql == case.sql) {
-            assert_eq!(case.rows, known.spark_rows, "{}", case.sql);
-            &known.staging_rows
-        } else {
-            &case.rows
-        };
-        assert_eq!(&rows, reference, "{}", case.sql);
+        assert_eq!(rows, case.rows, "{}", case.sql);
         checked[usize::from(case.ansi)] += 1;
     }
     assert!(checked[0] > 0 && checked[0] == checked[1]);
@@ -111,46 +97,33 @@ async fn compare_cases(cases: Vec<Case>, open: &[OpenValueDifference]) -> TestRe
 
 #[tokio::test]
 async fn regression_count_returns_bigint() -> TestResult {
-    compare(
-        include_bytes!("fixtures/ordinary-integer-types/regr-count/spark.json.gz"),
-        &[],
-    )
+    compare(include_bytes!(
+        "fixtures/ordinary-integer-types/regr-count/spark.json.gz"
+    ))
     .await
 }
 
 #[tokio::test]
 async fn bitmap_coordinates_return_bigint() -> TestResult {
-    compare(
-        include_bytes!("fixtures/ordinary-integer-types/bitmap-integers/spark.json.gz"),
-        &[],
-    )
+    compare(include_bytes!(
+        "fixtures/ordinary-integer-types/bitmap-integers/spark.json.gz"
+    ))
     .await
 }
 
 #[tokio::test]
 async fn regex_counts_and_positions_return_int() -> TestResult {
-    let open: Vec<OpenValueDifference> = serde_json::from_str(include_str!(
-        "fixtures/ordinary-integer-types/regexp-integers/open-values.json"
-    ))?;
-    // Only the empty-pattern REGEXP_INSTR difference is still open.
-    let open: Vec<_> = open
-        .into_iter()
-        .filter(|case| case.sql.starts_with("SELECT regexp_instr("))
-        .collect();
-    assert_eq!(open.len(), 1);
-    compare(
-        include_bytes!("fixtures/ordinary-integer-types/regexp-integers/spark.json.gz"),
-        &open,
-    )
+    compare(include_bytes!(
+        "fixtures/ordinary-integer-types/regexp-integers/spark.json.gz"
+    ))
     .await
 }
 
 #[tokio::test]
 async fn make_date_nulls_have_date_type() -> TestResult {
-    compare(
-        include_bytes!("fixtures/ordinary-integer-types/make-date-null/spark.json.gz"),
-        &[],
-    )
+    compare(include_bytes!(
+        "fixtures/ordinary-integer-types/make-date-null/spark.json.gz"
+    ))
     .await
 }
 
@@ -160,7 +133,7 @@ async fn untyped_nulls_keep_the_spark_result_type() -> TestResult {
         "fixtures/ordinary-null-result-types/untyped-results-before.json"
     ))?;
     assert_eq!(cases.len(), 36);
-    compare_cases(cases, &[]).await?;
+    compare_cases(cases).await?;
 
     let mut neighbors = load_cases(include_bytes!(
         "fixtures/ordinary-null-result-types/targeted.json.gz"
@@ -170,5 +143,5 @@ async fn untyped_nulls_keep_the_spark_result_type() -> TestResult {
         "SELECT shuffle(v) AS result FROM VALUES (0, CAST(NULL AS ARRAY<INT>)) AS t(i,v)"
         | "SELECT slice(v,1,2) AS result FROM VALUES (1, NULL),(2,NULL) AS t(i,v) ORDER BY i"));
     assert_eq!(neighbors.len(), 112);
-    compare_cases(neighbors, &[]).await
+    compare_cases(neighbors).await
 }

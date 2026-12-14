@@ -3,6 +3,7 @@
 #[path = "floating_extrema/logarithm_domain.rs"]
 mod logarithm_domain;
 
+use datafusion::physical_plan::{StatisticsArgs, StatisticsContext};
 use std::path::PathBuf;
 use std::sync::Arc;
 
@@ -504,7 +505,8 @@ async fn registered_provider_statistics_preserve_safe_shortcuts_and_raw_boundari
             .await?
             .create_physical_plan()
             .await?;
-        let statistics = source.partition_statistics(None)?;
+        let statistics =
+            StatisticsContext::new().compute(source.as_ref(), &StatisticsArgs::new())?;
         assert_eq!(statistics.num_rows, Precision::Exact(rows as usize));
         if value == "1.5" && rows > 0 {
             assert_eq!(
@@ -595,7 +597,7 @@ async fn floating_extrema_dictionary_and_statistics_diagnostic() -> TestResult {
             let scan = session.table(table).await?.create_physical_plan().await?;
             eprintln!(
                 "{table} scan statistics: {:?}",
-                scan.partition_statistics(None)?
+                StatisticsContext::new().compute(scan.as_ref(), &StatisticsArgs::new())?
             );
             let queries = [
                 format!("SELECT MIN(k) AS low,MAX(k) AS high FROM {table}"),

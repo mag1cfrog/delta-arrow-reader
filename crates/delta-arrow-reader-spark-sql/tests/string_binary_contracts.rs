@@ -38,7 +38,7 @@ fn alias_metadata_gap(case: &Value, actual: &Value) -> bool {
 fn invalid_binary_outcome(
     case: &Value,
     actual: &Value,
-    representation: usize,
+    _representation: usize,
     batch_size: usize,
 ) -> Option<&'static str> {
     let expected = &case["expected"];
@@ -63,8 +63,7 @@ fn invalid_binary_outcome(
         "invalid_utf8_binary_roundtrip_column"
         | "concat_binary_string"
         | "concat_string_binary" => {
-            let offset = if case["id"] == "invalid_utf8_binary_roundtrip_column"
-                && !(representation == 2 && batch_size == 1)
+            let offset = if case["id"] == "invalid_utf8_binary_roundtrip_column" && batch_size != 1
             {
                 26
             } else {

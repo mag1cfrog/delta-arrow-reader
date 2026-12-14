@@ -146,11 +146,23 @@ pub(crate) fn invalid_utf8_error(actual: &Value, stage: &str, cause: &str) -> bo
         "execute" => "execute: ",
         _ => return false,
     };
-    error_is(
-        actual,
-        stage,
-        &format!(
-            "{prefix}Arrow error: Invalid argument error: Encountered non UTF-8 data: {cause}"
-        ),
-    )
+    let matches = |context: &str| {
+        error_is(
+            actual,
+            stage,
+            &format!(
+                "{prefix}{context}Arrow error: Invalid argument error: Encountered non UTF-8 data: {cause}"
+            ),
+        )
+    };
+    if stage == "physical" {
+        return matches("Failed to cast field 'lit' from Binary to Utf8\ncaused by\n");
+    }
+    // Concat can reject raw bytes directly. An explicit cast includes the input type.
+    matches("")
+        || ["Binary", "LargeBinary", "BinaryView"].iter().any(|ty| {
+            matches(&format!(
+                "Failed to cast field 'b' from {ty} to Utf8\ncaused by\n"
+            ))
+        })
 }
