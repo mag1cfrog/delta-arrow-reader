@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail resolver preserves the arguments of GROUPING and GROUPING_ID
+when matching them against the grouping list (#168). Other aggregates still
+decode dictionary-encoded strings. The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/partition-grouping.sql.json)
+distinguish a NULL region from a subtotal and check that an explicit cast or
+a different column must match the grouping expression.
+
 The local Sail SQL parser allows SAMPLE as a table alias (#1914).
 TABLESAMPLE remains reserved for the sampling clause. The [Spark 4.2.0
 cases](tests/fixtures/real-delta-integration/release/1914.sql.json)
