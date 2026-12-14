@@ -174,7 +174,7 @@ The full inspection view represents an empty schema as:
 
 `table_version` is a decimal string so JSON consumers preserve the full u64
 range. `schema` uses the upstream `arrow_schema::Schema` Serde representation
-at the locked workspace Arrow version (currently 58.4.0). It retains field
+at the locked workspace Arrow version (currently 60.2.0). It retains field
 order, nested types, nullability, field metadata, and schema metadata.
 
 <details markdown="1">

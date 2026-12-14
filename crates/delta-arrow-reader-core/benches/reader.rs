@@ -42,12 +42,12 @@ const DELETION_VECTOR_PROTOCOL_JSON: &str = r#"{"protocol":{"minReaderVersion":3
 const RELATIVE_DV_ID: &str = "vBn[lx{q8@P<9BNH/isA";
 const RELATIVE_DV_FILE: &str = "deletion_vector_61d16c75-6994-46b7-a15b-8b538852e50e.bin";
 const EXPECTED_FIXTURE_FINGERPRINTS: [(&str, &str); 5] = [
-    ("provider_few_larger_files", "fnv1a64:a3f6509701b2a6fc"),
-    ("provider_many_small_files", "fnv1a64:05a1a9efa301e8be"),
-    ("provider_many_unequal_files", "fnv1a64:e29235befe1d61e3"),
+    ("provider_few_larger_files", "fnv1a64:c9e5d2c06802cf14"),
+    ("provider_many_small_files", "fnv1a64:a03d0a7d157685ca"),
+    ("provider_many_unequal_files", "fnv1a64:0d5e4fff01a4ca59"),
     (
         "provider_few_larger_files_sparse_dv",
-        "fnv1a64:e1509da31486f25a",
+        "fnv1a64:cbc89e24f80335a6",
     ),
     ("provider_4096_tiny_files", "fnv1a64:25e64f77ded44bc9"),
 ];
@@ -2560,12 +2560,12 @@ mod tests {
             assert_eq!(row[19], "3");
             assert_eq!(row[20], "4");
             assert_eq!(row[21], "32768");
-            assert_eq!(row[22], "819772");
+            assert_eq!(row[22], "819768");
             assert_eq!(row[23], "4");
             assert_eq!(row[24], "12");
             assert_eq!(row[25], "3");
             assert_eq!(row[26], "1");
-            assert_eq!(&row[27..31], ["4", "4", "32768", "819772"]);
+            assert_eq!(&row[27..31], ["4", "4", "32768", "819768"]);
             assert_eq!(&row[31..35], ["4", "4", "4", "4"]);
             assert!(row[35..43].iter().all(|value| value == "0"));
             assert_eq!(row[43], "36");
@@ -2604,7 +2604,7 @@ mod tests {
             assert_eq!(row[80], "65536");
             assert_eq!(row[81], "");
             assert_eq!(&row[82..86], ["", "", "", ""]);
-            assert_eq!(row[86], "fnv1a64:e1509da31486f25a");
+            assert_eq!(row[86], "fnv1a64:cbc89e24f80335a6");
             Ok::<_, Box<dyn Error>>(())
         })?;
         Ok(())

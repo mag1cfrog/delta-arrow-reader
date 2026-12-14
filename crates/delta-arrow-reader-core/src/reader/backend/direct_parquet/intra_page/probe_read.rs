@@ -357,7 +357,6 @@ mod tests {
 
     use object_store::{ObjectStoreExt, memory::InMemory, path::Path};
     use parquet::{
-        arrow::async_reader::ParquetObjectReader,
         basic::Encoding,
         data_type::Int32Type,
         encodings::encoding::{DeltaBitPackEncoder, Encoder},
@@ -427,7 +426,7 @@ mod tests {
             vec![],
         ));
         let reader = Arc::new(IntraPageReader::new(
-            ParquetObjectReader::new(store.clone(), path.clone()),
+            store.clone(),
             metadata,
             None,
             bytes.len() as u64,

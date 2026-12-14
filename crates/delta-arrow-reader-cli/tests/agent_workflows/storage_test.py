@@ -90,9 +90,9 @@ class WorkflowStorageTests(unittest.TestCase):
         self.assert_storage_error(status, code)
         diagnostic = json.loads(output.stderr)
         self.assertEqual(diagnostic["code"], "snapshot_load")
-        # The pinned snapshot loader currently hides the backend authorization cause.
-        self.assertEqual(diagnostic["source_kind"], "unknown")
-        self.assertEqual(diagnostic["recovery"], "unknown")
+        denied = status == 403
+        self.assertEqual(diagnostic["source_kind"], "permission_denied" if denied else "unknown")
+        self.assertEqual(diagnostic["recovery"], "request_access" if denied else "unknown")
 
     def test_selected_identity_reads_pinned_deletion_vectors(self):
         output = self.invoke()

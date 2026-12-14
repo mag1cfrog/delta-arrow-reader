@@ -145,21 +145,18 @@ impl PackagedCli<'_> {
                 ])
             );
             revoked.store(true, Ordering::Relaxed);
-            let output = self.invoke(&inspection, 1, 0)?;
-            let error: serde_json::Value = serde_json::from_slice(&output.stderr)?;
-            // object_store 0.13.2 hides listing status in a private error type.
-            assert_eq!(error["source_kind"], "unknown");
-            assert_eq!(error["recovery"], "unknown");
-            assert_eq!(error["retryable"], serde_json::Value::Null);
             let latest = [
                 vec!["inspect", table, "--view", "summary"],
                 authorization.clone(),
             ]
             .concat();
-            let output = self.invoke(&latest, 1, 0)?;
-            let error: serde_json::Value = serde_json::from_slice(&output.stderr)?;
-            assert_eq!(error["source_kind"], "permission_denied");
-            assert_eq!(error["recovery"], "request_access");
+            for args in [&inspection, &latest] {
+                let output = self.invoke(args, 1, 0)?;
+                let error: serde_json::Value = serde_json::from_slice(&output.stderr)?;
+                assert_eq!(error["source_kind"], "permission_denied");
+                assert_eq!(error["recovery"], "request_access");
+                assert_eq!(error["retryable"], false);
+            }
             revoked.store(false, Ordering::Relaxed);
         }
         assert!(

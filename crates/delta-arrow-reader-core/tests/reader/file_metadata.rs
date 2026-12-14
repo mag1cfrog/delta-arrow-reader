@@ -202,7 +202,7 @@ async fn file_metadata_mapping_projection_and_empty_tables() -> TestResult {
         }
         assert!(
             metadata
-                .scan(&ctx.state(), Some(&vec![4]), &[], None)
+                .scan(&ctx.state(), Some(&[4]), &[], None)
                 .await
                 .is_err()
         );

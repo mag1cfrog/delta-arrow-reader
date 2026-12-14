@@ -48,6 +48,27 @@ impl TestTable {
         Self::two_versions_with_metadata(name, table_metadata)
     }
 
+    fn retain_only_checkpoint(&self, version: u64) -> TestResult<PathBuf> {
+        let table_url: url::Url = self.normalized_uri()?.parse()?;
+        let engine = DefaultEngineBuilder::new(store_from_url(&table_url)?)
+            .with_task_executor(Arc::new(TokioMultiThreadExecutor::new(
+                tokio::runtime::Handle::current(),
+            )))
+            .build();
+        let snapshot = Snapshot::builder_for(table_url).build(&engine)?;
+        snapshot.checkpoint(&engine, None)?;
+        let log = self.0.join("_delta_log");
+        fs::remove_file(log.join("_last_checkpoint"))?;
+        fs::remove_file(log.join("00000000000000000000.json"))?;
+        fs::remove_file(log.join("00000000000000000001.json"))?;
+        let checkpoint = log.join(format!("{version:020}.checkpoint.parquet"));
+        fs::rename(
+            log.join("00000000000000000001.checkpoint.parquet"),
+            &checkpoint,
+        )?;
+        Ok(checkpoint)
+    }
+
     fn two_versions_with_metadata(name: &str, table_metadata: Value) -> TestResult<Self> {
         let table = Self::empty(name)?;
         let first = table.write_parquet(
@@ -109,7 +130,7 @@ impl TestTable {
 
     fn unsupported(name: &str) -> TestResult<Self> {
         let table = Self::empty(name)?;
-        table.write_log(0, &[protocol(4), metadata()])?;
+        table.write_log(0, &[super::support::variant_protocol(), metadata()])?;
         Ok(table)
     }
 
@@ -433,11 +454,36 @@ fn refresh_returns_a_new_latest_table_and_keeps_the_original_immutable() -> Test
 }
 
 #[test]
+fn kernel_rejects_future_reader_versions_before_load_or_refresh() -> TestResult {
+    runtime()?.block_on(async {
+        let fixture = TestTable::empty("future-reader-version")?;
+        fixture.write_log(0, &[protocol(1), metadata()])?;
+        let original = DeltaTableBuilder::new(fixture.uri()).load_table().await?;
+        fixture.write_log(1, &[protocol(4)])?;
+        for result in [
+            original.refresh().await,
+            DeltaTableBuilder::new(fixture.uri()).load_table().await,
+            DeltaTableBuilder::new(fixture.uri())
+                .with_warmup(WarmupMode::QueryPlanning)
+                .load_table()
+                .await,
+        ] {
+            let error = result.expect_err("Kernel must reject an unknown reader version");
+            assert_eq!(error.phase(), DeltaReaderPhase::Snapshot);
+            assert_eq!(error.source_kind(), Some("unsupported"));
+        }
+        assert_eq!(original.version(), 0);
+        let _ = original.scan().build().await?;
+        Ok::<_, Box<dyn Error>>(())
+    })
+}
+
+#[test]
 fn lazy_refresh_keeps_a_new_unsupported_protocol_inspectable() -> TestResult {
     runtime()?.block_on(async {
         let fixture = TestTable::empty("refresh-unsupported-protocol")?;
         fixture.write_log(0, &[protocol(1), metadata()])?;
-        fixture.write_log(1, &[protocol(4)])?;
+        fixture.write_log(1, &[super::support::variant_protocol()])?;
         let original = DeltaTableBuilder::new(fixture.uri())
             .with_snapshot_selection(DeltaSnapshotSelection::Version(0))
             .load_table()
@@ -727,28 +773,100 @@ fn eager_scan_metadata_supports_concurrent_planning_without_the_delta_log() -> T
 }
 
 #[test]
+fn checkpoint_versions_respect_the_kernel_limit_on_load_and_refresh() -> TestResult {
+    runtime()?.block_on(async {
+        let fixture = TestTable::two_versions("checkpoint-version-limit")?;
+        let max = i64::MAX as u64;
+        let checkpoint = fixture.retain_only_checkpoint(max)?;
+        let original = DeltaTableBuilder::new(fixture.uri()).load_table().await?;
+        assert_eq!(original.version(), max);
+        let pinned = |version| {
+            DeltaTableBuilder::new(fixture.uri())
+                .with_snapshot_selection(DeltaSnapshotSelection::Version(version))
+        };
+        assert_eq!(pinned(max).load_snapshot().await?.version(), max);
+        for version in [max + 1, u64::MAX] {
+            let newer = checkpoint.with_file_name(format!("{version:020}.checkpoint.parquet"));
+            fs::copy(&checkpoint, &newer)?;
+            for result in [
+                DeltaTableBuilder::new(fixture.uri()).load_table().await,
+                original.refresh().await,
+                pinned(version).load_table().await,
+            ] {
+                let error = result.expect_err("checkpoint version exceeds the Kernel limit");
+                assert_eq!(error.phase(), DeltaReaderPhase::Snapshot);
+                assert_eq!(error.source_kind(), Some("unsupported"));
+            }
+            fs::remove_file(newer)?;
+        }
+        assert_eq!(original.refresh().await?.version(), max);
+        Ok::<_, Box<dyn Error>>(())
+    })
+}
+
+#[test]
+fn incomplete_checkpoints_do_not_hide_expired_history() -> TestResult {
+    runtime()?.block_on(async {
+        let fixture = TestTable::two_versions("partial-checkpoint")?;
+        let retained = fixture.retain_only_checkpoint(5)?;
+        let log = fixture.0.join("_delta_log");
+        let pinned = |version| {
+            DeltaTableBuilder::new(fixture.uri())
+                .with_snapshot_selection(DeltaSnapshotSelection::Version(version))
+        };
+        let part = |version: u64, index: u32, total: u32| {
+            log.join(format!(
+                "{version:020}.checkpoint.{index:010}.{total:010}.parquet"
+            ))
+        };
+        // Neither different versions nor different part counts can complete a set.
+        fs::copy(&retained, part(1, 1, 2))?;
+        fs::copy(&retained, part(1, 1, 3))?;
+        fs::copy(&retained, part(1, 3, 3))?;
+        fs::copy(&retained, part(2, 2, 2))?;
+        fs::write(log.join("00000000000000000003.checkpoint.parquet"), [])?;
+        for version in [0, 1, 2, 4] {
+            let error = pinned(version)
+                .load_snapshot()
+                .await
+                .expect_err("expired version");
+            assert_eq!(error.source_kind(), Some("missing_version"), "v{version}");
+        }
+        assert_eq!(pinned(5).load_snapshot().await?.version(), 5);
+        fs::remove_file(&retained)?;
+        for version in [0, 4] {
+            let error = pinned(version)
+                .load_snapshot()
+                .await
+                .expect_err("no complete checkpoint");
+            assert_eq!(error.source_kind(), Some("empty_log"), "v{version}");
+        }
+        fs::rename(part(2, 2, 2), part(1, 2, 2))?;
+        let expired = pinned(0)
+            .load_snapshot()
+            .await
+            .expect_err("complete v1 survives");
+        assert_eq!(expired.source_kind(), Some("missing_version"));
+        assert_eq!(pinned(1).load_snapshot().await?.version(), 1);
+        Ok::<_, Box<dyn Error>>(())
+    })
+}
+
+#[test]
 fn fixed_snapshot_preserves_pruning_from_a_parsed_stats_only_checkpoint() -> TestResult {
     runtime()?.block_on(async {
         let fixture =
             TestTable::two_versions_with_parsed_stats_only_checkpoint("eager-checkpoint")?;
-        let table_url: url::Url = fixture.normalized_uri()?.parse()?;
-        let engine = DefaultEngineBuilder::new(store_from_url(&table_url)?)
-            .with_task_executor(Arc::new(TokioMultiThreadExecutor::new(
-                tokio::runtime::Handle::current(),
-            )))
-            .build();
-        let snapshot = Snapshot::builder_for(table_url).build(&engine)?;
-        snapshot.checkpoint(&engine, None)?;
-
-        let delta_log = fixture.0.join("_delta_log");
-        fs::remove_file(delta_log.join("00000000000000000000.json"))?;
-        fs::remove_file(delta_log.join("00000000000000000001.json"))?;
         // A complete checkpoint remains usable even across a large gap after log cleanup.
         let version = 1_000_000_000_000;
-        fs::rename(
-            delta_log.join("00000000000000000001.checkpoint.parquet"),
-            delta_log.join(format!("{version:020}.checkpoint.parquet")),
-        )?;
+        fixture.retain_only_checkpoint(version)?;
+
+        let expired = DeltaTableBuilder::new(fixture.uri())
+            .with_snapshot_selection(DeltaSnapshotSelection::Version(version - 1))
+            .load_snapshot()
+            .await
+            .expect_err("requested version predates the retained checkpoint");
+        assert_eq!(expired.source_kind(), Some("missing_version"));
 
         let table = DeltaTableBuilder::new(fixture.uri())
             .with_snapshot_selection(DeltaSnapshotSelection::Version(version))
@@ -783,7 +901,10 @@ fn unsupported_protocol_is_inspectable_but_never_scannable() -> TestResult {
     let table = runtime.block_on(DeltaTableBuilder::new(fixture.uri()).load_table())?;
 
     assert_eq!(table.version(), 0);
-    assert_eq!(table.protocol().min_reader_version(), 4);
+    assert_eq!(
+        table.protocol().first_unsupported_reader_feature(),
+        Some("variantType")
+    );
     let validation = table.validate_protocol().expect_err("protocol must fail");
     assert_eq!(validation.phase(), DeltaReaderPhase::Protocol);
     let build = runtime.block_on(table.scan().build());
@@ -817,6 +938,15 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
     let runtime = runtime()?;
     let empty = TestTable::empty("missing-snapshot")?;
     let valid = TestTable::two_versions("missing-requested-version")?;
+    let checksum_only = TestTable::empty("checksum-without-history")?;
+    fs::write(
+        checksum_only.0.join("_delta_log/00000000000000000005.crc"),
+        "{}",
+    )?;
+    let retained = TestTable::empty("history-after-cleanup")?;
+    retained.write_log(5, &[protocol(1), metadata()])?;
+    // A checksum sorts before the commit at the same version.
+    fs::write(retained.0.join("_delta_log/00000000000000000005.crc"), "{}")?;
     let corrupt = TestTable::empty("corrupt-snapshot")?;
     fs::write(
         corrupt.0.join("_delta_log/00000000000000000000.json"),
@@ -828,7 +958,18 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
     ] {
         let options = DeltaScanExecutionOptions::new().with_parquet_backend(backend);
         for (fixture, selection, expected) in [
-            (&empty, DeltaSnapshotSelection::Latest, "unknown"),
+            (&empty, DeltaSnapshotSelection::Latest, "empty_log"),
+            (&empty, DeltaSnapshotSelection::Version(0), "empty_log"),
+            (
+                &checksum_only,
+                DeltaSnapshotSelection::Version(4),
+                "empty_log",
+            ),
+            (
+                &retained,
+                DeltaSnapshotSelection::Version(4),
+                "missing_version",
+            ),
             (
                 &valid,
                 DeltaSnapshotSelection::Version(99),
@@ -851,13 +992,26 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
             assert_eq!(error.source_kind(), Some(expected));
             let source = error
                 .source()
-                .and_then(|source| source.downcast_ref::<delta_kernel::Error>())
+                .and_then(|source| source.downcast_ref::<delta_kernel::KernelError>())
                 .expect("snapshot failures preserve the Kernel source");
-            if expected == "unknown" {
-                // Kernel 0.25 exposes an empty log as Generic; revisit on upgrade.
-                assert!(matches!(source, delta_kernel::Error::Generic(_)));
+            if expected == "empty_log" {
+                let mut cause = error.source();
+                while let Some(current) = cause {
+                    if matches!(
+                        current.downcast_ref::<delta_kernel::KernelError>(),
+                        Some(delta_kernel::KernelError::EmptyLog)
+                    ) {
+                        break;
+                    }
+                    cause = current.source();
+                }
+                assert!(cause.is_some(), "missing typed empty log cause");
             } else if expected == "missing_version" {
-                assert!(matches!(source, delta_kernel::Error::MissingVersion));
+                assert!(matches!(
+                    source,
+                    delta_kernel::KernelError::MissingVersion(v)
+                        if selection == DeltaSnapshotSelection::Version(*v)
+                ));
             }
             assert!(!format!("{error:?}").contains("secret-invalid-json"));
         }
@@ -892,7 +1046,7 @@ fn eager_metadata_failure_returns_no_table_and_redacts_the_source() -> TestResul
     assert!(
         error
             .source()
-            .is_some_and(|source| source.downcast_ref::<delta_kernel::Error>().is_some())
+            .is_some_and(|source| source.downcast_ref::<delta_kernel::KernelError>().is_some())
     );
     assert!(!error.to_string().contains(INVALID_SIZE));
     assert!(!format!("{error:?}").contains(INVALID_SIZE));

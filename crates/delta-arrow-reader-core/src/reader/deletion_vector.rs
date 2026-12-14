@@ -491,7 +491,7 @@ impl DeletionVectorMasker {
 
 #[allow(dead_code)]
 fn rejection_error(reason: &'static str, detail: &'static str) -> DeltaReaderError {
-    dependency_error(reason, delta_kernel::Error::generic(detail))
+    dependency_error(reason, delta_kernel::KernelError::generic(detail))
 }
 
 fn dependency_error(
@@ -583,7 +583,7 @@ mod tests {
         DeletionVectorMetadata::from_kernel(Some(KernelDeletionVectorHandle(descriptor)))
     }
 
-    fn inline_metadata() -> Result<DeletionVectorMetadata, delta_kernel::Error> {
+    fn inline_metadata() -> Result<DeletionVectorMetadata, delta_kernel::KernelError> {
         DeletionVectorDescriptor::try_new(
             DeletionVectorStorageType::Inline,
             "^Bg9^0rr910000000000iXQKl0rr91000f55c8Xg0@@D72lkbi5=-{L",
@@ -615,7 +615,7 @@ mod tests {
         )?))
     }
 
-    fn missing_relative_metadata() -> Result<DeletionVectorMetadata, delta_kernel::Error> {
+    fn missing_relative_metadata() -> Result<DeletionVectorMetadata, delta_kernel::KernelError> {
         DeletionVectorDescriptor::try_new(
             DeletionVectorStorageType::PersistedRelative,
             RELATIVE_DV_ID,

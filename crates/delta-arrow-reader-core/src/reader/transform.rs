@@ -42,7 +42,7 @@ pub(crate) fn align_batch_to_logical_schema(
             })
     };
     if let Some(reason) = mismatch_reason {
-        return Err(delta_kernel::Error::generic(mismatch_message))
+        return Err(delta_kernel::KernelError::generic(mismatch_message))
             .boxed()
             .context(DataFileReadSnafu { reason });
     }
@@ -188,11 +188,13 @@ impl DeltaScanPlan {
         if batch.num_rows() != physical_rows
             || batch.schema().as_ref() != self.logical_schema.as_ref()
         {
-            return Err(delta_kernel::Error::generic("transform_output_mismatch"))
-                .boxed()
-                .context(PhysicalToLogicalTransformSnafu {
-                    reason: "transform_output_mismatch",
-                });
+            return Err(delta_kernel::KernelError::generic(
+                "transform_output_mismatch",
+            ))
+            .boxed()
+            .context(PhysicalToLogicalTransformSnafu {
+                reason: "transform_output_mismatch",
+            });
         }
 
         Ok(batch)

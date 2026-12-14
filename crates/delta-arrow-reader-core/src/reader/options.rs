@@ -25,7 +25,8 @@ pub enum DeltaSnapshotSelection {
     /// Load the latest available snapshot.
     #[default]
     Latest,
-    /// Load one exact Delta log version.
+    /// Load one exact Delta log version. Values above `i64::MAX` fail during
+    /// snapshot loading with source kind `unsupported`.
     Version(u64),
 }
 

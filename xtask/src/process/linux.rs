@@ -182,13 +182,24 @@ impl ProcessFixture<'_> {
         Ok(path)
     }
 
-    fn create_metadata_table(&self, fields: Value, protocol: u32) -> Result<PathBuf> {
+    fn create_metadata_table(&self, fields: Value, min_reader_version: u32) -> Result<PathBuf> {
+        self.create_metadata_table_with_protocol(
+            fields,
+            json!({"minReaderVersion": min_reader_version, "minWriterVersion": 2}),
+        )
+    }
+
+    fn create_metadata_table_with_protocol(
+        &self,
+        fields: Value,
+        protocol: Value,
+    ) -> Result<PathBuf> {
         let table = self.directory.path().join("-secret table, with spaces");
         let log = table.join("_delta_log");
         fs::create_dir_all(&log).context(FileSnafu { path: &log })?;
         let schema = json!({"type": "struct", "fields": fields});
         let actions = [
-            json!({"protocol": {"minReaderVersion": protocol, "minWriterVersion": 2}}),
+            json!({"protocol": protocol}),
             json!({"metaData": {
                 "id": "test", "format": {"provider": "parquet", "options": {}},
                 "schemaString": schema.to_string(), "partitionColumns": [], "configuration": {},
@@ -420,10 +431,14 @@ impl ProcessFixture<'_> {
     }
 
     fn check_schema_metadata(&self) -> Result<()> {
-        let table = self.create_metadata_table(
+        // Kernel can load variantType for inspection, but DAR cannot scan it.
+        let table = self.create_metadata_table_with_protocol(
             json!([{"name": "secret-name", "type": "string",
             "nullable": false, "metadata": {"comment": "secret requested metadata"}}]),
-            4,
+            json!({
+                "minReaderVersion": 3, "minWriterVersion": 7,
+                "readerFeatures": ["variantType"], "writerFeatures": ["variantType"]
+            }),
         )?;
         let value = check_inspection(&run_cli(self.command().arg("inspect").arg(&table))?)?;
         let field = &value["schema"]["fields"][0];
@@ -433,6 +448,23 @@ impl ProcessFixture<'_> {
                 && field["metadata"]["comment"] == "secret requested metadata",
             InvalidInputSnafu {
                 message: format!("requested schema metadata was not preserved: {value}")
+            }
+        );
+        check_error(
+            &run_cli(self.command().arg("scan").arg(&table))?,
+            1,
+            "protocol",
+            "unsupported_protocol",
+        )?;
+
+        // An unknown reader version fails earlier, even for inspection.
+        let table = self.create_metadata_table(json!([]), 4)?;
+        let output = run_cli(self.command().arg("inspect").arg(table))?;
+        let diagnostic = check_error(&output, 1, "snapshot", "snapshot_load")?;
+        ensure!(
+            diagnostic.contains("error_source_kind=\"unsupported\""),
+            InvalidInputSnafu {
+                message: format!("expected an unsupported reader version: {diagnostic}")
             }
         );
         Ok(())

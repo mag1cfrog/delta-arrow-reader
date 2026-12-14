@@ -88,7 +88,7 @@ impl TableProvider for DeltaFileMetadataProvider {
     async fn scan(
         &self,
         state: &dyn Session,
-        projection: Option<&Vec<usize>>,
+        projection: Option<&[usize]>,
         filters: &[Expr],
         limit: Option<usize>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
@@ -97,14 +97,14 @@ impl TableProvider for DeltaFileMetadataProvider {
             return self.provider.scan(state, projection, filters, limit).await;
         }
         let projection = projection
-            .cloned()
+            .map(<[usize]>::to_vec)
             .unwrap_or_else(|| (0..self.schema.fields().len()).collect());
         let schema = Arc::new(self.schema.project(&projection)?);
         let data_projection = projection
             .iter()
             .copied()
             .filter(|&i| i < data_columns)
-            .collect();
+            .collect::<Vec<_>>();
         let plan = self
             .provider
             .scan(state, Some(&data_projection), filters, limit)

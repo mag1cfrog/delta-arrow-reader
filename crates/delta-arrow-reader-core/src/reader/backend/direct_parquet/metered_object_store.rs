@@ -596,6 +596,7 @@ fn track_response_body(
         meta,
         range,
         attributes,
+        extensions,
     } = result;
 
     let payload = match payload {
@@ -607,6 +608,7 @@ fn track_response_body(
                 meta: meta.clone(),
                 range: range.clone(),
                 attributes: attributes.clone(),
+                extensions: extensions.clone(),
             };
             stream::once(async move { local_result.bytes().await }).boxed()
         }
@@ -638,6 +640,7 @@ fn track_response_body(
         meta,
         range,
         attributes,
+        extensions,
     }
 }
 
@@ -2065,7 +2068,13 @@ mod tests {
             .get_ranges(&Path::from("data.parquet"), &[0..4, 4..8])
             .await
             .expect_err("truncated range unexpectedly succeeded");
-        assert!(error.to_string().contains("unexpected length"));
+        assert!(matches!(
+            error,
+            object_store::Error::Generic {
+                store: "GetResult",
+                ..
+            }
+        ));
         assert_eq!(metrics.snapshot().parquet_data_file_bytes_received, Some(3));
         assert_eq!(
             store.current_transport_estimate(),
@@ -2382,6 +2391,7 @@ mod tests {
             },
             range,
             attributes: Attributes::new(),
+            extensions: Default::default(),
         }
     }
 

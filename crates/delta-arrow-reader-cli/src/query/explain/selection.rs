@@ -8,7 +8,7 @@ use clap::error::ErrorKind;
 use datafusion::{
     common::{stats::Precision, tree_node::TreeNodeRecursion},
     logical_expr::{LogicalPlan, TableProviderFilterPushDown, TableScan},
-    physical_plan::ExecutionPlan,
+    physical_plan::{ExecutionPlan, StatisticsArgs, StatisticsContext},
 };
 use delta_arrow_reader::datafusion::collect_scan_metrics;
 use serde_json::{Value, json};
@@ -154,8 +154,8 @@ fn describe_logical_scan(index: usize, scan: &TableScan) -> Result<Value, Error>
 }
 
 fn describe_statistics(plan: &dyn ExecutionPlan) -> Result<Value, Error> {
-    let statistics = plan
-        .partition_statistics(None)
+    let statistics = StatisticsContext::new()
+        .compute(plan, &StatisticsArgs::new())
         .context(PlanningSnafu)
         .context(QuerySnafu)?;
     let mut result = json!({

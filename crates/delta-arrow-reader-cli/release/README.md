@@ -51,12 +51,16 @@ approval. The required `CI` check waits for all three artifact sets and the
 separate CLI validation record. New PR commits cancel the old CI run and require
 a new approval and validation.
 
-Feature PRs skip release approval, builds, and image/Go acceptance. They still
-run the small workflow tests alongside the shared xtask checks for Python and
-cache tasks when tooling files change. Changes to CLI source or its dependencies
-also run the separate CLI Source job with formatting, Clippy, and unit tests.
-Runtime acceptance runs only for approved release PRs or an explicit manual
-build. Release commits on main also build native binaries to warm dependency
+Feature PRs skip the release jobs, including image validation and Go consumer tests.
+When tooling files change, CI runs the workflow tests alongside the shared
+xtask checks for Python and cache tasks. Changes to the CLI, its dependencies,
+or its acceptance tests also trigger **CLI Source**. This Linux job checks
+formatting and runs Clippy, unit tests, and integration tests. It reuses the
+debug binary from the integration tests for `test-process` and `test-agent-workflow`.
+
+Approved release PRs and manual CLI builds run both checks on the extracted
+binary and add `test-scan` as part of archive acceptance.
+Release commits on main also build native binaries to warm dependency
 caches, without acceptance or artifact uploads. To run the builder manually
 during development, select
 **Build CLI binaries** in Actions and supply the commit as `source-ref` and its
@@ -640,7 +644,7 @@ cargo run --locked --package xtask --target-dir target/cli-build -- cli build-ar
 ```
 
 Set these variables to the full source SHA, workspace version, and installed
-exact Rust release, such as `1.94.1`. Use the same values for both architectures.
+exact Rust release, such as `1.95.0`. Use the same values for both architectures.
 The command places xtask itself and the CLI build under `target/cli-build`.
 The output directory must not exist. Before execution, extract the validated
 platform archive to a new directory outside the checkout:
@@ -766,7 +770,7 @@ an additional public artifact.
 
 Run the tool from the source checkout used to build the binary. Supply its
 workspace version, full lowercase commit SHA, and exact Rust release version
-(for example, `1.94.0`). The destination must not exist.
+(for example, `1.95.0`). The destination must not exist.
 
 ```sh
 cargo xtask cli artifacts package target/cli-inputs/amd64 \

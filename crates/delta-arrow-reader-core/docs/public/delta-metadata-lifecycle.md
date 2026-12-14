@@ -118,10 +118,11 @@ metadata replay from that checkpoint instead.
 
 Refresh returns an error rather than a partially updated table when the latest
 snapshot, schema, or retained query-planning metadata cannot be loaded. The
-caller can keep using the original table after such an error. A lazy table may
-load a newer unsupported protocol for inspection, but its scans still reject
-that protocol. Refreshing a warmed table fails if the newer protocol cannot be
-used to rebuild its query-planning cache.
+caller can keep using the original table after such an error. Delta Kernel checks
+the reader version and required features before returning a snapshot. If
+Kernel accepts the snapshot but the reader cannot scan one of its features,
+a lazy refresh still lets you inspect the metadata. Scans and warmed
+refreshes fail the reader's protocol check.
 
 </details>
 

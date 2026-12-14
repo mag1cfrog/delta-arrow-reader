@@ -11,7 +11,7 @@ pub(crate) enum CatalogCommitError {
     #[snafu(display("invalid catalog commit metadata"))]
     InvalidMetadata,
     #[snafu(display("invalid catalog commit filename"))]
-    InvalidFilename { source: delta_kernel::Error },
+    InvalidFilename { source: delta_kernel::KernelError },
     #[snafu(display("catalog commit version mismatch"))]
     VersionMismatch,
 }
@@ -47,6 +47,7 @@ pub struct DeltaCatalogCommit {
 #[derive(Clone, Debug)]
 pub struct DeltaCatalogSnapshot {
     /// Latest version confirmed by the catalog, including already published commits.
+    /// Delta Kernel supports versions through `i64::MAX`.
     pub max_version: u64,
     /// Contiguous, ascending tail of confirmed staged commits. May be empty when published.
     pub commits: Vec<DeltaCatalogCommit>,
@@ -56,9 +57,9 @@ impl DeltaCatalogSnapshot {
     pub(crate) fn kernel_log_tail(
         &self,
         table_root: &Url,
-    ) -> delta_kernel::DeltaResult<Vec<LogPath>> {
-        if self.max_version == u64::MAX {
-            return Err(delta_kernel::Error::unsupported(
+    ) -> delta_kernel::KernelResult<Vec<LogPath>> {
+        if self.max_version > i64::MAX as u64 {
+            return Err(delta_kernel::KernelError::unsupported(
                 "catalog version exceeds the supported Kernel range",
             ));
         }
@@ -75,7 +76,7 @@ impl DeltaCatalogSnapshot {
                     || commit.file_size == 0
                     || commit.last_modified_ms < 0
                 {
-                    return Err(delta_kernel::Error::generic_err(
+                    return Err(delta_kernel::KernelError::generic_err(
                         CatalogCommitError::InvalidMetadata,
                     ));
                 }
@@ -86,13 +87,15 @@ impl DeltaCatalogSnapshot {
                     commit.file_size,
                 )
                 .map_err(|source| {
-                    delta_kernel::Error::generic_err(CatalogCommitError::InvalidFilename { source })
+                    delta_kernel::KernelError::generic_err(CatalogCommitError::InvalidFilename {
+                        source,
+                    })
                 })?;
                 let parsed = ParsedLogPath::from(path.clone());
                 if parsed.version != commit.version
                     || parsed.file_type != LogPathFileType::StagedCommit
                 {
-                    return Err(delta_kernel::Error::generic_err(
+                    return Err(delta_kernel::KernelError::generic_err(
                         CatalogCommitError::VersionMismatch,
                     ));
                 }

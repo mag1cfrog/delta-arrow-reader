@@ -80,22 +80,34 @@ impl QueryError {
                     Self::Planning { .. } => "sql_planning",
                     _ => "sql_execution",
                 };
-                let source_kind =
-                    if matches!(source.find_root(), DataFusionError::ResourcesExhausted(_)) {
-                        "resource_exhausted"
-                    } else {
-                        error_source_kind(source)
-                    };
+                // DataFusion reports the disk budget through the spill writer's
+                // I/O error. Other I/O failures keep their storage diagnostics.
+                let spill_limit = matches!(source.find_root(), DataFusionError::IoError(error)
+                    if error.kind() == std::io::ErrorKind::Other && error.get_ref().is_some_and(|cause|
+                        cause.to_string().starts_with("The used disk space during the spilling process has exceeded the allowable limit of ")));
+                let source_kind = if spill_limit
+                    || matches!(source.find_root(), DataFusionError::ResourcesExhausted(_))
+                {
+                    "resource_exhausted"
+                } else {
+                    error_source_kind(source)
+                };
                 let reason = match source.find_root() {
-                    // DataFusion 54 uses one string variant for both budgets. Unknown messages stay unclassified.
-                    DataFusionError::ResourcesExhausted(message)
-                        if message.starts_with("The used disk space during the spilling process has exceeded the allowable limit of ") => "spill_limit_exceeded",
+                    _ if spill_limit => "spill_limit_exceeded",
                     DataFusionError::ResourcesExhausted(message)
                         if message.starts_with("Memory Exhausted while ")
-                            && message.ends_with("(DiskManager is disabled)") => "spill_disabled",
+                            && message.ends_with("(DiskManager is disabled)") =>
+                    {
+                        "spill_disabled"
+                    }
                     DataFusionError::ResourcesExhausted(message)
-                        if message.starts_with("Failed to allocate additional ") => "memory_limit_exceeded",
-                    _ => self.planning_diagnostics().map_or(code, |details| details.reason()),
+                        if message.starts_with("Failed to allocate additional ") =>
+                    {
+                        "memory_limit_exceeded"
+                    }
+                    _ => self
+                        .planning_diagnostics()
+                        .map_or(code, |details| details.reason()),
                 };
                 ErrorClassification {
                     phase: "datafusion",

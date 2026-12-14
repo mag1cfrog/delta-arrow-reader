@@ -2,6 +2,7 @@
 
 #![allow(clippy::expect_used, clippy::unwrap_used)]
 
+use ::datafusion::physical_plan::{StatisticsArgs, StatisticsContext};
 use std::{
     collections::HashSet,
     error::Error,
@@ -92,7 +93,7 @@ impl TestTable {
 
     fn unsupported(name: &str) -> TestResult<Self> {
         let table = Self::new(name)?;
-        table.write_log(&[protocol(4), metadata()])?;
+        table.write_log(&[super::support::variant_protocol(), metadata()])?;
         Ok(table)
     }
 
@@ -825,7 +826,7 @@ async fn options_protocol_schema_pushdown_and_debug_match_the_provider_contract(
     let full = provider.scan(&context.state(), None, &[], Some(1)).await?;
     assert_eq!(full.properties().output_partitioning().partition_count(), 2);
     assert_eq!(
-        full.partition_statistics(None)?,
+        StatisticsContext::new().compute(full.as_ref(), &StatisticsArgs::new())?,
         Arc::new(datafusion::common::Statistics::new_unknown(&full.schema()))
     );
     let mut full_ids = ids(&collect_plan(&context, Arc::clone(&full)).await?);
@@ -962,7 +963,7 @@ async fn provider_refresh_rejects_a_new_unsupported_protocol_without_changing_th
     let fixture = TestTable::partitioned("provider-refresh-protocol")?;
     let table = DeltaTableBuilder::new(fixture.uri()).load_table().await?;
     let provider = DeltaTableProvider::try_new(table, ScanOptions::default())?;
-    fixture.write_log_version(1, &[protocol(4)])?;
+    fixture.write_log_version(1, &[super::support::variant_protocol()])?;
 
     let error = provider
         .refresh()
