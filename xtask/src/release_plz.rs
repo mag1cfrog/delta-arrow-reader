@@ -157,6 +157,8 @@ pub fn sync_runner_lock() -> Result<()> {
 
     // Bind the write to the exact head we inspected, including on concurrent runs.
     let request = tempfile::NamedTempFile::new()?;
+    // A rebase merge makes this the push's head commit. Keep the release trigger.
+    let headline = format!("chore: release v{new} (sync DAR benchmark lockfile)");
     serde_json::to_writer(
         &request,
         &json!({
@@ -164,7 +166,7 @@ pub fn sync_runner_lock() -> Result<()> {
             "variables": {"input": {
                 "branch": {"repositoryNameWithOwner": REPOSITORY, "branchName": branch},
                 "expectedHeadOid": head,
-                "message": {"headline": format!("chore: sync DAR benchmark lockfile for v{new}")},
+                "message": {"headline": headline},
                 "fileChanges": {"additions": [{"path": LOCK, "contents": STANDARD.encode(updated)}]}
             }}
         }),

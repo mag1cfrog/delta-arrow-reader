@@ -605,6 +605,9 @@ esac
         json!({"repositoryNameWithOwner":repo, "branchName":branch})
     );
     assert_eq!(input["expectedHeadOid"], head);
+    // After a rebase merge, both release workflows see this as the last commit on main.
+    let headline = input["message"]["headline"].as_str().unwrap();
+    assert!(headline.starts_with("chore: release v1.2.4 "), "{headline}");
     assert_eq!(
         input["fileChanges"],
         json!({"additions":[{"path":path,"contents":STANDARD.encode(&updated)}]})
