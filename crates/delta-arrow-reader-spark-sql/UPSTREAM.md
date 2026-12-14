@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail adapters preserve SQL NULL in IS_VALID_UTF8, REGEXP_SUBSTR
+and TO_JSON (#168). UTF-8 validation distinguishes missing input from
+malformed bytes. Pattern wrapping preserves a missing pattern. TO_JSON
+distinguishes a top-level NullArray from a nested JSON null. DataFusion 56
+already handles the empty REGEXP_INSTR pattern, so only tests changed for it.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/null-string-results.sql.json) cover both ANSI modes.
+
 The local Sail resolver uses the same per-value conversion for CAST and
 TRY_CAST from strings to an unqualified INTERVAL (#168). Invalid text
 produces a NULL of type INTERVAL in either ANSI mode. The year-month and

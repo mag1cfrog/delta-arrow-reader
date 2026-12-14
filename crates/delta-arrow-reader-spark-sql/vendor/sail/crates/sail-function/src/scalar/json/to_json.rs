@@ -208,6 +208,11 @@ fn to_json_inner(args: &[ArrayRef]) -> Result<ArrayRef> {
 }
 
 fn array_to_json_strings(array: &ArrayRef, options: &ToJsonOptions) -> Result<ArrayRef> {
+    // NullArray has no physical validity bitmap. Its top-level values are
+    // SQL NULLs, whereas null elements inside a JSON value must be serialized.
+    if array.data_type() == &DataType::Null {
+        return Ok(arrow::array::new_null_array(&DataType::Utf8, array.len()));
+    }
     let mut builder = StringBuilder::with_capacity(array.len(), array.get_buffer_memory_size());
 
     for i in 0..array.len() {

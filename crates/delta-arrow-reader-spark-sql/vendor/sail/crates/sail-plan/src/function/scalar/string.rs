@@ -397,7 +397,13 @@ fn regexp_substr(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
         .arguments
         .two()
         .map_err(|_| PlanError::invalid("regexp_substr requires 2 arguments"))?;
-    let wrapped_pattern = expr_fn::concat_ws(lit(""), vec![lit("("), pattern, lit(")")]);
+    // CONCAT_WS skips NULL arguments and would turn a missing pattern into ().
+    use datafusion_expr::{Operator::StringConcat, binary_expr};
+    let wrapped_pattern = binary_expr(
+        binary_expr(lit("("), StringConcat, pattern),
+        StringConcat,
+        lit(")"),
+    );
     let matches = regex_fn::regexp_match(string, wrapped_pattern, None);
     Ok(array_element(matches, lit(1i64)))
 }
@@ -1331,16 +1337,20 @@ fn ascii(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     in_str_out_i32(expr_fn::ascii)(input)
 }
 
+fn logical_string_type(source: &DataType) -> DataType {
+    match source {
+        DataType::LargeBinary | DataType::LargeUtf8 => DataType::LargeUtf8,
+        DataType::Utf8View => DataType::Utf8View,
+        _ => DataType::Utf8,
+    }
+}
+
 fn cast_to_logical_string_or_try(
     arg: expr::Expr,
     schema: &DFSchema,
     is_try: bool,
 ) -> PlanResult<expr::Expr> {
-    let data_type = match arg.get_type(schema)? {
-        DataType::LargeBinary | DataType::LargeUtf8 => DataType::LargeUtf8,
-        DataType::Utf8View => DataType::Utf8View,
-        _ => DataType::Utf8,
-    };
+    let data_type = logical_string_type(&arg.get_type(schema)?);
     Ok(if is_try {
         try_cast(arg, data_type)
     } else {
@@ -1365,7 +1375,49 @@ fn try_validate_utf8(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
 }
 
 fn is_valid_utf8(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
-    Ok(try_validate_utf8(input)?.is_not_null())
+    use datafusion::arrow::{
+        array::BooleanArray,
+        compute::{CastOptions, is_not_null},
+    };
+    use datafusion_expr::{Volatility, create_udf};
+
+    // Keep the input validity separate from the result of TRY_CAST. Invalid
+    // bytes yield false, while SQL NULL stays NULL. Evaluate the input once.
+    let arg = input.arguments.one()?;
+    let source = arg.get_type(input.function_context.schema)?;
+    let target = logical_string_type(&source);
+    let udf = create_udf(
+        "is_valid_utf8",
+        vec![source],
+        DataType::Boolean,
+        Volatility::Immutable,
+        Arc::new(move |args| {
+            let [value] = args else {
+                return datafusion_common::exec_err!("is_valid_utf8 requires one argument");
+            };
+            let options = CastOptions {
+                safe: true,
+                ..Default::default()
+            };
+            let decoded = value.cast_to(&target, Some(&options))?;
+            match (value, decoded) {
+                (ColumnarValue::Scalar(input), ColumnarValue::Scalar(output)) => {
+                    Ok(ColumnarValue::Scalar(ScalarValue::Boolean(
+                        (!input.is_null()).then_some(!output.is_null()),
+                    )))
+                }
+                (ColumnarValue::Array(input), ColumnarValue::Array(output)) => {
+                    let valid = is_not_null(output.as_ref())?;
+                    Ok(ColumnarValue::Array(Arc::new(BooleanArray::new(
+                        valid.values().clone(),
+                        input.logical_nulls(),
+                    ))))
+                }
+                _ => datafusion_common::internal_err!("UTF-8 cast changed the input shape"),
+            }
+        }),
+    );
+    Ok(udf.call(vec![arg]))
 }
 
 fn in_str_str_out_bool(
