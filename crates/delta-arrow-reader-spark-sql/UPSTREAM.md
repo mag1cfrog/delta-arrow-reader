@@ -6,6 +6,13 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail resolver uses the same per-value conversion for CAST and
+TRY_CAST from strings to an unqualified INTERVAL (#168). Invalid text
+produces a NULL of type INTERVAL in either ANSI mode. The year-month and
+day-time converters are unchanged. The [original literal](tests/fixtures/real-delta-integration/release/1899-cast.sql.json)
+and [additional Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/calendar-cast.sql.json)
+cover scalars, mixed columns, a partition field and rows read with a deletion vector.
+
 The local Sail resolver preserves the arguments of GROUPING and GROUPING_ID
 when matching them against the grouping list (#168). Other aggregates still
 decode dictionary-encoded strings. The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/partition-grouping.sql.json)
@@ -30,12 +37,9 @@ available when no grouped column matches. The [reference queries](tests/fixtures
 include cases 8, 29 and 35 of the [Spark 4.2.0 name precedence suite](https://github.com/apache/spark/blob/v4.2.0/sql/core/src/test/resources/sql-tests/inputs/name-precedence-in-order-by-and-having-with-conflicting-attributes.sql).
 CTEs supply the original temporary view rows.
 
-The local Sail resolver selects a separate calendar interval converter for
-TRY_CAST. Its scalar and array paths turn an invalid conversion into a NULL at
-that position. CAST, day-time intervals and year-month intervals keep their
-existing behavior (#1899). The [Spark 4.2.0
-cases](tests/fixtures/real-delta-integration/release/1899.sql.json) run against
-registered Delta tables in both ANSI modes.
+The local Sail resolver first used the per-value calendar interval converter
+for TRY_CAST in #1899. The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/1899.sql.json)
+cover that change on registered Delta tables in both ANSI modes.
 
 The local Sail parser and analyzer allow either a parenthesized group or an
 individual expression inside GROUPING SETS. A single expression becomes a

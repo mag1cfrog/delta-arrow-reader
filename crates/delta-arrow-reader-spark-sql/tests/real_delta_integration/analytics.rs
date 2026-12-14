@@ -225,24 +225,13 @@ async fn try_calendar_interval() -> TestResult {
     .await
 }
 
-// #1899 keeps the ordinary CAST failure separate from TRY_CAST.
 #[tokio::test]
-async fn ordinary_invalid_calendar_cast_still_fails() -> TestResult {
-    let suite: Value = serde_json::from_str(include_str!(
-        "../fixtures/real-delta-integration/release/1899-cast.sql.json"
-    ))?;
-    let case = &suite["cases"][0];
-    assert_eq!(case["expected"]["schema"][0]["type"], "interval");
-    assert_eq!(case["expected"]["rows"], json!([[null]]));
-    assert!(case.get("ansi_on").is_none());
-    let (ctx, _tables, _stores) = analytics_session(1).await?;
-    for ansi in [false, true] {
-        let Err(error) = run(&ctx, case["sql"].as_str().ok_or("missing SQL")?, ansi).await else {
-            return Err("ordinary CAST must retain its parse error".into());
-        };
-        assert!(error.to_string().contains("error in SQL parser"));
-    }
-    Ok(())
+async fn ordinary_calendar_cast_literal() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/1899-cast.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
 }
 
 #[tokio::test]
@@ -315,6 +304,15 @@ async fn sample_aliases() -> TestResult {
 async fn partition_grouping() -> TestResult {
     verify_partitions(
         include_str!("../fixtures/real-delta-integration/release/partition-grouping.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}
+
+#[tokio::test]
+async fn ordinary_calendar_cast_values() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/calendar-cast.sql.json"),
         &[1, 2, 4],
     )
     .await
