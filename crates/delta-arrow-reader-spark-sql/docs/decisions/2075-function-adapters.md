@@ -11,6 +11,10 @@ kernel unchanged or put the smallest necessary difference in the engine.
 and which rows reach it. A kernel that already received all its arguments
 cannot undo a failure in an argument Spark would have skipped.
 
+The [computed CONCAT join](2076-concat-join.md) shows why the resolver
+should leave operands visible to DataFusion. The prototype reused the
+registered kernel and changed how its children were evaluated.
+
 ## Where to make a change
 
 1. Find the entry in [the scalar lists](../../vendor/sail/crates/sail-plan/src/function/scalar/mod.rs)

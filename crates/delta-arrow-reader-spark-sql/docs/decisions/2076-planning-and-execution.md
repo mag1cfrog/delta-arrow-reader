@@ -7,8 +7,11 @@ later migration and enforcement.
 **Plan each Spark query in a local copy of the host session state.**
 Delegate ordinary plans to DataFusion. Preserve Spark distinctions
 before a generic rewrite can lose them. Use a Spark expression or plan node
-only for cases the native operator cannot represent. Two examples below
-show where that decision needs to happen.
+only for cases the native operator cannot represent.
+
+Start with the [computed CONCAT join experiment](2076-concat-join.md)
+for #2077. It shows where the first physical rule sees a correctly bound
+key and which private helpers to move when extracting the planner.
 
 ## Follow a query on staging
 
