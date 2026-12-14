@@ -1,6 +1,6 @@
 //! Bound snapshot discovery by existing log entries, not numeric version gaps.
 
-use std::sync::Arc;
+use std::{collections::BTreeMap, sync::Arc};
 
 use bytes::Bytes;
 use delta_kernel::{
@@ -41,6 +41,38 @@ impl Engine for VersionedEngine {
     }
 }
 
+// A sorted listing can interleave multipart checkpoints with different part counts
+// at one version. Only contiguous parts starting at 1 establish retained history.
+#[derive(Default)]
+struct CheckpointParts {
+    version: u64,
+    last_part_by_total: BTreeMap<u32, u32>,
+}
+
+impl CheckpointParts {
+    fn completes_checkpoint(&mut self, path: &ParsedLogPath) -> bool {
+        if path.location.size == 0 {
+            return false;
+        }
+        let LogPathFileType::MultiPartCheckpoint {
+            part_num,
+            num_parts,
+        } = path.file_type
+        else {
+            return path.is_checkpoint();
+        };
+        if self.version != path.version {
+            self.version = path.version;
+            self.last_part_by_total.clear();
+        }
+        let last = self.last_part_by_total.entry(num_parts).or_default();
+        if part_num == *last + 1 {
+            *last = part_num;
+        }
+        *last == num_parts
+    }
+}
+
 impl StorageHandler for VersionedEngine {
     fn list_from(
         &self,
@@ -51,6 +83,7 @@ impl StorageHandler for VersionedEngine {
         let version = self.version;
         let files = self.engine.storage_handler().list_from(path, end)?;
         let mut saw_history = false;
+        let mut parts = CheckpointParts::default();
         let files = files
             // In a sorted listing, entries after '9' cannot be versioned log files.
             // Stop before filtering so auxiliary directories are never paged through.
@@ -76,9 +109,9 @@ impl StorageHandler for VersionedEngine {
                     Err(error) => return Some(Err(error)),
                 };
                 // Without a commit or checkpoint in range, Kernel would report an
-                // empty table. Look past checksums to distinguish expired history.
+                // empty table. Look past checksums and incomplete checkpoints.
                 if !saw_history {
-                    saw_history = path.is_commit() || path.is_checkpoint();
+                    saw_history = path.is_commit() || parts.completes_checkpoint(&path);
                     if path.version > version {
                         return saw_history.then_some(Err(KernelError::MissingVersion(version)));
                     }

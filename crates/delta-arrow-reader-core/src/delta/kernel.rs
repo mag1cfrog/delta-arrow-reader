@@ -754,10 +754,8 @@ impl DeltaKernelEngineContext {
     ) -> delta_kernel::KernelResult<KernelSnapshot> {
         // Kernel accepts u64 versions but replays the log with signed 64-bit
         // versions. Check before discovery so the error is independent of retention.
-        if version.is_some_and(|version| version > i64::MAX as u64) {
-            return Err(delta_kernel::KernelError::unsupported(
-                "snapshot version exceeds the supported Kernel range",
-            ));
+        if let Some(version) = version {
+            KernelSnapshot::check_version(version)?;
         }
         // Kernel's URL path must be relative to the already configured store.
         let store_relative_table_url = with_object_store_path(
@@ -784,7 +782,7 @@ impl DeltaKernelEngineContext {
                     "catalog snapshot supplied for an unmanaged table",
                 ));
             }
-            return Ok(KernelSnapshot(snapshot));
+            return KernelSnapshot::new(snapshot);
         }
         let snapshot = match version {
             None => builder
@@ -801,7 +799,7 @@ impl DeltaKernelEngineContext {
                 snapshot
             }
         };
-        Ok(KernelSnapshot(snapshot))
+        KernelSnapshot::new(snapshot)
     }
 
     pub(crate) fn refresh_snapshot(
@@ -811,7 +809,7 @@ impl DeltaKernelEngineContext {
         Snapshot::builder_from(Arc::clone(&existing_snapshot.0))
             .build(self.engine().as_ref())
             .map_err(kernel_source)
-            .map(KernelSnapshot)
+            .and_then(KernelSnapshot::new)
     }
 
     #[allow(dead_code)]
@@ -830,6 +828,21 @@ impl DeltaKernelEngineContext {
 pub(crate) struct KernelSnapshot(SnapshotRef);
 
 impl KernelSnapshot {
+    fn check_version(version: u64) -> delta_kernel::KernelResult<()> {
+        if version > i64::MAX as u64 {
+            return Err(delta_kernel::KernelError::unsupported(
+                "snapshot version exceeds the supported Kernel range",
+            ));
+        }
+        Ok(())
+    }
+
+    fn new(snapshot: SnapshotRef) -> delta_kernel::KernelResult<Self> {
+        // A checkpoint can bypass signed log replay on both discovery and refresh.
+        Self::check_version(snapshot.version())?;
+        Ok(Self(snapshot))
+    }
+
     pub(crate) fn version(&self) -> u64 {
         self.0.version()
     }
