@@ -3787,11 +3787,11 @@ pub(in crate::reader) mod tests {
                 .set_offset_index_disabled(offset_index_disabled)
                 .build()
         };
-        let mut corrupt_bytes =
+        let indexed_bytes =
             parquet_bytes_with_properties(Arc::clone(&schema), columns.clone(), properties(false))?;
         let unindexed_bytes =
             parquet_bytes_with_properties(Arc::clone(&schema), columns, properties(true))?;
-        write_partitioned_non_dv_table(&corrupt_root, &corrupt_bytes)?;
+        write_partitioned_non_dv_table(&corrupt_root, &indexed_bytes)?;
         write_partitioned_non_dv_table(&unindexed_root, &unindexed_bytes)?;
 
         let metadata = ParquetMetaDataReader::new()
@@ -3807,24 +3807,43 @@ pub(in crate::reader) mod tests {
                 .offset_index_length()
                 .ok_or("test fixture did not contain a payload offset-index length")?,
         )?;
-        let index_range = index_start..index_start.saturating_add(index_length);
-        // Damage only one column's offset index. The data pages and footer remain valid, so the
-        // optional policy must discard the unusable indexes and read the column chunks normally.
-        corrupt_bytes[index_range].fill(0xff);
-        fs::write(corrupt_root.path().join("part.parquet"), &corrupt_bytes)?;
+        let index_end = index_start + index_length;
+        assert_eq!(indexed_bytes[index_end - 1], 0, "expected Thrift STOP");
 
         let predicate = DeltaKernelPredicate::from_test_predicate(Predicate::eq(
             Expression::Column(ColumnName::new(["id"])),
             Expression::Literal(Scalar::Integer(42)),
         ));
-        let (corrupt, _) =
-            read_with_row_filter(&corrupt_root, corrupt_bytes.len(), &schema, &predicate).await?;
         let (unindexed, _) =
             read_with_row_filter(&unindexed_root, unindexed_bytes.len(), &schema, &predicate)
                 .await?;
+        assert_eq!(int32_ids(&unindexed)?, [42]);
+        // Corrupt the whole index or replace just its STOP with an incomplete i64 field.
+        for (range, byte) in [
+            (index_start..index_end, 0xff),
+            (index_end - 1..index_end, 0x16),
+        ] {
+            let mut corrupt_bytes = indexed_bytes.clone();
+            corrupt_bytes[range].fill(byte);
+            fs::write(corrupt_root.path().join("part.parquet"), &corrupt_bytes)?;
+            let (corrupt, _) =
+                read_with_row_filter(&corrupt_root, corrupt_bytes.len(), &schema, &predicate)
+                    .await?;
+            assert_eq!(corrupt, unindexed, "index corruption {byte:#x}");
+        }
 
-        assert_eq!(corrupt, unindexed);
-        assert_eq!(int32_ids(&corrupt)?, [42]);
+        // The same truncated field in the footer must still fail the read.
+        let mut corrupt_footer = indexed_bytes;
+        let stop = corrupt_footer.len() - parquet::file::FOOTER_SIZE - 1;
+        assert_eq!(corrupt_footer[stop], 0);
+        corrupt_footer[stop] = 0x16;
+        fs::write(corrupt_root.path().join("part.parquet"), &corrupt_footer)?;
+        let error = read_with_row_filter(&corrupt_root, corrupt_footer.len(), &schema, &predicate)
+            .await
+            .expect_err("a malformed footer is not optional")
+            .downcast::<DeltaReaderError>()?;
+        assert_eq!(error.reason(), "parquet_read_setup_failed");
+        assert_eq!(error.source_kind(), Some("unexpected_eof"));
         Ok(())
     }
 

@@ -67,16 +67,19 @@ enum CredentialKind {
     R2,
     AzureSas,
     AzureBearer,
-    Gcs,
+    GcsAdc,
+    GcsBearer(&'static str),
 }
 
 impl CredentialKind {
-    const ALL: [Self; 5] = [
+    const ALL: [Self; 7] = [
         Self::S3,
         Self::R2,
         Self::AzureSas,
         Self::AzureBearer,
-        Self::Gcs,
+        Self::GcsAdc,
+        Self::GcsBearer("google_bearer_token"),
+        Self::GcsBearer("bearer_token"),
     ];
 
     fn table_url(self) -> &'static str {
@@ -85,7 +88,7 @@ impl CredentialKind {
             Self::R2 => "https://account.r2.cloudflarestorage.com/bucket/table/",
             Self::AzureSas => "abfss://bucket@account.dfs.core.windows.net/table/",
             Self::AzureBearer => "https://account.blob.core.windows.net/bucket/table/",
-            Self::Gcs => "gs://bucket/table/",
+            Self::GcsAdc | Self::GcsBearer(_) => "gs://bucket/table/",
         }
     }
 
@@ -93,7 +96,7 @@ impl CredentialKind {
         let endpoint_key = match self {
             Self::S3 | Self::R2 => "aws_endpoint_url_s3",
             Self::AzureSas | Self::AzureBearer => "azure_endpoint",
-            Self::Gcs => "google_base_url",
+            Self::GcsAdc | Self::GcsBearer(_) => "google_base_url",
         };
         let mut options = DeltaStorageOptions::from([
             (endpoint_key.into(), endpoint.into()),
@@ -118,7 +121,8 @@ impl CredentialKind {
                 ("token", "secret-unused-bearer"),
                 ("use_azure_cli", "true"),
             ],
-            Self::Gcs => &[("google_application_credentials", "secret-missing-adc.json")],
+            Self::GcsAdc => &[("google_application_credentials", "secret-missing-adc.json")],
+            Self::GcsBearer(key) => &[(key, "secret-unused-bearer")],
         };
         options.extend(
             other_credentials
@@ -157,14 +161,16 @@ impl CredentialKind {
                     generation,
                 }))
             }
-            Self::Gcs => DeltaStorageCredentialProvider::Gcp(Arc::new(RotatingCredentials {
-                credentials: [0, 1].map(|version| {
-                    Arc::new(GcpCredential {
-                        bearer: format!("secret-bearer-{version}"),
-                    })
-                }),
-                generation,
-            })),
+            Self::GcsAdc | Self::GcsBearer(_) => {
+                DeltaStorageCredentialProvider::Gcp(Arc::new(RotatingCredentials {
+                    credentials: [0, 1].map(|version| {
+                        Arc::new(GcpCredential {
+                            bearer: format!("secret-bearer-{version}"),
+                        })
+                    }),
+                    generation,
+                }))
+            }
         }
     }
 
@@ -202,7 +208,7 @@ impl CredentialKind {
                         key == "sig" && value == format!("secret-sas-{generation}")
                     }));
                 }
-                Self::AzureBearer | Self::Gcs => {
+                Self::AzureBearer | Self::GcsAdc | Self::GcsBearer(_) => {
                     assert_eq!(
                         authorization,
                         Some(format!("Bearer secret-bearer-{generation}").as_str())
@@ -386,7 +392,7 @@ async fn conflicting_inputs_fail_before_any_storage_read() -> TestResult {
             ][..],
         ),
         (
-            CredentialKind::Gcs,
+            CredentialKind::GcsAdc,
             &[
                 (
                     "GOOGLE_SERVICE_ACCOUNT",

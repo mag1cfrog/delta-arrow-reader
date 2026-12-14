@@ -646,15 +646,17 @@ impl DeltaKernelEngineContext {
                     (Arc::new(builder.build()?), None)
                 }
                 Some(DeltaStorageCredentialProvider::Gcp(provider)) => {
-                    let mut builder = GoogleCloudStorageBuilder::new()
-                        .with_url(public_table_url.as_str())
-                        .with_credentials(Arc::clone(provider));
+                    let mut builder =
+                        GoogleCloudStorageBuilder::new().with_url(public_table_url.as_str());
                     for (key, value) in storage_options {
                         if let Ok(key) = key.to_ascii_lowercase().parse() {
                             builder = builder.with_config(key, value);
                         }
                     }
-                    (Arc::new(builder.build()?), None)
+                    // A bearer token option installs a static provider. The caller's
+                    // renewable provider must take precedence even when renewal fails.
+                    let store = builder.with_credentials(Arc::clone(provider)).build()?;
+                    (Arc::new(store), None)
                 }
                 None if matches!(public_table_url.scheme(), "s3" | "s3a") => {
                     let (store, partial) = s3::build(&public_table_url, storage_options, None)?;

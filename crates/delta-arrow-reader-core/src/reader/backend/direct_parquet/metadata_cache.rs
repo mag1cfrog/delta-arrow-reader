@@ -47,10 +47,10 @@ impl CachedParquetMetadata {
             .with_prefetch_hint(size_hint)
             .load_and_finish(&mut fetch, object.file_size)
             .await;
-        // A malformed optional index can fail after the footer was decoded.
-        // Reuse those bytes without indexes. Keep I/O and required-index failures.
+        // An invalid or truncated optional index can fail after footer decoding.
+        // Decode the captured footer again without indexes. Store errors are External.
         let parquet = match parquet {
-            Err(ParquetError::General(_))
+            Err(ParquetError::General(_) | ParquetError::EOF(_))
                 if options.offset_index_policy() == PageIndexPolicy::Optional
                     && options.column_index_policy() == PageIndexPolicy::Skip
                     && let Some(footer) = fetch.footer.as_deref() =>
