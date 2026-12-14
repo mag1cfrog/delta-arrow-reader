@@ -1438,7 +1438,7 @@ dependencies = [
 
 [[package]]
 name = "delta-arrow-reader"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "arrow",
  "async-trait",
@@ -1470,7 +1470,7 @@ dependencies = [
 
 [[package]]
 name = "delta-arrow-reader-cli"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "arrow",
  "arrow-schema",
@@ -1503,7 +1503,7 @@ dependencies = [
 
 [[package]]
 name = "delta-arrow-reader-python"
-version = "0.9.2"
+version = "0.9.3"
 dependencies = [
  "arrow",
  "datafusion",

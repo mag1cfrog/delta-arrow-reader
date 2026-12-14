@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+## [0.9.3](https://github.com/mag1cfrog/delta-arrow-reader/compare/v0.9.2...v0.9.3) - 2026-12-14
+
+### Documentation
+
+- lead the README with the Databricks login and scripting story ([#1260](https://github.com/mag1cfrog/delta-arrow-reader/pull/1260))
+
+### Fixed
+
+- let Delta Kernel read empty projections directly ([#1928](https://github.com/mag1cfrog/delta-arrow-reader/pull/1928))
+- use object_store for s3-prefixed bucket keys ([#1926](https://github.com/mag1cfrog/delta-arrow-reader/pull/1926))
+- retain actionable SQL planning diagnostics ([#597](https://github.com/mag1cfrog/delta-arrow-reader/pull/597))
+
+### Maintenance
+
+- upgrade Delta Kernel to 0.31, DataFusion to 56 and Arrow to 60 ([#1919](https://github.com/mag1cfrog/delta-arrow-reader/pull/1919))
+
 ## [0.9.2](https://github.com/mag1cfrog/delta-arrow-reader/compare/v0.9.1...v0.9.2) - 2026-10-30
 
 ### Added
