@@ -301,3 +301,12 @@ async fn native_grouped_sort_control() -> TestResult {
     }
     Ok(())
 }
+
+#[tokio::test]
+async fn sample_aliases() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/1914.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

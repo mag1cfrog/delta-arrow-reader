@@ -1,0 +1,302 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "alias_quoted",
+      "sql": "SELECT * FROM (VALUES (2, 1), (1, 1)) AS `sample`(x1, x2) ORDER BY x1",
+      "expected": {
+        "schema": [
+          {
+            "name": "x1",
+            "type": "integer"
+          },
+          {
+            "name": "x2",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alias_delta",
+      "sql": "SELECT sample.id FROM active AS sample ORDER BY sample.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alias_delta_quoted",
+      "sql": "SELECT `sample`.id FROM active AS `sample` ORDER BY `sample`.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "original",
+      "sql": "SELECT * FROM (VALUES (2, 1), (1, 1)) AS sample(x1, x2) ORDER BY x1;",
+      "expected": {
+        "schema": [
+          {
+            "name": "x1",
+            "type": "integer"
+          },
+          {
+            "name": "x2",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed_case",
+      "sql": "SELECT SaMpLe.id FROM active AS SaMpLe WHERE SaMpLe.id>1 ORDER BY SaMpLe.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "implicit",
+      "sql": "SELECT sample.id FROM active sample ORDER BY sample.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "values_direct",
+      "sql": "SELECT sample.x1, sample.x2 FROM VALUES (2,1), (1,1) AS sample(x1,x2) ORDER BY x1",
+      "expected": {
+        "schema": [
+          {
+            "name": "x1",
+            "type": "integer"
+          },
+          {
+            "name": "x2",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "2",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "derived_delta",
+      "sql": "SELECT sample.x1, sample.x2 FROM (SELECT id,customer_name FROM active) AS sample(x1,x2) ORDER BY sample.x1",
+      "expected": {
+        "schema": [
+          {
+            "name": "x1",
+            "type": "integer"
+          },
+          {
+            "name": "x2",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "file-a-1"
+          ],
+          [
+            "3",
+            "file-b-3"
+          ],
+          [
+            "4",
+            "file-b-4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "join_alias",
+      "sql": "SELECT sample.id, c.region FROM active AS sample JOIN customers c ON sample.id=c.id ORDER BY sample.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "region",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            "us-west"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tablesample_control",
+      "sql": "SELECT q.id FROM (SELECT id FROM active) TABLESAMPLE (100 PERCENT) q ORDER BY q.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "tablesample_alias",
+      "sql": "SELECT sample.id FROM (SELECT id FROM active) TABLESAMPLE (100 PERCENT) AS sample ORDER BY sample.id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "3"
+          ],
+          [
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "control",
+      "sql": "SELECT c.id FROM customers AS c ORDER BY c.id DESC LIMIT 3",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "9"
+          ],
+          [
+            "8"
+          ],
+          [
+            "7"
+          ]
+        ]
+      }
+    }
+  ]
+}

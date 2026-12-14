@@ -1,3 +1,4 @@
+// Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::borrow::Cow;
 use std::fmt;
 use std::fmt::{Display, Formatter};
@@ -451,7 +452,6 @@ impl Keyword {
                 | Self::Pivot
                 | Self::Prewhere
                 | Self::Qualify
-                | Self::Sample
                 | Self::Select
                 | Self::Set
                 | Self::Settings
