@@ -171,6 +171,7 @@ impl TypeMerger for VariantTypeMerger {
         let ((p1, s1), (p2, s2)) = match (left, right) {
             (Decimal(p1, s1), Decimal(p2, s2)) => ((p1, s1), (p2, s2)),
             (Decimal(p, s), Long) | (Long, Decimal(p, s)) => ((p, s), (20, 0)),
+            (Long, Double) | (Double, Long) => return Double,
             (Decimal(..), Float | Double) | (Float | Double, Decimal(..)) => return Double,
             _ => return Variant,
         };
