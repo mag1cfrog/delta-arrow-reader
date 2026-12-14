@@ -25,17 +25,20 @@ use datafusion_common::{
     HashMap,
     cast::{as_large_list_array, as_list_array},
     metadata::FieldMetadata,
-    tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRewriter},
+    tree_node::{
+        Transformed, TransformedResult, TreeNode, TreeNodeRecursion, TreeNodeRewriter,
+    },
 };
 use datafusion_expr::expr::HigherOrderFunction;
 use datafusion_expr::physical_planning_context::PhysicalPlanningContext;
+use datafusion_expr::simplify::REGEX_PLANNING_SIZE_LIMIT_BYTES;
 use datafusion_expr::{
     BinaryExpr, Case, ColumnarValue, Expr, ExprSchemable, Like, Operator, Volatility,
     and, binary::BinaryTypeCoercer, lit, or, preimage::PreimageResult,
 };
 use datafusion_expr::{
     Cast, TryCast,
-    simplify::{ExprSimplifyResult, REGEX_PLANNING_SIZE_LIMIT_BYTES},
+    simplify::{ExprSimplifyResult, SparkArrayIndexError},
 };
 use datafusion_expr::{expr::ScalarFunction, interval_arithmetic::NullableInterval};
 use datafusion_expr::{
@@ -101,6 +104,7 @@ pub struct ExprSimplifier {
     canonicalize: bool,
     /// Maximum number of simplifier cycles
     max_simplifier_cycles: u32,
+    preserve_local_input_errors: bool,
 }
 
 /// Largest `IN` list considered for expansion into binary comparisons.
@@ -123,7 +127,18 @@ impl ExprSimplifier {
             guarantees: vec![],
             canonicalize: true,
             max_simplifier_cycles: DEFAULT_MAX_SIMPLIFIER_CYCLES,
+            preserve_local_input_errors: false,
         }
+    }
+
+    /// Preserve conversion errors while preparing Spark local input.
+    /// Keep comparison operands in order and retain required IS NULL operands
+    /// until local evaluation consumes them. Disables canonicalization and
+    /// comparison-cast removal for this pass; default simplification is unchanged.
+    pub fn with_local_input_errors(mut self) -> Self {
+        self.preserve_local_input_errors = true;
+        self.canonicalize = false;
+        self
     }
 
     /// Simplifies this [`Expr`] as much as possible, evaluating
@@ -189,8 +204,10 @@ impl ExprSimplifier {
         mut expr: Expr,
     ) -> Result<(Transformed<Expr>, u32)> {
         let mut simplifier = Simplifier::new(&self.info);
+        simplifier.preserve_local_input_errors = self.preserve_local_input_errors;
         let config_options = Some(Arc::clone(self.info.config_options()));
-        let mut const_evaluator = ConstEvaluator::try_new(config_options)?;
+        let mut const_evaluator = ConstEvaluator::try_new(config_options, &self.info)?;
+        const_evaluator.preserve_local_input_errors = self.preserve_local_input_errors;
         let mut shorten_in_list_simplifier =
             ShortenInListSimplifier::new(self.info.schema());
         let guarantees_map: HashMap<&Expr, &NullableInterval> =
@@ -228,6 +245,12 @@ impl ExprSimplifier {
             Transformed::new_transformed(expr, has_transformed),
             num_cycles,
         ))
+    }
+
+    /// Apply existing algebraic rules to one node without folding its children.
+    /// The caller controls traversal and evaluation of discarded scalar work.
+    pub fn simplify_algebraic_once(&self, expr: Expr) -> Result<Transformed<Expr>> {
+        Simplifier::new(&self.info).f_up(expr)
     }
 
     /// Apply type coercion to an [`Expr`] so that it can be
@@ -466,7 +489,12 @@ impl TreeNodeRewriter for Canonicalizer {
 ///
 /// Note it does not handle algebraic rewrites such as `(a or false)`
 /// --> `a`, which is handled by [`Simplifier`]
-struct ConstEvaluator {
+struct ConstEvaluator<'a> {
+    info: &'a SimplifyContext,
+    conditional: Vec<bool>,
+    // Failed ARRAY constants become NULL only beneath nonfoldable CASE/COALESCE parents.
+    array_error_becomes_null: Vec<bool>,
+    preserve_local_input_errors: bool,
     /// `can_evaluate` is used during the depth-first-search of the
     /// `Expr` tree to track if any siblings (or their descendants) were
     /// non evaluatable (e.g. had a column reference or volatile
@@ -501,10 +529,62 @@ enum ConstSimplifyResult {
     Deferred(Expr),
 }
 
-impl TreeNodeRewriter for ConstEvaluator {
+impl TreeNodeRewriter for ConstEvaluator<'_> {
     type Node = Expr;
 
     fn f_down(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
+        let mut pruned = prune_null_with_local_input_errors(
+            expr,
+            self.info,
+            self.preserve_local_input_errors,
+        )?;
+        let spark_query = self
+            .info
+            .config_options()
+            .extensions
+            .iter()
+            .any(|(prefix, _)| prefix == "dar_spark_sql_errors");
+        let fold_nested_parent = matches!(&pruned.data, Expr::ScalarFunction(_))
+            && spark_query
+            && matches!(
+                self.info.get_data_type(&pruned.data),
+                Ok(DataType::Struct(_)
+                    | DataType::List(_)
+                    | DataType::LargeList(_)
+                    | DataType::FixedSizeList(_, _)
+                    | DataType::ListView(_)
+                    | DataType::LargeListView(_))
+            );
+        // Fold Boolean parents before fallible children. Spark nested results also
+        // retain their child declarations before those children simplify.
+        if (matches!(&pruned.data, Expr::BinaryExpr(binary) if matches!(binary.op, Operator::And | Operator::Or))
+            || fold_nested_parent)
+            && !pruned.data.exists(|expr| Ok(!Self::can_evaluate(expr)))?
+        {
+            if let ConstSimplifyResult::Simplified(value, metadata) =
+                self.evaluate_to_scalar(pruned.data.clone())
+            {
+                pruned = Transformed::yes(Expr::Literal(value, metadata));
+            }
+        }
+        let expr = pruned.data;
+        self.array_error_becomes_null.push(
+            self.array_error_becomes_null
+                .last()
+                .copied()
+                .unwrap_or(false)
+                || (spark_query
+                    && expr.short_circuits()
+                    && !matches!(
+                        &expr,
+                        Expr::BinaryExpr(_) | Expr::HigherOrderFunction(_)
+                    )
+                    && expr.exists(|expr| Ok(!Self::can_evaluate(expr)))?),
+        );
+        self.conditional.push(
+            self.conditional.last().copied().unwrap_or(false)
+                || (expr.short_circuits() && !matches!(&expr, Expr::BinaryExpr(_))),
+        );
         // Default to being able to evaluate this node
         self.can_evaluate.push(true);
 
@@ -528,10 +608,13 @@ impl TreeNodeRewriter for ConstEvaluator {
         // NB: do not short circuit recursion even if we find a non
         // evaluatable node (so we can fold other children, args to
         // functions, etc.)
-        Ok(Transformed::no(expr))
+        Ok(Transformed::new_transformed(expr, pruned.transformed))
     }
 
     fn f_up(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
+        let conditional = self.conditional.pop().unwrap_or(false);
+        let array_error_becomes_null =
+            self.array_error_becomes_null.pop().unwrap_or(false);
         match self.can_evaluate.pop() {
             // Certain expressions such as `CASE` and `COALESCE` are short-circuiting
             // and may not evaluate all their sub expressions. Thus, if
@@ -545,11 +628,44 @@ impl TreeNodeRewriter for ConstEvaluator {
                     Ok(Transformed::no(Expr::Literal(s, m)))
                 }
                 ConstSimplifyResult::SimplifyRuntimeError(err, expr) => {
+                    if self
+                        .info
+                        .config_options()
+                        .extensions
+                        .iter()
+                        .any(|(prefix, _)| prefix == "dar_spark_sql_errors")
+                        && SparkArrayIndexError::is(&err)
+                    {
+                        if array_error_becomes_null {
+                            let (_, field) =
+                                expr.to_field(self.info.schema().as_ref())?;
+                            let metadata = (!field.metadata().is_empty())
+                                .then(|| FieldMetadata::from(field.as_ref()));
+                            return Ok(Transformed::yes(Expr::Literal(
+                                ScalarValue::try_new_null(field.data_type())?,
+                                metadata,
+                            )));
+                        }
+                        if !self.conditional.last().copied().unwrap_or(false) {
+                            return Err(err);
+                        }
+                    }
                     // For CAST expressions with literal inputs, propagate the error at plan time rather than deferring to execution time.
                     // This provides clearer error messages and fails fast.
                     if let Expr::Cast(Cast { ref expr, .. })
                     | Expr::TryCast(TryCast { ref expr, .. }) = expr
                         && matches!(expr.as_ref(), Expr::Literal(_, _))
+                        && !conditional
+                    {
+                        return Err(err);
+                    }
+                    // Functions that fold like Spark's constant folding fail during optimization
+                    // unless a conditional branch may skip them. A lambda variable has no value
+                    // to fold, so an expression over one is not a constant.
+                    if let Expr::ScalarFunction(ScalarFunction { ref func, .. }) = expr
+                        && func.inner().propagates_constant_folding_errors()
+                        && !conditional
+                        && !expr.exists(|e| Ok(matches!(e, Expr::LambdaVariable(_))))?
                     {
                         return Err(err);
                     }
@@ -584,7 +700,7 @@ static DUMMY_BATCH: LazyLock<RecordBatch> = LazyLock::new(|| {
     RecordBatch::try_new(DUMMY_SCHEMA.clone(), vec![col]).unwrap()
 });
 
-impl ConstEvaluator {
+impl<'a> ConstEvaluator<'a> {
     /// Create a new `ConstantEvaluator`.
     ///
     /// Note: `ConstEvaluator` filters out expressions with scalar variables
@@ -594,7 +710,10 @@ impl ConstEvaluator {
     ///
     /// The `config_options` parameter is used to pass session configuration
     /// (like timezone) to scalar functions during constant evaluation.
-    pub fn try_new(config_options: Option<Arc<ConfigOptions>>) -> Result<Self> {
+    pub fn try_new(
+        config_options: Option<Arc<ConfigOptions>>,
+        info: &'a SimplifyContext,
+    ) -> Result<Self> {
         // The dummy column name is unused and doesn't matter as only
         // expressions without column references can be evaluated
 
@@ -602,7 +721,11 @@ impl ConstEvaluator {
         execution_props.config_options = config_options;
 
         Ok(Self {
+            info,
+            conditional: vec![],
+            array_error_becomes_null: vec![],
             can_evaluate: vec![],
+            preserve_local_input_errors: false,
             execution_props,
         })
     }
@@ -642,9 +765,11 @@ impl ConstEvaluator {
             | Expr::Placeholder(_) => false,
             Expr::ScalarFunction(ScalarFunction { func, .. }) => {
                 Self::volatility_ok(func.signature().volatility)
+                    && func.inner().supports_constant_folding()
             }
             Expr::HigherOrderFunction(HigherOrderFunction { func, .. }) => {
                 Self::volatility_ok(func.signature().volatility)
+                    && func.supports_constant_folding()
             }
             Expr::Cast(Cast { expr, field }) | Expr::TryCast(TryCast { expr, field }) => {
                 if let (
@@ -764,6 +889,77 @@ impl ConstEvaluator {
     }
 }
 
+fn unwrap_decimal_double_in_list(
+    info: &SimplifyContext,
+    left: &Expr,
+    list: &[Expr],
+    negated: bool,
+) -> Option<Expr> {
+    let (Expr::Cast(Cast { expr, field }) | Expr::TryCast(TryCast { expr, field })) =
+        left
+    else {
+        return None;
+    };
+    if field.data_type() != &DataType::Float64 {
+        return None;
+    }
+    let data_type = info.get_data_type(expr).ok()?;
+    let DataType::Decimal128(precision, scale) = data_type else {
+        return None;
+    };
+    let maximum = *arrow::datatypes::MAX_DECIMAL128_FOR_EACH_PRECISION
+        .get(usize::from(precision))?;
+    let forward = |coefficient| {
+        let ScalarValue::Float64(Some(value)) =
+            ScalarValue::Decimal128(Some(coefficient), precision, scale)
+                .cast_to(&DataType::Float64)
+                .ok()?
+        else {
+            return None;
+        };
+        Some(value.to_bits())
+    };
+    let mut converted = Vec::with_capacity(list.len());
+    for item in list {
+        let Expr::Literal(value @ ScalarValue::Float64(number), _) = item else {
+            return None;
+        };
+        let Some(number) = number else {
+            converted.push(lit(ScalarValue::Decimal128(None, precision, scale)));
+            continue;
+        };
+        if !number.is_finite() {
+            return None;
+        }
+        let ScalarValue::Decimal128(Some(coefficient), _, _) =
+            value.cast_to(&data_type).ok()?
+        else {
+            return None;
+        };
+        if coefficient.checked_abs()? > maximum
+            || forward(coefficient)? != number.to_bits()
+        {
+            return None;
+        }
+        // Decimal-to-double conversion is monotone. A round trip alone is not
+        // sufficient: adjacent Decimal values must not share this double.
+        // Only rewrite exact bitwise round trips.
+        for adjacent in [coefficient - 1, coefficient + 1] {
+            if (-maximum..=maximum).contains(&adjacent)
+                && forward(adjacent)? == number.to_bits()
+            {
+                return None;
+            }
+        }
+        converted.push(lit(ScalarValue::Decimal128(
+            Some(coefficient),
+            precision,
+            scale,
+        )));
+    }
+    Some(expr.as_ref().clone().in_list(converted, negated))
+}
+
 fn should_evaluate_const_expr(expr: &Expr) -> bool {
     match expr {
         Expr::ScalarFunction(ScalarFunction { func, args }) => {
@@ -809,6 +1005,98 @@ fn regex_is_within_planning_budget(op: &Operator, pattern: &Expr) -> bool {
     !matches!(builder.build(), Err(RegexError::CompiledTooBig(_)))
 }
 
+// Prune NULL-propagating parents and redundant Spark IS NULL and IS NOT NULL checks before
+// folding children.
+// Scalar subqueries retain their separate planning/error checks.
+pub fn prune_null(expr: Expr, info: &SimplifyContext) -> Result<Transformed<Expr>> {
+    prune_null_with_local_input_errors(expr, info, false)
+}
+
+fn null_literal(expr: &Expr) -> bool {
+    match expr {
+        Expr::Literal(value, _) => value.is_null(),
+        Expr::Cast(cast) => null_literal(&cast.expr),
+        Expr::TryCast(cast) => null_literal(&cast.expr),
+        Expr::Alias(alias) => null_literal(&alias.expr),
+        _ => false,
+    }
+}
+
+fn null_binary_can_be_pruned(
+    binary: &BinaryExpr,
+    preserve_local_input_errors: bool,
+) -> bool {
+    let keep_left = preserve_local_input_errors
+        && matches!(
+            binary.op,
+            Operator::Eq
+                | Operator::NotEq
+                | Operator::Lt
+                | Operator::LtEq
+                | Operator::Gt
+                | Operator::GtEq
+        );
+    binary.op.returns_null_on_null()
+        && (null_literal(&binary.left) || (!keep_left && null_literal(&binary.right)))
+}
+
+fn prune_null_with_local_input_errors(
+    expr: Expr,
+    info: &SimplifyContext,
+    preserve_local_input_errors: bool,
+) -> Result<Transformed<Expr>> {
+    match &expr {
+        // Spark NULL inspection follows early local input evaluation. Spark folds IS NULL and
+        // IS NOT NULL of a required expression before folding its constants.
+        Expr::IsNull(_) | Expr::IsNotNull(_)
+            if !preserve_local_input_errors
+                && info
+                    .config_options()
+                    .extensions
+                    .iter()
+                    .any(|(prefix, _)| prefix == "dar_spark_sql_errors")
+                && !expr.contains_scalar_subquery() =>
+        {
+            return Simplifier::new(info).f_up(expr);
+        }
+        Expr::BinaryExpr(binary)
+            if null_binary_can_be_pruned(binary, preserve_local_input_errors)
+                && !expr.contains_scalar_subquery() =>
+        {
+            return Ok(Transformed::yes(Expr::Literal(
+                ScalarValue::try_new_null(&info.get_data_type(&expr)?)?,
+                None,
+            )));
+        }
+        Expr::ScalarFunction(f)
+            if f.args.iter().any(null_literal) && !expr.contains_scalar_subquery() =>
+        {
+            let args = f
+                .args
+                .iter()
+                .map(|arg| {
+                    if null_literal(arg) {
+                        Ok(Expr::Literal(
+                            ScalarValue::try_new_null(&info.get_data_type(arg)?)?,
+                            None,
+                        ))
+                    } else {
+                        Ok(arg.clone())
+                    }
+                })
+                .collect::<Result<Vec<_>>>()?;
+            if let Ok(ExprSimplifyResult::Simplified(literal)) =
+                f.func.simplify(args, info)
+                && matches!(&literal, Expr::Literal(value, _) if value.is_null())
+            {
+                return Ok(Transformed::yes(literal));
+            }
+        }
+        _ => {}
+    }
+    Ok(Transformed::no(expr))
+}
+
 /// Simplifies [`Expr`]s by applying algebraic transformation rules
 ///
 /// Example transformations that are applied:
@@ -820,11 +1108,59 @@ fn regex_is_within_planning_budget(op: &Operator, pattern: &Expr) -> bool {
 /// * `expr = null` and `expr != null` to `null`
 struct Simplifier<'a> {
     info: &'a SimplifyContext,
+    conditional: Vec<bool>,
+    preserve_local_input_errors: bool,
+}
+
+fn spark_case_result_eq(left: &Expr, right: &Expr) -> bool {
+    // Spark literal identity equates signed zero and NaN, without changing the returned bits.
+    match (left, right) {
+        (
+            Expr::Literal(ScalarValue::Float32(Some(a)), am),
+            Expr::Literal(ScalarValue::Float32(Some(b)), bm),
+        ) => am == bm && (a == b || (a.is_nan() && b.is_nan())),
+        (
+            Expr::Literal(ScalarValue::Float64(Some(a)), am),
+            Expr::Literal(ScalarValue::Float64(Some(b)), bm),
+        ) => am == bm && (a == b || (a.is_nan() && b.is_nan())),
+        _ => left == right,
+    }
+}
+
+fn spark_case_is_volatile(expr: &Expr) -> Result<bool> {
+    expr.exists(|expr| {
+        if expr.is_volatile_node() {
+            return Ok(true);
+        }
+        let subquery = match expr {
+            Expr::ScalarSubquery(subquery) => subquery,
+            Expr::Exists(exists) => &exists.subquery,
+            Expr::InSubquery(in_subquery) => &in_subquery.subquery,
+            _ => return Ok(false),
+        };
+        Ok(subquery.subquery.apply_with_subqueries(|plan| {
+            // Opaque extension nodes can hide nondeterministic producers.
+            if matches!(plan, datafusion_expr::LogicalPlan::Extension(_)) {
+                return Ok(TreeNodeRecursion::Stop);
+            }
+            plan.apply_expressions(|expr| {
+                Ok(if expr.is_volatile() {
+                    TreeNodeRecursion::Stop
+                } else {
+                    TreeNodeRecursion::Continue
+                })
+            })
+        })? == TreeNodeRecursion::Stop)
+    })
 }
 
 impl<'a> Simplifier<'a> {
     pub fn new(info: &'a SimplifyContext) -> Self {
-        Self { info }
+        Self {
+            info,
+            conditional: vec![],
+            preserve_local_input_errors: false,
+        }
     }
 }
 
@@ -851,8 +1187,17 @@ fn modulo_one_is_zero_type(data_type: &DataType) -> bool {
 impl TreeNodeRewriter for Simplifier<'_> {
     type Node = Expr;
 
+    fn f_down(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
+        self.conditional.push(
+            self.conditional.last().copied().unwrap_or(false)
+                || (expr.short_circuits() && !matches!(&expr, Expr::BinaryExpr(_))),
+        );
+        Ok(Transformed::no(expr))
+    }
+
     /// rewrite the expression simplifying any constant expressions
     fn f_up(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
+        let conditional = self.conditional.pop().unwrap_or(false);
         use datafusion_expr::Operator::{
             And, BitwiseAnd, BitwiseOr, BitwiseShiftLeft, BitwiseShiftRight, BitwiseXor,
             Divide, Eq, Modulo, Multiply, NotEq, Or, RegexIMatch, RegexMatch,
@@ -864,12 +1209,12 @@ impl TreeNodeRewriter for Simplifier<'_> {
             // `value op NULL` -> `NULL`
             // `NULL op value` -> `NULL`
             // except for few operators that can return non-null value even when one of the operands is NULL
-            ref expr @ Expr::BinaryExpr(BinaryExpr {
-                ref left,
-                ref op,
-                ref right,
-            }) if op.returns_null_on_null()
-                && (is_null(left.as_ref()) || is_null(right.as_ref())) =>
+            ref expr @ Expr::BinaryExpr(ref binary)
+                if (is_null(&binary.left) || is_null(&binary.right))
+                    && null_binary_can_be_pruned(
+                        binary,
+                        self.preserve_local_input_errors,
+                    ) =>
             {
                 Transformed::yes(Expr::Literal(
                     ScalarValue::try_new_null(&info.get_data_type(expr)?)?,
@@ -909,7 +1254,10 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 left,
                 op: Eq,
                 right,
-            }) if is_bool_lit(&right) && info.is_boolean_type(&left)? => {
+            }) if is_bool_lit(&right)
+                && (!self.preserve_local_input_errors || !is_null(&right))
+                && info.is_boolean_type(&left)? =>
+            {
                 Transformed::yes(match as_bool_lit(&right)? {
                     Some(true) => *left,
                     Some(false) => Expr::Not(left),
@@ -959,7 +1307,10 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 left,
                 op: NotEq,
                 right,
-            }) if is_bool_lit(&right) && info.is_boolean_type(&left)? => {
+            }) if is_bool_lit(&right)
+                && (!self.preserve_local_input_errors || !is_null(&right))
+                && info.is_boolean_type(&left)? =>
+            {
                 Transformed::yes(match as_bool_lit(&right)? {
                     Some(true) => Expr::Not(left),
                     Some(false) => *left,
@@ -1227,7 +1578,8 @@ impl TreeNodeRewriter for Simplifier<'_> {
             // Rules for Modulo
             //
 
-            // A % 1 --> 0 (if A is non-null and its type guarantees an integer value)
+            // Only integral A satisfies A % 1 == 0. Decimal fractions survive.
+            // Floating NaN/infinity also require the native remainder kernel.
             Expr::BinaryExpr(BinaryExpr {
                 left,
                 op: Modulo,
@@ -1475,15 +1827,25 @@ impl TreeNodeRewriter for Simplifier<'_> {
             // CASE WHEN false THEN A END --> NULL
             // CASE WHEN false THEN A ELSE B END --> B
             // CASE WHEN X THEN A WHEN false THEN B END --> CASE WHEN X THEN A ELSE B END
-            Expr::Case(Case {
-                expr: None,
-                when_then_expr,
-                mut else_expr,
-            }) if when_then_expr
-                .iter()
-                .any(|(when, _)| is_true(when.as_ref()) || is_false(when.as_ref())) =>
+            Expr::Case(case)
+                if (case.expr.is_none() || case.is_spark_searched())
+                    && case.when_then_expr.iter().any(|(when, _)| {
+                        is_true(when.as_ref())
+                            || is_false(when.as_ref())
+                            || is_null(when.as_ref())
+                    }) =>
             {
-                let out_type = info.get_data_type(&when_then_expr[0].1)?;
+                // A synthesized NULL keeps the complete Spark result type, including nested fields.
+                let out_type = if case.is_spark_searched() {
+                    info.get_data_type(&Expr::Case(case.clone()))?
+                } else {
+                    info.get_data_type(&case.when_then_expr[0].1)?
+                };
+                let Case {
+                    expr,
+                    when_then_expr,
+                    mut else_expr,
+                } = case;
                 let mut new_when_then_expr = Vec::with_capacity(when_then_expr.len());
 
                 for (when, then) in when_then_expr.into_iter() {
@@ -1492,10 +1854,10 @@ impl TreeNodeRewriter for Simplifier<'_> {
                         // CASE WHEN X THEN A WHEN TRUE THEN B ... END --> CASE WHEN X THEN A ELSE B END
                         else_expr = Some(then);
                         break;
-                    } else if !is_false(when.as_ref()) {
+                    } else if !is_false(when.as_ref()) && !is_null(when.as_ref()) {
                         new_when_then_expr.push((when, then));
                     }
-                    // else: skip WHEN false cases
+                    // FALSE and NULL conditions cannot select a branch.
                 }
 
                 // Exclude CASE statement altogether if there are no when-then expressions left
@@ -1512,10 +1874,46 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 }
 
                 Transformed::yes(Expr::Case(Case {
-                    expr: None,
+                    expr,
                     when_then_expr: new_when_then_expr,
                     else_expr,
                 }))
+            }
+
+            // Equal results still retain the prefix through the last volatile guard.
+            Expr::Case(mut case) if case.is_spark_searched() => {
+                let fallback = match &case.else_expr {
+                    Some(fallback) => *fallback.clone(),
+                    None => Expr::Literal(
+                        ScalarValue::try_new_null(
+                            &info.get_data_type(&Expr::Case(case.clone()))?,
+                        )?,
+                        None,
+                    ),
+                };
+                if !spark_case_is_volatile(&fallback)?
+                    && case
+                        .when_then_expr
+                        .iter()
+                        .all(|(_, then)| spark_case_result_eq(then, &fallback))
+                {
+                    let mut retained = 0;
+                    for (index, (when, _)) in case.when_then_expr.iter().enumerate().rev()
+                    {
+                        if spark_case_is_volatile(when)? {
+                            retained = index + 1;
+                            break;
+                        }
+                    }
+                    if retained == 0 {
+                        return Ok(Transformed::yes(fallback));
+                    }
+                    if retained < case.when_then_expr.len() {
+                        case.when_then_expr.truncate(retained);
+                        return Ok(Transformed::yes(Expr::Case(case)));
+                    }
+                }
+                Transformed::no(Expr::Case(case))
             }
 
             // CASE
@@ -1616,7 +2014,15 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 )
             }
             Expr::ScalarFunction(ScalarFunction { func: udf, args }) => {
-                match udf.simplify(args, info)? {
+                let original = conditional.then(|| args.clone());
+                let simplified = match udf.simplify(args, info) {
+                    Ok(result) => result,
+                    Err(_) if conditional => {
+                        ExprSimplifyResult::Original(original.unwrap())
+                    }
+                    Err(error) => return Err(error),
+                };
+                match simplified {
                     ExprSimplifyResult::Original(args) => {
                         Transformed::no(Expr::ScalarFunction(ScalarFunction {
                             func: udf,
@@ -1758,7 +2164,12 @@ impl TreeNodeRewriter for Simplifier<'_> {
             }
 
             // a is null/unknown --> false (if a is not nullable)
-            Expr::IsNull(expr) | Expr::IsUnknown(expr) if !info.nullable(&expr)? => {
+            Expr::IsNull(expr)
+                if !self.preserve_local_input_errors && !info.nullable(&expr)? =>
+            {
+                Transformed::yes(lit(false))
+            }
+            Expr::IsUnknown(expr) if !info.nullable(&expr)? => {
                 Transformed::yes(lit(false))
             }
 
@@ -1990,7 +2401,8 @@ impl TreeNodeRewriter for Simplifier<'_> {
             // For case:
             // try_cast/cast(expr as data_type) op literal
             Expr::BinaryExpr(BinaryExpr { left, op, right })
-                if supports_cast_predicate_for_binary(info, &left, op, &right)
+                if !self.preserve_local_input_errors
+                    && supports_cast_predicate_for_binary(info, &left, op, &right)
                     && op.supports_propagation() =>
             {
                 rewrite_cast_predicate_for_binary(info, *left, *right, op)?
@@ -1999,7 +2411,8 @@ impl TreeNodeRewriter for Simplifier<'_> {
             // -->
             // try_cast/cast(expr as data_type) op_swap literal
             Expr::BinaryExpr(BinaryExpr { left, op, right })
-                if op.supports_propagation()
+                if !self.preserve_local_input_errors
+                    && op.supports_propagation()
                     && op.swap().is_some_and(|swapped| {
                         supports_cast_predicate_for_binary(info, &right, swapped, &left)
                     }) =>
@@ -2017,7 +2430,9 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 expr,
                 list,
                 negated,
-            }) if supports_cast_predicate_for_inlist(info, &expr, &list) => {
+            }) if !self.preserve_local_input_errors
+                && supports_cast_predicate_for_inlist(info, &expr, &list) =>
+            {
                 rewrite_cast_predicate_for_inlist(info, *expr, list, negated)?
             }
 
@@ -2072,6 +2487,15 @@ impl TreeNodeRewriter for Simplifier<'_> {
                 list,
                 negated,
             }) => {
+                // ponytail: match native short-list inlining; benchmark Decimal
+                // set lookup before extending this to larger lists.
+                if !self.preserve_local_input_errors
+                    && list.len() <= THRESHOLD_INLINE_INLIST
+                    && let Some(rewritten) =
+                        unwrap_decimal_double_in_list(info, &expr, &list, negated)
+                {
+                    return Ok(Transformed::yes(rewritten));
+                }
                 if list.len() > THRESHOLD_INLINE_INLIST || list.iter().any(is_null) {
                     return Ok(Transformed::no(Expr::InList(InList {
                         expr,
@@ -4398,6 +4822,90 @@ mod tests {
     }
 
     #[test]
+    fn simplify_case_null_conditions() -> Result<()> {
+        use crate::simplify_expressions::{ExprSimplifier, SimplifyContext};
+        use arrow::datatypes::{DataType, Field, Schema};
+        use datafusion_common::{DFSchema, ScalarValue};
+        use datafusion_expr::{Case, Expr, col, lit};
+        use std::sync::Arc;
+
+        for data_type in [
+            DataType::Int64,
+            DataType::Boolean,
+            DataType::Utf8,
+            DataType::Decimal128(12, 3),
+        ] {
+            let schema = Arc::new(DFSchema::try_from(Schema::new(vec![
+                Field::new("discarded", data_type.clone(), false),
+                Field::new("value", data_type.clone(), false),
+                Field::new("flag", DataType::Boolean, true),
+            ]))?);
+            let simplifier = ExprSimplifier::new(
+                SimplifyContext::builder().with_schema(schema).build(),
+            );
+            for condition in [lit(ScalarValue::Boolean(None)), lit(ScalarValue::Null)] {
+                let dead = (Box::new(condition), Box::new(col("discarded")));
+                for branches in [
+                    vec![dead.clone()],
+                    vec![
+                        (Box::new(lit(false)), Box::new(col("discarded"))),
+                        dead.clone(),
+                    ],
+                ] {
+                    let with_else = Expr::Case(Case::new(
+                        None,
+                        branches.clone(),
+                        Some(Box::new(col("value"))),
+                    ));
+                    assert_eq!(
+                        simplifier.simplify_algebraic_once(with_else.clone())?.data,
+                        col("value")
+                    );
+                    assert_eq!(simplifier.simplify(with_else)?, col("value"));
+                    let without_else = Expr::Case(Case::new(None, branches, None));
+                    assert_eq!(
+                        simplifier.simplify_algebraic_once(without_else)?.data,
+                        lit(ScalarValue::try_new_null(&data_type)?)
+                    );
+                }
+                // A nullable column can be true. Keep its position and branch.
+                if data_type == DataType::Int64 {
+                    let live = (Box::new(col("flag")), Box::new(col("discarded")));
+                    for branches in [
+                        vec![dead.clone(), live.clone()],
+                        vec![live.clone(), dead.clone()],
+                    ] {
+                        let expr = Expr::Case(Case::new(
+                            None,
+                            branches,
+                            Some(Box::new(col("value"))),
+                        ));
+                        let expected = Expr::Case(Case::new(
+                            None,
+                            vec![live.clone()],
+                            Some(Box::new(col("value"))),
+                        ));
+                        assert_eq!(
+                            simplifier.simplify_algebraic_once(expr)?.data,
+                            expected
+                        );
+                    }
+                    let expr = Expr::Case(Case::new(
+                        Some(Box::new(col("value"))),
+                        vec![dead],
+                        Some(Box::new(col("value"))),
+                    ));
+                    assert_eq!(
+                        simplifier.simplify_algebraic_once(expr.clone())?.data,
+                        expr
+                    );
+                }
+            }
+        }
+        Ok(())
+    }
+
+    #[test]
     fn simplify_expr_case_when_first_true() {
         // CASE WHEN true THEN 1 ELSE c1 END --> 1
         assert_eq!(
@@ -6078,5 +6586,178 @@ mod tests {
             result, expr,
             "Struct cast with empty (0-row) array should remain unchanged"
         );
+    }
+}
+
+#[cfg(test)]
+mod decimal_membership_tests {
+    use super::*;
+    use arrow::datatypes::Field;
+    use datafusion_common::{DFSchema, DFSchemaRef};
+    use datafusion_expr::{cast, col, try_cast};
+    use std::sync::Arc;
+    fn expr_test_schema() -> DFSchemaRef {
+        Arc::new(
+            DFSchema::from_unqualified_fields(
+                vec![
+                    Field::new("c3", DataType::Decimal128(18, 2), false),
+                    Field::new("c4", DataType::Decimal128(38, 37), false),
+                ]
+                .into(),
+                arrow::datatypes::Metadata::default(),
+            )
+            .unwrap(),
+        )
+    }
+    fn optimize_test(expr: Expr, schema: &DFSchemaRef) -> Expr {
+        let simplifier = ExprSimplifier::new(
+            SimplifyContext::builder()
+                .with_schema(Arc::clone(schema))
+                .build(),
+        );
+
+        simplifier.simplify(expr).unwrap()
+    }
+
+    fn lit_decimal(value: i128, precision: u8, scale: i8) -> Expr {
+        lit(ScalarValue::Decimal128(Some(value), precision, scale))
+    }
+
+    #[test]
+    fn test_decimal_double_in_list_requires_unique_inverse() {
+        let schema = expr_test_schema();
+        let info = SimplifyContext::builder().with_schema(schema).build();
+        let left = cast(col("c3"), DataType::Float64);
+        let list = vec![lit(0.25_f64), lit(0.5_f64), lit(0.75_f64)];
+        for negated in [false, true] {
+            let expected = col("c3").in_list(
+                [25, 50, 75].map(|n| lit_decimal(n, 18, 2)).to_vec(),
+                negated,
+            );
+            assert_eq!(
+                unwrap_decimal_double_in_list(&info, &left, &list, negated),
+                Some(expected.clone())
+            );
+            assert_eq!(
+                unwrap_decimal_double_in_list(
+                    &info,
+                    &try_cast(col("c3"), DataType::Float64),
+                    &list,
+                    negated,
+                ),
+                Some(expected)
+            );
+        }
+        for number in [
+            -0.0,
+            0.25001,
+            9e15,
+            1e300,
+            f64::NAN,
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+        ] {
+            assert!(
+                unwrap_decimal_double_in_list(
+                    &info,
+                    &left,
+                    &[lit(0.25_f64), lit(number)],
+                    false,
+                )
+                .is_none(),
+                "{number}"
+            );
+        }
+        assert!(
+            unwrap_decimal_double_in_list(
+                &info,
+                &cast(col("c4"), DataType::Float64),
+                &[lit(0.1_f64)],
+                false,
+            )
+            .is_none()
+        );
+        assert!(
+            unwrap_decimal_double_in_list(
+                &info,
+                &left,
+                &[lit(0.25_f64), col("c3")],
+                false,
+            )
+            .is_none()
+        );
+    }
+
+    #[test]
+    fn test_decimal_double_in_list_exhaustive_small_domains() -> Result<()> {
+        use arrow::array::{AsArray, Decimal128Array};
+        use arrow::datatypes::Schema;
+        use arrow::record_batch::RecordBatch;
+        use datafusion_physical_expr::{
+            create_physical_expr, execution_props::ExecutionProps,
+        };
+
+        let (mut rewritten, mut retained) = (0, 0);
+        for scale in [-2, 0, 2, 3] {
+            let schema = Arc::new(Schema::new(vec![Field::new(
+                "v",
+                DataType::Decimal128(3, scale),
+                true,
+            )]));
+            let values = Decimal128Array::from_iter(
+                (-999..=999).map(Some).chain(std::iter::once(None)),
+            )
+            .with_precision_and_scale(3, scale)?;
+            let batch = RecordBatch::try_new(schema.clone(), vec![Arc::new(values)])?;
+            let df_schema = Arc::new(DFSchema::try_from(schema)?);
+            let info = SimplifyContext::builder()
+                .with_schema(df_schema.clone())
+                .build();
+            let left = cast(col("v"), DataType::Float64);
+            for coefficient in [-999, -500, -250, -1, 0, 1, 250, 500, 999] {
+                let ScalarValue::Float64(Some(value)) =
+                    ScalarValue::Decimal128(Some(coefficient), 3, scale)
+                        .cast_to(&DataType::Float64)?
+                else {
+                    unreachable!()
+                };
+                for number in [value.next_down(), value, value.next_up()] {
+                    let list = vec![lit(number), lit(ScalarValue::Float64(None))];
+                    for negated in [false, true] {
+                        let original = left.clone().in_list(list.clone(), negated);
+                        let replacement =
+                            unwrap_decimal_double_in_list(&info, &left, &list, negated);
+                        rewritten += usize::from(replacement.is_some());
+                        retained += usize::from(replacement.is_none());
+                        let simplified = optimize_test(original.clone(), &df_schema);
+                        if let Some(replacement) = replacement {
+                            assert_eq!(
+                                simplified,
+                                optimize_test(replacement, &df_schema)
+                            );
+                        }
+                        let evaluate = |expr: &Expr| {
+                            create_physical_expr(
+                                expr,
+                                &df_schema,
+                                &ExecutionProps::new(),
+                                &PhysicalPlanningContext::default(),
+                            )?
+                            .evaluate(&batch)?
+                            .into_array(batch.num_rows())
+                        };
+                        let before = evaluate(&original)?;
+                        let after = evaluate(&simplified)?;
+                        assert_eq!(
+                            before.as_boolean().iter().collect::<Vec<_>>(),
+                            after.as_boolean().iter().collect::<Vec<_>>(),
+                            "scale={scale}, literal={number}, negated={negated}",
+                        );
+                    }
+                }
+            }
+        }
+        assert!(rewritten > 0 && retained > 0);
+        Ok(())
     }
 }

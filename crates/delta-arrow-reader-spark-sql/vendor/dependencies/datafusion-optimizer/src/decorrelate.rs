@@ -682,22 +682,34 @@ impl TreeNodeRewriter for PullUpCorrelatedExpr {
                     &self.correlated_subquery_cols_map,
                     &mut local_correlated_cols,
                 );
-                let mut new_correlated_cols = BTreeSet::new();
-                for col in local_correlated_cols.iter() {
-                    new_correlated_cols
-                        .insert(Column::new(Some(alias.alias.clone()), col.name.clone()));
-                }
-
-                let new_plan = if alias.input.schema().fields().len()
-                    != alias.schema.fields().len()
+                let new_plan = if !local_correlated_cols.is_empty()
+                    || alias.input.schema().fields().len() != alias.schema.fields().len()
                 {
-                    LogicalPlanBuilder::from((*alias.input).clone())
-                        .alias(alias.alias.clone())?
-                        .build()?
+                    plan.clone().recompute_schema()?
                 } else {
                     plan.clone()
                 };
-
+                // The alias can disambiguate repeated names. Follow each input
+                // position without stripping outer references before build_join_filter.
+                let mut new_correlated_cols = BTreeSet::new();
+                if !local_correlated_cols.is_empty() {
+                    let mut replacements = HashMap::new();
+                    for col in &local_correlated_cols {
+                        let index = alias.input.schema().index_of_column(col)?;
+                        let renamed =
+                            Column::from(new_plan.schema().qualified_field(index));
+                        new_correlated_cols.insert(renamed.clone());
+                        replacements.insert(col, renamed);
+                    }
+                    let replacements =
+                        replacements.iter().map(|(&k, v)| (k, v)).collect();
+                    for filter in &mut self.join_filters {
+                        *filter = datafusion_expr::expr_rewriter::replace_col(
+                            filter.clone(),
+                            &replacements,
+                        )?;
+                    }
+                }
                 self.correlated_subquery_cols_map
                     .insert(new_plan.clone(), new_correlated_cols);
                 if let Some(input_map) = self.collected_count_expr_map.get(&*alias.input)
@@ -1435,6 +1447,75 @@ mod tests {
             build_join_filter(filters, [&column, &column], "sq")?,
             Some(col("sq.a").eq(col("t.a")).and(col("t.a").gt(lit(1))))
         );
+        Ok(())
+    }
+}
+
+#[cfg(test)]
+mod dar_tests {
+    use super::*;
+    use crate::test::test_table_scan_with_name;
+    use arrow::datatypes::DataType;
+    use datafusion_common::TableReference;
+    use datafusion_expr::{col, out_ref_col};
+    use datafusion_functions_aggregate::expr_fn::count;
+
+    #[test]
+    fn aliases_preserve_pulled_up_fields_and_filters() -> Result<()> {
+        let alias = TableReference::bare("Z.Mixed");
+        let filtered = LogicalPlanBuilder::from(test_table_scan_with_name("i")?)
+            .filter(col("i.a").eq(out_ref_col(DataType::UInt32, "o.a")))?
+            .build()?;
+        for (alias_above_aggregate, output_name, key_name) in
+            [(true, "n", "a"), (false, "n", "a"), (true, "a", "a:1")]
+        {
+            let aggregate = |input: LogicalPlan| {
+                LogicalPlanBuilder::from(input)
+                    .aggregate(Vec::<Expr>::new(), vec![count(lit(1_i64))])?
+                    .project(vec![count(lit(1_i64)).alias_qualified(
+                        (output_name == "a").then(|| TableReference::bare("agg")),
+                        output_name,
+                    )])?
+                    .build()
+            };
+            let input = if alias_above_aggregate {
+                aggregate(filtered.clone())?
+            } else {
+                // Projection pruning can hide a key while its correlated filter
+                // still waits for the next lateral-decorrelation pass.
+                LogicalPlanBuilder::from(filtered.clone())
+                    .project(Vec::<Expr>::new())?
+                    .build()?
+            };
+            let aliased = LogicalPlanBuilder::from(input)
+                .alias(alias.clone())?
+                .build()?;
+            let plan = if alias_above_aggregate {
+                LogicalPlanBuilder::from(aliased)
+                    .project(vec![Expr::Column(Column::new(
+                        Some(alias.clone()),
+                        output_name,
+                    ))])?
+                    .build()?
+            } else {
+                aggregate(aliased)?
+            };
+            let mut pull_up =
+                PullUpCorrelatedExpr::new().with_need_handle_count_bug(true);
+            let rewritten = plan.rewrite(&mut pull_up).data()?;
+            let key = Column::new(Some(alias.clone()), key_name);
+            assert!(rewritten.schema().has_column(&key));
+            assert!(
+                rewritten
+                    .schema()
+                    .has_column(&Column::new_unqualified(UN_MATCHED_ROW_INDICATOR,))
+            );
+            assert_eq!(
+                pull_up.join_filters,
+                vec![Expr::Column(key).eq(out_ref_col(DataType::UInt32, "o.a"))]
+            );
+            assert!(pull_up.can_pull_up);
+        }
         Ok(())
     }
 }

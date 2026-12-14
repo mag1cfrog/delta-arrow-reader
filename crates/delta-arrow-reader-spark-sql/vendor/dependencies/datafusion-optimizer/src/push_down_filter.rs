@@ -1433,7 +1433,10 @@ impl OptimizerRule for PushDownFilter {
                 let predicate_push_or_keep: Vec<bool> =
                     split_conjunction(&filter.predicate)
                         .iter()
-                        .map(|expr| !references_any_column(expr, &prevent_cols))
+                        .map(|expr| {
+                            !expr.is_volatile()
+                                && !references_any_column(expr, &prevent_cols)
+                        })
                         .collect();
 
                 // all predicates are kept, no changes needed

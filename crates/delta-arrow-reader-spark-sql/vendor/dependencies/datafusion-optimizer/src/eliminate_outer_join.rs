@@ -373,6 +373,75 @@ fn extract_null_rejecting_sides(
     }
 }
 
+/// Whether NULL input must make a value NULL or prevent a predicate being true.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum NullRejectionContext {
+    /// A WHERE predicate rejects both false and NULL.
+    Predicate,
+    /// An enclosing expression requires a NULL value, not merely false.
+    Value,
+}
+
+/// Prove that NULL padding of one input is rejected without evaluating values.
+///
+/// `column_rejects_null` resolves each column in the supplied context. For a
+/// direct join input it tests schema membership; a caller following projected
+/// columns can resolve their definitions without copying expression trees.
+/// Unknown expressions return false. OR requires both operands to reject the
+/// same input, even when they reference different columns from that input.
+pub fn rejects_null_input<F>(
+    expr: &Expr,
+    context: NullRejectionContext,
+    column_rejects_null: &mut F,
+) -> Result<bool>
+where
+    F: FnMut(&Column, NullRejectionContext) -> Result<bool>,
+{
+    use NullRejectionContext::{Predicate, Value};
+    Ok(match expr {
+        Expr::Column(column) => return column_rejects_null(column, context),
+        Expr::BinaryExpr(BinaryExpr { left, op, right }) => match op {
+            Operator::And if context == Predicate => {
+                rejects_null_input(left, Predicate, column_rejects_null)?
+                    || rejects_null_input(right, Predicate, column_rejects_null)?
+            }
+            Operator::And | Operator::Or => {
+                rejects_null_input(left, context, column_rejects_null)?
+                    && rejects_null_input(right, context, column_rejects_null)?
+            }
+            op if op.returns_null_on_null() => {
+                rejects_null_input(left, Value, column_rejects_null)?
+                    || rejects_null_input(right, Value, column_rejects_null)?
+            }
+            _ => false,
+        },
+        Expr::Not(arg) | Expr::Negative(arg) => {
+            rejects_null_input(arg, Value, column_rejects_null)?
+        }
+        Expr::IsNotNull(arg)
+        | Expr::IsTrue(arg)
+        | Expr::IsFalse(arg)
+        | Expr::IsNotUnknown(arg) => {
+            context == Predicate && rejects_null_input(arg, Value, column_rejects_null)?
+        }
+        Expr::Cast(Cast { expr, field: _ })
+        | Expr::TryCast(TryCast { expr, field: _ }) => {
+            rejects_null_input(expr, Value, column_rejects_null)?
+        }
+        Expr::InList(InList { expr, .. }) => {
+            rejects_null_input(expr, Value, column_rejects_null)?
+        }
+        Expr::Between(between) => {
+            rejects_null_input(&between.expr, Value, column_rejects_null)?
+        }
+        Expr::Like(Like { expr, pattern, .. }) => {
+            rejects_null_input(expr, Value, column_rejects_null)?
+                || rejects_null_input(pattern, Value, column_rejects_null)?
+        }
+        _ => false,
+    })
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

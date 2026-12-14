@@ -16,6 +16,7 @@ use datafusion_expr::utils::{
 };
 
 use super::ExprSimplifier;
+use crate::optimize_projections::renames_all_scan_columns_in_order;
 use crate::optimizer::ApplyOrder;
 use crate::simplify_expressions::linear_aggregates::rewrite_multiple_linear_aggregates;
 use crate::utils::{NamePreserver, merge_into_schema};
@@ -60,6 +61,26 @@ impl SimplifyExpressions {
         plan: LogicalPlan,
         config: &dyn OptimizerConfig,
     ) -> Result<Transformed<LogicalPlan>> {
+        if let LogicalPlan::Projection(projection) = &plan
+            && renames_all_scan_columns_in_order(&projection.input, &projection.expr)
+            && projection.expr.iter().all(
+                |expr| matches!(expr, Expr::Alias(alias) if alias.metadata.is_none()),
+            )
+        {
+            // Neither a qualified column nor its rename contains work to simplify.
+            return Ok(Transformed::no(plan));
+        }
+
+        if let LogicalPlan::Subquery(mut subquery) = plan {
+            // Simplified predicates may no longer refer to the outer query.
+            let outer_ref_columns = subquery.subquery.all_out_ref_exprs();
+            let changed = subquery.outer_ref_columns != outer_ref_columns;
+            subquery.outer_ref_columns = outer_ref_columns;
+            return Ok(Transformed::new_transformed(
+                LogicalPlan::Subquery(subquery),
+                changed,
+            ));
+        }
         let schema = if let Some(merge_schema) = merge_into_schema(&plan)? {
             DFSchemaRef::new(merge_schema)
         } else if !plan.inputs().is_empty() {

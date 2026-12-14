@@ -22,9 +22,11 @@ use crate::{OptimizerConfig, OptimizerRule};
 use datafusion_expr::logical_plan::MaterializedCtePlan;
 use std::sync::Arc;
 
+use datafusion_common::datatype::FieldExt;
 use datafusion_common::{
-    Column, DFSchema, DFSchemaRef, HashMap, JoinType, Result, assert_eq_or_internal_err,
-    get_required_group_by_exprs_indices, internal_datafusion_err, internal_err,
+    Column, DFSchema, DFSchemaRef, HashMap, HashSet, JoinType, Result,
+    assert_eq_or_internal_err, get_required_group_by_exprs_indices,
+    internal_datafusion_err, internal_err,
 };
 use datafusion_expr::expr::Alias;
 use datafusion_expr::utils::passthrough_field_index;
@@ -520,6 +522,26 @@ fn optimize_subqueries(
     })
 }
 
+fn index_of_projection_column(
+    schema: &DFSchema,
+    column: &Column,
+    unique_names: Option<&HashMap<&str, Option<usize>>>,
+) -> Result<usize> {
+    if let Some(index) = unique_names
+        .and_then(|names| names.get(column.name.as_str()))
+        .copied()
+        .flatten()
+    {
+        let (qualifier, _) = schema.qualified_field(index);
+        if column.relation.as_ref().is_none_or(|relation| {
+            qualifier.is_some_and(|qualifier| relation.resolved_eq(qualifier))
+        }) {
+            return Ok(index);
+        }
+    }
+    schema.index_of_column(column)
+}
+
 /// Given a projection `proj`, this function attempts to merge it with a previous
 /// projection if it exists and if merging is beneficial. Merging is considered
 /// beneficial when expressions in the current projection are non-trivial and
@@ -585,6 +607,21 @@ fn merge_consecutive_projections_one_level(
         return Projection::try_new_with_schema(expr, input, schema).map(Transformed::no);
     };
 
+    // A fast path: if the previous projection is same as the current projection
+    // we can directly remove the current projection and return child projection.
+    let prev_schema = (prev_projection.schema.fields().len() >= 64 && expr.len() >= 64)
+        .then(|| Arc::clone(&prev_projection.schema));
+    let column_lookup = prev_schema.as_deref().map(|schema| {
+        let mut names = HashMap::with_capacity(schema.fields().len());
+        for (index, (_, field)) in schema.iter().enumerate() {
+            names
+                .entry(field.name().as_str())
+                .and_modify(|index| *index = None)
+                .or_insert(Some(index));
+        }
+        names
+    });
+
     // Count usages (referrals) of each projection expression in its input fields:
     let mut column_referral_map = HashMap::<&Column, usize>::new();
     for expr in &expr {
@@ -596,9 +633,14 @@ fn merge_consecutive_projections_one_level(
     // For details, see: https://github.com/apache/datafusion/issues/8296
     if column_referral_map.into_iter().any(|(col, usage)| {
         usage > 1
-            && !prev_projection.expr[prev_projection.schema.index_of_column(col).unwrap()]
-                .placement()
-                .should_push_to_leaves()
+            && !prev_projection.expr[index_of_projection_column(
+                &prev_projection.schema,
+                col,
+                column_lookup.as_ref(),
+            )
+            .unwrap()]
+            .placement()
+            .should_push_to_leaves()
     }) {
         // no change
         return Projection::try_new_with_schema(expr, input, schema).map(Transformed::no);
@@ -623,27 +665,29 @@ fn merge_consecutive_projections_one_level(
                 relation,
                 name,
                 metadata,
-            }) => rewrite_expr(*expr, &prev_projection).map(|result| {
-                result.update_data(|expr| {
-                    // After substitution, the inner expression may now have the
-                    // same schema_name as the alias (e.g. when an extraction
-                    // alias like `__extracted_1 AS f(x)` is resolved back to
-                    // `f(x)`). Wrapping in a redundant self-alias causes a
-                    // cosmetic `f(x) AS f(x)` due to Display vs schema_name
-                    // formatting differences. Drop the alias when it matches.
-                    if metadata.is_none() && expr.schema_name().to_string() == name {
-                        expr
-                    } else {
-                        Expr::Alias(Alias {
-                            expr: Box::new(expr),
-                            relation,
-                            name,
-                            metadata,
-                        })
-                    }
-                })
-            }),
-            e => rewrite_expr(e, &prev_projection),
+            }) => rewrite_expr(*expr, &prev_projection, column_lookup.as_ref()).map(
+                |result| {
+                    result.update_data(|expr| {
+                        // After substitution, the inner expression may now have the
+                        // same schema_name as the alias (e.g. when an extraction
+                        // alias like `__extracted_1 AS f(x)` is resolved back to
+                        // `f(x)`). Wrapping in a redundant self-alias causes a
+                        // cosmetic `f(x) AS f(x)` due to Display vs schema_name
+                        // formatting differences. Drop the alias when it matches.
+                        if metadata.is_none() && expr.schema_name().to_string() == name {
+                            expr
+                        } else {
+                            Expr::Alias(Alias {
+                                expr: Box::new(expr),
+                                relation,
+                                name,
+                                metadata,
+                            })
+                        }
+                    })
+                },
+            ),
+            e => rewrite_expr(e, &prev_projection, column_lookup.as_ref()),
         }
     })?;
 
@@ -711,7 +755,11 @@ fn merge_consecutive_projections_one_level(
 /// Projection((a as a1 + b as b1) as sum1)
 /// --Source(a, b)
 /// ```
-fn rewrite_expr(expr: Expr, input: &Projection) -> Result<Transformed<Expr>> {
+fn rewrite_expr(
+    expr: Expr,
+    input: &Projection,
+    column_lookup: Option<&HashMap<&str, Option<usize>>>,
+) -> Result<Transformed<Expr>> {
     expr.transform_up(|expr| {
         match expr {
             //  remove any intermediate aliases if they do not carry metadata
@@ -728,7 +776,7 @@ fn rewrite_expr(expr: Expr, input: &Projection) -> Result<Transformed<Expr>> {
             }
             Expr::Column(col) => {
                 // Find index of column:
-                let idx = input.schema.index_of_column(&col)?;
+                let idx = index_of_projection_column(&input.schema, &col, column_lookup)?;
                 // get the corresponding unaliased input expression
                 //
                 // For example:
@@ -870,8 +918,12 @@ fn rewrite_projection_given_requirements(
 
     let exprs_used = indices.get_at_indices(&expr);
 
-    let required_indices =
-        RequiredIndices::new().with_exprs(input.schema(), exprs_used.iter());
+    let ordered_scan_rename = renames_all_scan_columns_in_order(&input, &exprs_used);
+    let required_indices = if ordered_scan_rename {
+        RequiredIndices::new_for_all_exprs(&input)
+    } else {
+        RequiredIndices::new().with_exprs(input.schema(), exprs_used.iter())
+    };
     let old_input_schema = Arc::clone(input.schema());
     let read_indices = required_indices.indices().to_vec();
 
@@ -912,6 +964,69 @@ fn rewrite_projection_given_requirements(
                 .map(Transformed::yes)
             }
         })
+}
+
+pub(crate) const WIDE_SCAN_RENAME_MIN_COLUMNS: usize = 64;
+
+pub(crate) fn ordered_scan_rename_schema(
+    input: &LogicalPlan,
+    exprs: &[Expr],
+) -> Option<Arc<DFSchema>> {
+    let schema = input.schema();
+    if !schema.functional_dependencies().is_empty()
+        || !renames_all_scan_columns_in_order(input, exprs)
+    {
+        return None;
+    }
+
+    // The ordered-name check identifies the same field that Expr::to_field would look up.
+    let mut fields = Vec::with_capacity(exprs.len());
+    for ((_, field), expr) in schema.iter().zip(exprs) {
+        let Expr::Alias(alias) = expr else {
+            return None;
+        };
+        if alias.metadata.is_some() {
+            return None;
+        }
+        fields.push((
+            alias.relation.clone(),
+            Arc::clone(field).renamed(&alias.name),
+        ));
+    }
+
+    DFSchema::new_with_metadata(fields, schema.metadata().clone())
+        .ok()
+        .map(Arc::new)
+}
+
+pub(crate) fn renames_all_scan_columns_in_order(
+    input: &LogicalPlan,
+    exprs: &[Expr],
+) -> bool {
+    let LogicalPlan::TableScan(scan) = input else {
+        return false;
+    };
+    let schema = &scan.projected_schema;
+    if exprs.len() < WIDE_SCAN_RENAME_MIN_COLUMNS
+        || exprs.len() != schema.fields().len()
+        || !matches!(exprs.first(), Some(Expr::Alias(_)))
+    {
+        return false;
+    }
+    // Verify that the old name lookup would resolve each alias to its ordinal.
+    let mut names = HashSet::with_capacity(exprs.len());
+    schema.iter().zip(exprs).all(|((qualifier, field), expr)| {
+        let Expr::Alias(alias) = expr else {
+            return false;
+        };
+        let Expr::Column(column) = alias.expr.as_ref() else {
+            return false;
+        };
+        qualifier == Some(&scan.table_name)
+            && column.relation.as_ref() == qualifier
+            && column.name.as_str() == field.name()
+            && names.insert(field.name().as_str())
+    }) && names.len() == exprs.len()
 }
 
 /// Returns true if the input fields at `read_indices` of `old` are unchanged in

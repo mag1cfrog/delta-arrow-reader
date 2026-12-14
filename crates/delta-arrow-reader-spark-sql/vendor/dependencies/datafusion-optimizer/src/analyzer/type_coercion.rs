@@ -10,6 +10,9 @@ use itertools::Itertools as _;
 use std::sync::{Arc, LazyLock};
 
 use crate::analyzer::AnalyzerRule;
+use crate::optimize_projections::{
+    WIDE_SCAN_RENAME_MIN_COLUMNS, ordered_scan_rename_schema,
+};
 use crate::utils::{NamePreserver, merge_into_schema};
 
 use arrow::datatypes::{DataType, Field, IntervalUnit, Schema, TimeUnit};
@@ -87,7 +90,24 @@ impl AnalyzerRule for TypeCoercion {
         "type_coercion"
     }
 
-    fn analyze(&self, plan: LogicalPlan, config: &ConfigOptions) -> Result<LogicalPlan> {
+    fn analyze(
+        &self,
+        mut plan: LogicalPlan,
+        config: &ConfigOptions,
+    ) -> Result<LogicalPlan> {
+        static EMPTY_SCHEMA: LazyLock<DFSchema> = LazyLock::new(DFSchema::empty);
+
+        if let LogicalPlan::Projection(projection) = &mut plan
+            && projection.expr.len() >= WIDE_SCAN_RENAME_MIN_COLUMNS
+            && coerce_ordered_scan_rename(
+                projection,
+                &EMPTY_SCHEMA,
+                config.execution.time_zone.as_ref().map(|s| s.as_str()),
+            )?
+        {
+            return coerce_output(plan, config);
+        }
+
         // Record bare row-count parameter types before coercion makes them indistinguishable
         // from explicit casts. A type inferred elsewhere takes precedence over the default.
         let parameter_fields = plan.get_parameter_fields()?;
@@ -113,6 +133,37 @@ impl AnalyzerRule for TypeCoercion {
         // finish
         coerce_output(transformed_plan, config)
     }
+}
+
+// Keep the guarded wide case outside the analyzer's per-node traversal.
+#[inline(never)]
+fn coerce_ordered_scan_rename(
+    projection: &mut Projection,
+    external_schema: &DFSchema,
+    session_time_zone: Option<&str>,
+) -> Result<bool> {
+    let LogicalPlan::TableScan(scan) = projection.input.as_ref() else {
+        return Ok(false);
+    };
+    if !scan.filters.is_empty() {
+        return Ok(false);
+    }
+    let Some(schema) = ordered_scan_rename_schema(&projection.input, &projection.expr)
+    else {
+        return Ok(false);
+    };
+
+    // The unfiltered scan and the aliases have no expression subqueries.
+    // Still analyze the scan to validate its source schema as in the general traversal.
+    let scan = analyze_internal(
+        external_schema,
+        projection.input.as_ref().clone(),
+        session_time_zone,
+    )?
+    .data;
+    projection.input = Arc::new(scan);
+    projection.schema = schema;
+    Ok(true)
 }
 
 /// Coerce each node of `plan` and of its subqueries, from the leaves up.
@@ -1498,6 +1549,7 @@ fn coerce_case_expression(
     schema: &DFSchema,
     session_time_zone: Option<&str>,
 ) -> Result<Case> {
+    let spark_case = case.is_spark_searched();
     // Given expressions like:
     //
     // CASE a1
@@ -1593,6 +1645,15 @@ fn coerce_case_expression(
         )?;
 
     // do cast if found common coercible types
+    let coerce_result = |value: Box<Expr>| {
+        // Declaration-only casts would keep dead Spark arms' nested fields after pruning.
+        if spark_case && then_else_coerce_type.contains(&value.get_type(schema)?) {
+            Ok(*value)
+        } else {
+            value.cast_to(&then_else_coerce_type, schema)
+        }
+    };
+
     let case_expr = case
         .expr
         .zip(case_when_coerce_type.as_ref())
@@ -1613,15 +1674,11 @@ fn coerce_case_expression(
                     Box::new(e),
                 )
             })?;
-            let then = then.cast_to(&then_else_coerce_type, schema)?;
+            let then = coerce_result(then)?;
             Ok((Box::new(when), Box::new(then)))
         })
         .collect::<Result<Vec<_>>>()?;
-    let else_expr = case
-        .else_expr
-        .map(|expr| expr.cast_to(&then_else_coerce_type, schema))
-        .transpose()?
-        .map(Box::new);
+    let else_expr = case.else_expr.map(coerce_result).transpose()?.map(Box::new);
 
     Ok(Case::new(case_expr, when_then, else_expr))
 }
