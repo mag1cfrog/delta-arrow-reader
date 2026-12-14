@@ -327,3 +327,12 @@ async fn null_string_results() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn conv_positive() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/conv-positive.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

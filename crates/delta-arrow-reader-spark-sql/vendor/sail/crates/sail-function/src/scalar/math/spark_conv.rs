@@ -63,56 +63,29 @@ impl ScalarUDFImpl for SparkConv {
             return Err(invalid_arg_count_exec_err("spark_conv", (3, 3), args.len()));
         };
 
-        if let (
+        let (
             ColumnarValue::Scalar(ScalarValue::Int32(Some(from))),
             ColumnarValue::Scalar(ScalarValue::Int32(Some(to))),
         ) = (from_base, to_base)
-            && (2..=36).contains(from)
-            && (-36..=-2).contains(to)
-        {
-            return signed_destination(num, *from as u32, to.unsigned_abs(), self.ansi);
-        }
-
-        if matches!(num, ColumnarValue::Array(_)) {
-            return invoke_vectorized(num, from_base, to_base);
-        }
-
-        let num_str = match num {
-            ColumnarValue::Scalar(scalar) => scalar.to_string(),
-            _ => {
-                return Err(unsupported_data_type_exec_err(
-                    "spark_conv",
-                    "Scalar String or Int",
-                    &num.data_type(),
-                ));
-            }
+        else {
+            return Err(unsupported_data_types_exec_err(
+                "spark_conv",
+                "(Utf8 | Utf8View | LargeUtf8 | Int32, Int32, Int32)",
+                &[num.data_type(), from_base.data_type(), to_base.data_type()],
+            ));
         };
 
-        match (from_base, to_base) {
-            (
-                ColumnarValue::Scalar(ScalarValue::Int32(Some(from))),
-                ColumnarValue::Scalar(ScalarValue::Int32(Some(to))),
-            ) => {
-                if *from < 2 || *from > 36 || *to < 2 || *to > 36 {
-                    return Ok(ColumnarValue::Scalar(ScalarValue::Utf8(None)));
+        if !(2..=36).contains(from) || !(2..=36).contains(&to.unsigned_abs()) {
+            let ty = self.return_type(&[num.data_type()])?;
+            return Ok(match num {
+                ColumnarValue::Scalar(_) => ColumnarValue::Scalar(ScalarValue::try_from(&ty)?),
+                ColumnarValue::Array(a) => {
+                    ColumnarValue::Array(arrow::array::new_null_array(&ty, a.len()))
                 }
-                match i64::from_str_radix(&num_str, *from as u32) {
-                    Ok(n) => {
-                        let result = to_radix_string(n, *to as u32);
-                        Ok(ColumnarValue::Scalar(ScalarValue::Utf8(Some(result))))
-                    }
-                    Err(_) => Ok(ColumnarValue::Scalar(ScalarValue::Utf8(None))),
-                }
-            }
-            _ => {
-                let types = vec![num.data_type(), from_base.data_type(), to_base.data_type()];
-                Err(unsupported_data_types_exec_err(
-                    "spark_conv",
-                    "(Utf8 | Utf8View | LargeUtf8 | Int32, Int32, Int32)",
-                    &types,
-                ))
-            }
+            });
         }
+
+        fixed_destination(num, *from as u32, *to, self.ansi)
     }
 
     fn coerce_types(&self, types: &[DataType]) -> Result<Vec<DataType>> {
@@ -147,103 +120,8 @@ impl ScalarUDFImpl for SparkConv {
     }
 }
 
-fn invoke_vectorized(
-    num: &ColumnarValue,
-    from_base: &ColumnarValue,
-    to_base: &ColumnarValue,
-) -> Result<ColumnarValue> {
-    let from: i32 = match from_base {
-        ColumnarValue::Scalar(ScalarValue::Int32(Some(v))) => *v,
-        _ => {
-            return Err(unsupported_data_types_exec_err(
-                "spark_conv",
-                "(..., Int32, Int32)",
-                &[num.data_type(), from_base.data_type(), to_base.data_type()],
-            ));
-        }
-    };
-
-    let to: i32 = match to_base {
-        ColumnarValue::Scalar(ScalarValue::Int32(Some(v))) => *v,
-        _ => {
-            return Err(unsupported_data_types_exec_err(
-                "spark_conv",
-                "(..., Int32, Int32)",
-                &[num.data_type(), from_base.data_type(), to_base.data_type()],
-            ));
-        }
-    };
-
-    let array: &ArrayRef = match num {
-        ColumnarValue::Array(array) => array,
-        _ => {
-            return exec_err!("Expected array input for `num` in spark_conv");
-        }
-    };
-
-    let len: usize = array.len();
-
-    if !(2..=36).contains(&from) || !(2..=36).contains(&to) {
-        return Ok(ColumnarValue::Array(Arc::new(StringArray::from_iter(
-            std::iter::repeat_n(None::<String>, len),
-        ))));
-    }
-    let result: StringArray = match array.data_type() {
-        DataType::Utf8 => {
-            let strings = as_generic_string_array::<i32>(array)?;
-            strings
-                .iter()
-                .map(|opt| {
-                    opt.and_then(|s| {
-                        i64::from_str_radix(s, from as u32)
-                            .ok()
-                            .map(|n| to_radix_string(n, to as u32))
-                    })
-                })
-                .collect()
-        }
-        DataType::LargeUtf8 => {
-            let strings = as_generic_string_array::<i64>(array)?;
-            strings
-                .iter()
-                .map(|opt| {
-                    opt.and_then(|s| {
-                        i64::from_str_radix(s, from as u32)
-                            .ok()
-                            .map(|n| to_radix_string(n, to as u32))
-                    })
-                })
-                .collect()
-        }
-        DataType::Int32 => {
-            let ints = as_primitive_array::<Int32Type>(array);
-            ints.iter()
-                .map(|opt| opt.map(|v| to_radix_string(v as i64, to as u32)))
-                .collect()
-        }
-        _ => {
-            return Err(unsupported_data_types_exec_err(
-                "spark_conv",
-                "(Utf8 | LargeUtf8 | Int32, Int32, Int32)",
-                &[
-                    array.data_type().clone(),
-                    from_base.data_type(),
-                    to_base.data_type(),
-                ],
-            ));
-        }
-    };
-
-    Ok(ColumnarValue::Array(Arc::new(result)))
-}
-
-fn signed_destination(
-    num: &ColumnarValue,
-    from: u32,
-    radix: u32,
-    ansi: bool,
-) -> Result<ColumnarValue> {
-    let convert_value = |value: Option<&str>| convert_signed(value, from, radix, ansi);
+fn fixed_destination(num: &ColumnarValue, from: u32, to: i32, ansi: bool) -> Result<ColumnarValue> {
+    let convert_value = |value: Option<&str>| convert_radix(value, from, to, ansi);
     match num {
         ColumnarValue::Scalar(value) => {
             let text = (!value.is_null()).then(|| value.to_string());
@@ -294,12 +172,7 @@ fn signed_destination(
     }
 }
 
-fn convert_signed(
-    value: Option<&str>,
-    from: u32,
-    radix: u32,
-    ansi: bool,
-) -> Result<Option<String>> {
+fn convert_radix(value: Option<&str>, from: u32, to: i32, ansi: bool) -> Result<Option<String>> {
     let Some(text) = value.map(|v| v.trim_matches(' ')) else {
         return Ok(None);
     };
@@ -325,43 +198,34 @@ fn convert_signed(
             break;
         }
     }
+    if to > 0 {
+        // Spark prints the unsigned 64-bit representation. With a leading
+        // minus, a magnitude whose high bit is set saturates to all ones.
+        let value = if !negative {
+            magnitude
+        } else if magnitude > i64::MAX as u64 {
+            u64::MAX
+        } else {
+            magnitude.wrapping_neg()
+        };
+        return Ok(Some(unsigned_radix_string(value, to as u32)));
+    }
+
     let signed = magnitude as i64;
-    let mut result = unsigned_radix_string(signed.unsigned_abs(), radix);
-    if negative || signed < 0 {
+    let mut result = to_radix_string(signed, to.unsigned_abs());
+    // A signed destination retains the leading sign even for negative zero.
+    if negative && signed >= 0 {
         result.insert(0, '-');
     }
     Ok(Some(result))
 }
 
-fn to_radix_string(mut n: i64, radix: u32) -> String {
-    if n == 0 {
-        return "0".to_string();
+fn to_radix_string(n: i64, radix: u32) -> String {
+    let mut result = unsigned_radix_string(n.unsigned_abs(), radix);
+    if n < 0 {
+        result.insert(0, '-');
     }
-
-    let negative: bool = n < 0;
-    n = n.abs();
-
-    let mut digits: Vec<char> = vec![];
-    let radix: i64 = radix as i64;
-
-    loop {
-        let rem: u8 = (n % radix) as u8;
-        digits.push(
-            std::char::from_digit(rem as u32, 36)
-                .map(|c| c.to_ascii_uppercase())
-                .unwrap_or('?'),
-        );
-        n /= radix;
-        if n == 0 {
-            break;
-        }
-    }
-
-    if negative {
-        digits.push('-');
-    }
-
-    digits.iter().rev().collect()
+    result
 }
 
 fn unsigned_radix_string(mut n: u64, radix: u32) -> String {
