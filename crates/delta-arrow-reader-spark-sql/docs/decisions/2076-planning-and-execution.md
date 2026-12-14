@@ -9,7 +9,7 @@ Delegate ordinary plans to DataFusion. Preserve Spark distinctions
 before a generic rewrite can lose them. Use a Spark expression or plan node
 only for cases the native operator cannot represent.
 
-Start with the [computed CONCAT join experiment](2076-concat-join.md)
+Start with the [computed CONCAT join example](2076-concat-join.md)
 for #2077. It shows where the first physical rule sees a correctly bound
 key and which private helpers to move when extracting the planner.
 
@@ -17,8 +17,9 @@ key and which private helpers to move when extracting the planner.
 
 **Session setup.** The host supplies the runtime, configuration, catalogs
 and registered providers. Call [`configure_spark_sql`](../../src/lib.rs)
-once on its builder. It replaces the query planner with `SparkQueryPlanner`
-and appends the four analyzer rules below.
+once on its builder. It installs [`ConcatJoinKeyPlanner`](../../src/concat_join.rs),
+which delegates to `SparkQueryPlanner`, and appends the four analyzer rules
+below.
 
 **Resolution.** `plan_query` expands explicit variables, accepts one
 read-only statement and normalizes the session zone. [Statement planning](../../src/statement_planning.rs)
@@ -57,7 +58,10 @@ Leave an optimizer supplied via `with_optimizer_rules` or an existing state
 intact. Only capture scan rename rules when both analyzer and optimizer
 were defaults.
 
-**Physical planning.** After logical optimization, [`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
+**Physical planning.** After logical optimization, the host planner marks
+[computed CONCAT equijoin keys](2076-concat-join.md#follow-a-key-through-the-planner)
+and adds a rule to replace those markers for that query. Then
+[`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
 lowers Spark runtime expressions, identifies projections that must deliver
 rows before an error, then lowers eligible signed RANGE windows. It drops
 declaration inputs and prepares Spark result fields. `DefaultPhysicalPlanner`

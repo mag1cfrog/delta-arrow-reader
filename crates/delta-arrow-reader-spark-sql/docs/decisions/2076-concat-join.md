@@ -1,11 +1,11 @@
 # 2076. Bind a computed CONCAT key on the right side of a join
 
-**Use a Spark physical expression for the computed key in
-[#2077](https://github.com/mag1cfrog/delta-arrow-reader/issues/2077).**
-Keep its operands visible until DataFusion builds the right projection.
-Then a Spark-only physical optimizer rule can replace the call before
-other rules move it. This worked without a new logical node or a change
-to lambda binding. The production fix and cost comparison remain in #2077.
+**Let DataFusion bind each computed CONCAT key on its own join input.**
+The [host planner](../../src/concat_join.rs) keeps the operands visible
+until DataFusion projects the key. A [physical rule](../../src/concat_join/physical.rs)
+then replaces the call before other rules can move it. This preserves
+left-to-right evaluation and avoids the capture failure in
+[#2077](https://github.com/mag1cfrog/delta-arrow-reader/issues/2077).
 
 ## Reproduction
 
@@ -60,7 +60,34 @@ the joined row to bind that operand. The experiment did not establish
 which rewrite first supplied the bad capture. Keep genuine lambda scope
 work in #1982 and #1983.
 
-## How to repeat the prototype
+## Follow a key through the planner
+
+1. After logical optimization, `ConcatJoinKeyPlanner` looks for a resolved
+   STRING or BINARY CONCAT at the root of either equality key. Both the
+   check and the rewrite visit scalar subqueries. Simple column and literal
+   arguments need no rewrite. The host treats opaque calls, including
+   Sail's private metadata annotations, as computed expressions.
+2. For eligible keys, `ConcatJoinKeyMarker` retains the original UDF and
+   exposes its operands. The marker has a different Rust type, so Sail
+   skips its lambda rewrite. Nested calls such as
+   `CONCAT(UPPER(CONCAT(CAST(n AS STRING), 'a')), ':')` need markers on
+   both calls. User lambdas keep their own scope.
+3. The planner prepends `ReplaceConcatJoinKeyMarkers` to a copy of the
+   host's current rule list for this query. DataFusion projects the key
+   on its input. The rule replaces inner calls first so each outer call
+   receives the rewritten children. A marker that reaches execution is
+   an internal error.
+4. `ShortCircuitConcatExpr` evaluates each operand once on rows that still
+   need it. A NULL removes that row from subsequent evaluations. The saved
+   values keep their original row positions for the existing CONCAT kernel.
+
+Residual predicates, aggregate arguments and keys with async operands keep
+their existing planning paths. Only a query with marked keys gets the rule.
+The [host rule test](../../src/concat_join/tests.rs) inspects the physical
+expressions before other rules run. The [join tests](../../tests/concat_join_keys.rs)
+check both join orders, subqueries, masked errors and volatile operands.
+
+## Original prototype
 
 The following changes were temporary. Keep [the function registration](2075-function-adapters.md)
 and logical simplification unchanged.
@@ -102,12 +129,13 @@ name in place of the Sail type check. This checks the public interfaces
 only. The SQL runs above used the staging crates and the real Spark function.
 
 ```sh
-RUST_MIN_STACK=33554432 cargo test --locked --test concat_runtime_order --test like_escapes --test public_api
+RUST_MIN_STACK=33554432 cargo test --locked --lib --test concat_join_keys \
+  --test concat_runtime_order --test like_escapes --test public_api
 ```
 
-This command runs the controls on the checked-out code. Add the three
-join cases to the implementation tests in #2077. The [stock API probe](README.md#reproduce-the-stock-api-checks)
-checks selection separately.
+This command runs the current implementation and the controls. The
+[stock API probe](README.md#reproduce-the-stock-api-checks) checks selection
+separately.
 
 ## Moving the planner in #2071
 
@@ -129,12 +157,8 @@ group the private helpers behind three operations.
 - **Finish execution planning.** Bind seeded RAND streams after physical
   optimization. Restore output names in `SparkSqlQuery` as today.
 
-For #2077 restrict the rewrite to projections it can actually replace.
-The experiment bypassed lambda generation broadly to expose the operands.
-A projection rule alone gives no coverage guarantee for filters, residual
-join predicates or aggregate arguments. Keep a working path for those
-cases and the simple column/literal fast path. Verify that host physical
-rules cannot remove the replacement, and compare costs before switching.
-If a required projection cannot survive to the first rule, make it an
-explicit logical extension with its own input schema and use the existing
-extension planner. This join did not need that fallback.
+When extending the rewrite, verify that DataFusion creates a projection
+the first rule can reach. A filter, residual join predicate or aggregate
+argument may live on another operator. If the projection cannot survive
+to the first rule, consider a logical extension with its own input schema
+and the existing extension planner.
