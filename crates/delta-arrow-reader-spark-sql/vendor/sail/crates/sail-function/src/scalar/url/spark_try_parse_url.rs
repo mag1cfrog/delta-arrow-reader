@@ -73,7 +73,14 @@ impl ScalarUDFImpl for SparkTryParseUrl {
 }
 
 fn spark_try_parse_url(args: &[ArrayRef]) -> Result<ArrayRef> {
-    parse_url_arrays(args, try_parse)
+    // The shared parser represents both an omitted argument and a NULL
+    // argument as None. Only the two-argument form can return a whole part.
+    parse_url_arrays(args, |url, part, parameter| {
+        if args.len() == 3 && (part != "QUERY" || parameter.is_none()) {
+            return Ok(None);
+        }
+        try_parse(url, part, parameter)
+    })
 }
 
 fn try_parse(url: &str, part: &str, key: Option<&str>) -> Result<Option<String>> {

@@ -1,0 +1,414 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "url",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','HOST','q') AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "plain_host",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','HOST') AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "h"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "plain_query",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','QUERY') AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "q=1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "query_match",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','QUERY','q') AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "query_miss",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','QUERY','missing') AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "query_null",
+      "sql": "SELECT try_parse_url('x://h/p?q=1','QUERY',CAST(NULL AS STRING)) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "query_dynamic",
+      "sql": "SELECT id, try_parse_url('https://h/p?a=one&z=two', 'QUERY', customer_name) AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "one"
+          ],
+          [
+            "3",
+            "two"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "one"
+          ],
+          [
+            "6",
+            "two"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "one"
+          ],
+          [
+            "9",
+            "two"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "part_dynamic",
+      "sql": "SELECT id, try_parse_url('https://h/p?q=1#f',CASE id WHEN 1 THEN 'HOST' WHEN 2 THEN 'PATH' WHEN 3 THEN 'FILE' WHEN 4 THEN 'REF' WHEN 5 THEN 'AUTHORITY' WHEN 6 THEN 'PROTOCOL' WHEN 7 THEN 'QUERY' WHEN 8 THEN 'query' ELSE NULL END,'q') AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            "1"
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "part_null",
+      "sql": "SELECT id, try_parse_url('https://h/p?q=1', 'HOST', customer_name) AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "url_column",
+      "sql": "SELECT id, try_parse_url(CASE id WHEN 1 THEN 'https://h/p?q=1' WHEN 3 THEN 'bad url' ELSE NULL END,'HOST','q') AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "url_control",
+      "sql": "SELECT id, try_parse_url(CASE id WHEN 1 THEN 'https://h/p?q=1' WHEN 3 THEN 'bad url' ELSE NULL END,'HOST') AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "h"
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "query_control",
+      "sql": "SELECT id, try_parse_url(CASE id WHEN 1 THEN 'https://h/p?q=1' WHEN 3 THEN 'bad url' ELSE NULL END,'QUERY','q') AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1"
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "partition",
+      "sql": "SELECT id, try_parse_url('https://h/p?us-west=1&us-east=2', 'QUERY', region) AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            "1"
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "1"
+          ],
+          [
+            "7",
+            "2"
+          ],
+          [
+            "8",
+            "2"
+          ],
+          [
+            "9",
+            "2"
+          ]
+        ]
+      }
+    }
+  ]
+}
