@@ -70,7 +70,7 @@ mod tests {
     use datafusion::arrow::datatypes::{DataType, Field, Schema};
     use datafusion::datasource::{MemTable, provider_as_source};
     use datafusion_common::{Constraint, Constraints, Result, TableReference};
-    use datafusion_expr::TableScan;
+    use datafusion_expr::TableScanBuilder;
 
     use super::*;
 
@@ -93,13 +93,14 @@ mod tests {
         ] {
             let table =
                 MemTable::try_new(Arc::clone(&schema), vec![vec![]])?.with_constraints(constraints);
-            let scan = LogicalPlan::TableScan(TableScan::try_new(
-                TableReference::full("catalog", "schema", "table"),
-                provider_as_source(Arc::new(table)),
-                Some((0..64).rev().collect()),
-                vec![],
-                None,
-            )?);
+            let scan = LogicalPlan::TableScan(
+                TableScanBuilder::new(
+                    TableReference::full("catalog", "schema", "table"),
+                    provider_as_source(Arc::new(table)),
+                )
+                .with_projection(Some((0..64).rev().collect()))
+                .build()?,
+            );
             let names = (0..64).map(|i| format!("new_{i}")).collect::<Vec<_>>();
             let reference = |names: &[String]| {
                 let fields = scan

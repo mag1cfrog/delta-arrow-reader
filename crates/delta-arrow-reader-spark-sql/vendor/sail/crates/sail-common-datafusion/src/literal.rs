@@ -34,7 +34,7 @@ impl LiteralEvaluator {
     }
 
     pub fn evaluate(&self, expr: &Expr) -> Result<ScalarValue> {
-        let expr = create_physical_expr(expr, &self.schema, &self.props)?;
+        let expr = create_physical_expr(expr, &self.schema, &self.props, &Default::default())?;
         self.evaluate_physical(expr.as_ref())
     }
 

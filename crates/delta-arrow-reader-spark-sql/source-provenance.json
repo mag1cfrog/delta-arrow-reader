@@ -47,8 +47,8 @@
     },
     {
       "package": "datafusion-expr-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b7b19a8c95522bee8cbb313d74263b85e355d2b52f42e67ef5694bf5de9e9356",
+      "version": "56.0.0",
+      "registry_archive_sha256": "68c5e6d00c4a50bcbab0b98d4c5e452784c91314b2ef9ddd79ebaafae971d6a2",
       "source": "registry"
     },
     {
@@ -77,8 +77,8 @@
     },
     {
       "package": "arrow-select",
-      "version": "58.4.0",
-      "registry_archive_sha256": "c58da39eb3d8350ad4a549e5c2bc49284dac554016c69829310350f1731b0aad",
+      "version": "60.2.0",
+      "registry_archive_sha256": "8d6a571e56e54b485b9f2d1dac4c3c34edcaffaa2668a23a7204108b66ef163d",
       "source": "registry"
     },
     {
@@ -89,9 +89,9 @@
     },
     {
       "package": "datafusion-functions-aggregate",
-      "version": "54.1.0",
-      "registry_archive_sha256": "89bc17041e424a47ed062f43df24d84aab8b57c4c3221e5c1a5eef46d6c5718b",
-      "source": "vendor/dependencies/datafusion-functions-aggregate"
+      "version": "56.0.0",
+      "registry_archive_sha256": "032f0b56b1783d1b454bbb34f119b4157474948cf7e8e0f90f87287ddb27a0b9",
+      "source": "registry"
     },
     {
       "package": "datafusion-datasource",

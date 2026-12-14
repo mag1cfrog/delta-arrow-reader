@@ -82,7 +82,8 @@ chumsky = { version = "0.12.0", default-features = false, features = ["pratt"] }
 num = "0.4.3"
 itertools = "0.14.0"
 ordered-float = "5.3.0"
-datafusion = { version = "54.1.0", default-features = false, features = [
+datafusion = { version = "=56.0.0", default-features = false, features = [
+    "sql",
     "nested_expressions",
     "crypto_expressions",
     "datetime_expressions",
@@ -92,20 +93,20 @@ datafusion = { version = "54.1.0", default-features = false, features = [
     "unicode_expressions",
     "recursive_protection",
 ] }
-datafusion-common = { version = "54.1.0", features = ["object_store"] }
-datafusion-expr = { version = "54.1.0", default-features = false }
-datafusion-expr-common = { version = "54.1.0" }
-datafusion-functions = { version = "54.1.0" }
-datafusion-functions-nested = { version = "54.1.0", default-features = false }
-datafusion-physical-expr = { version = "54.1.0" }
-datafusion-spark = { version = "54.1.0", features = ["core"] }
+datafusion-common = { version = "56.0.0", features = ["object_store"] }
+datafusion-expr = { version = "56.0.0", default-features = false }
+datafusion-expr-common = { version = "56.0.0" }
+datafusion-functions = { version = "56.0.0" }
+datafusion-functions-nested = { version = "56.0.0", default-features = false }
+datafusion-physical-expr = { version = "56.0.0" }
+datafusion-spark = { version = "56.1.0", features = ["core"] }
 jiter = { version = "0.16.0", default-features = false, features = ["num-bigint"] }
-arrow = { version = "58.3.0", features = ["chrono-tz"] }
-arrow-buffer = { version = "58.3.0" }
-arrow-schema = "58.3.0"
-parquet-variant = { version = "58.3.0" }
-parquet-variant-compute = { version = "58.3.0" }
-parquet-variant-json = { version = "58.3.0" }
+arrow = { version = "60.2.0", features = ["chrono-tz"] }
+arrow-buffer = { version = "60.2.0" }
+arrow-schema = "60.2.0"
+parquet-variant = { version = "60.2.0" }
+parquet-variant-compute = { version = "60.2.0" }
+parquet-variant-json = { version = "60.2.0" }
 
 [lints.rust]
 missing_docs = "deny"
@@ -117,7 +118,7 @@ panic = "deny"
 unwrap_used = "deny"
 
 [dependencies]
-datafusion = { version = "=54.1.0", default-features = false, features = ["sql"] }
+datafusion = { workspace = true }
 sail-common-datafusion = { path = "vendor/sail/crates/sail-common-datafusion" }
 sail-plan = { path = "vendor/sail/crates/sail-plan" }
 sail-sql-analyzer = { path = "vendor/sail/crates/sail-sql-analyzer" }
@@ -125,15 +126,15 @@ delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafus
 
 [dev-dependencies]
 async-trait = { workspace = true }
-arrow = "=58.4.0"
+arrow = "=60.2.0"
 bytes = "1"
 datafusion-spark = { workspace = true }
 datasketches = { workspace = true }
-delta_kernel = { version = "=0.25.0", default-features = false, features = ["arrow", "internal-api"] }
-delta_kernel_default_engine = { version = "=0.25.0", default-features = false, features = ["arrow", "rustls"] }
+delta_kernel = { version = "=0.31.0", default-features = false, features = ["arrow", "internal-api"] }
+delta_kernel_default_engine = { version = "=0.31.0", default-features = false, features = ["arrow", "rustls"] }
 flate2 = "1"
 futures-util = "0.3"
-parquet = "=58.4.0"
+parquet = "=60.2.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sail-function = { path = "vendor/sail/crates/sail-function" }
@@ -177,7 +178,6 @@ datafusion-datasource = { path = "vendor/dependencies/datafusion-datasource" }
 datafusion-common = { path = "vendor/dependencies/datafusion-common" }
 datafusion-expr = { path = "vendor/dependencies/datafusion-expr" }
 datafusion-functions = { path = "vendor/dependencies/datafusion-functions" }
-datafusion-functions-aggregate = { path = "vendor/dependencies/datafusion-functions-aggregate" }
 datafusion-functions-nested = { path = "vendor/dependencies/datafusion-functions-nested" }
 datafusion-optimizer = { path = "vendor/dependencies/datafusion-optimizer" }
 datafusion-physical-expr = { path = "vendor/dependencies/datafusion-physical-expr" }
