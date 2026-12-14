@@ -401,6 +401,77 @@ fn tooling_changes_run_separate_required_checks() -> Result<()> {
 }
 
 #[test]
+fn dar_runner_checks_the_local_reader_and_both_binaries() -> Result<()> {
+    let filters: Value = serde_json::from_str(include_str!("../../.github/path-filters.json"))?;
+    for path in [
+        "Cargo.toml",
+        "Cargo.lock",
+        "crates/delta-arrow-reader-core/Cargo.toml",
+        "crates/delta-arrow-reader-core/src/reader/datafusion.rs",
+        "benches/selective_read/rust-toolchain.toml",
+        "benches/selective_read/runners/common.rs",
+        "benches/selective_read/runners/contract.rs",
+        "benches/selective_read/runners/dar/Cargo.toml",
+        "benches/selective_read/runners/dar/Cargo.lock",
+        "benches/selective_read/runners/dar/src/bin/numeric-pages.rs",
+    ] {
+        assert!(filter_matches(&filters, "dar_runner", path)?, "{path}");
+    }
+    for path in [
+        "docs/content/contributing.md",
+        "benches/selective_read/runners/delta-rs/src/main.rs",
+    ] {
+        assert!(!filter_matches(&filters, "dar_runner", path)?, "{path}");
+    }
+
+    let ci: Value = serde_yaml_ng::from_str(include_str!("../../.github/workflows/ci.yml"))?;
+    let jobs = &ci["jobs"];
+    assert_eq!(
+        jobs["changes"]["outputs"]["dar_runner"],
+        "${{ steps.filter.outputs.dar_runner }}"
+    );
+    let runner = &jobs["dar-runner"];
+    assert_eq!(runner["if"], "needs.changes.outputs.dar_runner == 'true'");
+    assert!(
+        jobs["ci"]["needs"]
+            .as_array()
+            .unwrap()
+            .contains(&json!("dar-runner"))
+    );
+    let steps = runner["steps"].as_array().unwrap();
+    let check = "cargo check --locked --release --bins --manifest-path runners/dar/Cargo.toml -j8";
+    assert!(
+        steps
+            .iter()
+            .any(|step| step["run"] == check && step["continue-on-error"].is_null())
+    );
+    let warm: Value =
+        serde_yaml_ng::from_str(include_str!("../../.github/workflows/cache-warm.yml"))?;
+    let writer = &warm["jobs"]["selective-read-fixtures"];
+    assert_eq!(runner["defaults"], writer["defaults"]);
+    assert_eq!(ci["env"]["SCCACHE_GHA_RW_MODE"], "READ_ONLY");
+    assert_eq!(
+        ci["env"]["AWS_LC_SYS_USE_SYSTEM"],
+        writer["env"]["AWS_LC_SYS_USE_SYSTEM"]
+    );
+    for name in ["RUSTUP_HOME", "CARGO_TARGET_DIR", "RUSTFLAGS"] {
+        assert_eq!(runner["env"][name], writer["env"][name], "{name}");
+    }
+    let cache = steps
+        .iter()
+        .find(|step| step["uses"] == "Swatinem/rust-cache@v2")
+        .unwrap();
+    assert_eq!(cache["with"]["save-if"], false);
+    assert_eq!(cache["with"]["shared-key"], "selective-read-fixtures");
+    assert!(writer["steps"].as_array().unwrap().iter().any(|step| {
+        step["run"]
+            .as_str()
+            .is_some_and(|script| script.lines().any(|line| line == check))
+    }));
+    Ok(())
+}
+
+#[test]
 fn benchmark_checks_exclude_unrelated_ci_changes() -> Result<()> {
     let filters: Value = serde_json::from_str(include_str!("../../.github/path-filters.json"))?;
     for (path, expected) in [
@@ -740,20 +811,26 @@ fn summary_requires_cli_independently_of_core_checks() -> Result<()> {
 #[test]
 fn summary_requires_benchmarks_independently_of_core_checks() -> Result<()> {
     for code in ["true", "false"] {
-        for benchmark in ["true", "false"] {
-            for result in ["success", "failure", "skipped", "cancelled", ""] {
-                let output = check_ci_results(&[
-                    ("changes.outputs.code", code),
-                    ("changes.outputs.python", "false"),
-                    ("changes.outputs.selective_read", benchmark),
-                    ("changes.outputs.release_pr", "false"),
-                    ("selective-read-fixtures.result", result),
-                ])?;
-                assert_eq!(
-                    output.status.success(),
-                    benchmark != "true" || result == "success",
-                    "code={code}, benchmark={benchmark}, result={result}: {output:?}"
-                );
+        for fixtures in ["true", "false"] {
+            for runner in ["true", "false"] {
+                for (job, required) in [
+                    ("selective-read-fixtures.result", fixtures),
+                    ("dar-runner.result", runner),
+                ] {
+                    for result in ["success", "failure", "skipped", "cancelled", ""] {
+                        let output = check_ci_results(&[
+                            ("changes.outputs.code", code),
+                            ("changes.outputs.selective_read", fixtures),
+                            ("changes.outputs.dar_runner", runner),
+                            (job, result),
+                        ])?;
+                        assert_eq!(
+                            output.status.success(),
+                            required != "true" || result == "success",
+                            "code={code}, fixtures={fixtures}, runner={runner}, {job}={result}: {output:?}"
+                        );
+                    }
+                }
             }
         }
     }

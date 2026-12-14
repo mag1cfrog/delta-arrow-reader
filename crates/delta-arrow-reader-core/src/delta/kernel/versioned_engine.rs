@@ -4,8 +4,8 @@ use std::sync::Arc;
 
 use bytes::Bytes;
 use delta_kernel::{
-    Engine, EvaluationHandler, FileMeta, FileSlice, JsonHandler, KernelResult, ParquetHandler,
-    StorageHandler,
+    Engine, EvaluationHandler, FileMeta, FileSlice, JsonHandler, KernelError, KernelResult,
+    ParquetHandler, StorageHandler,
     path::{LogPathFileType, ParsedLogPath},
 };
 use url::Url;
@@ -50,6 +50,7 @@ impl StorageHandler for VersionedEngine {
         let log_file_depth = path.path_segments().map(|segments| segments.count());
         let version = self.version;
         let files = self.engine.storage_handler().list_from(path, end)?;
+        let mut saw_history = false;
         let files = files
             // In a sorted listing, entries after '9' cannot be versioned log files.
             // Stop before filtering so auxiliary directories are never paged through.
@@ -69,10 +70,20 @@ impl StorageHandler for VersionedEngine {
                     file.location.path_segments().map(|segments| segments.count()) == log_file_depth
                 })
             })
-            .filter_map(|file| match file.map(ParsedLogPath::new) {
-                Ok(Some(path)) => Some(Ok(path)),
-                Ok(None) => None,
-                Err(error) => Some(Err(error)),
+            .filter_map(move |file| {
+                let path = match file {
+                    Ok(file) => ParsedLogPath::new(file)?,
+                    Err(error) => return Some(Err(error)),
+                };
+                // Without a commit or checkpoint in range, Kernel would report an
+                // empty table. Look past checksums to distinguish expired history.
+                if !saw_history {
+                    saw_history = path.is_commit() || path.is_checkpoint();
+                    if path.version > version {
+                        return saw_history.then_some(Err(KernelError::MissingVersion(version)));
+                    }
+                }
+                Some(Ok(path))
             })
             .take_while(move |path| path.as_ref().map_or(true, |path| path.version <= version))
             .filter(move |path| {
@@ -109,7 +120,7 @@ impl StorageHandler for VersionedEngine {
     }
 
     fn delete(&self, _path: &Url) -> KernelResult<()> {
-        Err(delta_kernel::KernelError::unsupported("read-only storage"))
+        Err(KernelError::unsupported("read-only storage"))
     }
     fn head(&self, path: &Url) -> KernelResult<FileMeta> {
         self.engine.storage_handler().head(path)

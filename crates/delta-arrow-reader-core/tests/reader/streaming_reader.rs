@@ -775,6 +775,13 @@ fn fixed_snapshot_preserves_pruning_from_a_parsed_stats_only_checkpoint() -> Tes
             delta_log.join(format!("{version:020}.checkpoint.parquet")),
         )?;
 
+        let expired = DeltaTableBuilder::new(fixture.uri())
+            .with_snapshot_selection(DeltaSnapshotSelection::Version(version - 1))
+            .load_snapshot()
+            .await
+            .expect_err("requested version predates the retained checkpoint");
+        assert_eq!(expired.source_kind(), Some("missing_version"));
+
         let table = DeltaTableBuilder::new(fixture.uri())
             .with_snapshot_selection(DeltaSnapshotSelection::Version(version))
             .with_warmup(WarmupMode::QueryPlanning)
@@ -845,6 +852,15 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
     let runtime = runtime()?;
     let empty = TestTable::empty("missing-snapshot")?;
     let valid = TestTable::two_versions("missing-requested-version")?;
+    let checksum_only = TestTable::empty("checksum-without-history")?;
+    fs::write(
+        checksum_only.0.join("_delta_log/00000000000000000005.crc"),
+        "{}",
+    )?;
+    let retained = TestTable::empty("history-after-cleanup")?;
+    retained.write_log(5, &[protocol(1), metadata()])?;
+    // A checksum sorts before the commit at the same version.
+    fs::write(retained.0.join("_delta_log/00000000000000000005.crc"), "{}")?;
     let corrupt = TestTable::empty("corrupt-snapshot")?;
     fs::write(
         corrupt.0.join("_delta_log/00000000000000000000.json"),
@@ -857,6 +873,17 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
         let options = DeltaScanExecutionOptions::new().with_parquet_backend(backend);
         for (fixture, selection, expected) in [
             (&empty, DeltaSnapshotSelection::Latest, "empty_log"),
+            (&empty, DeltaSnapshotSelection::Version(0), "empty_log"),
+            (
+                &checksum_only,
+                DeltaSnapshotSelection::Version(4),
+                "empty_log",
+            ),
+            (
+                &retained,
+                DeltaSnapshotSelection::Version(4),
+                "missing_version",
+            ),
             (
                 &valid,
                 DeltaSnapshotSelection::Version(99),
@@ -896,7 +923,8 @@ fn snapshot_error_diagnostics_distinguish_missing_and_corrupt_logs() -> TestResu
             } else if expected == "missing_version" {
                 assert!(matches!(
                     source,
-                    delta_kernel::KernelError::MissingVersion(_)
+                    delta_kernel::KernelError::MissingVersion(v)
+                        if selection == DeltaSnapshotSelection::Version(*v)
                 ));
             }
             assert!(!format!("{error:?}").contains("secret-invalid-json"));
