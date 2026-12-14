@@ -1,20 +1,8 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use std::fmt::Write as _;
 use std::{collections::HashMap, sync::Arc};
 
 use super::{
@@ -92,6 +80,11 @@ pub trait Dialect: Send + Sync {
     /// The date field extract style to use: `DateFieldExtractStyle`
     fn date_field_extract_style(&self) -> DateFieldExtractStyle {
         DateFieldExtractStyle::DatePart
+    }
+
+    /// The style to use when unparsing DISTINCT FROM style expressions
+    fn distinct_from_style(&self) -> DistinctFromStyle {
+        DistinctFromStyle::FullText
     }
 
     /// The character length extraction style to use: `CharacterLengthStyle`
@@ -333,6 +326,15 @@ pub enum CharacterLengthStyle {
     CharacterLength,
 }
 
+/// `DistinctFromStyle` to use for unparsing `IsDistinctFrom` and `IsNotDistinctFrom` operators
+#[derive(Clone, Copy, PartialEq)]
+pub enum DistinctFromStyle {
+    /// DBMS supports `IS (NOT) DISTINCT FROM`
+    FullText,
+    /// DBMS supports equivalent operations via `<=>` and `NOT <=>`
+    Spaceship,
+}
+
 pub struct DefaultDialect {}
 
 impl Dialect for DefaultDialect {
@@ -385,6 +387,10 @@ impl Dialect for PostgreSqlDialect {
         ast::DataType::SmallInt(None)
     }
 
+    fn distinct_from_style(&self) -> DistinctFromStyle {
+        DistinctFromStyle::FullText
+    }
+
     fn scalar_function_to_sql_overrides(
         &self,
         unparser: &Unparser,
@@ -416,9 +422,11 @@ impl PostgreSqlDialect {
         };
 
         Ok(Some(ast::Expr::AnyOp {
-            left: Box::new(unparser.expr_to_sql(needle)?),
+            // Recurse through the annotated entry point so the stack-growth
+            // protection engages on nested arguments; see issue #23056.
+            left: Box::new(unparser.expr_to_sql_with_nesting(needle)?),
             compare_op: BinaryOperator::Eq,
-            right: Box::new(unparser.expr_to_sql(haystack)?),
+            right: Box::new(unparser.expr_to_sql_with_nesting(haystack)?),
             is_some: false,
         }))
     }
@@ -444,7 +452,6 @@ impl PostgreSqlDialect {
                     kind: ast::CastKind::Cast,
                     expr: Box::new(expr.clone()),
                     data_type: ast::DataType::Numeric(ast::ExactNumberInfo::None),
-                    array: false,
                     format: None,
                 };
             }
@@ -529,6 +536,10 @@ impl Dialect for DuckDBDialect {
 
         Ok(None)
     }
+
+    fn distinct_from_style(&self) -> DistinctFromStyle {
+        DistinctFromStyle::FullText
+    }
 }
 
 pub struct MySqlDialect {}
@@ -562,6 +573,10 @@ impl Dialect for MySqlDialect {
         DateFieldExtractStyle::Extract
     }
 
+    fn distinct_from_style(&self) -> DistinctFromStyle {
+        DistinctFromStyle::Spaceship
+    }
+
     fn int64_cast_dtype(&self) -> ast::DataType {
         ast::DataType::Custom(ObjectName::from(vec![Ident::new("SIGNED")]), vec![])
     }
@@ -570,12 +585,21 @@ impl Dialect for MySqlDialect {
         ast::DataType::Custom(ObjectName::from(vec![Ident::new("SIGNED")]), vec![])
     }
 
+    fn int8_cast_dtype(&self) -> ast::DataType {
+        ast::DataType::Custom(ObjectName::from(vec![Ident::new("SIGNED")]), vec![])
+    }
+
     fn timestamp_cast_dtype(
         &self,
-        _time_unit: &TimeUnit,
+        time_unit: &TimeUnit,
         _tz: &Option<Arc<str>>,
     ) -> ast::DataType {
-        ast::DataType::Datetime(None)
+        let precision = match time_unit {
+            TimeUnit::Second => None,
+            TimeUnit::Millisecond => Some(3),
+            TimeUnit::Microsecond | TimeUnit::Nanosecond => Some(6),
+        };
+        ast::DataType::Datetime(precision)
     }
 
     fn requires_derived_table_alias(&self) -> bool {
@@ -590,6 +614,11 @@ impl Dialect for MySqlDialect {
     ) -> Result<Option<ast::Expr>> {
         if func_name == "date_part" {
             return date_part_to_sql(unparser, self.date_field_extract_style(), args);
+        }
+
+        // https://dev.mysql.com/doc/refman/9.7/en/mathematical-functions.html#function_rand
+        if func_name == "random" {
+            return Ok(Some(unparser.scalar_function_to_sql("rand", args)?));
         }
 
         Ok(None)
@@ -617,6 +646,10 @@ impl Dialect for SqliteDialect {
 
     fn character_length_style(&self) -> CharacterLengthStyle {
         CharacterLengthStyle::Length
+    }
+
+    fn distinct_from_style(&self) -> DistinctFromStyle {
+        DistinctFromStyle::FullText
     }
 
     fn supports_column_alias_in_table_alias(&self) -> bool {
@@ -671,7 +704,7 @@ impl Dialect for BigQueryDialect {
             let mut encoded_name = String::new();
             for c in alias.chars() {
                 if special_chars.contains(&c) {
-                    encoded_name.push_str(&format!("_{}", c as u32));
+                    write!(encoded_name, "_{}", c as u32).ok();
                 } else {
                     encoded_name.push(c);
                 }
@@ -726,6 +759,11 @@ impl Dialect for BigQueryDialect {
     ) -> Result<Option<ast::Expr>> {
         if func_name == "date_part" {
             return date_part_to_sql(unparser, self.date_field_extract_style(), args);
+        }
+
+        // https://docs.cloud.google.com/bigquery/docs/reference/standard-sql/mathematical_functions#rand
+        if func_name == "random" {
+            return Ok(Some(unparser.scalar_function_to_sql("rand", args)?));
         }
 
         Ok(None)

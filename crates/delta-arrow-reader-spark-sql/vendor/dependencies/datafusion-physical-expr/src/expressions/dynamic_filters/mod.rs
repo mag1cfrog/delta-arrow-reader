@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use parking_lot::RwLock;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -22,12 +9,23 @@ use tokio::sync::watch;
 
 use crate::PhysicalExpr;
 use arrow::datatypes::{DataType, Schema};
+#[cfg(feature = "proto")]
+use datafusion_common::internal_datafusion_err;
 use datafusion_common::{
-    Result,
+    Result, internal_err,
     tree_node::{Transformed, TransformedResult, TreeNode},
 };
+
+use crate::expressions::lit;
 use datafusion_expr::ColumnarValue;
-use datafusion_physical_expr_common::physical_expr::DynHash;
+use datafusion_expr_common::dyn_eq::DynHash;
+
+mod tracker;
+pub use tracker::{DynamicFilterTracker, DynamicFilterTracking};
+
+/// Per-generation cache of the remapped current expression for
+/// [`DynamicFilterPhysicalExpr::current`]. See the field docs there.
+type CurrentExprCache = Arc<RwLock<Option<(u64, Arc<dyn PhysicalExpr>)>>>;
 
 /// State of a dynamic filter, tracking both updates and completion.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -56,7 +54,6 @@ impl FilterState {
 /// For more background, please also see the [Dynamic Filters: Passing Information Between Operators During Execution for 25x Faster Queries blog]
 ///
 /// [Dynamic Filters: Passing Information Between Operators During Execution for 25x Faster Queries blog]: https://datafusion.apache.org/blog/2025/09/10/dynamic-filters
-#[derive(Debug)]
 pub struct DynamicFilterPhysicalExpr {
     /// The original children of this PhysicalExpr, if any.
     /// This is necessary because the dynamic filter may be initialized with a placeholder (e.g. `lit(true)`)
@@ -66,6 +63,16 @@ pub struct DynamicFilterPhysicalExpr {
     /// If any of the children were remapped / modified (e.g. to adjust for projections) we need to keep track of the new children
     /// so that when we update `current()` in subsequent iterations we can re-apply the replacements.
     remapped_children: Option<Vec<Arc<dyn PhysicalExpr>>>,
+    /// Cache of the last (generation, remapped-expression) pair returned by
+    /// [`Self::current`]. `current()` is hot on the per-batch RowFilter path;
+    /// when the inner generation hasn't changed (common — updates fire once
+    /// per HashJoin build or once per TopK threshold refresh, but `evaluate`
+    /// is called per batch), the cache serves the remapped expression
+    /// without re-running the `transform_up` tree walk in
+    /// [`Self::remap_children`]. Invalidated by the generation bump in
+    /// `update()` or `update_from()`, and populated with `None` on
+    /// `with_new_children` (each derived filter owns its own cache).
+    current_cache: CurrentExprCache,
     /// The source of dynamic filters.
     inner: Arc<RwLock<Inner>>,
     /// Broadcasts filter state (updates and completion) to all waiters.
@@ -77,27 +84,40 @@ pub struct DynamicFilterPhysicalExpr {
     nullable: Arc<RwLock<Option<bool>>>,
 }
 
+impl std::fmt::Debug for DynamicFilterPhysicalExpr {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        // Manual impl deliberately omits `current_cache`: it is a pure
+        // optimization artifact whose contents depend on whether
+        // `current()` has been called, and roundtrip tests (e.g. in
+        // `datafusion-proto`) compare `format!("{:?}", ..)` output.
+        f.debug_struct("DynamicFilterPhysicalExpr")
+            .field("children", &self.children)
+            .field("remapped_children", &self.remapped_children)
+            .field("inner", &self.inner)
+            .field("state_watch", &self.state_watch)
+            .field("data_type", &self.data_type)
+            .field("nullable", &self.nullable)
+            .finish()
+    }
+}
+
 /// Atomic internal state of a [`DynamicFilterPhysicalExpr`].
 ///
 /// `expression_id` lives here because it identifies the actual filter expression `expr`.
 /// Derived `DynamicFilterPhysicalExpr`s (e.g. via [`PhysicalExpr::with_new_children`]) are
 /// the same logical filter and must report the same `expression_id`.
-///
-/// **Warning:** exposed publicly solely so that proto (de)serialization in
-/// `datafusion-proto` can read and rebuild this state. Do not treat this type
-/// or its layout as a stable API.
 #[derive(Clone, Debug)]
-pub struct Inner {
+struct Inner {
     /// A unique identifier for the expression.
-    pub expression_id: u64,
+    expression_id: u64,
     /// A counter that gets incremented every time the expression is updated so that we can track changes cheaply.
     /// This is used for [`PhysicalExpr::snapshot_generation`] to have a cheap check for changes.
-    pub generation: u64,
-    pub expr: Arc<dyn PhysicalExpr>,
+    generation: u64,
+    expr: Arc<dyn PhysicalExpr>,
     /// Flag for quick synchronous check if filter is complete.
     /// This is redundant with the watch channel state, but allows us to return immediately
     /// from `wait_complete()` without subscribing if already complete.
-    pub is_complete: bool,
+    is_complete: bool,
 }
 
 impl Inner {
@@ -115,6 +135,18 @@ impl Inner {
     /// Clone the inner expression.
     fn expr(&self) -> &Arc<dyn PhysicalExpr> {
         &self.expr
+    }
+
+    fn state(&self) -> FilterState {
+        if self.is_complete {
+            FilterState::Complete {
+                generation: self.generation,
+            }
+        } else {
+            FilterState::InProgress {
+                generation: self.generation,
+            }
+        }
     }
 }
 
@@ -187,6 +219,7 @@ impl DynamicFilterPhysicalExpr {
             children,
             remapped_children: None, // Initially no remapped children
             inner: Arc::new(RwLock::new(Inner::new(inner))),
+            current_cache: Arc::new(RwLock::new(None)),
             state_watch,
             data_type: Arc::new(RwLock::new(None)),
             nullable: Arc::new(RwLock::new(None)),
@@ -230,9 +263,48 @@ impl DynamicFilterPhysicalExpr {
     /// Get the current expression.
     /// This will return the current expression with any children
     /// remapped to match calls to [`PhysicalExpr::with_new_children`].
+    ///
+    /// Called per batch on the RowFilter path (via
+    /// [`PhysicalExpr::evaluate`]). The remap walk is O(tree size) and, for
+    /// dynamic filters that carry a large `InListExpr` (join key IN list),
+    /// dominated by `InListExpr::with_new_children` cloning the whole list.
+    /// The inner generation only changes when [`Self::update`] or
+    /// [`Self::update_from`] fires, so we cache the remapped expression per
+    /// generation and return it directly on subsequent per-batch calls.
     pub fn current(&self) -> Result<Arc<dyn PhysicalExpr>> {
-        let expr = Arc::clone(self.inner.read().expr());
-        Self::remap_children(&self.children, self.remapped_children.as_ref(), expr)
+        // Fast path: cache hit for the current generation.
+        let (expr, generation) = {
+            let inner = self.inner.read();
+            (Arc::clone(inner.expr()), inner.generation)
+        };
+        if let Some((cached_gen, cached_expr)) = self.current_cache.read().as_ref()
+            && *cached_gen == generation
+        {
+            return Ok(Arc::clone(cached_expr));
+        }
+        // Slow path: (re)compute the remap and store it under a write lock.
+        let remapped =
+            Self::remap_children(&self.children, self.remapped_children.as_ref(), expr)?;
+        // Only publish our result if it is strictly newer than whatever is
+        // currently cached. Without this guard a slow computation that
+        // observed an older `inner` could clobber a newer entry that a
+        // concurrent caller has already published (see #23532 review), which
+        // would force subsequent readers to redo the remap for the newer
+        // generation. Same-generation writes are also skipped: the cached
+        // and about-to-write remaps are semantically identical (same input
+        // expression, same remapped_children), so overwriting is redundant
+        // and only wastes a write-lock take.
+        {
+            let mut cache = self.current_cache.write();
+            let should_write = match cache.as_ref() {
+                Some((cached_gen, _)) => generation > *cached_gen,
+                None => true,
+            };
+            if should_write {
+                *cache = Some((generation, Arc::clone(&remapped)));
+            }
+        }
+        Ok(remapped)
     }
 
     /// Update the current expression and notify all waiters.
@@ -252,23 +324,58 @@ impl DynamicFilterPhysicalExpr {
             new_expr,
         )?;
 
-        // Load the current inner, increment generation, and store the new one
         let mut current = self.inner.write();
-        let new_generation = current.generation + 1;
-        *current = Inner {
-            // Preserve the expression id across updates.
-            expression_id: current.expression_id,
-            generation: new_generation,
-            expr: new_expr,
-            is_complete: current.is_complete,
-        };
-        drop(current); // Release the lock before broadcasting
+        current.generation += 1;
+        current.expr = new_expr;
 
-        // Broadcast the new state to all waiters
-        let _ = self.state_watch.send(FilterState::InProgress {
-            generation: new_generation,
-        });
+        // Publish while holding the lock so concurrent updates and completion
+        // cannot reorder notifications. Retain the state for future subscribers.
+        self.state_watch.send_replace(current.state());
         Ok(())
+    }
+
+    /// Update the current expression from another [`DynamicFilterPhysicalExpr`]
+    /// and notify all waiters.
+    ///
+    /// The source's [`PhysicalExpr::expression_id`] must match this filter's.
+    ///
+    /// A compatible update is ignored if this filter is already complete.
+    pub fn update_from(&self, source: &Self) -> Result<()> {
+        if Arc::ptr_eq(&self.inner, &source.inner) {
+            return Ok(());
+        }
+
+        // Release the source lock before acquiring the target lock via clone().
+        let source_state = source.inner.read().clone();
+
+        let mut current = self.inner.write();
+        if current.expression_id != source_state.expression_id {
+            return internal_err!(
+                "Cannot update dynamic filters with different expression IDs: {} and {}",
+                current.expression_id,
+                source_state.expression_id
+            );
+        }
+        // Consumers may have stopped tracking this filter after completion.
+        if current.is_complete {
+            return Ok(());
+        }
+
+        current.generation += 1;
+        current.expr = source_state.expr;
+        current.is_complete = source_state.is_complete;
+        self.state_watch.send_replace(current.state());
+        Ok(())
+    }
+
+    /// Reset this dynamic filter so its producer can publish a new expression
+    /// during a later execution of the same plan.
+    pub fn reset(&self) {
+        let mut current = self.inner.write();
+        current.generation += 1;
+        current.expr = lit(true);
+        current.is_complete = false;
+        self.state_watch.send_replace(current.state());
     }
 
     /// Mark this dynamic filter as complete and broadcast to all waiters.
@@ -277,20 +384,14 @@ impl DynamicFilterPhysicalExpr {
     /// Waiters using [`Self::wait_complete`] will be notified.
     pub fn mark_complete(&self) {
         let mut current = self.inner.write();
-        let current_generation = current.generation;
         current.is_complete = true;
-        drop(current);
-
-        // Broadcast completion to all waiters
-        let _ = self.state_watch.send(FilterState::Complete {
-            generation: current_generation,
-        });
+        self.state_watch.send_replace(current.state());
     }
 
     /// Wait asynchronously for any update to this filter.
     ///
-    /// This method will return when [`Self::update`] is called and the generation increases.
-    /// It does not guarantee that the filter is complete.
+    /// This method will return when [`Self::update`] or [`Self::update_from`]
+    /// increases the generation. It does not guarantee that the filter is complete.
     ///
     /// Producers (e.g.) HashJoinExec may never update the expression or mark it as completed if there are no consumers.
     /// If you call this method on a dynamic filter created by such a producer and there are no consumers registered this method would wait indefinitely.
@@ -307,7 +408,8 @@ impl DynamicFilterPhysicalExpr {
     /// Wait asynchronously until this dynamic filter is marked as complete.
     ///
     /// This method returns immediately if the filter is already complete.
-    /// Otherwise, it waits until [`Self::mark_complete`] is called.
+    /// Otherwise, it waits until [`Self::mark_complete`] is called or
+    /// [`Self::update_from`] receives a complete filter.
     ///
     /// Unlike [`Self::wait_update`], this method guarantees that when it returns,
     /// the filter is fully complete with no more updates expected.
@@ -326,6 +428,32 @@ impl DynamicFilterPhysicalExpr {
             .await;
     }
 
+    /// Returns `true` if this filter has been marked complete via
+    /// [`Self::mark_complete`] or [`Self::update_from`] and will therefore never
+    /// change again.
+    pub fn is_complete(&self) -> bool {
+        self.inner.read().is_complete
+    }
+
+    /// Subscribe to this filter's updates for cheap, synchronous change
+    /// detection.
+    ///
+    /// The returned [`DynamicFilterSubscription`] lets a consumer poll whether
+    /// the filter's expression has advanced since it last looked, without
+    /// re-walking a predicate tree or re-deriving a generation on every check.
+    /// This is the building block used by [`DynamicFilterTracker`] to watch
+    /// every dynamic filter inside a (possibly composite) predicate.
+    pub(crate) fn subscribe(&self) -> DynamicFilterSubscription {
+        let mut receiver = self.state_watch.subscribe();
+        // Mark the current state as already-seen so the first `observe()` only
+        // reports updates that happen *after* subscription.
+        let last_generation = receiver.borrow_and_update().generation();
+        DynamicFilterSubscription {
+            receiver,
+            last_generation,
+        }
+    }
+
     /// Check if this dynamic filter is being actively used by any consumers.
     ///
     /// Returns `true` if there are references beyond the producer (e.g., the HashJoinExec
@@ -337,6 +465,10 @@ impl DynamicFilterPhysicalExpr {
     /// We check both Arc counts to handle two cases:
     /// - Transformed filters (via `with_new_children`) share the inner Arc (inner count > 1)
     /// - Direct clones (via `Arc::clone`) increment the outer count (outer count > 1)
+    #[deprecated(
+        since = "55.0.0",
+        note = "Traverse ExecutionPlan::apply_expressions and compare PhysicalExpr::expression_id instead"
+    )]
     pub fn is_used(self: &Arc<Self>) -> bool {
         // Strong count > 1 means at least one consumer is holding a reference beyond the producer.
         Arc::strong_count(self) > 1 || Arc::strong_count(&self.inner) > 1
@@ -362,60 +494,25 @@ impl DynamicFilterPhysicalExpr {
         write!(f, " ]")
     }
 
-    /// Return the filter's original children (before any remapping).
-    ///
-    /// **Warning:** intended only for `datafusion-proto` (de)serialization.
-    /// Not a stable API.
-    pub fn original_children(&self) -> &[Arc<dyn PhysicalExpr>] {
-        &self.children
-    }
-
-    /// Return the filter's remapped children, if any have been set via
-    /// [`PhysicalExpr::with_new_children`].
-    ///
-    /// **Warning:** intended only for `datafusion-proto` (de)serialization.
-    /// Not a stable API.
-    pub fn remapped_children(&self) -> Option<&[Arc<dyn PhysicalExpr>]> {
-        self.remapped_children.as_deref()
-    }
-
     /// Rebuild a `DynamicFilterPhysicalExpr` from its stored parts. Used by
     /// proto deserialization.
-    ///
-    /// **Warning:** intended only for `datafusion-proto` (de)serialization.
-    /// Not a stable API.
-    pub fn from_parts(
+    #[cfg(any(test, feature = "proto"))]
+    fn from_parts(
         children: Vec<Arc<dyn PhysicalExpr>>,
         remapped_children: Option<Vec<Arc<dyn PhysicalExpr>>>,
         inner: Inner,
     ) -> Self {
-        let state = if inner.is_complete {
-            FilterState::Complete {
-                generation: inner.generation,
-            }
-        } else {
-            FilterState::InProgress {
-                generation: inner.generation,
-            }
-        };
-        let (state_watch, _) = watch::channel(state);
+        let (state_watch, _) = watch::channel(inner.state());
 
         Self {
             children,
             remapped_children,
             inner: Arc::new(RwLock::new(inner)),
+            current_cache: Arc::new(RwLock::new(None)),
             state_watch,
             data_type: Arc::new(RwLock::new(None)),
             nullable: Arc::new(RwLock::new(None)),
         }
-    }
-
-    /// Return a clone of the atomically-captured `Inner` state.
-    ///
-    /// **Warning:** intended only for `datafusion-proto` (de)serialization.
-    /// Not a stable API.
-    pub fn inner(&self) -> Inner {
-        self.inner.read().clone()
     }
 }
 
@@ -437,6 +534,9 @@ impl PhysicalExpr for DynamicFilterPhysicalExpr {
             remapped_children: Some(children),
             // Note: expression_id is preserved
             inner: Arc::clone(&self.inner),
+            // Fresh cache per derived filter — remap depends on this
+            // instance's `remapped_children`, which just changed.
+            current_cache: Arc::new(RwLock::new(None)),
             state_watch: self.state_watch.clone(),
             data_type: Arc::clone(&self.data_type),
             nullable: Arc::clone(&self.nullable),
@@ -520,6 +620,204 @@ impl PhysicalExpr for DynamicFilterPhysicalExpr {
     fn expression_id(&self) -> Option<u64> {
         Some(self.inner.read().expression_id)
     }
+    #[cfg(feature = "proto")]
+    fn try_to_proto(
+        &self,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx<'_>,
+    ) -> Result<Option<datafusion_proto_models::protobuf::PhysicalExprNode>> {
+        use datafusion_proto_models::protobuf;
+        use datafusion_proto_models::protobuf::physical_expr_node::ExprType;
+
+        let Self {
+            children,
+            remapped_children,
+            current_cache: _, // Runtime cache, repopulated by current().
+            inner,
+            state_watch: _, // Runtime channel, recreated from inner state by from_parts().
+            data_type: _,   // Cached test invariant, recomputed from the expression.
+            nullable: _,    // Cached test invariant, recomputed from the expression.
+        } = self;
+
+        let children = children
+            .iter()
+            .map(|c| ctx.encode_child(c))
+            .collect::<Result<Vec<_>>>()?;
+
+        let remapped_children = match remapped_children {
+            Some(remapped) => remapped
+                .iter()
+                .map(|c| ctx.encode_child(c))
+                .collect::<Result<Vec<_>>>()?,
+            None => vec![],
+        };
+
+        let Inner {
+            expression_id,
+            generation,
+            expr,
+            is_complete,
+        } = inner.read().clone();
+        let inner_expr = Box::new(ctx.encode_child(&expr)?);
+
+        Ok(Some(protobuf::PhysicalExprNode {
+            expr_id: Some(expression_id),
+            expr_type: Some(ExprType::DynamicFilter(Box::new(
+                protobuf::PhysicalDynamicFilterNode {
+                    children,
+                    remapped_children,
+                    generation,
+                    inner_expr: Some(inner_expr),
+                    is_complete,
+                },
+            ))),
+        }))
+    }
+}
+
+#[cfg(feature = "proto")]
+impl DynamicFilterPhysicalExpr {
+    /// Reconstruct a [`DynamicFilterPhysicalExpr`] from a proto node.
+    ///
+    /// Called by the `ExprType::DynamicFilter` arm in `datafusion-proto`'s
+    /// `parse_physical_expr_with_converter`. Follows the same
+    /// `PhysicalExprDecodeCtx`-based pattern used by `Column`, `BinaryExpr`, etc.
+    pub fn try_from_proto(
+        proto: &datafusion_proto_models::protobuf::PhysicalExprNode,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx<'_>,
+    ) -> Result<Arc<dyn PhysicalExpr>> {
+        use datafusion_proto_models::protobuf;
+        use datafusion_proto_models::protobuf::physical_expr_node::ExprType;
+
+        let protobuf::PhysicalExprNode { expr_id, expr_type } = proto;
+        let ExprType::DynamicFilter(df) = expr_type.as_ref().ok_or_else(|| {
+            internal_datafusion_err!("Missing expr_type in PhysicalExprNode")
+        })?
+        else {
+            return Err(internal_datafusion_err!("Expected DynamicFilter expr_type"));
+        };
+        let protobuf::PhysicalDynamicFilterNode {
+            children,
+            remapped_children,
+            generation,
+            inner_expr,
+            is_complete,
+        } = df.as_ref();
+
+        // Decode original children
+        let children = children
+            .iter()
+            .map(|c| ctx.decode(c))
+            .collect::<Result<Vec<_>>>()?;
+
+        // Decode remapped children (empty vec means None)
+        let remapped_children = if remapped_children.is_empty() {
+            None
+        } else {
+            Some(
+                remapped_children
+                    .iter()
+                    .map(|c| ctx.decode(c))
+                    .collect::<Result<Vec<_>>>()?,
+            )
+        };
+
+        // Decode the inner expression
+        let inner_expr_proto = inner_expr.as_ref().ok_or_else(|| {
+            internal_datafusion_err!("Missing inner_expr in PhysicalDynamicFilterNode")
+        })?;
+        let inner_expr = ctx.decode(inner_expr_proto)?;
+
+        // Restore the expression_id from the outer PhysicalExprNode
+        let expression_id = expr_id.ok_or_else(|| {
+            internal_datafusion_err!(
+                "Missing expr_id in PhysicalExprNode for DynamicFilter"
+            )
+        })?;
+
+        let inner = Inner {
+            expression_id,
+            generation: *generation,
+            expr: inner_expr,
+            is_complete: *is_complete,
+        };
+
+        Ok(Arc::new(Self::from_parts(
+            children,
+            remapped_children,
+            inner,
+        )))
+    }
+}
+
+/// The result of polling a [`DynamicFilterSubscription`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub(crate) struct DynamicFilterChange {
+    /// The filter's expression advanced since the previous observation.
+    pub(crate) changed: bool,
+    /// The filter has been marked complete; it will never change again and the
+    /// subscription can be dropped.
+    pub(crate) complete: bool,
+}
+
+/// A cheap, synchronous handle for observing updates to a single
+/// [`DynamicFilterPhysicalExpr`].
+///
+/// Obtained via [`DynamicFilterPhysicalExpr::subscribe`]. Steady-state polling
+/// via [`Self::observe`] is a single atomic load (the underlying
+/// [`tokio::sync::watch`] version counter); the lock is only taken when the
+/// filter has actually been updated.
+#[derive(Debug)]
+pub(crate) struct DynamicFilterSubscription {
+    receiver: watch::Receiver<FilterState>,
+    /// Last generation we reported as "seen". Used to distinguish a real
+    /// expression update from a bare [`DynamicFilterPhysicalExpr::mark_complete`]
+    /// (which re-broadcasts the current generation without changing the
+    /// expression).
+    last_generation: u64,
+}
+
+impl DynamicFilterSubscription {
+    /// Observe the latest state of the filter.
+    ///
+    /// Reports whether the filter's expression advanced since the previous call
+    /// and whether it has since been marked complete. Cheap when nothing has
+    /// changed: a single atomic comparison with no lock acquisition.
+    pub(crate) fn observe(&mut self) -> DynamicFilterChange {
+        match self.receiver.has_changed() {
+            Ok(true) => {
+                let state = *self.receiver.borrow_and_update();
+                let changed = state.generation() > self.last_generation;
+                if changed {
+                    self.last_generation = state.generation();
+                }
+                DynamicFilterChange {
+                    changed,
+                    complete: matches!(state, FilterState::Complete { .. }),
+                }
+            }
+            Ok(false) => DynamicFilterChange {
+                changed: false,
+                complete: false,
+            },
+            // The watch sender lives inside the predicate's
+            // `DynamicFilterPhysicalExpr`, which the owner of this subscription
+            // keeps alive, so observing a dropped sender signals a bug rather
+            // than normal completion. Flag it loudly in debug builds; in release
+            // degrade to "complete" (no further updates are possible) instead of
+            // silently masking it.
+            Err(_) => {
+                debug_assert!(
+                    false,
+                    "DynamicFilterSubscription observed a dropped watch sender; \
+                     the owning predicate should keep it alive"
+                );
+                DynamicFilterChange {
+                    changed: false,
+                    complete: true,
+                }
+            }
+        }
+    }
 }
 
 /// An atomic counter used to generate monotonic u64 ids.
@@ -547,6 +845,34 @@ impl ExpressionIdAtomicCounter {
 static EXPR_ID_SOURCE: ExpressionIdAtomicCounter = ExpressionIdAtomicCounter::new();
 
 #[cfg(test)]
+impl DynamicFilterPhysicalExpr {
+    /// Create an independent copy with the same expression ID and current state.
+    fn independent_copy_for_test(&self) -> Self {
+        Self::from_parts(
+            self.children.clone(),
+            self.remapped_children.clone(),
+            self.inner.read().clone(),
+        )
+    }
+
+    /// Test-only clone that produces a fresh outer instance sharing the
+    /// same `inner`. Used by the concurrent stress test to obtain a
+    /// standalone `Arc<Self>` without going through `with_new_children`
+    /// (which would clear `remapped_children`).
+    fn clone_with_remapped_children_for_test(&self) -> Self {
+        Self {
+            children: self.children.clone(),
+            remapped_children: self.remapped_children.clone(),
+            inner: Arc::clone(&self.inner),
+            current_cache: Arc::new(RwLock::new(None)),
+            state_watch: self.state_watch.clone(),
+            data_type: Arc::clone(&self.data_type),
+            nullable: Arc::clone(&self.nullable),
+        }
+    }
+}
+
+#[cfg(test)]
 mod test {
     use crate::{
         expressions::{BinaryExpr, col, lit},
@@ -557,6 +883,7 @@ mod test {
         datatypes::{DataType, Field, Schema},
     };
     use datafusion_common::ScalarValue;
+    use datafusion_expr::Operator;
 
     use super::*;
 
@@ -568,7 +895,7 @@ mod test {
         ]));
         let expr = Arc::new(BinaryExpr::new(
             col("a", &table_schema).unwrap(),
-            datafusion_expr::Operator::Eq,
+            Operator::Eq,
             lit(42) as Arc<dyn PhysicalExpr>,
         ));
         let dynamic_filter = Arc::new(DynamicFilterPhysicalExpr::new(
@@ -642,7 +969,7 @@ mod test {
         // Note that we update the *original* expression and that should be reflected in both the derived expressions
         let new_expr = Arc::new(BinaryExpr::new(
             col("a", &table_schema).unwrap(),
-            datafusion_expr::Operator::Gt,
+            Operator::Gt,
             lit(43) as Arc<dyn PhysicalExpr>,
         ));
         dynamic_filter
@@ -680,6 +1007,194 @@ mod test {
         // Take another snapshot
         let snapshot = dynamic_filter.snapshot().unwrap();
         assert_eq!(snapshot, Some(new_expr));
+    }
+
+    #[test]
+    fn test_update_from_preserves_remapping_and_independence() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Int32, false),
+            Field::new("c", DataType::Int32, false),
+            Field::new("d", DataType::Int32, false),
+        ]));
+        let a = col("a", &schema)?;
+        let b = col("b", &schema)?;
+        let c = col("c", &schema)?;
+        let d = col("d", &schema)?;
+        let source = Arc::new(DynamicFilterPhysicalExpr::new(
+            vec![Arc::clone(&a), Arc::clone(&b)],
+            lit(true),
+        ));
+        let target = Arc::new(source.independent_copy_for_test());
+
+        // The source mapping cannot be inverted, and the target's swapped
+        // mapping would give the wrong result if it were applied twice.
+        let source_view = Arc::clone(&source)
+            .with_new_children(vec![Arc::clone(&c), Arc::clone(&c)])?;
+        let source_view = source_view
+            .downcast_ref::<DynamicFilterPhysicalExpr>()
+            .unwrap();
+        let target_view = Arc::clone(&target)
+            .with_new_children(vec![Arc::clone(&b), Arc::clone(&a)])?;
+        let target_view = target_view
+            .downcast_ref::<DynamicFilterPhysicalExpr>()
+            .unwrap();
+        let sibling = Arc::clone(&target).with_new_children(vec![c, d])?;
+        let sibling = sibling.downcast_ref::<DynamicFilterPhysicalExpr>().unwrap();
+
+        target.update(lit(false))?;
+        for filter in [target.as_ref(), target_view, sibling] {
+            // Populate every consumer's cache before transferring the update.
+            assert_eq!(filter.current()?.as_ref(), lit(false).as_ref());
+        }
+
+        let predicate =
+            Arc::new(BinaryExpr::new(a, Operator::Gt, b)) as Arc<dyn PhysicalExpr>;
+        source.update(Arc::clone(&predicate))?;
+        let generation = target.snapshot_generation();
+        // Copying the source generation would leave the target's caches stale.
+        assert_eq!(generation, source.snapshot_generation());
+        target_view.update_from(source_view)?;
+        assert_eq!(target.snapshot_generation(), generation + 1);
+        assert_eq!(target.expression_id(), source.expression_id());
+
+        let batch = RecordBatch::try_new(
+            schema,
+            [20, 10, 40, 30]
+                .into_iter()
+                .map(|value| ScalarValue::Int32(Some(value)).to_array_of_size(1))
+                .collect::<Result<Vec<_>>>()?,
+        )?;
+        for (filter, expected) in [
+            (source_view, false),    // c > c
+            (target.as_ref(), true), // a > b
+            (target_view, false),    // b > a
+            (sibling, true),         // c > d
+        ] {
+            let actual = filter.evaluate(&batch)?.into_array(1)?;
+            let expected = ScalarValue::Boolean(Some(expected)).to_array_of_size(1)?;
+            assert_eq!(actual.as_ref(), expected.as_ref());
+        }
+
+        source.update(lit(false))?;
+        source.mark_complete();
+        assert_eq!(target.current()?.as_ref(), predicate.as_ref());
+        assert_eq!(target.snapshot_generation(), generation + 1);
+        assert!(!target.is_complete());
+        Ok(())
+    }
+
+    #[test]
+    fn test_update_from_notifies_waiters_and_preserves_completion() -> Result<()> {
+        use std::future::Future;
+        use std::pin::pin;
+        use std::task::{Context, Poll, Waker};
+
+        let source = DynamicFilterPhysicalExpr::new(vec![], lit(true));
+        let target = source.independent_copy_for_test();
+        let stale = source.independent_copy_for_test();
+        let mut subscription = target.subscribe();
+        let mut context = Context::from_waker(Waker::noop());
+        let mut completion = pin!(target.wait_complete());
+        assert!(completion.as_mut().poll(&mut context).is_pending());
+
+        for complete in [false, true] {
+            let mut update = pin!(target.wait_update());
+            assert!(update.as_mut().poll(&mut context).is_pending());
+            source.update(lit(false))?;
+            if complete {
+                source.mark_complete();
+            }
+
+            target.update_from(&source)?;
+
+            assert!(update.as_mut().poll(&mut context).is_ready());
+            assert_eq!(target.current()?.as_ref(), lit(false).as_ref());
+            assert_eq!(target.is_complete(), complete);
+            assert_eq!(
+                completion.as_mut().poll(&mut context),
+                if complete {
+                    Poll::Ready(())
+                } else {
+                    Poll::Pending
+                },
+            );
+            assert_eq!(
+                subscription.observe(),
+                DynamicFilterChange {
+                    changed: true,
+                    complete,
+                },
+            );
+        }
+
+        // Late snapshots and duplicate delivery cannot change a completed filter
+        // or notify consumers that may have already stopped tracking it.
+        let before = target.current()?;
+        let generation = target.snapshot_generation();
+        let receiver = target.state_watch.subscribe();
+        let state = *receiver.borrow();
+        let completed_stale = stale.independent_copy_for_test();
+        completed_stale.mark_complete();
+
+        for late_source in [&stale, &completed_stale, &source] {
+            target.update_from(late_source)?;
+            assert!(target.is_complete());
+            assert!(Arc::ptr_eq(&target.current()?, &before));
+            assert!(Arc::ptr_eq(target.inner.read().expr(), &before));
+            assert_eq!(target.snapshot_generation(), generation);
+            assert_eq!(*receiver.borrow(), state);
+            assert!(!receiver.has_changed().unwrap());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn reset_after_complete_without_receivers() {
+        use std::pin::pin;
+        use std::task::{Context, Waker};
+
+        let f = DynamicFilterPhysicalExpr::new(vec![], lit(true));
+        f.update(lit(false)).unwrap();
+        f.mark_complete();
+        f.reset();
+        let mut cx = Context::from_waker(Waker::noop());
+        let mut w = pin!(f.wait_complete());
+        assert!(w.as_mut().poll(&mut cx).is_pending());
+
+        f.mark_complete();
+        assert!(w.as_mut().poll(&mut cx).is_ready());
+    }
+
+    #[test]
+    fn test_update_from_rejects_different_expression_ids() -> Result<()> {
+        use crate::expressions::Column;
+        use datafusion_common::assert_contains;
+
+        let a = Arc::new(Column::new("a", 0)) as Arc<dyn PhysicalExpr>;
+        let target = DynamicFilterPhysicalExpr::new(vec![Arc::clone(&a)], lit(true));
+        let source = DynamicFilterPhysicalExpr::new(vec![a], lit(false));
+        let before = target.current()?;
+        let generation = target.snapshot_generation();
+        let mut subscription = target.subscribe();
+
+        source.update(lit(false))?;
+        source.mark_complete();
+        assert_contains!(
+            target.update_from(&source).unwrap_err().to_string(),
+            "different expression IDs"
+        );
+        assert!(Arc::ptr_eq(&target.current()?, &before));
+        assert_eq!(target.snapshot_generation(), generation);
+        assert!(!target.is_complete());
+        assert_eq!(
+            subscription.observe(),
+            DynamicFilterChange {
+                changed: false,
+                complete: false,
+            },
+        );
+        Ok(())
     }
 
     #[test]
@@ -738,6 +1253,21 @@ mod test {
     }
 
     #[test]
+    fn test_reset_reopens_completed_filter() {
+        let dynamic_filter =
+            DynamicFilterPhysicalExpr::new(vec![], lit(false) as Arc<dyn PhysicalExpr>);
+        dynamic_filter.mark_complete();
+        let generation_before_reset = dynamic_filter.inner.read().generation;
+
+        dynamic_filter.reset();
+
+        let inner = dynamic_filter.inner.read();
+        assert!(!inner.is_complete);
+        assert!(inner.generation > generation_before_reset);
+        assert_eq!(inner.expr.to_string(), "true");
+    }
+
+    #[test]
     fn test_with_new_children_independence() {
         // Create a schema with columns a, b, c, d
         let schema = Arc::new(Schema::new(vec![
@@ -755,7 +1285,7 @@ mod test {
 
         let expr = Arc::new(BinaryExpr::new(
             Arc::clone(&col_a),
-            datafusion_expr::Operator::Plus,
+            Operator::Plus,
             Arc::clone(&col_b),
         ));
 
@@ -822,6 +1352,10 @@ mod test {
     }
 
     #[test]
+    #[expect(
+        deprecated,
+        reason = "covers the deprecated API during its retention period"
+    )]
     fn test_is_used() {
         let filter = Arc::new(DynamicFilterPhysicalExpr::new(
             vec![],
@@ -974,7 +1508,7 @@ mod test {
         // Create a dynamic filter with children
         let expr = Arc::new(BinaryExpr::new(
             Arc::clone(&col_a),
-            datafusion_expr::Operator::Gt,
+            Operator::Gt,
             lit(10) as Arc<dyn PhysicalExpr>,
         ));
         let filter = DynamicFilterPhysicalExpr::new(
@@ -1003,22 +1537,19 @@ mod test {
 
         // Capture the parts and reconstruct. `expression_id` rides in `inner`.
         let reconstructed = DynamicFilterPhysicalExpr::from_parts(
-            reassigned.original_children().to_vec(),
-            reassigned.remapped_children().map(|r| r.to_vec()),
-            reassigned.inner(),
+            reassigned.children.to_vec(),
+            reassigned.remapped_children.as_ref().map(|r| r.to_vec()),
+            reassigned.inner.read().clone(),
         );
 
+        assert_eq!(reassigned.children, reconstructed.children);
         assert_eq!(
-            reassigned.original_children(),
-            reconstructed.original_children(),
-        );
-        assert_eq!(
-            reassigned.remapped_children(),
-            reconstructed.remapped_children(),
+            reassigned.remapped_children,
+            reconstructed.remapped_children,
         );
         assert_eq!(reassigned.expression_id(), reconstructed.expression_id());
-        let r = reassigned.inner();
-        let c = reconstructed.inner();
+        let r = reassigned.inner.read().clone();
+        let c = reconstructed.inner.read().clone();
         assert_eq!(r.generation, c.generation);
         assert_eq!(r.is_complete, c.is_complete);
         assert_eq!(format!("{:?}", r.expr), format!("{:?}", c.expr));
@@ -1086,5 +1617,239 @@ mod test {
             source_expression_id,
             "mark_complete() must not change expression_id",
         );
+    }
+
+    /// Repeated `current()` at the same generation must return the exact same
+    /// `Arc` — the cache serves without re-running `remap_children`.
+    #[test]
+    fn test_current_cache_hits_within_generation() {
+        let table_schema =
+            Arc::new(Schema::new(vec![Field::new("a", DataType::Int32, false)]));
+        let col_a = col("a", &table_schema).unwrap();
+        let expr = Arc::new(BinaryExpr::new(
+            Arc::clone(&col_a),
+            Operator::Gt,
+            lit(10) as Arc<dyn PhysicalExpr>,
+        ));
+        // Force the remap path to actually run: give the filter a distinct
+        // `remapped_children`. Without this, `remap_children` returns the
+        // input Arc unchanged and every call is trivially pointer-equal.
+        let filter = Arc::new(DynamicFilterPhysicalExpr::new(
+            vec![Arc::clone(&col_a)],
+            expr as Arc<dyn PhysicalExpr>,
+        ));
+        let remapped_schema =
+            Arc::new(Schema::new(vec![Field::new("a", DataType::Int32, false)]));
+        let derived = reassign_expr_columns(
+            Arc::clone(&filter) as Arc<dyn PhysicalExpr>,
+            &remapped_schema,
+        )
+        .unwrap();
+        let derived = derived
+            .downcast_ref::<DynamicFilterPhysicalExpr>()
+            .expect("derived filter must be a DynamicFilterPhysicalExpr");
+
+        // First call populates the cache. Second and third must return the
+        // *same* Arc — proving `remap_children` did not run again.
+        let first = derived.current().unwrap();
+        let second = derived.current().unwrap();
+        let third = derived.current().unwrap();
+        assert!(
+            Arc::ptr_eq(&first, &second),
+            "current() should return the cached Arc within a generation",
+        );
+        assert!(Arc::ptr_eq(&second, &third));
+    }
+
+    /// `update()` bumps the generation; the next `current()` must return a
+    /// fresh remapped expression, not the stale cached one.
+    #[test]
+    fn test_current_cache_invalidates_on_update() {
+        let table_schema =
+            Arc::new(Schema::new(vec![Field::new("a", DataType::Int32, false)]));
+        let col_a = col("a", &table_schema).unwrap();
+        let filter = Arc::new(DynamicFilterPhysicalExpr::new(
+            vec![Arc::clone(&col_a)],
+            lit(10) as Arc<dyn PhysicalExpr>,
+        ));
+        // Remap to force the cache path.
+        let derived = reassign_expr_columns(
+            Arc::clone(&filter) as Arc<dyn PhysicalExpr>,
+            &table_schema,
+        )
+        .unwrap();
+        let derived = derived
+            .downcast_ref::<DynamicFilterPhysicalExpr>()
+            .expect("derived filter must be a DynamicFilterPhysicalExpr");
+
+        let before = derived.current().unwrap();
+        // Bump the generation with a distinct expression.
+        filter
+            .update(Arc::new(BinaryExpr::new(
+                Arc::clone(&col_a),
+                Operator::Gt,
+                lit(42) as Arc<dyn PhysicalExpr>,
+            )) as Arc<dyn PhysicalExpr>)
+            .unwrap();
+        let after = derived.current().unwrap();
+        assert!(
+            !Arc::ptr_eq(&before, &after),
+            "current() must return a fresh Arc after update() bumps the generation",
+        );
+        assert_ne!(format!("{before:?}"), format!("{after:?}"));
+    }
+
+    /// `with_new_children` produces a derived filter with its own cache slot;
+    /// populating one filter's cache must not leak into the other.
+    #[test]
+    fn test_current_cache_is_per_derived_filter() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Int32, false),
+            Field::new("c", DataType::Int32, false),
+        ]));
+        // Original expression references `a`. Each derived filter remaps `a`
+        // to a *different* column so remap_children returns distinct exprs
+        // per filter (and thus distinct cached Arcs).
+        let col_a = col("a", &schema).unwrap();
+        let expr = Arc::new(BinaryExpr::new(
+            Arc::clone(&col_a),
+            Operator::Gt,
+            lit(10) as Arc<dyn PhysicalExpr>,
+        ));
+        let filter = Arc::new(DynamicFilterPhysicalExpr::new(
+            vec![Arc::clone(&col_a)],
+            expr as Arc<dyn PhysicalExpr>,
+        ));
+
+        let d1 = Arc::clone(&filter)
+            .with_new_children(vec![col("b", &schema).unwrap()])
+            .unwrap();
+        let d2 = Arc::clone(&filter)
+            .with_new_children(vec![col("c", &schema).unwrap()])
+            .unwrap();
+        let d1 = d1.downcast_ref::<DynamicFilterPhysicalExpr>().unwrap();
+        let d2 = d2.downcast_ref::<DynamicFilterPhysicalExpr>().unwrap();
+
+        let d1_first = d1.current().unwrap();
+        let d2_first = d2.current().unwrap();
+        // Distinct remap_children paths produce distinct cached Arcs.
+        assert!(!Arc::ptr_eq(&d1_first, &d2_first));
+        assert_ne!(format!("{d1_first:?}"), format!("{d2_first:?}"));
+        // Subsequent calls each hit their own cache.
+        assert!(Arc::ptr_eq(&d1_first, &d1.current().unwrap()));
+        assert!(Arc::ptr_eq(&d2_first, &d2.current().unwrap()));
+    }
+
+    /// Stress-test the cache under concurrent readers and periodic writes.
+    ///
+    /// Motivation: prod scans run with tens/hundreds of partitions, each
+    /// calling `current()` on the same `Arc<DynamicFilterPhysicalExpr>` per
+    /// batch, while the producer (HashJoin build / TopK) fires `update()`
+    /// on a separate task. A caching bug that only shows up under
+    /// contention (torn read, ABA-style Arc lifetime issue, cache monotonicity
+    /// violation) would be invisible in single-threaded tests. This test
+    /// hot-loops many readers against a writer and asserts the invariants
+    /// that matter:
+    ///   1. `current()` never panics and always returns a valid `Arc`.
+    ///   2. Cache generation never regresses (monotonic non-decreasing).
+    ///   3. After the writer stops, the cache eventually converges to the
+    ///      final `inner.generation`.
+    #[test]
+    fn test_current_cache_concurrent_readers_and_writer() {
+        use std::sync::atomic::{AtomicBool, Ordering};
+        use std::thread;
+
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Int32, false)]));
+        let col_a = col("a", &schema).unwrap();
+        let filter = Arc::new(DynamicFilterPhysicalExpr::new(
+            vec![Arc::clone(&col_a)],
+            lit(true) as Arc<dyn PhysicalExpr>,
+        ));
+        // Force the remap path: give the derived filter distinct
+        // remapped_children so `current()` actually runs `remap_children`
+        // instead of the short-circuit `Arc::clone(&expr)`.
+        let derived =
+            reassign_expr_columns(Arc::clone(&filter) as Arc<dyn PhysicalExpr>, &schema)
+                .unwrap();
+        // Re-wrap in Arc for cross-thread sharing.
+        let derived: Arc<DynamicFilterPhysicalExpr> = Arc::new(
+            derived
+                .downcast_ref::<DynamicFilterPhysicalExpr>()
+                .expect("derived is DynamicFilterPhysicalExpr")
+                .clone_with_remapped_children_for_test(),
+        );
+
+        let stop = Arc::new(AtomicBool::new(false));
+        const READERS: usize = 8;
+        const READER_ITERS: usize = 5_000;
+        const WRITER_ITERS: i32 = 200;
+
+        let mut readers = Vec::with_capacity(READERS);
+        for _ in 0..READERS {
+            let d = Arc::clone(&derived);
+            let stop = Arc::clone(&stop);
+            readers.push(thread::spawn(move || {
+                let mut last_seen_gen: u64 = 0;
+                for _ in 0..READER_ITERS {
+                    if stop.load(Ordering::Relaxed) {
+                        break;
+                    }
+                    let expr = d.current().expect("current must not fail");
+                    // Cheap sanity: the returned Arc's Debug must be
+                    // formattable — proves it's a valid PhysicalExpr.
+                    let _ = format!("{expr:?}");
+                    // Cache generation observed by this reader must never
+                    // decrease across successive calls on the same filter.
+                    let cached = d
+                        .current_cache
+                        .read()
+                        .as_ref()
+                        .map(|(g, _)| *g)
+                        .unwrap_or(0);
+                    assert!(
+                        cached >= last_seen_gen,
+                        "cache generation regressed: {cached} < {last_seen_gen}",
+                    );
+                    last_seen_gen = cached;
+                }
+            }));
+        }
+
+        let f_writer = Arc::clone(&filter);
+        let writer = thread::spawn(move || {
+            for i in 0..WRITER_ITERS {
+                f_writer
+                    .update(lit(i) as Arc<dyn PhysicalExpr>)
+                    .expect("update must succeed");
+                // Yield to give readers a chance to see intermediate states.
+                thread::yield_now();
+            }
+        });
+
+        writer.join().expect("writer thread panicked");
+        stop.store(true, Ordering::Relaxed);
+        for h in readers {
+            h.join().expect("reader thread panicked");
+        }
+
+        // After the writer is done, one final `current()` should sync the
+        // cache to the latest generation.
+        let _ = derived.current().unwrap();
+        let (cache_gen, _) = derived
+            .current_cache
+            .read()
+            .as_ref()
+            .expect("cache populated after final current()")
+            .clone();
+        let inner_gen = derived.inner.read().generation;
+        assert_eq!(
+            cache_gen, inner_gen,
+            "final cache generation must match inner.generation",
+        );
+        // Writer bumps generation once per update, so final generation is
+        // starting-generation + WRITER_ITERS. Starting is 1, so final is
+        // WRITER_ITERS + 1.
+        assert_eq!(inner_gen, WRITER_ITERS as u64 + 1);
     }
 }

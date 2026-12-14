@@ -1,34 +1,23 @@
-// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 mod kernels;
 
 use crate::PhysicalExpr;
+use crate::expressions::SqlSimilarToPattern;
+use crate::expressions::translate_scalar;
 use crate::intervals::cp_solver::{propagate_arithmetic, propagate_comparison};
+use std::borrow::Cow;
+use std::cmp::Ordering;
 use std::hash::Hash;
 use std::sync::Arc;
 
 use arrow::array::*;
-use arrow::compute::cast;
+use arrow::buffer::NullBuffer;
 use arrow::compute::kernels::boolean::{and_kleene, or_kleene};
-use arrow::compute::kernels::concat_elements::{
-    concat_element_binary, concat_elements_utf8,
-};
+use arrow::compute::kernels::concat_elements::concat_elements_dyn;
+use arrow::compute::{SlicesIterator, cast, filter, filter_record_batch};
 use arrow::datatypes::*;
 use arrow::error::ArrowError;
 use datafusion_common::cast::as_boolean_array;
@@ -36,7 +25,7 @@ use datafusion_common::{Result, ScalarValue, internal_err, not_impl_err};
 
 use datafusion_expr::binary::BinaryTypeCoercer;
 use datafusion_expr::interval_arithmetic::{Interval, apply_operator};
-use datafusion_expr::sort_properties::ExprProperties;
+use datafusion_expr::sort_properties::{ExprProperties, SortProperties};
 #[expect(deprecated)]
 use datafusion_expr::statistics::Distribution::{Bernoulli, Gaussian};
 #[expect(deprecated)]
@@ -51,8 +40,7 @@ use kernels::{
     bitwise_and_dyn, bitwise_and_dyn_scalar, bitwise_or_dyn, bitwise_or_dyn_scalar,
     bitwise_shift_left_dyn, bitwise_shift_left_dyn_scalar, bitwise_shift_right_dyn,
     bitwise_shift_right_dyn_scalar, bitwise_xor_dyn, bitwise_xor_dyn_scalar,
-    concat_elements_binary_view_array, concat_elements_utf8view, regex_match_dyn,
-    regex_match_dyn_scalar,
+    regex_match_dyn, regex_match_dyn_scalar,
 };
 
 /// Binary expression
@@ -122,6 +110,85 @@ impl BinaryExpr {
     pub fn op(&self) -> &Operator {
         &self.op
     }
+
+    /// Mathematical intervals do not cover values produced by wrapping arithmetic.
+    fn integer_arithmetic_may_wrap(
+        &self,
+        left: &Interval,
+        right: &Interval,
+        result: &Interval,
+    ) -> bool {
+        !self.fail_on_overflow
+            && result.data_type().is_integer()
+            && matches!(
+                self.op,
+                Operator::Plus | Operator::Minus | Operator::Multiply
+            )
+            && (result.is_unbounded()
+                || unsigned_subtraction_may_underflow(self.op, left, right, result))
+    }
+
+    /// Wrapping on overflow breaks monotonicity (e.g. the sum of two
+    /// ascending `UInt8` columns can wrap back to small values), so the
+    /// derived ordering is kept only when overflow is impossible. `time ±
+    /// interval` wraps around the 24-hour clock even in checked mode, so it
+    /// never preserves ordering.
+    fn arithmetic_sort_properties(
+        &self,
+        sort_properties: SortProperties,
+        l_range: &Interval,
+        r_range: &Interval,
+        range: &Interval,
+    ) -> SortProperties {
+        if sort_properties == SortProperties::Singleton {
+            return sort_properties;
+        }
+        let wraps_in_domain = match self.op {
+            Operator::Plus => {
+                is_time_plus_interval(&l_range.data_type(), &r_range.data_type())
+            }
+            Operator::Minus => {
+                is_time_minus_interval(&l_range.data_type(), &r_range.data_type())
+            }
+            _ => false,
+        };
+        let cannot_overflow = !range.is_unbounded()
+            && !unsigned_subtraction_may_underflow(self.op, l_range, r_range, range);
+        if !wraps_in_domain && (self.fail_on_overflow || cannot_overflow) {
+            sort_properties
+        } else {
+            SortProperties::Unordered
+        }
+    }
+}
+
+/// Returns `true` unless `l_range - r_range` provably stays within an unsigned
+/// domain.
+///
+/// [`Interval`] standardizes an underflowed (i.e. `null`) lower bound of an
+/// unsigned type back to zero, so an apparently bounded result range is not
+/// enough to rule out wrapping here -- e.g. `[0, 10] - [0, 10]` over `UInt32`
+/// yields `[0, 10]` even though `0 - 10` wraps to `u32::MAX`. Compare the
+/// endpoints that produce the smallest difference instead.
+fn unsigned_subtraction_may_underflow(
+    op: Operator,
+    l_range: &Interval,
+    r_range: &Interval,
+    range: &Interval,
+) -> bool {
+    if op != Operator::Minus || !range.data_type().is_unsigned_integer() {
+        return false;
+    }
+    let (smallest_lhs, largest_rhs) = (l_range.lower(), r_range.upper());
+    if smallest_lhs.is_null() || largest_rhs.is_null() {
+        return true;
+    }
+    // Operands of differing types compare as incomparable, in which case we
+    // conservatively assume an underflow is possible.
+    !matches!(
+        smallest_lhs.partial_cmp(largest_rhs),
+        Some(Ordering::Greater | Ordering::Equal)
+    )
 }
 
 impl std::fmt::Display for BinaryExpr {
@@ -169,68 +236,6 @@ fn boolean_op(
     op(ll, rr).map(|t| Arc::new(t) as _)
 }
 
-/// Reuse an owned floating intermediate before falling back to borrowed addition.
-/// An Int64 right operand represents a fused Int64-to-Float64 cast.
-fn apply_float64_add(lhs: ColumnarValue, rhs: &ColumnarValue) -> Result<ColumnarValue> {
-    use arrow::buffer::NullBuffer;
-    use arrow::compute::kernels::numeric::add;
-
-    let lhs = match (lhs, rhs) {
-        (ColumnarValue::Array(left), ColumnarValue::Array(right))
-            if Arc::strong_count(&left) == 1
-                && left.len() == right.len()
-                && left
-                    .as_primitive::<Float64Type>()
-                    .values()
-                    .inner()
-                    .ptr_offset()
-                    == 0 =>
-        {
-            let values = left.as_primitive::<Float64Type>().clone();
-            drop(left);
-            let (_, values, nulls) = values.into_parts();
-            // Arrow 58's binary_mut converts aligned cast buffers to Vec, copying them.
-            // Retain the allocation layout and explicitly preserve prefix-slice length.
-            match values.into_inner().into_mutable() {
-                Ok(mut values) => {
-                    values.truncate(right.len() * size_of::<f64>());
-                    if right.data_type() == &DataType::Int64 {
-                        // Same conversion as num_traits' Int64-to-Float64 cast:
-                        // rounding is possible, but overflow is not.
-                        values
-                            .typed_data_mut::<f64>()
-                            .iter_mut()
-                            .zip(right.as_primitive::<Int64Type>().values())
-                            .for_each(|(left, right)| *left += *right as f64);
-                    } else {
-                        values
-                            .typed_data_mut::<f64>()
-                            .iter_mut()
-                            .zip(right.as_primitive::<Float64Type>().values())
-                            .for_each(|(left, right)| *left += *right);
-                    }
-                    let nulls = NullBuffer::union(nulls.as_ref(), right.nulls());
-                    return Ok(ColumnarValue::Array(Arc::new(Float64Array::new(
-                        values.into(),
-                        nulls,
-                    ))));
-                }
-                Err(values) => {
-                    ColumnarValue::Array(Arc::new(Float64Array::new(values.into(), nulls)))
-                }
-            }
-        }
-        // ponytail: nonzero offsets and right-buffer reuse stay on borrowed addition.
-        (lhs, _) => lhs,
-    };
-    if rhs.data_type() == DataType::Int64 {
-        // Int64-to-Float64 produces the same values in strict and safe modes.
-        apply(&lhs, &rhs.cast_to(&DataType::Float64, None)?, add)
-    } else {
-        apply(&lhs, rhs, add)
-    }
-}
-
 /// Returns true if both operands are Date types (Date32 or Date64)
 /// Used to detect Date - Date operations which should return Int64 (days difference)
 fn is_date_minus_date(lhs: &DataType, rhs: &DataType) -> bool {
@@ -240,82 +245,283 @@ fn is_date_minus_date(lhs: &DataType, rhs: &DataType) -> bool {
     )
 }
 
-/// Computes the difference between two dates and returns the result as Int64 (days)
-/// This aligns with PostgreSQL, DuckDB, and MySQL behavior where date - date returns an integer
+/// Milliseconds per day, used for Date64 subtraction.
+const MILLIS_PER_DAY: i64 = 86_400_000;
+
+/// Evaluates `Date32 - Date32` or `Date64 - Date64`, returning the difference in
+/// whole days as `Int64`.
 ///
-/// Implementation: Uses Arrow's sub_wrapping to get Duration, then converts to Int64 days
+/// This matches the behavior of PostgreSQL, DuckDB, and MySQL, where
+/// `date - date` yields an integer day count rather than an interval.
 fn apply_date_subtraction(
     lhs: &ColumnarValue,
     rhs: &ColumnarValue,
 ) -> Result<ColumnarValue> {
-    use arrow::compute::kernels::numeric::sub_wrapping;
-
-    // Use Arrow's sub_wrapping to compute the Duration result
-    let duration_result = apply(lhs, rhs, sub_wrapping)?;
-
-    // Convert Duration to Int64 (days)
-    match duration_result {
-        ColumnarValue::Array(array) => {
-            let int64_array = duration_to_days(&array)?;
-            Ok(ColumnarValue::Array(int64_array))
+    match (lhs.data_type(), rhs.data_type()) {
+        (DataType::Date32, DataType::Date32) => {
+            subtract_date_to_days::<Date32Type>(lhs, rhs, |l, r| l - r)
         }
-        ColumnarValue::Scalar(scalar) => {
-            // Convert scalar Duration to Int64 days
-            let array = scalar.to_array_of_size(1)?;
-            let int64_array = duration_to_days(&array)?;
-            let int64_scalar = ScalarValue::try_from_array(int64_array.as_ref(), 0)?;
-            Ok(ColumnarValue::Scalar(int64_scalar))
+        (DataType::Date64, DataType::Date64) => {
+            subtract_date_to_days::<Date64Type>(lhs, rhs, |l, r| {
+                l.wrapping_sub(r) / MILLIS_PER_DAY
+            })
+        }
+        (_, _) => unreachable!("apply_date_subtraction called with non-date types"),
+    }
+}
+
+/// Generic date subtraction: operates directly on the native primitive values
+/// of `T` (i32 for Date32, i64 for Date64), applying `day_diff_fn` to produce
+/// an Int64 day count.
+fn subtract_date_to_days<T: ArrowPrimitiveType>(
+    lhs: &ColumnarValue,
+    rhs: &ColumnarValue,
+    day_diff_fn: impl Fn(i64, i64) -> i64,
+) -> Result<ColumnarValue>
+where
+    T::Native: Copy + Into<i64>,
+{
+    /// Extract the date value as `i64`. Returns `None` for null scalars.
+    fn date_scalar_to_i64<P: ArrowPrimitiveType>(
+        scalar: &ScalarValue,
+    ) -> Result<Option<i64>> {
+        match scalar {
+            ScalarValue::Date32(value) if P::DATA_TYPE == DataType::Date32 => {
+                Ok(value.map(i64::from))
+            }
+            ScalarValue::Date64(value) if P::DATA_TYPE == DataType::Date64 => Ok(*value),
+            other => {
+                internal_err!(
+                    "{} date scalar expected, got: {}",
+                    P::DATA_TYPE,
+                    other.data_type()
+                )
+            }
+        }
+    }
+
+    match (lhs, rhs) {
+        (ColumnarValue::Array(left), ColumnarValue::Array(right)) => {
+            let left = left.as_primitive::<T>();
+            let right = right.as_primitive::<T>();
+            let result: Int64Array =
+                arrow::compute::binary::<_, _, _, Int64Type>(left, right, |l, r| {
+                    day_diff_fn(l.into(), r.into())
+                })?;
+            Ok(ColumnarValue::Array(Arc::new(result)))
+        }
+        (ColumnarValue::Array(left), ColumnarValue::Scalar(right)) => {
+            let left = left.as_primitive::<T>();
+            match date_scalar_to_i64::<T>(right)? {
+                Some(right_val) => {
+                    let result: Int64Array =
+                        left.unary(|l| day_diff_fn(l.into(), right_val));
+                    Ok(ColumnarValue::Array(Arc::new(result)))
+                }
+                None => Ok(ColumnarValue::Scalar(ScalarValue::Int64(None))),
+            }
+        }
+        (ColumnarValue::Scalar(left), ColumnarValue::Array(right)) => {
+            let right = right.as_primitive::<T>();
+            match date_scalar_to_i64::<T>(left)? {
+                Some(left_val) => {
+                    let result: Int64Array =
+                        right.unary(|r| day_diff_fn(left_val, r.into()));
+                    Ok(ColumnarValue::Array(Arc::new(result)))
+                }
+                None => Ok(ColumnarValue::Scalar(ScalarValue::Int64(None))),
+            }
+        }
+        (ColumnarValue::Scalar(left), ColumnarValue::Scalar(right)) => {
+            let left_val = date_scalar_to_i64::<T>(left)?;
+            let right_val = date_scalar_to_i64::<T>(right)?;
+            Ok(ColumnarValue::Scalar(ScalarValue::Int64(
+                left_val.zip(right_val).map(|(l, r)| day_diff_fn(l, r)),
+            )))
         }
     }
 }
 
-/// Converts a Duration array to Int64 days
-/// Handles different Duration time units (Second, Millisecond, Microsecond, Nanosecond)
-fn duration_to_days(array: &ArrayRef) -> Result<ArrayRef> {
-    use datafusion_common::cast::{
-        as_duration_microsecond_array, as_duration_millisecond_array,
-        as_duration_nanosecond_array, as_duration_second_array,
+/// Returns true for `time + interval` or `interval + time`.
+fn is_time_plus_interval(lhs: &DataType, rhs: &DataType) -> bool {
+    matches!(
+        (lhs, rhs),
+        (
+            DataType::Time32(_) | DataType::Time64(_),
+            DataType::Interval(_)
+        ) | (
+            DataType::Interval(_),
+            DataType::Time32(_) | DataType::Time64(_)
+        )
+    )
+}
+
+/// Returns true for `time - interval`.
+fn is_time_minus_interval(lhs: &DataType, rhs: &DataType) -> bool {
+    matches!(
+        (lhs, rhs),
+        (
+            DataType::Time32(_) | DataType::Time64(_),
+            DataType::Interval(_)
+        )
+    )
+}
+
+/// Evaluates `time + interval`, `interval + time`, or `time - interval`, returning a
+/// `time` wrapped within the 24-hour clock to match PostgreSQL and DuckDB (e.g.
+/// `time '23:30' + interval '2 hours'` is `01:30:00`). arrow's arithmetic kernels do
+/// not implement time-of-day arithmetic, so it is handled here.
+///
+/// The result keeps the input time's unit; the interval (normalized to `MonthDayNano`
+/// by the coercion layer) is applied at nanosecond precision and floored to that unit,
+/// mirroring `timestamp(unit) + interval`. Only the sub-day portion of the interval
+/// affects a time-of-day -- whole months and days are ignored, matching PostgreSQL. The
+/// floor is applied after the sign, so `time(s) + interval '1 nanosecond'` is a no-op
+/// while `time(s) - interval '1 nanosecond'` rolls back a second, exactly as the
+/// timestamp case does.
+fn apply_time_interval(
+    lhs: &ColumnarValue,
+    rhs: &ColumnarValue,
+    subtract: bool,
+) -> Result<ColumnarValue> {
+    // The `time` operand determines the result type; the other is the interval.
+    let (time, interval) = if matches!(lhs.data_type(), DataType::Interval(_)) {
+        (rhs, lhs)
+    } else {
+        (lhs, rhs)
     };
 
-    const SECONDS_PER_DAY: i64 = 86_400;
-    const MILLIS_PER_DAY: i64 = 86_400_000;
-    const MICROS_PER_DAY: i64 = 86_400_000_000;
-    const NANOS_PER_DAY: i64 = 86_400_000_000_000;
+    // Dispatch on the time unit; `ns_per_unit` converts the interval's nanoseconds to
+    // that unit, and the arithmetic is done (and wrapped) at that resolution.
+    match time.data_type() {
+        DataType::Time32(TimeUnit::Second) => wrap_time_interval::<Time32SecondType>(
+            time,
+            interval,
+            subtract,
+            1_000_000_000,
+        ),
+        DataType::Time32(TimeUnit::Millisecond) => {
+            wrap_time_interval::<Time32MillisecondType>(
+                time, interval, subtract, 1_000_000,
+            )
+        }
+        DataType::Time64(TimeUnit::Microsecond) => {
+            wrap_time_interval::<Time64MicrosecondType>(time, interval, subtract, 1_000)
+        }
+        DataType::Time64(TimeUnit::Nanosecond) => {
+            wrap_time_interval::<Time64NanosecondType>(time, interval, subtract, 1)
+        }
+        other => internal_err!("time operand expected, got: {other}"),
+    }
+}
 
-    match array.data_type() {
-        DataType::Duration(TimeUnit::Second) => {
-            let duration_array = as_duration_second_array(array)?;
-            let result: Int64Array = duration_array
-                .iter()
-                .map(|v| v.map(|val| val / SECONDS_PER_DAY))
-                .collect();
-            Ok(Arc::new(result))
+/// Adds or subtracts an interval to/from a `time` of arrow primitive type `T`, wrapping
+/// the result within the 24-hour clock and keeping the type `T`. `ns_per_unit` is the
+/// number of nanoseconds in one unit of `T` (e.g. `1_000` for microseconds).
+fn wrap_time_interval<T: ArrowPrimitiveType>(
+    time: &ColumnarValue,
+    interval: &ColumnarValue,
+    subtract: bool,
+    ns_per_unit: i64,
+) -> Result<ColumnarValue>
+where
+    T::Native: Copy + Into<i64> + TryFrom<i64>,
+{
+    /// Nanoseconds in a 24-hour day.
+    const DAY_NANOS: i64 = 86_400_000_000_000;
+    // Units in a 24-hour day, at `T`'s resolution.
+    let day_units = DAY_NANOS / ns_per_unit;
+
+    // Wraps `time ± interval` into `[0, day_units)`. The interval is reduced modulo a day
+    // (so the sum stays within `i64`), applied at nanosecond precision, then floored to
+    // `T`'s unit -- matching `timestamp(unit) ± interval`. Because the floor is applied
+    // after the sign, `time(s) - interval '1 nanosecond'` rolls back a full second, just
+    // as the timestamp case does, while `time(s) + interval '1 nanosecond'` is a no-op.
+    // `div_euclid`/`rem_euclid` floor toward negative infinity, so the wrapped value stays
+    // in `[0, day_units)`, which always fits `T::Native`.
+    let wrap = |time_unit: i64, iv: IntervalMonthDayNano| -> T::Native {
+        let iv_ns = iv.nanoseconds % DAY_NANOS;
+        let signed_ns = if subtract { -iv_ns } else { iv_ns };
+        let delta = signed_ns.div_euclid(ns_per_unit);
+        let wrapped = (time_unit + delta).rem_euclid(day_units);
+        T::Native::try_from(wrapped).unwrap_or_default()
+    };
+
+    /// Extracts an `Interval(MonthDayNano)` scalar.
+    fn interval_scalar(scalar: &ScalarValue) -> Result<Option<IntervalMonthDayNano>> {
+        match scalar {
+            ScalarValue::IntervalMonthDayNano(value) => Ok(*value),
+            other => internal_err!(
+                "Interval(MonthDayNano) scalar expected, got: {}",
+                other.data_type()
+            ),
         }
-        DataType::Duration(TimeUnit::Millisecond) => {
-            let duration_array = as_duration_millisecond_array(array)?;
-            let result: Int64Array = duration_array
-                .iter()
-                .map(|v| v.map(|val| val / MILLIS_PER_DAY))
-                .collect();
-            Ok(Arc::new(result))
+    }
+
+    /// Extracts a time scalar as its unit count since midnight.
+    fn time_scalar_units(scalar: &ScalarValue) -> Result<Option<i64>> {
+        match scalar {
+            ScalarValue::Time32Second(value) | ScalarValue::Time32Millisecond(value) => {
+                Ok(value.map(i64::from))
+            }
+            ScalarValue::Time64Microsecond(value)
+            | ScalarValue::Time64Nanosecond(value) => Ok(*value),
+            other => {
+                internal_err!("time scalar expected, got: {}", other.data_type())
+            }
         }
-        DataType::Duration(TimeUnit::Microsecond) => {
-            let duration_array = as_duration_microsecond_array(array)?;
-            let result: Int64Array = duration_array
-                .iter()
-                .map(|v| v.map(|val| val / MICROS_PER_DAY))
-                .collect();
-            Ok(Arc::new(result))
+    }
+
+    /// Builds a time scalar of type `P` from a unit count.
+    fn time_scalar<P: ArrowPrimitiveType>(value: Option<i64>) -> ScalarValue {
+        match P::DATA_TYPE {
+            DataType::Time32(TimeUnit::Second) => {
+                ScalarValue::Time32Second(value.map(|v| v as i32))
+            }
+            DataType::Time32(TimeUnit::Millisecond) => {
+                ScalarValue::Time32Millisecond(value.map(|v| v as i32))
+            }
+            DataType::Time64(TimeUnit::Microsecond) => {
+                ScalarValue::Time64Microsecond(value)
+            }
+            _ => ScalarValue::Time64Nanosecond(value),
         }
-        DataType::Duration(TimeUnit::Nanosecond) => {
-            let duration_array = as_duration_nanosecond_array(array)?;
-            let result: Int64Array = duration_array
-                .iter()
-                .map(|v| v.map(|val| val / NANOS_PER_DAY))
-                .collect();
-            Ok(Arc::new(result))
+    }
+
+    match (time, interval) {
+        (ColumnarValue::Array(time), ColumnarValue::Array(interval)) => {
+            let time = time.as_primitive::<T>();
+            let interval = interval.as_primitive::<IntervalMonthDayNanoType>();
+            let result: PrimitiveArray<T> =
+                arrow::compute::binary(time, interval, |t, iv| wrap(t.into(), iv))?;
+            Ok(ColumnarValue::Array(Arc::new(result)))
         }
-        other => internal_err!("duration_to_days expected Duration type, got: {}", other),
+        (ColumnarValue::Array(time), ColumnarValue::Scalar(interval)) => {
+            let time = time.as_primitive::<T>();
+            match interval_scalar(interval)? {
+                Some(iv) => {
+                    let result: PrimitiveArray<T> = time.unary(|t| wrap(t.into(), iv));
+                    Ok(ColumnarValue::Array(Arc::new(result)))
+                }
+                None => Ok(ColumnarValue::Scalar(time_scalar::<T>(None))),
+            }
+        }
+        (ColumnarValue::Scalar(time), ColumnarValue::Array(interval)) => {
+            let interval = interval.as_primitive::<IntervalMonthDayNanoType>();
+            match time_scalar_units(time)? {
+                Some(t) => {
+                    let result: PrimitiveArray<T> = interval.unary(|iv| wrap(t, iv));
+                    Ok(ColumnarValue::Array(Arc::new(result)))
+                }
+                None => Ok(ColumnarValue::Scalar(time_scalar::<T>(None))),
+            }
+        }
+        (ColumnarValue::Scalar(time), ColumnarValue::Scalar(interval)) => {
+            let result = time_scalar_units(time)?
+                .zip(interval_scalar(interval)?)
+                .map(|(t, iv)| wrap(t, iv).into());
+            Ok(ColumnarValue::Scalar(time_scalar::<T>(result)))
+        }
     }
 }
 
@@ -330,15 +536,20 @@ impl PhysicalExpr for BinaryExpr {
     }
 
     fn nullable(&self, input_schema: &Schema) -> Result<bool> {
-        Ok(!matches!(self.op, Operator::IsDistinctFrom | Operator::IsNotDistinctFrom)
-            && (self.left.nullable(input_schema)? || self.right.nullable(input_schema)?))
+        match self.op {
+            Operator::IsDistinctFrom | Operator::IsNotDistinctFrom => Ok(false),
+            _ => {
+                Ok(self.left.nullable(input_schema)?
+                    || self.right.nullable(input_schema)?)
+            }
+        }
     }
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         use arrow::compute::kernels::numeric::*;
 
-        if batch.num_rows() == 0 && matches!(self.op, Operator::And | Operator::Or) {
-            return Ok(ColumnarValue::Array(new_empty_array(&DataType::Boolean)));
+        if self.op == Operator::And {
+            return self.evaluate_conjunction(batch);
         }
 
         // Evaluate left-hand side expression.
@@ -352,44 +563,80 @@ impl PhysicalExpr for BinaryExpr {
                 let rhs = self.right.evaluate(batch)?;
                 return Ok(rhs);
             }
-            ShortCircuitStrategy::EvaluateRightRows(selection) => {
-                let rhs = self.right.evaluate_selection(batch, &selection)?;
-                return self
-                    .evaluate_with_resolved_args(
-                        lhs.into_array(batch.num_rows())?,
-                        &DataType::Boolean,
-                        rhs.into_array(batch.num_rows())?,
-                        &DataType::Boolean,
-                    )
-                    .map(ColumnarValue::Array);
-            }
-        }
+            ShortCircuitStrategy::PreSelection { mask, fill_value } => {
+                // `mask` selects the rows whose result depends on the RHS; the
+                // unselected rows are all `fill_value` (see `ShortCircuitStrategy`).
+                //
+                // Use `filter_record_batch` directly because `evaluate_selection`
+                // scatters the RHS back to the original batch length.
+                let selection_batch = filter_record_batch(batch, &mask)?;
+                let right_ret = self.right.evaluate(&selection_batch)?;
 
-        let left_data_type = lhs.data_type();
-        if self.op == Operator::Plus && left_data_type == DataType::Float64 {
-            if let Some(cast) = self.right.downcast_ref::<crate::expressions::CastExpr>() {
-                if cast.cast_type() == &DataType::Float64 {
-                    // Evaluate each operand once, in the original left-to-right order.
-                    let rhs = cast.expr().evaluate(batch)?;
-                    if rhs.data_type() == DataType::Int64 {
-                        return apply_float64_add(lhs, &rhs);
+                match &right_ret {
+                    ColumnarValue::Array(array) => {
+                        let boolean_array = array.as_boolean();
+                        // If the RHS is uniform on the selected rows, the whole
+                        // expression collapses and no scatter is needed.
+                        if boolean_array.null_count() == 0 {
+                            let rhs_value = if !boolean_array.has_false() {
+                                Some(true)
+                            } else if !boolean_array.has_true() {
+                                Some(false)
+                            } else {
+                                None
+                            };
+                            if let Some(rhs_value) = rhs_value {
+                                return Ok(uniform_pre_selection_result(
+                                    rhs_value, fill_value, lhs,
+                                ));
+                            }
+                        }
+
+                        return pre_selection_scatter(
+                            &mask,
+                            Some(boolean_array),
+                            fill_value,
+                        );
                     }
-                    let rhs = rhs.cast_to(cast.cast_type(), Some(cast.cast_options()))?;
-                    return apply_float64_add(lhs, &rhs);
+                    ColumnarValue::Scalar(scalar) => {
+                        if let ScalarValue::Boolean(v) = scalar {
+                            // A scalar RHS applies uniformly to all selected rows.
+                            if let Some(v) = v {
+                                return Ok(uniform_pre_selection_result(
+                                    *v, fill_value, lhs,
+                                ));
+                            } else {
+                                return pre_selection_scatter(&mask, None, fill_value);
+                            }
+                        } else {
+                            return internal_err!(
+                                "Expected boolean scalar value, found: {right_ret:?}"
+                            );
+                        }
+                    }
                 }
             }
         }
+
         let rhs = self.right.evaluate(batch)?;
+        let left_data_type = lhs.data_type();
         let right_data_type = rhs.data_type();
 
         let schema = batch.schema();
         let input_schema = schema.as_ref();
 
         match self.op {
+            // `time ± interval` returns a wrapped `time` (PostgreSQL/DuckDB
+            // semantics); arrow's arithmetic kernels don't implement it.
             Operator::Plus
-                if left_data_type == DataType::Float64 && right_data_type == DataType::Float64 =>
+                if is_time_plus_interval(&left_data_type, &right_data_type) =>
             {
-                return apply_float64_add(lhs, &rhs);
+                return apply_time_interval(&lhs, &rhs, false);
+            }
+            Operator::Minus
+                if is_time_minus_interval(&left_data_type, &right_data_type) =>
+            {
+                return apply_time_interval(&lhs, &rhs, true);
             }
             Operator::Plus if self.fail_on_overflow => return apply(&lhs, &rhs, add),
             Operator::Plus => return apply(&lhs, &rhs, add_wrapping),
@@ -463,7 +710,12 @@ impl PhysicalExpr for BinaryExpr {
         let left_interval = children[0];
         let right_interval = children[1];
         // Calculate current node's interval:
-        apply_operator(&self.op, left_interval, right_interval)
+        let result = apply_operator(&self.op, left_interval, right_interval)?;
+        if self.integer_arithmetic_may_wrap(left_interval, right_interval, &result) {
+            Interval::make_unbounded(&result.data_type())
+        } else {
+            Ok(result)
+        }
     }
 
     fn propagate_constraints(
@@ -474,6 +726,36 @@ impl PhysicalExpr for BinaryExpr {
         // Get children intervals.
         let left_interval = children[0];
         let right_interval = children[1];
+
+        if left_interval.data_type().is_integer()
+            && right_interval.data_type().is_integer()
+            && matches!(
+                self.op,
+                Operator::Plus | Operator::Minus | Operator::Multiply | Operator::Divide
+            )
+        {
+            // Integer division truncates: a / 2 = 1 permits both 2 and 3.
+            // Wrapping arithmetic is likewise not invertible over mathematical
+            // intervals. Keep the input domains rather than exclude valid rows.
+            let contains_zero = |range: &Interval| -> Result<bool> {
+                range.contains_value(ScalarValue::new_zero(&range.data_type())?)
+            };
+            // If an operand can be zero, a zero product does not constrain
+            // the other operand. Dividing the parent interval loses that case.
+            let zero_product = self.op == Operator::Multiply
+                && contains_zero(interval)?
+                && (contains_zero(left_interval)? || contains_zero(right_interval)?);
+            if self.op == Operator::Divide
+                || zero_product
+                || self.integer_arithmetic_may_wrap(
+                    left_interval,
+                    right_interval,
+                    &apply_operator(&self.op, left_interval, right_interval)?,
+                )
+            {
+                return Ok(Some(vec![]));
+            }
+        }
 
         if self.op.eq(&Operator::And) {
             if interval.eq(&Interval::TRUE) {
@@ -594,45 +876,69 @@ impl PhysicalExpr for BinaryExpr {
         let (l_order, l_range) = (children[0].sort_properties, &children[0].range);
         let (r_order, r_range) = (children[1].sort_properties, &children[1].range);
         match self.op() {
-            Operator::Plus => Ok(ExprProperties {
-                sort_properties: l_order.add(&r_order),
-                range: l_range.add(r_range)?,
-                preserves_lex_ordering: false,
-            }),
-            Operator::Minus => Ok(ExprProperties {
-                sort_properties: l_order.sub(&r_order),
-                range: l_range.sub(r_range)?,
-                preserves_lex_ordering: false,
-            }),
+            Operator::Plus => {
+                let range = self.evaluate_bounds(&[l_range, r_range])?;
+                Ok(ExprProperties {
+                    sort_properties: self.arithmetic_sort_properties(
+                        l_order.add(&r_order),
+                        l_range,
+                        r_range,
+                        &range,
+                    ),
+                    range,
+                    preserves_lex_ordering: false,
+                    strictly_order_preserving: false,
+                })
+            }
+            Operator::Minus => {
+                let range = self.evaluate_bounds(&[l_range, r_range])?;
+                Ok(ExprProperties {
+                    sort_properties: self.arithmetic_sort_properties(
+                        l_order.sub(&r_order),
+                        l_range,
+                        r_range,
+                        &range,
+                    ),
+                    range,
+                    preserves_lex_ordering: false,
+                    strictly_order_preserving: false,
+                })
+            }
             Operator::Gt => Ok(ExprProperties {
                 sort_properties: l_order.gt_or_gteq(&r_order),
                 range: l_range.gt(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             Operator::GtEq => Ok(ExprProperties {
                 sort_properties: l_order.gt_or_gteq(&r_order),
                 range: l_range.gt_eq(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             Operator::Lt => Ok(ExprProperties {
                 sort_properties: r_order.gt_or_gteq(&l_order),
                 range: l_range.lt(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             Operator::LtEq => Ok(ExprProperties {
                 sort_properties: r_order.gt_or_gteq(&l_order),
                 range: l_range.lt_eq(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             Operator::And => Ok(ExprProperties {
-                sort_properties: r_order.and_or(&l_order),
+                sort_properties: l_order.and(&r_order),
                 range: l_range.and(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             Operator::Or => Ok(ExprProperties {
-                sort_properties: r_order.and_or(&l_order),
+                sort_properties: l_order.or(&r_order),
                 range: l_range.or(r_range)?,
                 preserves_lex_ordering: false,
+                strictly_order_preserving: false,
             }),
             _ => Ok(ExprProperties::new_unknown()),
         }
@@ -662,6 +968,128 @@ impl PhysicalExpr for BinaryExpr {
         write_child(f, self.left.as_ref(), precedence)?;
         write!(f, " {} ", self.op)?;
         write_child(f, self.right.as_ref(), precedence)
+    }
+
+    #[cfg(feature = "proto")]
+    fn try_to_proto(
+        &self,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx<'_>,
+    ) -> Result<Option<datafusion_proto_models::protobuf::PhysicalExprNode>> {
+        use datafusion_proto_models::protobuf;
+
+        let Self {
+            left,
+            op,
+            right,
+            fail_on_overflow,
+        } = self;
+
+        // Linearize a nested binary expression tree with the same operator and
+        // overflow policy into flat operands to avoid deep recursion in proto.
+        let mut operand_refs: Vec<&Arc<dyn PhysicalExpr>> = vec![right];
+        let mut current_left = left;
+        loop {
+            match current_left.downcast_ref::<BinaryExpr>() {
+                Some(bin)
+                    if bin.op == *op && bin.fail_on_overflow == *fail_on_overflow =>
+                {
+                    operand_refs.push(&bin.right);
+                    current_left = &bin.left;
+                }
+                _ => {
+                    operand_refs.push(current_left);
+                    break;
+                }
+            }
+        }
+        // Reverse so operands are ordered from left innermost to right outermost.
+        operand_refs.reverse();
+
+        let operands = ctx.encode_children_expressions(operand_refs)?;
+
+        Ok(Some(protobuf::PhysicalExprNode {
+            expr_id: None,
+            expr_type: Some(protobuf::physical_expr_node::ExprType::BinaryExpr(
+                Box::new(protobuf::PhysicalBinaryExprNode {
+                    l: None,
+                    r: None,
+                    op: format!("{op:?}"),
+                    operands,
+                    fail_on_overflow: *fail_on_overflow,
+                }),
+            )),
+        }))
+    }
+}
+
+#[cfg(feature = "proto")]
+impl BinaryExpr {
+    /// Reconstruct a [`BinaryExpr`] (or a left-deep tree of them when the proto
+    /// uses the linearized `operands` form) from its protobuf representation.
+    ///
+    /// Takes the whole [`PhysicalExprNode`] — the exact inverse of what
+    /// [`PhysicalExpr::try_to_proto`] produces — so every expression's
+    /// `try_from_proto` shares one signature. The operator string is parsed
+    /// via the canonical [`Operator::from_proto_name`] mapping, so no `op`
+    /// argument needs to be threaded in by the caller.
+    ///
+    /// [`PhysicalExprNode`]: datafusion_proto_models::protobuf::PhysicalExprNode
+    /// [`PhysicalExpr::try_to_proto`]: datafusion_physical_expr_common::physical_expr::PhysicalExpr::try_to_proto
+    /// [`PhysicalExprDecodeCtx::decode`]: datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx::decode
+    pub fn try_from_proto(
+        node: &datafusion_proto_models::protobuf::PhysicalExprNode,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx<'_>,
+    ) -> Result<Arc<dyn PhysicalExpr>> {
+        use datafusion_physical_expr_common::expect_expr_variant;
+        use datafusion_proto_models::protobuf;
+        let node = expect_expr_variant!(
+            node,
+            protobuf::physical_expr_node::ExprType::BinaryExpr,
+            "BinaryExpr",
+        );
+        let protobuf::PhysicalBinaryExprNode {
+            l,
+            r,
+            op,
+            operands,
+            fail_on_overflow,
+        } = node.as_ref();
+        let op = Operator::from_proto_name(op).ok_or_else(|| {
+            datafusion_common::DataFusionError::Internal(format!(
+                "Unsupported binary operator '{op}'"
+            ))
+        })?;
+
+        if !operands.is_empty() {
+            // New linearized format: reduce the flat operands list back into
+            // a nested binary expression tree.
+            let operands = ctx.decode_children_expressions(operands)?;
+
+            if operands.len() < 2 {
+                return internal_err!(
+                    "A binary expression must always have at least 2 operands"
+                );
+            }
+
+            Ok(operands
+                .into_iter()
+                .reduce(|left, right| {
+                    Arc::new(
+                        BinaryExpr::new(left, op, right)
+                            .with_fail_on_overflow(*fail_on_overflow),
+                    ) as Arc<dyn PhysicalExpr>
+                })
+                .expect("Binary expression could not be reduced to a single expression."))
+        } else {
+            // Legacy format with l/r fields.
+            let left =
+                ctx.decode_required_expression(l.as_deref(), "BinaryExpr", "left")?;
+            let right =
+                ctx.decode_required_expression(r.as_deref(), "BinaryExpr", "right")?;
+            Ok(Arc::new(
+                BinaryExpr::new(left, op, right).with_fail_on_overflow(*fail_on_overflow),
+            ))
+        }
     }
 }
 
@@ -732,19 +1160,7 @@ impl BinaryExpr {
         match &self.op {
             IsDistinctFrom | IsNotDistinctFrom | Lt | LtEq | Gt | GtEq | Eq | NotEq
             | Plus | Minus | Multiply | Divide | Modulo | LikeMatch | ILikeMatch
-            | NotLikeMatch | NotILikeMatch => unreachable!(),
-            And => {
-                if left_data_type == &DataType::Boolean {
-                    Ok(boolean_op(&left, &right, and_kleene)?)
-                } else {
-                    internal_err!(
-                        "Cannot evaluate binary expression {:?} with types {:?} and {:?}",
-                        self.op,
-                        left.data_type(),
-                        right.data_type()
-                    )
-                }
-            }
+            | NotLikeMatch | NotILikeMatch | And => unreachable!(),
             Or => {
                 if left_data_type == &DataType::Boolean {
                     Ok(boolean_op(&left, &right, or_kleene)?)
@@ -766,7 +1182,7 @@ impl BinaryExpr {
             BitwiseXor => bitwise_xor_dyn(left, right),
             BitwiseShiftRight => bitwise_shift_right_dyn(left, right),
             BitwiseShiftLeft => bitwise_shift_left_dyn(left, right),
-            StringConcat => concat_elements(&left, &right),
+            StringConcat => concat_elements_dyn(&left, &right).map_err(|e| e.into()),
             AtArrow | ArrowAt | Arrow | LongArrow | HashArrow | HashLongArrow | AtAt
             | HashMinus | AtQuestion | Question | QuestionAnd | QuestionPipe
             | IntegerDivide | Colon => {
@@ -777,97 +1193,373 @@ impl BinaryExpr {
             }
         }
     }
+
+    /// Evaluates nested `AND`s together to avoid repeated filtering (#25035).
+    ///
+    /// When at most [`PRE_SELECTION_THRESHOLD`] of original rows remain,
+    /// filters before conjuncts that may be costly or fail, so they never see
+    /// rows nested evaluation would skip. `NULL` rows stay for a later `false`.
+    fn evaluate_conjunction(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
+        // Keep each filter mask for the final scatter.
+        let mut selections = vec![];
+        let mut input = Cow::Borrowed(batch);
+        let mut result = ColumnarValue::Scalar(ScalarValue::Boolean(Some(true)));
+
+        // Returns whether to go on to the next conjunct.
+        let mut evaluate = |conjunct: &Arc<dyn PhysicalExpr>| -> Result<bool> {
+            if let Some(undecided) = rows_to_filter_before(
+                conjunct,
+                &result,
+                batch.schema_ref(),
+                batch.num_rows(),
+            ) {
+                let array = result.to_array(input.num_rows())?;
+                // Every kept row is true when there are no NULLs.
+                result = if array.null_count() == 0 {
+                    ColumnarValue::Scalar(ScalarValue::Boolean(Some(true)))
+                } else {
+                    ColumnarValue::Array(filter(&array, &undecided)?)
+                };
+                input = Cow::Owned(filter_record_batch(&input, &undecided)?);
+                selections.push(undecided);
+            }
+
+            let value = conjunct.evaluate(&input)?;
+            let so_far =
+                std::mem::replace(&mut result, ColumnarValue::Scalar(ScalarValue::Null));
+            result = and_kleene_columnar(so_far, value, input.num_rows())?;
+            Ok(!is_all_false(&result))
+        };
+        if for_each_conjunct(&self.left, &mut evaluate)? {
+            for_each_conjunct(&self.right, &mut evaluate)?;
+        }
+
+        selections
+            .into_iter()
+            .rev()
+            .try_fold(result, |result, selection| unfilter(selection, result))
+    }
 }
 
 enum ShortCircuitStrategy {
     None,
     ReturnLeft,
     ReturnRight,
-    EvaluateRightRows(BooleanArray),
+    /// Evaluate the RHS where the LHS is `false`; fill other rows with `true`.
+    PreSelection {
+        mask: BooleanArray,
+        fill_value: bool,
+    },
 }
 
+/// Maximum share of rows still needing evaluation before filtering.
+const PRE_SELECTION_THRESHOLD: f32 = 0.2;
+
+/// Returns the short-circuit strategy for `OR` with a Boolean LHS.
+/// All true returns the LHS; all false returns the RHS. Sparse false rows
+/// trigger pre-selection at [`PRE_SELECTION_THRESHOLD`].
+/// `AND` uses [`BinaryExpr::evaluate_conjunction`].
 fn check_short_circuit(lhs: &ColumnarValue, op: &Operator) -> ShortCircuitStrategy {
-    let is_and = match op {
-        Operator::And => true,
-        Operator::Or => false,
-        _ => return ShortCircuitStrategy::None,
-    };
+    if *op != Operator::Or {
+        return ShortCircuitStrategy::None;
+    }
+
+    // Only Boolean values can short-circuit.
     if lhs.data_type() != DataType::Boolean {
         return ShortCircuitStrategy::None;
     }
 
     match lhs {
         ColumnarValue::Array(array) => {
-            let left = array.as_boolean();
-            let decided_rows = if is_and {
-                left.false_count()
-            } else {
-                left.true_count()
-            };
-            if decided_rows == left.len() {
-                return ShortCircuitStrategy::ReturnLeft;
+            // Check Boolean arrays directly.
+            if let Ok(bool_array) = as_boolean_array(array) {
+                // NULLs still need the RHS.
+                if bool_array.null_count() > 0 {
+                    return ShortCircuitStrategy::None;
+                }
+
+                let len = bool_array.len();
+                if len == 0 {
+                    return ShortCircuitStrategy::None;
+                }
+
+                let true_count = bool_array.values().count_set_bits();
+                if true_count == len {
+                    return ShortCircuitStrategy::ReturnLeft;
+                }
+
+                if true_count == 0 {
+                    return ShortCircuitStrategy::ReturnRight;
+                }
+
+                let false_count = len - true_count;
+                if false_count as f32 / len as f32 <= PRE_SELECTION_THRESHOLD {
+                    // Only false rows need the RHS; the LHS has no NULLs here.
+                    let mask = BooleanArray::new(!bool_array.values(), None);
+                    return ShortCircuitStrategy::PreSelection {
+                        mask,
+                        fill_value: true,
+                    };
+                }
             }
-            if decided_rows == 0 {
-                return if left.null_count() == 0 {
-                    ShortCircuitStrategy::ReturnRight
+        }
+        ColumnarValue::Scalar(scalar) => {
+            // Scalars need no mask.
+            if let ScalarValue::Boolean(Some(is_true)) = scalar {
+                return if *is_true {
+                    ShortCircuitStrategy::ReturnLeft
                 } else {
-                    ShortCircuitStrategy::None
+                    ShortCircuitStrategy::ReturnRight
                 };
             }
+        }
+    }
 
-            // NULL on the left still needs the right value to decide AND/OR.
-            let needs_right = if is_and {
-                left.values().clone()
-            } else {
-                !left.values()
-            };
-            let needs_right = match left.nulls() {
-                Some(nulls) => &needs_right | &!nulls.inner(),
-                None => needs_right,
-            };
-            ShortCircuitStrategy::EvaluateRightRows(BooleanArray::new(needs_right, None))
-        }
-        ColumnarValue::Scalar(ScalarValue::Boolean(Some(value))) => {
-            if *value == is_and {
-                ShortCircuitStrategy::ReturnRight
-            } else {
-                ShortCircuitStrategy::ReturnLeft
-            }
-        }
-        _ => ShortCircuitStrategy::None,
+    // Evaluate both sides normally.
+    ShortCircuitStrategy::None
+}
+
+/// Avoids scattering when the selected RHS rows are uniform.
+/// Returns a scalar if they match `fill_value`; otherwise returns the LHS.
+fn uniform_pre_selection_result(
+    rhs_value: bool,
+    fill_value: bool,
+    lhs: ColumnarValue,
+) -> ColumnarValue {
+    if rhs_value == fill_value {
+        ColumnarValue::Scalar(ScalarValue::Boolean(Some(fill_value)))
+    } else {
+        lhs
     }
 }
 
-fn concat_elements(left: &ArrayRef, right: &ArrayRef) -> Result<ArrayRef> {
-    Ok(match left.data_type() {
-        DataType::Utf8 => Arc::new(concat_elements_utf8(
-            left.as_string::<i32>(),
-            right.as_string::<i32>(),
-        )?),
-        DataType::LargeUtf8 => Arc::new(concat_elements_utf8(
-            left.as_string::<i64>(),
-            right.as_string::<i64>(),
-        )?),
-        DataType::Utf8View => Arc::new(concat_elements_utf8view(
-            left.as_string_view(),
-            right.as_string_view(),
-        )?),
-        DataType::Binary => Arc::new(concat_element_binary::<i32>(
-            left.as_binary(),
-            right.as_binary(),
-        )?),
-        DataType::LargeBinary => Arc::new(concat_element_binary::<i64>(
-            left.as_binary(),
-            right.as_binary(),
-        )?),
-        DataType::BinaryView => Arc::new(concat_elements_binary_view_array(
-            left.as_binary_view(),
-            right.as_binary_view(),
-        )?),
-        other => {
-            return internal_err!(
-                "Data type {other:?} not supported for binary operation 'concat_elements' on string arrays"
-            );
+/// Scatters compact RHS values where `mask` is true and fills other rows with
+/// `fill_value`. If `right_result` is `None`, selected rows become NULL.
+fn pre_selection_scatter(
+    mask: &BooleanArray,
+    right_result: Option<&BooleanArray>,
+    fill_value: bool,
+) -> Result<ColumnarValue> {
+    let result_len = mask.len();
+
+    let mut result_array_builder = BooleanArray::builder(result_len);
+
+    let mut right_array_pos = 0;
+    let mut last_end = 0;
+    match right_result {
+        Some(right_result) => {
+            // Borrow the RHS buffers once. `BooleanArray::slice` clones and
+            // drops an `Arc` for every run, which dominates this loop when the
+            // mask selects many short runs.
+            let right_values = right_result.values();
+            let right_offset = right_values.offset();
+            let right_bytes = right_values.values();
+            let right_nulls = right_result.nulls();
+
+            let mut values = BooleanBufferBuilder::new(result_len);
+            // Only build a validity bitmap when the RHS has nulls. Otherwise
+            // every run pays a second pass to write an all-ones mask that is
+            // then discarded.
+            let mut validity = right_nulls.map(|_| BooleanBufferBuilder::new(result_len));
+
+            SlicesIterator::new(mask).for_each(|(start, end)| {
+                if start > last_end {
+                    let gap = start - last_end;
+                    values.append_n(gap, fill_value);
+                    if let Some(v) = validity.as_mut() {
+                        v.append_n(gap, true);
+                    }
+                }
+
+                // Both sides are bit-packed, so copy the run a word at a
+                // time. Iterating the RHS would yield one `Option<bool>` and
+                // set one bit per row.
+                let len = end - start;
+                let from = right_offset + right_array_pos;
+                values.append_packed_range(from..from + len, right_bytes);
+                if let (Some(v), Some(nulls)) = (validity.as_mut(), right_nulls) {
+                    let nb = nulls.inner();
+                    let nfrom = nb.offset() + right_array_pos;
+                    v.append_packed_range(nfrom..nfrom + len, nb.values());
+                }
+
+                right_array_pos += len;
+                last_end = end;
+            });
+
+            if last_end < result_len {
+                let gap = result_len - last_end;
+                values.append_n(gap, fill_value);
+                if let Some(v) = validity.as_mut() {
+                    v.append_n(gap, true);
+                }
+            }
+
+            let nulls = validity.map(|mut v| NullBuffer::new(v.finish()));
+            let boolean_result = BooleanArray::new(values.finish(), nulls);
+            return Ok(ColumnarValue::Array(Arc::new(boolean_result)));
+        }
+        None => SlicesIterator::new(mask).for_each(|(start, end)| {
+            if start > last_end {
+                result_array_builder.append_n(start - last_end, fill_value);
+            }
+
+            let len = end - start;
+            result_array_builder.append_nulls(len);
+
+            last_end = end;
+        }),
+    }
+
+    // Fill the tail.
+    if last_end < result_len {
+        result_array_builder.append_n(result_len - last_end, fill_value);
+    }
+    let boolean_result = result_array_builder.finish();
+
+    Ok(ColumnarValue::Array(Arc::new(boolean_result)))
+}
+
+/// Selects undecided rows when some are false, at most
+/// [`PRE_SELECTION_THRESHOLD`] of the original batch remain, and evaluating
+/// `conjunct` on all rows is not cheap and infallible.
+fn rows_to_filter_before(
+    conjunct: &Arc<dyn PhysicalExpr>,
+    result: &ColumnarValue,
+    schema: &Schema,
+    num_rows: usize,
+) -> Option<BooleanArray> {
+    let ColumnarValue::Array(array) = result else {
+        return None;
+    };
+    let undecided = not_false(array.as_boolean());
+    let undecided_count = undecided.true_count();
+    // Classify last: it walks the whole conjunct.
+    (undecided_count < array.len()
+        && undecided_count as f32 / num_rows as f32 <= PRE_SELECTION_THRESHOLD
+        && !is_cheap_and_infallible(conjunct, schema))
+    .then_some(undecided)
+}
+
+/// Whether evaluating `expr` on all rows is cheap and cannot fail.
+/// Inspired by `reorder_predicates`' cheap forms, with fallible forms excluded.
+fn is_cheap_and_infallible(expr: &Arc<dyn PhysicalExpr>, schema: &Schema) -> bool {
+    use crate::expressions::{
+        CastExpr, Column, InListExpr, IsNotNullExpr, IsNullExpr, Literal, NotExpr,
+    };
+    use Operator::*;
+
+    let is_number = |expr: &Arc<dyn PhysicalExpr>| {
+        expr.data_type(schema)
+            .is_ok_and(|t| t.is_integer() || t.is_floating())
+    };
+    let is_cheap = if let Some(binary) = expr.downcast_ref::<BinaryExpr>() {
+        match binary.op {
+            Eq | NotEq | Lt | LtEq | Gt | GtEq | IsDistinctFrom | IsNotDistinctFrom
+            | And | Or => true,
+            // Wraps on overflow instead of failing.
+            Plus | Minus | Multiply => {
+                !binary.fail_on_overflow
+                    && is_number(&binary.left)
+                    && is_number(&binary.right)
+            }
+            _ => false,
+        }
+    } else if let Some(cast) = expr.downcast_ref::<CastExpr>() {
+        cast.expr()
+            .data_type(schema)
+            .is_ok_and(|from| cast.is_bigger_cast(&from))
+    } else {
+        expr.is::<Column>()
+            || expr.is::<Literal>()
+            || expr.is::<InListExpr>()
+            || expr.is::<NotExpr>()
+            || expr.is::<IsNullExpr>()
+            || expr.is::<IsNotNullExpr>()
+    };
+    is_cheap
+        && expr
+            .children()
+            .into_iter()
+            .all(|child| is_cheap_and_infallible(child, schema))
+}
+
+/// Calls `f` on each conjunct of the `AND` chain under `expr`, left to right,
+/// until it returns `false`. Walks the tree in place, so it doesn't allocate.
+fn for_each_conjunct(
+    expr: &Arc<dyn PhysicalExpr>,
+    f: &mut impl FnMut(&Arc<dyn PhysicalExpr>) -> Result<bool>,
+) -> Result<bool> {
+    match expr.downcast_ref::<BinaryExpr>() {
+        Some(binary) if binary.op == Operator::And => {
+            Ok(for_each_conjunct(&binary.left, f)?
+                && for_each_conjunct(&binary.right, f)?)
+        }
+        _ => f(expr),
+    }
+}
+
+/// Whether every row is already `false`.
+fn is_all_false(value: &ColumnarValue) -> bool {
+    match value {
+        ColumnarValue::Array(array) => {
+            let array = array.as_boolean();
+            array.null_count() == 0 && !array.has_true()
+        }
+        ColumnarValue::Scalar(scalar) => *scalar == ScalarValue::Boolean(Some(false)),
+    }
+}
+
+/// Scatters `result` back to all rows of `selection`; dropped rows are `false`.
+fn unfilter(selection: BooleanArray, result: ColumnarValue) -> Result<ColumnarValue> {
+    let result = result.into_array(selection.true_count())?;
+    let result = result.as_boolean();
+    if result.null_count() == 0 {
+        if !result.has_false() {
+            return Ok(ColumnarValue::Array(Arc::new(selection)));
+        }
+        if !result.has_true() {
+            return Ok(ColumnarValue::Scalar(ScalarValue::Boolean(Some(false))));
+        }
+    }
+    pre_selection_scatter(&selection, Some(result), false)
+}
+
+/// A null-free mask of the rows of `array` that are `true` or `NULL`.
+fn not_false(array: &BooleanArray) -> BooleanArray {
+    let values = match array.nulls() {
+        Some(nulls) => array.values() | &!nulls.inner(),
+        None => array.values().clone(),
+    };
+    BooleanArray::new(values, None)
+}
+
+/// Kleene `AND` of `lhs` and `rhs` over `num_rows` rows.
+fn and_kleene_columnar(
+    lhs: ColumnarValue,
+    rhs: ColumnarValue,
+    num_rows: usize,
+) -> Result<ColumnarValue> {
+    use ColumnarValue::Scalar;
+    use ScalarValue::Boolean;
+
+    if rhs.data_type() != DataType::Boolean {
+        return internal_err!("Cannot evaluate AND with a {} operand", rhs.data_type());
+    }
+    Ok(match (lhs, rhs) {
+        (Scalar(Boolean(Some(true))), other) | (other, Scalar(Boolean(Some(true)))) => {
+            other
+        }
+        (Scalar(Boolean(Some(false))), _) | (_, Scalar(Boolean(Some(false)))) => {
+            Scalar(Boolean(Some(false)))
+        }
+        (lhs, rhs) => {
+            let lhs = lhs.into_array(num_rows)?;
+            let rhs = rhs.into_array(num_rows)?;
+            ColumnarValue::Array(Arc::new(and_kleene(
+                lhs.as_boolean(),
+                rhs.as_boolean(),
+            )?))
         }
     })
 }
@@ -897,7 +1589,19 @@ pub fn similar_to(
         (true, false) => Operator::RegexNotMatch,
         (true, true) => Operator::RegexNotIMatch,
     };
-    Ok(Arc::new(BinaryExpr::new(expr, binary_op, pattern)))
+
+    let translated_pattern = match pattern.downcast_ref::<crate::expressions::Literal>() {
+        Some(literal) => Arc::new(crate::expressions::Literal::new(translate_scalar(
+            literal.value(),
+        )?)) as Arc<dyn PhysicalExpr>,
+        None => Arc::new(SqlSimilarToPattern::new(pattern)) as Arc<dyn PhysicalExpr>,
+    };
+
+    Ok(Arc::new(BinaryExpr::new(
+        expr,
+        binary_op,
+        translated_pattern,
+    )))
 }
 
 #[cfg(test)]
@@ -906,12 +1610,181 @@ mod tests {
     use crate::expressions::{Column, Literal, col, lit, try_cast};
     use datafusion_expr::lit as expr_lit;
 
-    use datafusion_common::plan_datafusion_err;
+    use datafusion_common::{assert_contains, plan_datafusion_err};
     use datafusion_physical_expr_common::physical_expr::fmt_sql;
 
     use crate::planner::logical2physical;
     use arrow::array::BooleanArray;
+    use arrow::compute::SortOptions;
     use datafusion_expr::col as logical_col;
+
+    #[test]
+    fn test_arithmetic_ordering_overflow() -> Result<()> {
+        let asc = SortProperties::Ordered(Default::default());
+        let ordered = |range: Interval| ExprProperties {
+            sort_properties: asc,
+            range,
+            preserves_lex_ordering: false,
+            strictly_order_preserving: false,
+        };
+
+        let schema = Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Int32, false),
+        ]);
+        let a_plus_b =
+            BinaryExpr::new(col("a", &schema)?, Operator::Plus, col("b", &schema)?);
+        let unbounded = [
+            ordered(Interval::make_unbounded(&DataType::Int32)?),
+            ordered(Interval::make_unbounded(&DataType::Int32)?),
+        ];
+        let bounded = [
+            ordered(Interval::make(Some(0), Some(10))?),
+            ordered(Interval::make(Some(0), Some(10))?),
+        ];
+
+        // Unknown ranges: the sum may overflow and wrap, so it is unordered.
+        assert_eq!(
+            a_plus_b.get_properties(&unbounded)?.sort_properties,
+            SortProperties::Unordered
+        );
+        // Bounded ranges that cannot overflow keep the ordering, as does
+        // checked arithmetic, which errors instead of wrapping.
+        assert_eq!(a_plus_b.get_properties(&bounded)?.sort_properties, asc);
+        let checked = a_plus_b.with_fail_on_overflow(true);
+        assert_eq!(checked.get_properties(&unbounded)?.sort_properties, asc);
+
+        // `time + interval` wraps around the 24-hour clock even in checked
+        // mode, so it never preserves ordering.
+        let time = DataType::Time64(TimeUnit::Nanosecond);
+        let interval = DataType::Interval(IntervalUnit::MonthDayNano);
+        let schema = Schema::new(vec![
+            Field::new("t", time.clone(), false),
+            Field::new("i", interval.clone(), false),
+        ]);
+        let time_plus_interval =
+            BinaryExpr::new(col("t", &schema)?, Operator::Plus, col("i", &schema)?)
+                .with_fail_on_overflow(true);
+        let time_props = [
+            ordered(Interval::make_unbounded(&time)?),
+            ordered(Interval::make_unbounded(&interval)?),
+        ];
+        assert_eq!(
+            time_plus_interval
+                .get_properties(&time_props)?
+                .sort_properties,
+            SortProperties::Unordered
+        );
+
+        Ok(())
+    }
+
+    /// `a - b` only derives an ordering when `a` and `b` are ordered in
+    /// opposite directions, so every case below pairs an ascending left-hand
+    /// side with a descending right-hand side.
+    #[test]
+    fn test_subtraction_ordering_overflow() -> Result<()> {
+        let asc = SortProperties::Ordered(SortOptions {
+            descending: false,
+            nulls_first: true,
+        });
+        let desc = SortProperties::Ordered(SortOptions {
+            descending: true,
+            nulls_first: true,
+        });
+        let props = |sort_properties, range| ExprProperties {
+            sort_properties,
+            range,
+            preserves_lex_ordering: false,
+            strictly_order_preserving: false,
+        };
+
+        let schema = Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Int32, false),
+        ]);
+        let a_minus_b =
+            BinaryExpr::new(col("a", &schema)?, Operator::Minus, col("b", &schema)?);
+
+        // Signed minimum: the difference can underflow past `i32::MIN` and
+        // wrap around to large positive values.
+        let signed_underflow = [
+            props(asc, Interval::make(Some(i32::MIN), Some(0))?),
+            props(desc, Interval::make(Some(0), Some(i32::MAX))?),
+        ];
+        assert_eq!(
+            a_minus_b.get_properties(&signed_underflow)?.sort_properties,
+            SortProperties::Unordered
+        );
+        // The very same ranges keep the ordering under checked arithmetic,
+        // which errors instead of wrapping.
+        let checked = a_minus_b.clone().with_fail_on_overflow(true);
+        assert_eq!(
+            checked.get_properties(&signed_underflow)?.sort_properties,
+            asc
+        );
+        // Ranges whose difference stays inside `Int32` are safe.
+        let signed_safe = [
+            props(asc, Interval::make(Some(0), Some(10))?),
+            props(desc, Interval::make(Some(0), Some(10))?),
+        ];
+        assert_eq!(a_minus_b.get_properties(&signed_safe)?.sort_properties, asc);
+
+        let schema = Schema::new(vec![
+            Field::new("a", DataType::UInt32, false),
+            Field::new("b", DataType::UInt32, false),
+        ]);
+        let a_minus_b =
+            BinaryExpr::new(col("a", &schema)?, Operator::Minus, col("b", &schema)?);
+
+        // Unsigned underflow: the ranges overlap, so `0 - 1` wraps to
+        // `u32::MAX` even though both operands are bounded.
+        let unsigned_underflow = [
+            props(asc, Interval::make(Some(0_u32), Some(10_u32))?),
+            props(desc, Interval::make(Some(0_u32), Some(10_u32))?),
+        ];
+        assert_eq!(
+            a_minus_b
+                .get_properties(&unsigned_underflow)?
+                .sort_properties,
+            SortProperties::Unordered
+        );
+        // A left-hand range that always dominates the right-hand one cannot
+        // underflow.
+        let unsigned_safe = [
+            props(asc, Interval::make(Some(10_u32), Some(20_u32))?),
+            props(desc, Interval::make(Some(0_u32), Some(5_u32))?),
+        ];
+        assert_eq!(
+            a_minus_b.get_properties(&unsigned_safe)?.sort_properties,
+            asc
+        );
+
+        // `time - interval` wraps around the 24-hour clock even in checked
+        // mode, so it never preserves ordering.
+        let time = DataType::Time64(TimeUnit::Nanosecond);
+        let interval = DataType::Interval(IntervalUnit::MonthDayNano);
+        let schema = Schema::new(vec![
+            Field::new("t", time.clone(), false),
+            Field::new("i", interval.clone(), false),
+        ]);
+        let time_minus_interval =
+            BinaryExpr::new(col("t", &schema)?, Operator::Minus, col("i", &schema)?)
+                .with_fail_on_overflow(true);
+        let time_props = [
+            props(asc, Interval::make_unbounded(&time)?),
+            props(desc, Interval::make_unbounded(&interval)?),
+        ];
+        assert_eq!(
+            time_minus_interval
+                .get_properties(&time_props)?
+                .sort_properties,
+            SortProperties::Unordered
+        );
+
+        Ok(())
+    }
+
     /// Performs a binary operation, applying any type coercion necessary
     fn binary_op(
         left: Arc<dyn PhysicalExpr>,
@@ -927,266 +1800,6 @@ mod tests {
         let left_expr = try_cast(left, schema, lhs)?;
         let right_expr = try_cast(right, schema, rhs)?;
         binary(left_expr, op, right_expr, schema)
-    }
-
-    #[test]
-    fn float64_add_owned_matches_borrowed() -> Result<()> {
-        use arrow::compute::kernels::numeric::add;
-        let bits = |a: &ArrayRef| {
-            a.as_primitive::<Float64Type>()
-                .iter()
-                .map(|v| v.map(f64::to_bits))
-                .collect::<Vec<_>>()
-        };
-        let values = [
-            0.0,
-            -0.0,
-            1.5,
-            -2.25,
-            f64::MAX,
-            f64::MIN_POSITIVE,
-            f64::from_bits(1),
-            f64::INFINITY,
-            f64::NEG_INFINITY,
-            f64::from_bits(0x7ff8000000000001),
-        ];
-        for len in [0, 1, 17, 8192] {
-            for nulls in [false, true] {
-                for ownership in [
-                    "unique",
-                    "shared_arc",
-                    "shared_buffer",
-                    "alias",
-                    "slice",
-                    "prefix",
-                    "cast",
-                    "shared_nulls",
-                ] {
-                    let source_len = if matches!(ownership, "slice" | "prefix") {
-                        len + 2
-                    } else {
-                        len
-                    };
-                    let input: Float64Array = (0..source_len)
-                        .map(|i| (!(nulls && i % 3 == 0)).then_some(values[i % values.len()]))
-                        .collect();
-                    let input = if ownership == "cast" {
-                        input.try_unary(|v| Ok::<f64, ArrowError>(v))?
-                    } else {
-                        input
-                    };
-                    let sliced = if ownership == "slice" {
-                        input.slice(1, len)
-                    } else {
-                        input.slice(0, len)
-                    };
-                    drop(input);
-                    let left: ArrayRef = Arc::new(sliced);
-                    let keepalive: Option<ArrayRef> = match ownership {
-                        "shared_arc" => Some(Arc::clone(&left)),
-                        "shared_buffer" => {
-                            Some(Arc::new(left.as_primitive::<Float64Type>().clone()))
-                        }
-                        _ => None,
-                    };
-                    let shared_nulls = (ownership == "shared_nulls")
-                        .then(|| left.nulls().cloned())
-                        .flatten();
-                    let null_bits = shared_nulls.as_ref().map(|n| n.iter().collect::<Vec<_>>());
-                    let input_bits = bits(&left);
-                    let input_ptr = left.as_primitive::<Float64Type>().values().as_ptr();
-                    let right: ArrayRef = if ownership == "alias" {
-                        Arc::clone(&left)
-                    } else {
-                        Arc::new(
-                            (0..len)
-                                .map(|i| {
-                                    (!(nulls && i % 5 == 0))
-                                        .then_some(values[(i + 3) % values.len()])
-                                })
-                                .collect::<Float64Array>(),
-                        )
-                    };
-                    let right_bits = bits(&right);
-                    let right = ColumnarValue::Array(right);
-                    let left = ColumnarValue::Array(left);
-                    let expected = bits(&apply(&left, &right, add)?.into_array(len)?);
-                    let actual = apply_float64_add(left, &right)?.into_array(len)?;
-                    assert_eq!(bits(&actual), expected, "{len} {nulls} {ownership}");
-                    if matches!(ownership, "unique" | "prefix" | "cast") && len > 0 {
-                        assert_eq!(
-                            actual.as_primitive::<Float64Type>().values().as_ptr(),
-                            input_ptr,
-                            "{len} {nulls} {ownership}"
-                        );
-                    }
-                    if let Some(original) = keepalive {
-                        assert_eq!(bits(&original), input_bits);
-                    }
-                    if let Some(nulls) = shared_nulls {
-                        assert_eq!(Some(nulls.iter().collect::<Vec<_>>()), null_bits);
-                    }
-                    if let ColumnarValue::Array(right) = right {
-                        assert_eq!(bits(&right), right_bits);
-                    }
-                }
-            }
-        }
-        let array = || {
-            ColumnarValue::Array(Arc::new(Float64Array::from(vec![
-                Some(-0.0),
-                None,
-                Some(f64::INFINITY),
-            ])))
-        };
-        for scalar in [Some(0.0), Some(-0.0), Some(f64::NAN), None] {
-            for left_scalar in [false, true] {
-                let scalar = ColumnarValue::Scalar(ScalarValue::Float64(scalar));
-                let (left, right) = if left_scalar {
-                    (scalar, array())
-                } else {
-                    (array(), scalar)
-                };
-                let expected = apply(&left, &right, add)?.into_array(3)?;
-                let actual = apply_float64_add(left, &right)?.into_array(3)?;
-                assert_eq!(bits(&actual), bits(&expected));
-            }
-        }
-        let scalar = ColumnarValue::Scalar(ScalarValue::Float64(Some(-0.0)));
-        let expected = apply(&scalar, &scalar, add)?;
-        let actual = apply_float64_add(scalar.clone(), &scalar)?;
-        assert!(matches!(actual, ColumnarValue::Scalar(_)));
-        assert_eq!(bits(&actual.into_array(1)?), bits(&expected.into_array(1)?));
-        let left = ColumnarValue::Array(Arc::new(Float64Array::from(vec![1.0, 2.0])));
-        let right = ColumnarValue::Array(Arc::new(Float64Array::from(vec![1.0])));
-        let expected = apply(&left, &right, add).unwrap_err().to_string();
-        assert_eq!(
-            apply_float64_add(left, &right).unwrap_err().to_string(),
-            expected
-        );
-        Ok(())
-    }
-
-    #[test]
-    fn float64_add_fused_integer_cast_matches_separate_cast() -> Result<()> {
-        use crate::expressions::CastExpr;
-        use arrow::compute::CastOptions;
-        use arrow::compute::kernels::numeric::add;
-
-        let bits = |value: ColumnarValue, len| {
-            Ok::<_, datafusion_common::DataFusionError>(
-                value
-                    .into_array(len)?
-                    .as_primitive::<Float64Type>()
-                    .iter()
-                    .map(|v| v.map(f64::to_bits))
-                    .collect::<Vec<_>>(),
-            )
-        };
-        let floats = [
-            0.0,
-            -0.0,
-            1.25,
-            -2.5,
-            f32::from_bits(1),
-            f32::MIN_POSITIVE,
-            f32::MAX,
-            f32::INFINITY,
-            f32::NEG_INFINITY,
-            f32::NAN,
-        ];
-        let integers = [
-            i64::MIN,
-            i64::MAX,
-            -(1_i64 << 53) - 1,
-            (1_i64 << 53) - 1,
-            1_i64 << 53,
-            (1_i64 << 53) + 1,
-            -1,
-            0,
-            1,
-        ];
-        for len in [0, 1, 17, 8192] {
-            for nulls in [false, true] {
-                let input: Float32Array = (0..len)
-                    .map(|i| (!(nulls && i % 3 == 0)).then_some(floats[i % floats.len()]))
-                    .collect();
-                let shared = input.unary::<_, Float64Type>(|v| v as f64);
-                let right: Int64Array = (0..len)
-                    .map(|i| (!(nulls && i % 5 == 0)).then_some(integers[i % integers.len()]))
-                    .collect();
-                let text: StringArray = (0..len)
-                    .map(|i| match i % 3 {
-                        0 => Some("1.25"),
-                        1 => Some("invalid"),
-                        _ => None,
-                    })
-                    .collect();
-                let batch = RecordBatch::try_from_iter([
-                    ("f32", Arc::new(input) as ArrayRef),
-                    ("f64", Arc::new(shared) as ArrayRef),
-                    ("i64", Arc::new(right) as ArrayRef),
-                    ("text", Arc::new(text) as ArrayRef),
-                ])?;
-                for safe in [false, true] {
-                    let options = CastOptions {
-                        safe,
-                        ..Default::default()
-                    };
-                    for unique_left in [false, true] {
-                        let left: Arc<dyn PhysicalExpr> = if unique_left {
-                            Arc::new(CastExpr::new(
-                                Arc::new(Column::new("f32", 0)),
-                                DataType::Float64,
-                                Some(options.clone()),
-                            ))
-                        } else {
-                            Arc::new(Column::new("f64", 1))
-                        };
-                        // Include non-Int64 casts to exercise the unchanged cast fallback.
-                        let sources: Vec<Arc<dyn PhysicalExpr>> = vec![
-                            Arc::new(Column::new("i64", 2)),
-                            Arc::new(Column::new("f32", 0)),
-                            Arc::new(Column::new("text", 3)),
-                            Arc::new(Literal::new(ScalarValue::Int64(Some(i64::MAX)))),
-                            Arc::new(Literal::new(ScalarValue::Int64(None))),
-                        ];
-                        for source in sources {
-                            let right: Arc<dyn PhysicalExpr> = Arc::new(CastExpr::new(
-                                source,
-                                DataType::Float64,
-                                Some(options.clone()),
-                            ));
-                            let expected = left
-                                .evaluate(&batch)
-                                .and_then(|left| {
-                                    right
-                                        .evaluate(&batch)
-                                        .and_then(|right| apply(&left, &right, add))
-                                })
-                                .and_then(|value| bits(value, len));
-                            for fail_on_overflow in [false, true] {
-                                let expression = BinaryExpr::new(
-                                    Arc::clone(&left),
-                                    Operator::Plus,
-                                    Arc::clone(&right),
-                                )
-                                .with_fail_on_overflow(fail_on_overflow);
-                                let actual = expression.evaluate(&batch).and_then(|v| bits(v, len));
-                                match (&expected, actual) {
-                                    (Ok(expected), Ok(actual)) => assert_eq!(*expected, actual),
-                                    (Err(expected), Err(actual)) => {
-                                        assert_eq!(expected.to_string(), actual.to_string())
-                                    }
-                                    other => panic!("different fused cast outcome: {other:?}"),
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        Ok(())
     }
 
     #[test]
@@ -2071,6 +2684,82 @@ mod tests {
             Operator::Minus,
             Int32Array::from(vec![0, 0, -1, -4, -11]),
         )?;
+
+        Ok(())
+    }
+
+    #[test]
+    fn date32_minus_date32_returns_int64_days() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Date32, true),
+            Field::new("b", DataType::Date32, true),
+        ]));
+        let a = Arc::new(Date32Array::from(vec![
+            Some(18_901),
+            Some(18_901),
+            None,
+            Some(18_900),
+        ]));
+        let b = Arc::new(Date32Array::from(vec![
+            Some(18_898),
+            Some(18_904),
+            Some(18_900),
+            None,
+        ]));
+
+        apply_arithmetic::<Int64Type>(
+            schema,
+            vec![a, b],
+            Operator::Minus,
+            Int64Array::from(vec![Some(3), Some(-3), None, None]),
+        )?;
+
+        Ok(())
+    }
+
+    #[test]
+    fn date64_minus_date64_returns_int64_days() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Date64, true),
+            Field::new("b", DataType::Date64, true),
+        ]));
+        let a = Arc::new(Date64Array::from(vec![
+            Some(18_901 * MILLIS_PER_DAY),
+            Some(18_901 * MILLIS_PER_DAY),
+            None,
+            Some(18_900 * MILLIS_PER_DAY),
+        ]));
+        let b = Arc::new(Date64Array::from(vec![
+            Some(18_898 * MILLIS_PER_DAY),
+            Some(18_904 * MILLIS_PER_DAY),
+            Some(18_900 * MILLIS_PER_DAY),
+            None,
+        ]));
+
+        apply_arithmetic::<Int64Type>(
+            schema,
+            vec![a, b],
+            Operator::Minus,
+            Int64Array::from(vec![Some(3), Some(-3), None, None]),
+        )?;
+
+        Ok(())
+    }
+
+    #[test]
+    fn date32_minus_null_scalar_returns_int64_null_scalar() -> Result<()> {
+        let result = apply_date_subtraction(
+            &ColumnarValue::Array(Arc::new(Date32Array::from(vec![
+                Some(18_901),
+                Some(18_900),
+            ]))),
+            &ColumnarValue::Scalar(ScalarValue::Date32(None)),
+        )?;
+
+        assert!(matches!(
+            result,
+            ColumnarValue::Scalar(ScalarValue::Int64(None))
+        ));
 
         Ok(())
     }
@@ -3143,6 +3832,105 @@ mod tests {
     }
 
     #[test]
+    fn regex_scalar_with_dictionary_nulls() -> Result<()> {
+        let dictionary_values = Arc::new(StringArray::from(vec![
+            Some("abc"),
+            None,
+            Some("ABC"),
+            Some("def"),
+        ]));
+        let keys = UInt32Array::from(vec![Some(0), None, Some(1), Some(2), Some(3)]);
+        let dictionary =
+            Arc::new(DictionaryArray::try_new(keys, dictionary_values)?) as ArrayRef;
+        let utf8 = cast(&dictionary, &DataType::Utf8)?;
+        let pattern = ScalarValue::Utf8(Some("^abc$".to_string()));
+        let dictionary_schema = Arc::new(Schema::new(vec![Field::new(
+            "a",
+            dictionary.data_type().clone(),
+            true,
+        )]));
+        let utf8_schema =
+            Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, true)]));
+
+        let evaluate =
+            |schema: &SchemaRef, array: &ArrayRef, op: Operator| -> Result<ArrayRef> {
+                let expr = binary(col("a", schema)?, op, lit(pattern.clone()), schema)?;
+                let batch =
+                    RecordBatch::try_new(Arc::clone(schema), vec![Arc::clone(array)])?;
+                Ok(expr
+                    .evaluate(&batch)?
+                    .into_array(batch.num_rows())
+                    .expect("Failed to convert to array"))
+            };
+
+        for (op, expected) in [
+            (
+                Operator::RegexMatch,
+                BooleanArray::from(vec![
+                    Some(true),
+                    None,
+                    None,
+                    Some(false),
+                    Some(false),
+                ]),
+            ),
+            (
+                Operator::RegexIMatch,
+                BooleanArray::from(vec![Some(true), None, None, Some(true), Some(false)]),
+            ),
+            (
+                Operator::RegexNotMatch,
+                BooleanArray::from(vec![Some(false), None, None, Some(true), Some(true)]),
+            ),
+            (
+                Operator::RegexNotIMatch,
+                BooleanArray::from(vec![
+                    Some(false),
+                    None,
+                    None,
+                    Some(false),
+                    Some(true),
+                ]),
+            ),
+        ] {
+            let dictionary_result = evaluate(&dictionary_schema, &dictionary, op)?;
+            let utf8_result = evaluate(&utf8_schema, &utf8, op)?;
+
+            assert_eq!(dictionary_result.as_ref(), &expected);
+            assert_eq!(&dictionary_result, &utf8_result);
+        }
+
+        Ok(())
+    }
+
+    #[test]
+    fn regex_mismatched_array_types_error() -> Result<()> {
+        // The analyzer coerces both operands of a regex operator to a common
+        // string type, but an expression that bypasses it (e.g. constructed
+        // directly) must return an error instead of panicking
+        // (https://github.com/apache/datafusion/issues/22886)
+        let schema = Schema::new(vec![
+            Field::new("a", DataType::Utf8View, true),
+            Field::new("b", DataType::Utf8, true),
+        ]);
+        let a = Arc::new(StringViewArray::from(vec!["user auth failed"])) as ArrayRef;
+        let b = Arc::new(StringArray::from(vec!["(auth|login)"])) as ArrayRef;
+
+        // construct the expression directly, without coercion
+        let expr = binary(
+            col("a", &schema)?,
+            Operator::RegexMatch,
+            col("b", &schema)?,
+            &schema,
+        )?;
+        let batch = RecordBatch::try_new(Arc::new(schema), vec![a, b])?;
+        let err = expr.evaluate(&batch).unwrap_err();
+        assert_contains!(err.to_string(), "failed to downcast array");
+
+        Ok(())
+    }
+
+    #[test]
     fn or_with_nulls_op() -> Result<()> {
         let schema = Schema::new(vec![
             Field::new("a", DataType::Boolean, true),
@@ -3619,6 +4407,27 @@ mod tests {
         .iter()
         .collect();
         apply_logic_op(&schema, &a, &b, Operator::IsDistinctFrom, expected).unwrap();
+    }
+
+    #[test]
+    fn distinct_from_op_nullability() -> Result<()> {
+        let schema = Schema::new(vec![
+            Field::new("nullable", DataType::Boolean, true),
+            Field::new("non_nullable", DataType::Boolean, false),
+        ]);
+        let cases = [
+            (Operator::IsDistinctFrom, "nullable", false),
+            (Operator::IsNotDistinctFrom, "nullable", false),
+            (Operator::Eq, "nullable", true),
+            (Operator::Eq, "non_nullable", false),
+        ];
+
+        for (op, column, expected) in cases {
+            let expr = BinaryExpr::new(col(column, &schema)?, op, lit(true));
+            assert_eq!(expr.nullable(&schema)?, expected, "{op} with {column}");
+        }
+
+        Ok(())
     }
 
     #[test]
@@ -4769,25 +5578,17 @@ mod tests {
         Ok(())
     }
 
-    /// Test helper for SIMILAR TO binary operation
     fn apply_similar_to(
         schema: &SchemaRef,
         va: Vec<&str>,
-        vb: Vec<&str>,
+        pattern: &str,
         negated: bool,
         case_insensitive: bool,
         expected: &BooleanArray,
     ) -> Result<()> {
         let a = StringArray::from(va);
-        let b = StringArray::from(vb);
-        let op = similar_to(
-            negated,
-            case_insensitive,
-            col("a", schema)?,
-            col("b", schema)?,
-        )?;
-        let batch =
-            RecordBatch::try_new(Arc::clone(schema), vec![Arc::new(a), Arc::new(b)])?;
+        let op = similar_to(negated, case_insensitive, col("a", schema)?, lit(pattern))?;
+        let batch = RecordBatch::try_new(Arc::clone(schema), vec![Arc::new(a)])?;
         let result = op
             .evaluate(&batch)?
             .into_array(batch.num_rows())
@@ -4799,32 +5600,237 @@ mod tests {
 
     #[test]
     fn test_similar_to() {
-        let schema = Arc::new(Schema::new(vec![
-            Field::new("a", DataType::Utf8, false),
-            Field::new("b", DataType::Utf8, false),
-        ]));
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
 
+        // `%` matches any sequence; case-sensitive
         let expected = [Some(true), Some(false)].iter().collect();
-        // case-sensitive
         apply_similar_to(
             &schema,
             vec!["hello world", "Hello World"],
-            vec!["hello.*", "hello.*"],
+            "hello%",
             false,
             false,
             &expected,
         )
         .unwrap();
-        // case-insensitive
+
+        // `%` matches any sequence; case-insensitive
+        let expected = [Some(true), Some(false)].iter().collect();
         apply_similar_to(
             &schema,
             vec!["hello world", "bye"],
-            vec!["hello.*", "hello.*"],
+            "hello%",
             false,
             true,
             &expected,
         )
         .unwrap();
+
+        // `_` matches exactly one character
+        let expected = [Some(true), Some(false), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["x", "xy", ""], "_", false, false, &expected)
+            .unwrap();
+
+        // Match must cover the entire string (no implicit substring match)
+        let expected = [Some(false), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["abc", "a"], "a", false, false, &expected)
+            .unwrap();
+
+        // `%` matches zero or more, so the empty string matches.
+        let expected = [Some(true), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["", "anything"], "%", false, false, &expected)
+            .unwrap();
+
+        // `_` requires exactly one character, so the empty string does not
+        // match.
+        let expected = [Some(false), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["", "x"], "_", false, false, &expected).unwrap();
+
+        // `%` at the start of the pattern is still anchored: the string
+        // must end where the trailing literal begins.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["abc", "abd"], "%c", false, false, &expected)
+            .unwrap();
+
+        // `%` and `_` together: `%` matches zero or more (including the
+        // empty string), `_` matches exactly one character.
+        let expected = [Some(true), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["a", "abc"], "a%", false, false, &expected)
+            .unwrap();
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["axb", "abc"], "a_b", false, false, &expected)
+            .unwrap();
+    }
+
+    // Regression: regex metacharacters that are NOT SIMILAR TO metacharacters
+    // (`. ^ $ \`) must be treated as SQL literals. Without escaping, `a.`
+    // would match any `a` followed by any character (`ab`, `a1`, ...).
+    #[test]
+    fn test_similar_to_sql_literal_metachars() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+
+        // `.` is a literal, not the regex "any character" operator.
+        let expected = [Some(true), Some(false), Some(false)].iter().collect();
+        apply_similar_to(
+            &schema,
+            vec!["a.", "ab", "a"],
+            "a.",
+            false,
+            false,
+            &expected,
+        )
+        .unwrap();
+
+        // `^` and `$` are literals and only match the literal `^` and `$`.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["^x$", "x"], r"^x$", false, false, &expected)
+            .unwrap();
+
+        // `\` is a literal backslash (we don't support the ESCAPE clause).
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec![r"a\b", "ab"], r"a\b", false, false, &expected)
+            .unwrap();
+    }
+
+    // SIMILAR TO borrows POSIX metacharacters from regular expressions:
+    // `| * + ? ( ) { } [ ]`. The translator passes them through to the
+    // underlying regex engine.
+    #[test]
+    fn test_similar_to_posix_metachars() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+
+        // `|` alternation.
+        let expected = [Some(true), Some(false), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["a", "c", "b"], "a|b", false, false, &expected)
+            .unwrap();
+
+        // `*` zero or more.
+        let expected = [Some(true), Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["", "aa", "ab"], "a*", false, false, &expected)
+            .unwrap();
+
+        // `+` one or more.
+        let expected = [Some(false), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["", "aa"], "a+", false, false, &expected).unwrap();
+
+        // `?` zero or one.
+        let expected = [Some(true), Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["", "a", "aa"], "a?", false, false, &expected)
+            .unwrap();
+
+        // `()` grouping.
+        let expected = [Some(true), Some(true), Some(false)].iter().collect();
+        apply_similar_to(
+            &schema,
+            vec!["ab", "abc", "ac"],
+            "(ab)c?",
+            false,
+            false,
+            &expected,
+        )
+        .unwrap();
+
+        // `{m}` exact count.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["aaa", "aa"], "a{3}", false, false, &expected)
+            .unwrap();
+
+        // `[...]` character class.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["a", "c"], "[ab]", false, false, &expected)
+            .unwrap();
+
+        // `[^...]` negated character class.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["c", "a"], "[^ab]", false, false, &expected)
+            .unwrap();
+
+        // `[a-z]` range inside a character class.
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["m", "1"], "[a-z]", false, false, &expected)
+            .unwrap();
+    }
+
+    // Regression: `%` and `_` must match newlines, matching SQL semantics
+    // where these wildcards match "any character".
+    #[test]
+    fn test_similar_to_wildcards_match_newlines() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+
+        // `%` crosses a newline. (`%` also matches zero characters, so `ab`
+        // matches `a%b` as well.)
+        let expected = [Some(true), Some(true)].iter().collect();
+        apply_similar_to(&schema, vec!["a\nb", "ab"], "a%b", false, false, &expected)
+            .unwrap();
+
+        // `_` matches a single newline. (`_` requires exactly one character,
+        // so `ab` does not match `a_b`.)
+        let expected = [Some(true), Some(false)].iter().collect();
+        apply_similar_to(&schema, vec!["a\nb", "ab"], "a_b", false, false, &expected)
+            .unwrap();
+    }
+
+    #[test]
+    fn test_similar_to_non_literal_pattern_errors() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+        // Non-string literal patterns still error.
+        let err = similar_to(false, false, col("a", &schema).unwrap(), lit(1i32))
+            .expect_err("non-string literal pattern should error");
+        assert!(
+            err.to_string()
+                .contains("SIMILAR TO pattern must be a string type, got Int32(1)"),
+            "unexpected error message: {err}"
+        );
+    }
+
+    #[test]
+    fn test_similar_to_dynamic_pattern() {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("text", DataType::Utf8, false),
+            Field::new("pattern", DataType::Utf8, false),
+        ]));
+        let text = StringArray::from(vec!["abc", "ab", "x"]);
+        let pattern = StringArray::from(vec!["a%", "a.", "_"]);
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![Arc::new(text), Arc::new(pattern)],
+        )
+        .unwrap();
+
+        let op = similar_to(
+            false,
+            false,
+            col("text", &schema).unwrap(),
+            col("pattern", &schema).unwrap(),
+        )
+        .unwrap();
+        let result = op.evaluate(&batch).unwrap();
+        let result_array = result.into_array(batch.num_rows()).unwrap();
+        let result = as_boolean_array(&result_array).unwrap();
+        assert!(result.value(0)); // "abc" ~ ^(?:a(?s:.*))$
+        assert!(!result.value(1)); // "ab"  ~ ^(?:a\.)$
+        assert!(result.value(2)); // "x"   ~ ^(?:(?s:.))$
+    }
+
+    #[test]
+    fn test_similar_to_null_pattern() {
+        let schema = Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+        let a = StringArray::from(vec!["hello"]);
+        let op = similar_to(
+            false,
+            false,
+            col("a", &schema).unwrap(),
+            lit(ScalarValue::Utf8(None)),
+        )
+        .unwrap();
+        let batch = RecordBatch::try_new(Arc::clone(&schema), vec![Arc::new(a)]).unwrap();
+        let result = op
+            .evaluate(&batch)
+            .unwrap()
+            .into_array(batch.num_rows())
+            .unwrap();
+        let expected: BooleanArray = std::iter::once(&None).collect();
+        assert_eq!(result.as_ref(), &expected);
     }
 
     pub fn binary_expr(
@@ -5156,50 +6162,258 @@ mod tests {
     }
 
     #[test]
-    fn test_boolean_short_circuit_selection() {
-        for (op, expected) in [
-            (Operator::And, vec![true, false, true, true, false]),
-            (Operator::Or, vec![false, true, true, false, true]),
-        ] {
-            let left = ColumnarValue::Array(Arc::new(BooleanArray::from(vec![
-                Some(true),
-                Some(false),
-                None,
-                Some(true),
-                Some(false),
-            ])));
-            let ShortCircuitStrategy::EvaluateRightRows(selection) =
-                check_short_circuit(&left, &op)
-            else {
-                panic!("mixed Boolean rows must select the needed right operands");
-            };
-            assert_eq!(selection, BooleanArray::from(expected));
+    fn test_check_short_circuit() {
+        // Test with non-nullable arrays
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Int32, false),
+        ]));
+        let a_array = Int32Array::from(vec![1, 3, 4, 5, 6]);
+        let b_array = Int32Array::from(vec![1, 2, 3, 4, 5]);
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![Arc::new(a_array), Arc::new(b_array)],
+        )
+        .unwrap();
+
+        // `AND` uses `evaluate_conjunction` instead.
+        let left_expr = logical2physical(&logical_col("a").eq(expr_lit(2)), &schema);
+        let left_value = left_expr.evaluate(&batch).unwrap();
+        assert!(matches!(
+            check_short_circuit(&left_value, &Operator::And),
+            ShortCircuitStrategy::None
+        ));
+
+        // op: OR left: all true
+        let left_expr = logical2physical(&logical_col("a").gt(expr_lit(0)), &schema);
+        let left_value = left_expr.evaluate(&batch).unwrap();
+        assert!(matches!(
+            check_short_circuit(&left_value, &Operator::Or),
+            ShortCircuitStrategy::ReturnLeft
+        ));
+
+        // 20% false: OR can pre-select the false rows.
+        let left_expr: Arc<dyn PhysicalExpr> =
+            logical2physical(&logical_col("a").gt(expr_lit(2)), &schema);
+        let left_value = left_expr.evaluate(&batch).unwrap();
+        let ColumnarValue::Array(array) = &left_value else {
+            panic!("Expected ColumnarValue::Array");
+        };
+        let ShortCircuitStrategy::PreSelection { mask, fill_value } =
+            check_short_circuit(&left_value, &Operator::Or)
+        else {
+            panic!("Expected ShortCircuitStrategy::PreSelection");
+        };
+        // For OR, the mask selects the rows where the LHS is false (the negation
+        // of the LHS) and the unselected rows are filled with `true`.
+        assert!(fill_value);
+        let negated_lhs: Vec<_> = as_boolean_array(array)
+            .unwrap()
+            .iter()
+            .map(|v| v.map(|b| !b))
+            .collect();
+        let boolean_arr: Vec<_> = mask.iter().collect();
+        assert_eq!(negated_lhs, boolean_arr);
+
+        // 60% false: OR falls back to normal evaluation.
+        let left_expr: Arc<dyn PhysicalExpr> =
+            logical2physical(&logical_col("a").gt(expr_lit(4)), &schema);
+        let left_value = left_expr.evaluate(&batch).unwrap();
+        assert!(matches!(
+            check_short_circuit(&left_value, &Operator::Or),
+            ShortCircuitStrategy::None
+        ));
+
+        // Test with nullable arrays and null values
+        let schema_nullable = Arc::new(Schema::new(vec![
+            Field::new("c", DataType::Boolean, true),
+            Field::new("d", DataType::Boolean, true),
+        ]));
+
+        // Create arrays with null values
+        let c_array = Arc::new(BooleanArray::from(vec![
+            Some(true),
+            Some(false),
+            None,
+            Some(true),
+            None,
+        ])) as ArrayRef;
+        let d_array = Arc::new(BooleanArray::from(vec![
+            Some(false),
+            Some(true),
+            Some(false),
+            None,
+            Some(true),
+        ])) as ArrayRef;
+
+        let batch_nullable = RecordBatch::try_new(
+            Arc::clone(&schema_nullable),
+            vec![Arc::clone(&c_array), Arc::clone(&d_array)],
+        )
+        .unwrap();
+
+        // Case: Mixed values with nulls - shouldn't short-circuit for OR
+        let mixed_nulls = logical2physical(&logical_col("c"), &schema_nullable);
+        let mixed_nulls_value = mixed_nulls.evaluate(&batch_nullable).unwrap();
+        assert!(matches!(
+            check_short_circuit(&mixed_nulls_value, &Operator::Or),
+            ShortCircuitStrategy::None
+        ));
+
+        // Test with all nulls
+        let all_nulls = Arc::new(BooleanArray::from(vec![None, None, None])) as ArrayRef;
+        let null_batch = RecordBatch::try_new(
+            Arc::new(Schema::new(vec![Field::new("e", DataType::Boolean, true)])),
+            vec![all_nulls],
+        )
+        .unwrap();
+
+        let null_expr = logical2physical(&logical_col("e"), &null_batch.schema());
+        let null_value = null_expr.evaluate(&null_batch).unwrap();
+
+        // All nulls shouldn't short-circuit for OR
+        assert!(matches!(
+            check_short_circuit(&null_value, &Operator::Or),
+            ShortCircuitStrategy::None
+        ));
+
+        // Test with scalar values
+        // Scalar true
+        let scalar_true = ColumnarValue::Scalar(ScalarValue::Boolean(Some(true)));
+        assert!(matches!(
+            check_short_circuit(&scalar_true, &Operator::Or),
+            ShortCircuitStrategy::ReturnLeft
+        )); // Should short-circuit OR
+
+        // Scalar false
+        let scalar_false = ColumnarValue::Scalar(ScalarValue::Boolean(Some(false)));
+        assert!(matches!(
+            check_short_circuit(&scalar_false, &Operator::Or),
+            ShortCircuitStrategy::ReturnRight
+        )); // Should return the RHS for OR
+
+        // Scalar null
+        let scalar_null = ColumnarValue::Scalar(ScalarValue::Boolean(None));
+        assert!(matches!(
+            check_short_circuit(&scalar_null, &Operator::Or),
+            ShortCircuitStrategy::None
+        ));
+    }
+
+    /// Tests [`pre_selection_scatter`] with non-empty, null-free, mixed masks.
+    #[test]
+    fn test_pre_selection_scatter() {
+        fn create_bool_array(bools: Vec<bool>) -> BooleanArray {
+            BooleanArray::from(bools.into_iter().map(Some).collect::<Vec<_>>())
         }
-        for op in [Operator::And, Operator::Or] {
+        // Test sparse left with interleaved true/false
+        {
+            // Left: [T, F, T, F, T]
+            // Right: [F, T, F] (values for 3 true positions)
+            let left = create_bool_array(vec![true, false, true, false, true]);
+            let right = create_bool_array(vec![false, true, false]);
+
+            let result = pre_selection_scatter(&left, Some(&right), false).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected = create_bool_array(vec![false, false, true, false, false]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // Test multiple consecutive true blocks
+        {
+            // Left: [F, T, T, F, T, T, T]
+            // Right: [T, F, F, T, F]
             let left =
-                ColumnarValue::Array(Arc::new(BooleanArray::from(vec![None, None])));
-            assert!(matches!(
-                check_short_circuit(&left, &op),
-                ShortCircuitStrategy::None
-            ));
-            for value in [false, true] {
-                for left in [
-                    ColumnarValue::Scalar(ScalarValue::Boolean(Some(value))),
-                    ColumnarValue::Array(Arc::new(BooleanArray::from(vec![value; 3]))),
-                ] {
-                    let strategy = check_short_circuit(&left, &op);
-                    if value == (op == Operator::And) {
-                        assert!(matches!(strategy, ShortCircuitStrategy::ReturnRight));
-                    } else {
-                        assert!(matches!(strategy, ShortCircuitStrategy::ReturnLeft));
-                    }
-                }
-            }
+                create_bool_array(vec![false, true, true, false, true, true, true]);
+            let right = create_bool_array(vec![true, false, false, true, false]);
+
+            let result = pre_selection_scatter(&left, Some(&right), false).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected =
+                create_bool_array(vec![false, true, false, false, false, true, false]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // Test single true at first position
+        {
+            // Left: [T, F, F]
+            // Right: [F]
+            let left = create_bool_array(vec![true, false, false]);
+            let right = create_bool_array(vec![false]);
+
+            let result = pre_selection_scatter(&left, Some(&right), false).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected = create_bool_array(vec![false, false, false]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // Test single true at last position
+        {
+            // Left: [F, F, T]
+            // Right: [F]
+            let left = create_bool_array(vec![false, false, true]);
+            let right = create_bool_array(vec![false]);
+
+            let result = pre_selection_scatter(&left, Some(&right), false).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected = create_bool_array(vec![false, false, false]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // Test nulls in right array
+        {
+            // Left: [F, T, F, T]
+            // Right: [None, Some(false)] (with null at first position)
+            let left = create_bool_array(vec![false, true, false, true]);
+            let right = BooleanArray::from(vec![None, Some(false)]);
+
+            let result = pre_selection_scatter(&left, Some(&right), false).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected = BooleanArray::from(vec![
+                Some(false),
+                None, // null from right
+                Some(false),
+                Some(false),
+            ]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // OR semantics: selected rows take the RHS, unselected rows become true.
+        {
+            // Selection (LHS false rows): [T, F, T, F, T]
+            // Right (RHS on those rows): [F, T, F]
+            let left = create_bool_array(vec![true, false, true, false, true]);
+            let right = create_bool_array(vec![false, true, false]);
+
+            let result = pre_selection_scatter(&left, Some(&right), true).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            // selected rows take the RHS value; unselected rows are `true`
+            let expected = create_bool_array(vec![false, true, true, true, false]);
+            assert_eq!(&expected, result_arr.as_boolean());
+        }
+        // OR semantics with nulls in the right array.
+        {
+            // Selection (LHS false rows): [F, T, F, T]
+            // Right: [None, Some(false)]
+            let left = create_bool_array(vec![false, true, false, true]);
+            let right = BooleanArray::from(vec![None, Some(false)]);
+
+            let result = pre_selection_scatter(&left, Some(&right), true).unwrap();
+            let result_arr = result.into_array(left.len()).unwrap();
+
+            let expected = BooleanArray::from(vec![
+                Some(true), // unselected => true
+                None,       // null from right
+                Some(true), // unselected => true
+                Some(false),
+            ]);
+            assert_eq!(&expected, result_arr.as_boolean());
         }
     }
 
     #[test]
-    fn test_and_true_preserves_left_values() {
+    fn test_and_true_preselection_returns_lhs() {
         let schema =
             Arc::new(Schema::new(vec![Field::new("c", DataType::Boolean, false)]));
         let c_array = Arc::new(BooleanArray::from(vec![false, true, false, false, false]))
@@ -5218,7 +6432,768 @@ mod tests {
         let actual: Vec<_> = result_arr.as_boolean().iter().collect();
         assert_eq!(
             expected, actual,
-            "AND with TRUE must equal LHS when evaluating selected rows"
+            "AND with TRUE must equal LHS even with PreSelection"
+        );
+    }
+
+    #[test]
+    fn test_or_false_preselection_returns_lhs() {
+        // `c OR false` over a mostly-true `c` triggers OR pre-selection; the
+        // result must equal `c`.
+        let schema =
+            Arc::new(Schema::new(vec![Field::new("c", DataType::Boolean, false)]));
+        let c_array =
+            Arc::new(BooleanArray::from(vec![true, false, true, true, true])) as ArrayRef;
+        let batch = RecordBatch::try_new(Arc::clone(&schema), vec![Arc::clone(&c_array)])
+            .unwrap();
+
+        let expr = logical2physical(&logical_col("c").or(expr_lit(false)), &schema);
+
+        let result = expr.evaluate(&batch).unwrap();
+        let ColumnarValue::Array(result_arr) = result else {
+            panic!("Expected ColumnarValue::Array");
+        };
+
+        let expected: Vec<_> = c_array.as_boolean().iter().collect();
+        let actual: Vec<_> = result_arr.as_boolean().iter().collect();
+        assert_eq!(
+            expected, actual,
+            "OR with FALSE must equal LHS even with PreSelection"
+        );
+    }
+
+    #[test]
+    fn test_or_preselection_matches_kleene() {
+        // The OR pre-selection path must match full-batch Kleene OR.
+        use arrow::compute::kernels::boolean::or_kleene;
+
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("c", DataType::Boolean, true),
+            Field::new("d", DataType::Boolean, true),
+        ]));
+
+        // `c` is mostly true (2/10 false => 20% <= threshold) so OR pre-selects.
+        let c = BooleanArray::from(vec![
+            true, true, false, true, true, true, true, false, true, true,
+        ]);
+
+        let d_cases = vec![
+            // Mixed RHS with nulls exercises scatter and null copy.
+            BooleanArray::from(vec![
+                Some(false),
+                Some(true),
+                Some(true),
+                Some(false),
+                Some(false),
+                Some(true),
+                Some(false),
+                None,
+                Some(true),
+                None,
+            ]),
+            // RHS true on selected rows exercises the uniform-fill path.
+            BooleanArray::from(vec![Some(true); 10]),
+            // RHS false on selected rows exercises the return-LHS path.
+            BooleanArray::from(vec![Some(false); 10]),
+        ];
+
+        for d in d_cases {
+            let batch = RecordBatch::try_new(
+                Arc::clone(&schema),
+                vec![
+                    Arc::new(c.clone()) as ArrayRef,
+                    Arc::new(d.clone()) as ArrayRef,
+                ],
+            )
+            .unwrap();
+
+            let expr = logical2physical(&logical_col("c").or(logical_col("d")), &schema);
+            let result = expr.evaluate(&batch).unwrap().into_array(c.len()).unwrap();
+
+            let expected = or_kleene(&c, &d).unwrap();
+            assert_eq!(
+                expected,
+                *result.as_boolean(),
+                "OR pre-selection must match Kleene OR for d = {d:?}"
+            );
+        }
+    }
+
+    fn left_deep_and(conjuncts: &[Arc<dyn PhysicalExpr>]) -> Arc<dyn PhysicalExpr> {
+        conjuncts
+            .iter()
+            .cloned()
+            .reduce(|l, r| Arc::new(BinaryExpr::new(l, Operator::And, r)))
+            .unwrap()
+    }
+
+    fn right_deep_and(conjuncts: &[Arc<dyn PhysicalExpr>]) -> Arc<dyn PhysicalExpr> {
+        conjuncts
+            .iter()
+            .cloned()
+            .rev()
+            .reduce(|r, l| Arc::new(BinaryExpr::new(l, Operator::And, r)))
+            .unwrap()
+    }
+
+    fn balanced_and(conjuncts: &[Arc<dyn PhysicalExpr>]) -> Arc<dyn PhysicalExpr> {
+        if let [conjunct] = conjuncts {
+            return Arc::clone(conjunct);
+        }
+        let (l, r) = conjuncts.split_at(conjuncts.len() / 2);
+        Arc::new(BinaryExpr::new(
+            balanced_and(l),
+            Operator::And,
+            balanced_and(r),
+        ))
+    }
+
+    type RowCountLog = Arc<std::sync::Mutex<Vec<(usize, usize)>>>;
+
+    /// Records rows seen by each conjunct and bypasses the cheap-expression path.
+    #[derive(Debug)]
+    struct RowCountRecorder {
+        id: usize,
+        inner: Arc<dyn PhysicalExpr>,
+        log: RowCountLog,
+    }
+
+    impl RowCountRecorder {
+        fn wrap(
+            id: usize,
+            inner: &Arc<dyn PhysicalExpr>,
+            log: &RowCountLog,
+        ) -> Arc<dyn PhysicalExpr> {
+            Arc::new(Self {
+                id,
+                inner: Arc::clone(inner),
+                log: Arc::clone(log),
+            })
+        }
+    }
+
+    impl PartialEq for RowCountRecorder {
+        fn eq(&self, other: &Self) -> bool {
+            self.id == other.id && self.inner.eq(&other.inner)
+        }
+    }
+
+    impl Eq for RowCountRecorder {}
+
+    impl Hash for RowCountRecorder {
+        fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
+            self.id.hash(state);
+            self.inner.hash(state);
+        }
+    }
+
+    impl std::fmt::Display for RowCountRecorder {
+        fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
+            write!(f, "{}", self.inner)
+        }
+    }
+
+    impl PhysicalExpr for RowCountRecorder {
+        fn data_type(&self, input_schema: &Schema) -> Result<DataType> {
+            self.inner.data_type(input_schema)
+        }
+
+        fn nullable(&self, input_schema: &Schema) -> Result<bool> {
+            self.inner.nullable(input_schema)
+        }
+
+        fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
+            self.log.lock().unwrap().push((self.id, batch.num_rows()));
+            self.inner.evaluate(batch)
+        }
+
+        fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
+            vec![&self.inner]
+        }
+
+        fn with_new_children(
+            self: Arc<Self>,
+            mut children: Vec<Arc<dyn PhysicalExpr>>,
+        ) -> Result<Arc<dyn PhysicalExpr>> {
+            Ok(Self::wrap(self.id, &children.swap_remove(0), &self.log))
+        }
+
+        fn fmt_sql(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+            self.inner.fmt_sql(f)
+        }
+    }
+
+    #[test]
+    fn test_conjunction_matches_kleene_and() -> Result<()> {
+        use rand::rngs::StdRng;
+        use rand::{Rng, SeedableRng};
+
+        let log = RowCountLog::default();
+        let mut rng = StdRng::seed_from_u64(25035);
+        for num_rows in [0, 1, 7, 100, 1000] {
+            for _ in 0..50 {
+                let mut fields = vec![];
+                let mut columns: Vec<ArrayRef> = vec![];
+                let mut conjuncts: Vec<Arc<dyn PhysicalExpr>> = vec![];
+                let mut expected: Option<BooleanArray> = None;
+                for id in 0..rng.random_range(2..=6) {
+                    // Mostly nullable columns, sometimes a boolean literal.
+                    let (conjunct, values): (Arc<dyn PhysicalExpr>, BooleanArray) = if rng
+                        .random_bool(0.15)
+                    {
+                        let value =
+                            [Some(true), Some(false), None][rng.random_range(0..3)];
+                        (
+                            lit(ScalarValue::Boolean(value)),
+                            vec![value; num_rows].into(),
+                        )
+                    } else {
+                        let p_true = [0.05, 0.3, 0.7, 0.95, 1.0][rng.random_range(0..5)];
+                        let p_null = [0.0, 0.0, 0.1, 0.5][rng.random_range(0..4)];
+                        let values = (0..num_rows)
+                            .map(|_| {
+                                (!rng.random_bool(p_null))
+                                    .then(|| rng.random_bool(p_true))
+                            })
+                            .collect::<BooleanArray>();
+                        let index = columns.len();
+                        let name = format!("c{index}");
+                        fields.push(Field::new(&name, DataType::Boolean, true));
+                        columns.push(Arc::new(values.clone()));
+                        (Arc::new(Column::new(&name, index)), values)
+                    };
+                    // Opaque half the time, so filtering kicks in.
+                    let conjunct = if rng.random_bool(0.5) {
+                        RowCountRecorder::wrap(id, &conjunct, &log)
+                    } else {
+                        conjunct
+                    };
+                    conjuncts.push(conjunct);
+                    expected = Some(match expected {
+                        None => values,
+                        Some(acc) => and_kleene(&acc, &values)?,
+                    });
+                }
+                let expected = expected.unwrap();
+                let batch = RecordBatch::try_new_with_options(
+                    Arc::new(Schema::new(fields)),
+                    columns,
+                    &RecordBatchOptions::new().with_row_count(Some(num_rows)),
+                )?;
+
+                for expr in [
+                    left_deep_and(&conjuncts),
+                    right_deep_and(&conjuncts),
+                    balanced_and(&conjuncts),
+                ] {
+                    let result = expr.evaluate(&batch)?.into_array(num_rows)?;
+                    assert_eq!(&expected, result.as_boolean(), "{expr}");
+                }
+            }
+        }
+        // Filtering did kick in.
+        let log = log.lock().unwrap();
+        assert!(log.iter().any(|(_, rows)| (8..100).contains(rows)));
+        Ok(())
+    }
+
+    /// Compares three tree shapes and records rows seen by each conjunct.
+    fn evaluate_recorded_conjunction(
+        conjuncts: &[Arc<dyn PhysicalExpr>],
+        batch: &RecordBatch,
+    ) -> Result<(ArrayRef, Vec<usize>)> {
+        let log = RowCountLog::default();
+        let recorded: Vec<_> = conjuncts
+            .iter()
+            .enumerate()
+            .map(|(id, conjunct)| RowCountRecorder::wrap(id, conjunct, &log))
+            .collect();
+
+        let mut outcomes = vec![];
+        for expr in [
+            left_deep_and(&recorded),
+            right_deep_and(&recorded),
+            balanced_and(&recorded),
+        ] {
+            let result = expr.evaluate(batch)?.into_array(batch.num_rows())?;
+            let log = std::mem::take(&mut *log.lock().unwrap());
+            let (ids, rows): (Vec<_>, Vec<_>) = log.into_iter().unzip();
+            assert_eq!(ids, (0..conjuncts.len()).collect::<Vec<_>>(), "{expr}");
+            outcomes.push((result, rows));
+        }
+        // Tree shape must not change results or row counts.
+        assert!(outcomes.windows(2).all(|w| w[0] == w[1]), "{outcomes:?}");
+        Ok(outcomes.swap_remove(0))
+    }
+
+    #[test]
+    fn test_conjunction_filters_to_undecided_rows() -> Result<()> {
+        let schema =
+            Arc::new(Schema::new(vec![Field::new("id", DataType::Int32, false)]));
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![Arc::new(Int32Array::from_iter_values(0..100))],
+        )?;
+        let id_lt =
+            |n: i32| logical2physical(&logical_col("id").lt(expr_lit(n)), &schema);
+
+        let (result, rows) = evaluate_recorded_conjunction(
+            &[
+                id_lt(50),
+                id_lt(30),
+                id_lt(20),
+                // Filter when 20% remain.
+                id_lt(10),
+                // Filter again to the undecided rows.
+                logical2physical(&logical_col("id").gt_eq(expr_lit(0)), &schema),
+                id_lt(5),
+            ],
+            &batch,
+        )?;
+        assert_eq!(rows, vec![100, 100, 100, 20, 10, 10]);
+        let expected: BooleanArray = (0..100).map(|id| Some(id < 5)).collect();
+        assert_eq!(&expected, result.as_boolean());
+        Ok(())
+    }
+
+    #[test]
+    fn test_conjunction_keeps_null_rows_undecided() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("id", DataType::Int32, false),
+            Field::new("c", DataType::Boolean, true),
+        ]));
+        // `c` is NULL for ids 0..10, true for 10..15 and false otherwise.
+        let c: BooleanArray = (0..100).map(|id| (id >= 10).then_some(id < 15)).collect();
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![Arc::new(Int32Array::from_iter_values(0..100)), Arc::new(c)],
+        )?;
+
+        let (result, rows) = evaluate_recorded_conjunction(
+            &[
+                logical2physical(&logical_col("c"), &schema),
+                logical2physical(&logical_col("id").gt_eq(expr_lit(5)), &schema),
+            ],
+            &batch,
+        )?;
+        // Keep all 10 NULL rows and the 5 true rows.
+        assert_eq!(rows, vec![100, 15]);
+        // A later false resolves the first 5 NULL rows.
+        let expected: BooleanArray = (0..100)
+            .map(|id| match id {
+                0..5 => Some(false),
+                5..10 => None,
+                10..15 => Some(true),
+                _ => Some(false),
+            })
+            .collect();
+        assert_eq!(&expected, result.as_boolean());
+        Ok(())
+    }
+
+    #[test]
+    fn test_conjunction_filters_before_fallible_conjunct() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("id", DataType::Int32, false),
+            Field::new("a", DataType::Int32, false),
+        ]));
+        // `a` is only non-zero where `id < 10`.
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![
+                Arc::new(Int32Array::from_iter_values(0..100)),
+                Arc::new(Int32Array::from_iter_values(
+                    (0..100).map(|id| if id < 10 { id + 1 } else { 0 }),
+                )),
+            ],
+        )?;
+        let conjuncts = [
+            logical2physical(&logical_col("id").gt_eq(expr_lit(0)), &schema),
+            logical2physical(&logical_col("id").lt(expr_lit(10)), &schema),
+            // Divides by zero on the other 90 rows.
+            logical2physical(
+                &(expr_lit(100) / logical_col("a")).gt(expr_lit(1)),
+                &schema,
+            ),
+        ];
+
+        let expected: BooleanArray = (0..100).map(|id| Some(id < 10)).collect();
+        for expr in [
+            left_deep_and(&conjuncts),
+            right_deep_and(&conjuncts),
+            balanced_and(&conjuncts),
+        ] {
+            let result = expr.evaluate(&batch)?.into_array(batch.num_rows())?;
+            assert_eq!(&expected, result.as_boolean(), "{expr}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_is_cheap_and_infallible() {
+        use datafusion_expr::{binary_expr, cast, not};
+
+        let schema = Schema::new(vec![
+            Field::new("a", DataType::Int32, true),
+            Field::new("b", DataType::Int32, true),
+            Field::new("c", DataType::Boolean, true),
+            Field::new("s", DataType::Utf8, true),
+        ]);
+        let is_cheap = |expr: &datafusion_expr::Expr| {
+            is_cheap_and_infallible(&logical2physical(expr, &schema), &schema)
+        };
+        let (a, b, c, s) = (
+            logical_col("a"),
+            logical_col("b"),
+            logical_col("c"),
+            logical_col("s"),
+        );
+
+        assert!(is_cheap(&a.clone().lt(expr_lit(5))));
+        assert!(is_cheap(&a.clone().eq(b.clone()).and(not(c.clone()))));
+        assert!(is_cheap(
+            &c.clone().is_null().or(a.clone().gt_eq(expr_lit(1)))
+        ));
+        assert!(is_cheap(&binary_expr(
+            a.clone(),
+            Operator::IsDistinctFrom,
+            b.clone(),
+        )));
+        assert!(is_cheap(&s.clone().not_eq(expr_lit("x"))));
+        assert!(is_cheap(
+            &a.clone().in_list(vec![expr_lit(1), expr_lit(2)], false)
+        ));
+        // Widening and wrapping arithmetic cannot fail.
+        assert!(is_cheap(
+            &cast(a.clone(), DataType::Int64).lt(expr_lit(5i64))
+        ));
+        assert!(is_cheap(
+            &(a.clone() * b.clone() - expr_lit(1)).gt(a.clone())
+        ));
+
+        // Narrowing, parsing, division, and checked arithmetic can fail.
+        let checked_plus = BinaryExpr::new(
+            logical2physical(&a, &schema),
+            Operator::Plus,
+            logical2physical(&b, &schema),
+        )
+        .with_fail_on_overflow(true);
+        assert!(!is_cheap_and_infallible(
+            &(Arc::new(checked_plus) as _),
+            &schema
+        ));
+        assert!(!is_cheap(
+            &cast(a.clone(), DataType::Int8).lt(expr_lit(5i8))
+        ));
+        assert!(!is_cheap(&cast(s.clone(), DataType::Int32).gt(a.clone())));
+        assert!(!is_cheap(&(expr_lit(10) / a.clone()).gt(expr_lit(1))));
+        assert!(!is_cheap(&a.in_list(vec![expr_lit(10) / b.clone()], false)));
+        assert!(!is_cheap(&s.clone().like(expr_lit("x%"))));
+        assert!(!is_cheap(&binary_expr(
+            s,
+            Operator::RegexMatch,
+            expr_lit("x")
+        )));
+    }
+
+    #[test]
+    fn test_rows_to_filter_before() {
+        let schema = Schema::new(vec![Field::new("a", DataType::Int32, true)]);
+        let cheap = logical2physical(&logical_col("a").lt(expr_lit(5)), &schema);
+        let fallible =
+            logical2physical(&(expr_lit(10) / logical_col("a")).gt(expr_lit(1)), &schema);
+        // 1 true and 1 NULL row out of 10.
+        let few_left = ColumnarValue::Array(Arc::new(BooleanArray::from(
+            (0..10)
+                .map(|i| (i != 1).then_some(i == 0))
+                .collect::<Vec<_>>(),
+        )));
+        let many_left = ColumnarValue::Array(Arc::new(BooleanArray::from(
+            (0..10).map(|i| Some(i < 3)).collect::<Vec<_>>(),
+        )));
+        let all_true = ColumnarValue::Array(Arc::new(BooleanArray::from(vec![true; 10])));
+
+        // Filter before fallible work when few rows remain; keep NULLs.
+        let expected = BooleanArray::from((0..10).map(|i| i < 2).collect::<Vec<_>>());
+        assert_eq!(
+            rows_to_filter_before(&fallible, &few_left, &schema, 10),
+            Some(expected)
+        );
+        assert_eq!(rows_to_filter_before(&cheap, &few_left, &schema, 10), None);
+        assert_eq!(
+            rows_to_filter_before(&fallible, &many_left, &schema, 10),
+            None
+        );
+        assert_eq!(
+            rows_to_filter_before(&fallible, &all_true, &schema, 10),
+            None
+        );
+        let scalar = ColumnarValue::Scalar(ScalarValue::Boolean(None));
+        assert_eq!(rows_to_filter_before(&fallible, &scalar, &schema, 10), None);
+    }
+
+    #[test]
+    fn test_conjunction_rejects_non_boolean_operand() -> Result<()> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Boolean, false),
+        ]));
+        let batch = RecordBatch::try_new(
+            Arc::clone(&schema),
+            vec![
+                Arc::new(Int32Array::from(vec![1, 2])),
+                Arc::new(BooleanArray::from(vec![true, false])),
+            ],
+        )?;
+        let (a, b) = (col("a", &schema)?, col("b", &schema)?);
+
+        for expr in [
+            BinaryExpr::new(Arc::clone(&a), Operator::And, Arc::clone(&b)),
+            BinaryExpr::new(b, Operator::And, a),
+        ] {
+            let err = expr.evaluate(&batch).unwrap_err();
+            assert_contains!(err.to_string(), "Cannot evaluate AND with a Int32 operand");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_integer_interval_propagation_covers_runtime_values() {
+        // Enumerate small domains and both ends of Int8, including zero divisors,
+        // truncation, signed overflow and checked arithmetic. Every successful
+        // runtime evaluation must remain possible after interval propagation.
+        let batch = RecordBatch::new_empty(Arc::new(Schema::empty()));
+        let domains = [
+            (-3i8, 3i8),
+            (0, 1),
+            (1, 3),
+            (-3, -1),
+            (-128, -127),
+            (126, 127),
+        ];
+        for checked in [false, true] {
+            for op in [
+                Operator::Plus,
+                Operator::Minus,
+                Operator::Multiply,
+                Operator::Divide,
+            ] {
+                let expr = BinaryExpr::new(lit(0i8), op, lit(0i8))
+                    .with_fail_on_overflow(checked);
+                for (lo, hi) in domains {
+                    for (rlo, rhi) in
+                        domains.into_iter().chain([(-1, -1), (0, 0), (2, 2)])
+                    {
+                        let left = Interval::make(Some(lo), Some(hi)).unwrap();
+                        let right = Interval::make(Some(rlo), Some(rhi)).unwrap();
+                        let bounds = expr.evaluate_bounds(&[&left, &right]).unwrap();
+                        if matches!(op, Operator::Plus | Operator::Minus) {
+                            let children = [left.clone(), right.clone()].map(|range| {
+                                ExprProperties {
+                                    range,
+                                    ..ExprProperties::new_unknown()
+                                }
+                            });
+                            assert_eq!(
+                                expr.get_properties(&children).unwrap().range,
+                                bounds
+                            );
+                        }
+                        for a in lo..=hi {
+                            for b in rlo..=rhi {
+                                // Use the execution kernel as the oracle rather than
+                                // duplicating its checked and wrapping arithmetic.
+                                let runtime = BinaryExpr::new(lit(a), op, lit(b))
+                                    .with_fail_on_overflow(checked);
+                                let result = match runtime.evaluate(&batch) {
+                                    Ok(value) => value.into_array(1).unwrap(),
+                                    Err(error) => {
+                                        assert!(
+                                            checked || op == Operator::Divide,
+                                            "wrapping {a} {op} {b} failed: {error}"
+                                        );
+                                        continue;
+                                    }
+                                };
+                                let result = result.as_primitive::<Int8Type>().value(0);
+                                let result =
+                                    Interval::make(Some(result), Some(result)).unwrap();
+                                assert_eq!(
+                                    bounds.contains(&result).unwrap(),
+                                    Interval::TRUE,
+                                    "forward {a} {op} {b}, checked={checked}, bounds={bounds:?}"
+                                );
+                                let propagated = expr
+                                    .propagate_constraints(&result, &[&left, &right])
+                                    .unwrap();
+                                let propagated = propagated
+                                    .expect("successful runtime result must be feasible");
+                                if !propagated.is_empty() {
+                                    assert_eq!(
+                                        propagated[0]
+                                            .contains(
+                                                Interval::make(Some(a), Some(a)).unwrap()
+                                            )
+                                            .unwrap(),
+                                        Interval::TRUE,
+                                        "left input excluded for {a} {op} {b}, checked={checked}: {propagated:?}"
+                                    );
+                                    assert_eq!(
+                                        propagated[1]
+                                            .contains(
+                                                Interval::make(Some(b), Some(b)).unwrap()
+                                            )
+                                            .unwrap(),
+                                        Interval::TRUE,
+                                        "right input excluded for {a} {op} {b}, checked={checked}: {propagated:?}"
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_integer_interval_error_propagation() {
+        // Compare error messages without backtraces, which differ by call path.
+        let integer = Interval::make(Some(1i32), Some(2i32)).unwrap();
+        let boolean = Interval::TRUE;
+        for op in [Operator::Plus, Operator::Minus] {
+            let expr = BinaryExpr::new(lit(1i32), op, lit(true));
+            let expected = apply_operator(&op, &integer, &boolean)
+                .unwrap_err()
+                .strip_backtrace();
+            assert_eq!(
+                expr.evaluate_bounds(&[&integer, &boolean])
+                    .unwrap_err()
+                    .strip_backtrace(),
+                expected
+            );
+            let children =
+                [integer.clone(), boolean.clone()].map(|range| ExprProperties {
+                    range,
+                    ..ExprProperties::new_unknown()
+                });
+            assert_eq!(
+                expr.get_properties(&children)
+                    .unwrap_err()
+                    .strip_backtrace(),
+                expected
+            );
+        }
+
+        // A nonnumeric parent cannot describe an integer product. Preserve
+        // the error from constructing zero for its unsupported type.
+        let parent = Interval::make_unbounded(&DataType::Utf8).unwrap();
+        let expr = BinaryExpr::new(lit(1i32), Operator::Multiply, lit(2i32));
+        assert_eq!(
+            expr.propagate_constraints(&parent, &[&integer, &integer])
+                .unwrap_err()
+                .strip_backtrace(),
+            ScalarValue::new_zero(&DataType::Utf8)
+                .unwrap_err()
+                .strip_backtrace()
+        );
+    }
+
+    #[test]
+    fn test_unsigned_subtraction_interval_underflow() {
+        let expr = BinaryExpr::new(lit(0u8), Operator::Minus, lit(1u8));
+        let left = Interval::make(Some(0u8), Some(2u8)).unwrap();
+        let right = Interval::make(Some(1u8), Some(1u8)).unwrap();
+        let wrapped = Interval::make(Some(255u8), Some(255u8)).unwrap();
+        assert_eq!(
+            expr.evaluate_bounds(&[&left, &right])
+                .unwrap()
+                .contains(&wrapped)
+                .unwrap(),
+            Interval::TRUE
+        );
+        assert_eq!(
+            expr.propagate_constraints(&wrapped, &[&left, &right])
+                .unwrap(),
+            Some(vec![])
+        );
+    }
+
+    #[test]
+    fn test_nested_wrapping_arithmetic_properties() {
+        let difference = Arc::new(BinaryExpr::new(lit(0u8), Operator::Minus, lit(1u8)));
+        let singleton = |value: u8| ExprProperties {
+            sort_properties: SortProperties::Singleton,
+            range: Interval::make(Some(value), Some(value)).unwrap(),
+            ..ExprProperties::new_unknown()
+        };
+        let difference_props = difference
+            .get_properties(&[singleton(0), singleton(1)])
+            .unwrap();
+        assert_eq!(difference_props.sort_properties, SortProperties::Singleton);
+        assert!(
+            difference_props
+                .range
+                .contains_value(ScalarValue::UInt8(Some(255)))
+                .unwrap()
+        );
+
+        // The inner constant wraps to 255. An incorrect range of [0, 0]
+        // would let the outer addition claim to preserve ascending order.
+        let expr =
+            BinaryExpr::new(Arc::new(Column::new("a", 0)), Operator::Plus, difference);
+        let properties = expr
+            .get_properties(&[
+                ExprProperties {
+                    sort_properties: SortProperties::Ordered(SortOptions::default()),
+                    range: Interval::make(Some(0u8), Some(1u8)).unwrap(),
+                    ..ExprProperties::new_unknown()
+                },
+                difference_props,
+            ])
+            .unwrap();
+        let batch = RecordBatch::try_new(
+            Arc::new(Schema::new(vec![Field::new("a", DataType::UInt8, false)])),
+            vec![Arc::new(UInt8Array::from(vec![0, 1]))],
+        )
+        .unwrap();
+        let actual = expr.evaluate(&batch).unwrap().into_array(2).unwrap();
+        assert_eq!(actual.as_ref(), &UInt8Array::from(vec![255, 0]));
+        assert_eq!(properties.sort_properties, SortProperties::Unordered);
+        for value in [0u8, 255] {
+            assert!(
+                properties
+                    .range
+                    .contains_value(ScalarValue::UInt8(Some(value)))
+                    .unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn test_integer_comparison_still_propagates() {
+        // Integer comparisons must bypass the arithmetic overflow guard and
+        // still narrow their inputs: a = 5 restricts a in [0, 10] to [5, 5].
+        let expr = BinaryExpr::new(lit(0i32), Operator::Eq, lit(5i32));
+        let left = Interval::make(Some(0i32), Some(10i32)).unwrap();
+        let right = Interval::make(Some(5i32), Some(5i32)).unwrap();
+        assert_eq!(
+            expr.propagate_constraints(&Interval::TRUE, &[&left, &right])
+                .unwrap(),
+            Some(vec![right.clone(), right])
+        );
+    }
+
+    #[test]
+    fn test_safe_integer_multiplication_still_propagates() {
+        let expr = BinaryExpr::new(lit(0i32), Operator::Multiply, lit(2i32));
+        let left = Interval::make(Some(0i32), Some(10i32)).unwrap();
+        let right = Interval::make(Some(2i32), Some(2i32)).unwrap();
+        let parent = Interval::make(Some(4i32), Some(4i32)).unwrap();
+        assert_eq!(
+            expr.propagate_constraints(&parent, &[&left, &right])
+                .unwrap(),
+            Some(vec![Interval::make(Some(2i32), Some(2i32)).unwrap(), right])
         );
     }
 

@@ -1456,8 +1456,6 @@ dependencies = [
 [[package]]
 name = "datafusion-optimizer"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "deb7d46d59b4b7db9ff579c69ddec71a67fec3001829297b56cb8e36a04a7092"
 dependencies = [
  "arrow",
  "chrono",
@@ -1476,8 +1474,6 @@ dependencies = [
 [[package]]
 name = "datafusion-physical-expr"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "54f7a129fb8bd5347c8a251cffd532ef2fdd383114a448dfe90063fd9d9a812c"
 dependencies = [
  "arrow",
  "arrow-schema 60.2.0",
@@ -1657,8 +1653,6 @@ dependencies = [
 [[package]]
 name = "datafusion-sql"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "896599d41f0764a270caf2bdb75e6e49ff43e7d213ff0848d9b908ba28585bb6"
 dependencies = [
  "arrow",
  "arrow-schema 60.2.0",
@@ -6205,14 +6199,6 @@ name = "datafusion-functions-nested"
 version = "54.1.0"
 
 [[patch.unused]]
-name = "datafusion-optimizer"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-physical-expr"
-version = "54.1.0"
-
-[[patch.unused]]
 name = "datafusion-physical-optimizer"
 version = "54.1.0"
 
@@ -6222,8 +6208,4 @@ version = "54.1.0"
 
 [[patch.unused]]
 name = "datafusion-spark"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-sql"
 version = "54.1.0"

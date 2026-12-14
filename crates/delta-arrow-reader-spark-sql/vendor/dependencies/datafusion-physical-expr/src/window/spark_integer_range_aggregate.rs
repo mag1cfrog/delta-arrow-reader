@@ -27,14 +27,17 @@ use arrow::datatypes::FieldRef;
 use arrow::record_batch::RecordBatch;
 use datafusion_common::cast::as_boolean_array;
 use datafusion_common::{Result, ScalarValue, exec_datafusion_err, internal_err};
-use datafusion_expr::window_state::{PartitionBatchState, WindowAggState, WindowFrameContext};
+use datafusion_expr::window_state::{
+    PartitionBatchState, WindowAggState, WindowFrameContext,
+};
 use datafusion_expr::{Accumulator, PartitionEvaluator, WindowFrame};
 use datafusion_physical_expr_common::sort_expr::PhysicalSortExpr;
 
 use crate::PhysicalExpr;
 use crate::expressions::Column;
 use crate::window::window_expr::{
-    AggregateWindowExpr, WindowFn, get_orderby_values, is_end_bound_safe,
+    AggregateWindowExpr, WindowEvalContext, WindowFn, get_orderby_values,
+    is_end_bound_safe,
 };
 use crate::window::{
     PartitionBatches, PartitionWindowAggStates, PlainAggregateWindowExpr,
@@ -43,7 +46,9 @@ use crate::window::{
 
 /// Selects resumable search for a Spark aggregate over a signed-integer ORDER BY key.
 /// The planner checks the key type before calling this function.
-pub fn reuse_pending_spark_range_search(expression: Arc<dyn WindowExpr>) -> Arc<dyn WindowExpr> {
+pub fn reuse_pending_spark_range_search(
+    expression: Arc<dyn WindowExpr>,
+) -> Arc<dyn WindowExpr> {
     let frame = expression.get_window_frame();
     let [key] = expression.order_by() else {
         return expression;
@@ -93,10 +98,11 @@ impl WindowExpr for SparkIntegerRangeAggregate {
         &self,
         batches: &PartitionBatches,
         states: &mut PartitionWindowAggStates,
+        eval_ctx: &WindowEvalContext<'_>,
     ) -> Result<()> {
         let expression = self.expression.as_any();
         if let Some(plain) = expression.downcast_ref::<PlainAggregateWindowExpr>() {
-            evaluate_partitions(plain, batches, states)?;
+            evaluate_partitions(plain, batches, states, eval_ctx)?;
             if plain.get_window_frame().start_bound.is_unbounded() {
                 for key in batches.keys() {
                     let range = &mut states
@@ -108,8 +114,10 @@ impl WindowExpr for SparkIntegerRangeAggregate {
                 }
             }
             Ok(())
-        } else if let Some(sliding) = expression.downcast_ref::<SlidingAggregateWindowExpr>() {
-            evaluate_partitions(sliding, batches, states)
+        } else if let Some(sliding) =
+            expression.downcast_ref::<SlidingAggregateWindowExpr>()
+        {
+            evaluate_partitions(sliding, batches, states, eval_ctx)
         } else {
             internal_err!("Spark RANGE search requires an aggregate window")
         }
@@ -175,8 +183,13 @@ fn evaluate_partitions(
     aggregate: &impl AggregateWindowExpr,
     batches: &PartitionBatches,
     states: &mut PartitionWindowAggStates,
+    eval_ctx: &WindowEvalContext<'_>,
 ) -> Result<()> {
     let field = aggregate.field()?;
+    let most_recent_order = eval_ctx
+        .most_recent_row
+        .map(|row| aggregate.order_by_columns(row).map(get_orderby_values))
+        .transpose()?;
     for (key, batch) in batches {
         if !states.contains_key(key) {
             let accumulator = aggregate.get_accumulator()?;
@@ -184,10 +197,13 @@ fn evaluate_partitions(
                 key.clone(),
                 WindowState {
                     state: WindowAggState::new(field.data_type())?,
-                    window_fn: WindowFn::Builtin(Box::new(SparkRangePartitionEvaluator {
-                        accumulator,
-                        pending: None,
-                    })),
+                    published: false,
+                    window_fn: WindowFn::Builtin(Box::new(
+                        SparkRangePartitionEvaluator {
+                            accumulator,
+                            pending: None,
+                        },
+                    )),
                 },
             );
         }
@@ -199,7 +215,9 @@ fn evaluate_partitions(
         };
         let evaluator = (&mut **evaluator as &mut dyn Any)
             .downcast_mut::<SparkRangePartitionEvaluator>()
-            .ok_or_else(|| exec_datafusion_err!("Incorrect Spark RANGE partition evaluator"))?;
+            .ok_or_else(|| {
+                exec_datafusion_err!("Incorrect Spark RANGE partition evaluator")
+            })?;
         let state = &mut window.state;
         let result = if batch
             .output_end_index
@@ -207,7 +225,13 @@ fn evaluate_partitions(
         {
             new_empty_array(field.data_type())
         } else {
-            evaluate_pending_frames(aggregate, batch, state, evaluator)?
+            evaluate_pending_frames(
+                aggregate,
+                batch,
+                state,
+                evaluator,
+                most_recent_order.as_deref(),
+            )?
         };
         state.update(&result, batch)?;
     }
@@ -219,6 +243,7 @@ fn evaluate_pending_frames(
     batch: &PartitionBatchState,
     state: &mut WindowAggState,
     evaluator: &mut SparkRangePartitionEvaluator,
+    most_recent_order: Option<&[ArrayRef]>,
 ) -> Result<ArrayRef> {
     let record_batch = &batch.record_batch;
     let values = aggregate.evaluate_args(record_batch)?;
@@ -232,11 +257,6 @@ fn evaluate_pending_frames(
         .transpose()?;
     let filter_mask = mask.as_deref().map(as_boolean_array).transpose()?;
     let order = get_orderby_values(aggregate.order_by_columns(record_batch)?);
-    let most_recent_order = batch
-        .most_recent_row
-        .as_ref()
-        .map(|row| aggregate.order_by_columns(row).map(get_orderby_values))
-        .transpose()?;
     let frame = state.window_frame_ctx.get_or_insert_with(|| {
         let options = aggregate
             .order_by()
@@ -269,9 +289,10 @@ fn evaluate_pending_frames(
             && !is_end_bound_safe(
                 frame,
                 &order,
-                most_recent_order.as_deref(),
+                most_recent_order,
                 aggregate.order_by(),
                 row,
+                &mut None,
             )?
         {
             evaluator.pending = Some(PendingRangeSearch {

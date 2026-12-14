@@ -115,7 +115,10 @@ directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = [
     "datafusion-common",
     "datafusion-expr",
+    "datafusion-optimizer",
+    "datafusion-physical-expr",
     "datafusion-physical-expr-common",
+    "datafusion-sql",
 ]
 
 [[local]]
@@ -127,12 +130,9 @@ packages = [
     "datafusion-datasource",
     "datafusion-functions",
     "datafusion-functions-nested",
-    "datafusion-optimizer",
-    "datafusion-physical-expr",
     "datafusion-physical-optimizer",
     "datafusion-physical-plan",
     "datafusion-spark",
-    "datafusion-sql",
 ]
 
 [[local]]

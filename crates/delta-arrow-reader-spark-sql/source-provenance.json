@@ -23,8 +23,8 @@
     },
     {
       "package": "datafusion-optimizer",
-      "version": "54.1.0",
-      "registry_archive_sha256": "a0635620b050b81bb92764e99250868f654e2cd5ad1bece413283b3f73c83179",
+      "version": "56.0.0",
+      "registry_archive_sha256": "deb7d46d59b4b7db9ff579c69ddec71a67fec3001829297b56cb8e36a04a7092",
       "source": "vendor/dependencies/datafusion-optimizer"
     },
     {
@@ -41,8 +41,8 @@
     },
     {
       "package": "datafusion-physical-expr",
-      "version": "54.1.0",
-      "registry_archive_sha256": "8cabf7a86eb70b816729e33c81bf7767c936ee1226f607a114f5dac2decac8d0",
+      "version": "56.0.0",
+      "registry_archive_sha256": "54f7a129fb8bd5347c8a251cffd532ef2fdd383114a448dfe90063fd9d9a812c",
       "source": "vendor/dependencies/datafusion-physical-expr"
     },
     {
@@ -114,8 +114,8 @@
     },
     {
       "package": "datafusion-sql",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b1d71cb454da682b2af7488e1fc1ddd72ee1b28f19297b8ccad73f0a21ee9a69",
+      "version": "56.0.0",
+      "registry_archive_sha256": "896599d41f0764a270caf2bdb75e6e49ff43e7d213ff0848d9b908ba28585bb6",
       "source": "vendor/dependencies/datafusion-sql",
       "change_summary": "Preserve explicit NULL RANGE offsets as typed SQL expressions while retaining native typed-NULL unbounded sentinels.",
       "modified_files": [

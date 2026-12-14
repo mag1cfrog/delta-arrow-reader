@@ -1,20 +1,6 @@
-// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Declaration of built-in (scalar) functions.
 //! This module contains built-in functions' enumeration and metadata.
@@ -35,10 +21,9 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use crate::PhysicalExpr;
-use crate::expressions::{BinaryExpr, Column, Literal};
-use crate::utils::plan_expression_input_projection;
+use crate::expressions::Literal;
 
-use arrow::array::{Array, Float64Array, RecordBatch};
+use arrow::array::{Array, RecordBatch};
 use arrow::datatypes::{DataType, FieldRef, Schema};
 use datafusion_common::config::{ConfigEntry, ConfigOptions};
 use datafusion_common::{Result, ScalarValue, internal_err};
@@ -46,30 +31,9 @@ use datafusion_expr::interval_arithmetic::Interval;
 use datafusion_expr::sort_properties::ExprProperties;
 use datafusion_expr::type_coercion::functions::fields_with_udf;
 use datafusion_expr::{
-    ColumnarValue, EvaluatedRowPrefix, ExpressionPlacement, Operator, ReturnFieldArgs,
-    ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Volatility, expr_vec_fmt,
+    ColumnarValue, ExpressionPlacement, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF,
+    ScalarUDFImpl, Volatility, expr_vec_fmt,
 };
-
-// This addition has no casts, callbacks or arithmetic errors on excluded rows.
-fn is_float64_column_plus_literal(expr: &dyn PhysicalExpr, batch: &RecordBatch) -> bool {
-    let Some(addition) = expr.downcast_ref::<BinaryExpr>() else {
-        return false;
-    };
-    if addition.op() != &Operator::Plus {
-        return false;
-    }
-    let (Some(column), Some(literal)) = (
-        addition.left().downcast_ref::<Column>(),
-        addition.right().downcast_ref::<Literal>(),
-    ) else {
-        return false;
-    };
-    matches!(literal.value(), ScalarValue::Float64(_))
-        && batch
-            .columns()
-            .get(column.index())
-            .is_some_and(|array| array.as_any().is::<Float64Array>())
-}
 
 /// Physical expression of a scalar function
 pub struct ScalarFunctionExpr {
@@ -78,11 +42,6 @@ pub struct ScalarFunctionExpr {
     args: Vec<Arc<dyn PhysicalExpr>>,
     return_field: FieldRef,
     config_options: Arc<ConfigOptions>,
-    // Fixed by the UDF instance at planning time, avoiding a per-batch trait call.
-    short_circuit_first_arg_null: bool,
-    short_circuit_any_arg_null: bool,
-    returns_first_non_null: bool,
-    requires_row_ordered_errors: bool,
 }
 
 impl Debug for ScalarFunctionExpr {
@@ -97,316 +56,6 @@ impl Debug for ScalarFunctionExpr {
 }
 
 impl ScalarFunctionExpr {
-    fn evaluate_eager_and_invoke(
-        &self,
-        batch: &RecordBatch,
-        retain_row_errors: bool,
-    ) -> Result<EvaluatedRowPrefix> {
-        use arrow::array::BooleanArray;
-
-        let mut active: Option<BooleanArray> = None;
-        let mut args: Vec<ColumnarValue> = Vec::with_capacity(self.args.len());
-        let mut pending_failure = None;
-        let mut rows = batch.num_rows();
-        let evaluate_selected =
-            |expr: &dyn PhysicalExpr, input: &RecordBatch, mask: &BooleanArray| {
-                if retain_row_errors {
-                    expr.evaluate_selected_rows_until_error(input, mask)
-                } else {
-                    expr.evaluate_selection(input, mask)
-                        .map(EvaluatedRowPrefix::complete)
-                }
-            };
-        for expr in &self.args {
-            let prefix_batch;
-            let input = if rows == batch.num_rows() {
-                batch
-            } else {
-                prefix_batch = batch.slice(0, rows);
-                &prefix_batch
-            };
-            let mut output = match &active {
-                Some(mask) => {
-                    if !mask.has_true() {
-                        evaluate_selected(expr.as_ref(), input, mask)?
-                    } else if let Some(literal) = expr.downcast_ref::<Literal>() {
-                        // Reuse the stored scalar instead of filtering the whole input batch.
-                        EvaluatedRowPrefix::complete(ColumnarValue::Scalar(
-                            literal.value().clone(),
-                        ))
-                    } else {
-                        let (projection, projected) =
-                            plan_expression_input_projection(expr)?;
-                        if projection.len() < input.num_columns() {
-                            let selected_input = input.project(&projection)?;
-                            evaluate_selected(projected.as_ref(), &selected_input, mask)?
-                        } else {
-                            evaluate_selected(expr.as_ref(), input, mask)?
-                        }
-                    }
-                }
-                None if retain_row_errors => expr.evaluate_rows_until_error(input)?,
-                None => EvaluatedRowPrefix::complete(expr.evaluate(input)?),
-            };
-            if retain_row_errors {
-                output.validate(rows)?;
-            }
-            if let Some(failure) = output.failure.take() {
-                rows = failure.row_index;
-                if rows == 0 {
-                    return Ok(EvaluatedRowPrefix {
-                        values: ColumnarValue::Array(arrow::array::new_empty_array(
-                            self.return_type(),
-                        )),
-                        failure: Some(failure),
-                    });
-                }
-                for value in &mut args {
-                    if let ColumnarValue::Array(array) = value {
-                        *array = array.slice(0, rows);
-                    }
-                }
-                if let Some(mask) = &mut active {
-                    *mask = mask.slice(0, rows);
-                }
-                pending_failure = Some(failure);
-            }
-            if self.short_circuit_any_arg_null {
-                match &output.values {
-                    ColumnarValue::Scalar(value) if value.is_null() => {
-                        active = Some(BooleanArray::from(vec![false; rows]));
-                    }
-                    ColumnarValue::Array(array) => {
-                        if let Some(nulls) = array.logical_nulls()
-                            && nulls.null_count() > 0
-                        {
-                            // Selection already restores NULLs for previously skipped rows.
-                            active = Some(BooleanArray::new(nulls.inner().clone(), None));
-                        }
-                    }
-                    _ => {}
-                }
-            }
-            args.push(output.values);
-        }
-        let prefix_batch;
-        let input = if rows == batch.num_rows() {
-            batch
-        } else {
-            prefix_batch = batch.slice(0, rows);
-            &prefix_batch
-        };
-        let mut output = self.invoke_evaluated_rows(input, args, retain_row_errors)?;
-        if output.failure.is_none() {
-            output.failure = pending_failure;
-        }
-        if retain_row_errors {
-            output.validate(batch.num_rows())?;
-        }
-        Ok(output)
-    }
-
-    fn evaluate_first_non_null(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        use arrow::compute::{is_null, kernels::zip::zip};
-
-        let Some((first, rest)) = self.args.split_first() else {
-            return internal_err!("{} requires at least one argument", self.name);
-        };
-        let mut result = first.evaluate(batch)?;
-        for expr in rest {
-            result = match result {
-                ColumnarValue::Scalar(value) if value.is_null() => {
-                    expr.evaluate(batch)?
-                }
-                ColumnarValue::Scalar(_) => break,
-                ColumnarValue::Array(array) => {
-                    let pending = is_null(&array)?;
-                    if pending.true_count() == 0 {
-                        return Ok(ColumnarValue::Array(array));
-                    }
-                    if pending.true_count() == batch.num_rows() {
-                        expr.evaluate(batch)?
-                    } else {
-                        let next = expr
-                            .evaluate_selection(batch, &pending)?
-                            .into_array(batch.num_rows())?;
-                        ColumnarValue::Array(zip(&pending, &next, &array)?)
-                    }
-                }
-            };
-        }
-        Ok(result)
-    }
-
-    // Invoked after argument evaluation and any NULL selection.
-    // Keep the normal result validation.
-    fn invoke_evaluated(
-        &self,
-        batch: &RecordBatch,
-        args: Vec<ColumnarValue>,
-    ) -> Result<ColumnarValue> {
-        self.invoke_evaluated_rows(batch, args, false)?
-            .into_result()
-    }
-
-    fn invoke_evaluated_rows(
-        &self,
-        batch: &RecordBatch,
-        args: Vec<ColumnarValue>,
-        retain_row_errors: bool,
-    ) -> Result<EvaluatedRowPrefix> {
-        let arg_fields = self
-            .args
-            .iter()
-            .map(|e| e.return_field(batch.schema_ref()))
-            .collect::<Result<Vec<_>>>()?;
-
-        let input_empty = args.is_empty();
-        let input_all_scalar = args
-            .iter()
-            .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
-
-        // evaluate the function
-        let function_args = ScalarFunctionArgs {
-            args,
-            arg_fields,
-            number_rows: batch.num_rows(),
-            return_field: Arc::clone(&self.return_field),
-            config_options: Arc::clone(&self.config_options),
-        };
-        let mut output = if retain_row_errors {
-            self.fun.invoke_rows_until_error(function_args)?
-        } else {
-            EvaluatedRowPrefix::complete(self.fun.invoke_with_args(function_args)?)
-        };
-        let rows = output
-            .failure
-            .as_ref()
-            .map_or(batch.num_rows(), |failure| failure.row_index);
-
-        if let ColumnarValue::Array(array) = &output.values
-            && array.len() != rows
-        {
-            // If the arguments are a non-empty slice of scalar values, we can assume that
-            // returning a one-element array is equivalent to returning a scalar.
-            let preserve_scalar = array.len() == 1 && !input_empty && input_all_scalar;
-            if preserve_scalar && output.failure.is_none() {
-                output.values =
-                    ColumnarValue::Scalar(ScalarValue::try_from_array(array, 0)?);
-            } else {
-                return internal_err!(
-                    "UDF {} returned a different number of rows than expected. Expected: {}, Got: {}",
-                    self.name,
-                    rows,
-                    array.len()
-                );
-            }
-        }
-        Ok(output)
-    }
-
-    fn evaluate_legacy(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        // Empty batches skip all arguments on conditional evaluation paths.
-        if batch.num_rows() == 0
-            && (self.returns_first_non_null
-                || self.short_circuit_first_arg_null
-                || self.short_circuit_any_arg_null)
-        {
-            return Ok(ColumnarValue::Array(arrow::array::new_empty_array(
-                self.return_type(),
-            )));
-        }
-        if self.returns_first_non_null {
-            return self.evaluate_first_non_null(batch);
-        }
-        if self.short_circuit_any_arg_null {
-            return self.evaluate_eager_and_invoke(batch, false)?.into_result();
-        }
-        let Some(first) = self.args.first() else {
-            return self.invoke_evaluated(batch, Vec::new());
-        };
-        let first = first.evaluate(batch)?;
-        if self.short_circuit_first_arg_null {
-            use arrow::array::{Array, BooleanArray, new_null_array};
-            use arrow::compute::{filter, filter_record_batch};
-            use datafusion_physical_expr_common::utils::scatter;
-            match &first {
-                ColumnarValue::Scalar(value) if value.is_null() => {
-                    return Ok(ColumnarValue::Scalar(ScalarValue::try_new_null(
-                        self.return_type(),
-                    )?));
-                }
-                ColumnarValue::Array(array) => {
-                    if let Some(nulls) = array.logical_nulls()
-                        && nulls.null_count() > 0
-                    {
-                        if nulls.null_count() == array.len() {
-                            return Ok(ColumnarValue::Array(new_null_array(
-                                self.return_type(),
-                                array.len(),
-                            )));
-                        }
-                        if array.len() == batch.num_rows() && self.args.len() == 2 {
-                            let right = &self.args[1];
-                            let right_type = if let Some(column) = right.downcast_ref::<Column>() {
-                                batch
-                                    .columns()
-                                    .get(column.index())
-                                    .map(|a| a.data_type().clone())
-                            } else if let Some(literal) = right.downcast_ref::<Literal>() {
-                                Some(literal.value().data_type())
-                            } else if array.data_type() == &DataType::Float64
-                                && is_float64_column_plus_literal(right.as_ref(), batch)
-                            {
-                                Some(DataType::Float64)
-                            } else {
-                                None
-                            };
-                            if right_type.is_some_and(|right_type| {
-                                self.fun.kernel_accepts_null_first_arg(&[
-                                    array.data_type().clone(),
-                                    right_type,
-                                ])
-                            }) {
-                                let right = right.evaluate(batch)?;
-                                return self.invoke_evaluated(batch, vec![first, right]);
-                            }
-                        }
-                        let mask = BooleanArray::new(nulls.inner().clone(), None);
-                        let selected = filter_record_batch(batch, &mask)?;
-                        // A column has already been filtered with the input batch.
-                        // Reuse it; computed left operands still need their own selection.
-                        let selected_first =
-                            if let Some(column) = self.args[0].downcast_ref::<Column>() {
-                                Arc::clone(selected.column(column.index()))
-                            } else {
-                                filter(array.as_ref(), &mask)?
-                            };
-                        let mut args = Vec::with_capacity(self.args.len());
-                        args.push(ColumnarValue::Array(selected_first));
-                        for expr in &self.args[1..] {
-                            args.push(expr.evaluate(&selected)?);
-                        }
-                        let result = self
-                            .invoke_evaluated(&selected, args)?
-                            .into_array(selected.num_rows())?;
-                        return Ok(ColumnarValue::Array(scatter(
-                            &mask,
-                            result.as_ref(),
-                        )?));
-                    }
-                }
-                _ => {}
-            }
-        }
-        let mut args = Vec::with_capacity(self.args.len());
-        args.push(first);
-        for expr in &self.args[1..] {
-            args.push(expr.evaluate(batch)?);
-        }
-        self.invoke_evaluated(batch, args)
-    }
-
     /// Create a new Scalar function
     pub fn new(
         name: &str,
@@ -416,10 +65,6 @@ impl ScalarFunctionExpr {
         config_options: Arc<ConfigOptions>,
     ) -> Self {
         Self {
-            requires_row_ordered_errors: fun.inner().requires_row_ordered_errors(),
-            returns_first_non_null: fun.inner().returns_first_non_null_argument(),
-            short_circuit_first_arg_null: fun.inner().short_circuits_on_null_first_arg(),
-            short_circuit_any_arg_null: fun.inner().short_circuits_on_any_null_argument(),
             fun,
             name: name.to_owned(),
             args,
@@ -454,10 +99,6 @@ impl ScalarFunctionExpr {
         };
         let return_field = fun.return_field_from_args(ret_args)?;
         Ok(Self {
-            requires_row_ordered_errors: fun.inner().requires_row_ordered_errors(),
-            returns_first_non_null: fun.inner().returns_first_non_null_argument(),
-            short_circuit_first_arg_null: fun.inner().short_circuits_on_null_first_arg(),
-            short_circuit_any_arg_null: fun.inner().short_circuits_on_any_null_argument(),
             fun,
             name,
             args,
@@ -504,6 +145,30 @@ impl ScalarFunctionExpr {
         &self.config_options
     }
 
+    /// Returns whether this function expression's argument types and literal
+    /// values have been audited as candidates for range-key locality analysis.
+    ///
+    /// See [`ScalarUDFImpl::supports_range_key_locality_analysis`] for the safety
+    /// requirements.
+    pub(crate) fn supports_range_key_locality_analysis(
+        &self,
+        input_schema: &Schema,
+    ) -> Result<bool> {
+        let argument_types = self
+            .args
+            .iter()
+            .map(|argument| argument.data_type(input_schema))
+            .collect::<Result<Vec<_>>>()?;
+        let literal_arguments = self
+            .args
+            .iter()
+            .map(|argument| argument.downcast_ref::<Literal>().map(Literal::value))
+            .collect::<Vec<_>>();
+        Ok(self
+            .fun
+            .supports_range_key_locality_analysis(&argument_types, &literal_arguments))
+    }
+
     /// Given an arbitrary PhysicalExpr attempt to downcast it to a ScalarFunctionExpr
     /// and verify that its inner function is of type T.
     /// If the downcast fails, or the function is not of type T, returns `None`.
@@ -537,10 +202,6 @@ impl PartialEq for ScalarFunctionExpr {
             args,
             return_field,
             config_options,
-            short_circuit_first_arg_null: _, // derived from fun
-            short_circuit_any_arg_null: _,   // derived from fun
-            returns_first_non_null: _,       // derived from fun
-            requires_row_ordered_errors: _,  // derived from fun
         } = self;
         fun.eq(&o.fun)
             && name.eq(&o.name)
@@ -560,10 +221,6 @@ impl Hash for ScalarFunctionExpr {
             args,
             return_field,
             config_options: _, // expensive to hash, and often equal
-            short_circuit_first_arg_null: _, // derived from fun
-            short_circuit_any_arg_null: _, // derived from fun
-            returns_first_non_null: _, // derived from fun
-            requires_row_ordered_errors: _, // derived from fun
         } = self;
         fun.hash(state);
         name.hash(state);
@@ -588,39 +245,50 @@ impl PhysicalExpr for ScalarFunctionExpr {
     }
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        if self.requires_row_ordered_errors {
-            self.evaluate_rows_until_error(batch)?.into_result()
-        } else {
-            self.evaluate_legacy(batch)
-        }
-    }
+        let args = self
+            .args
+            .iter()
+            .map(|e| e.evaluate(batch))
+            .collect::<Result<Vec<_>>>()?;
 
-    fn evaluate_rows_until_error(
-        &self,
-        batch: &RecordBatch,
-    ) -> Result<EvaluatedRowPrefix> {
-        if self.returns_first_non_null || self.short_circuit_first_arg_null {
-            // shortcut: these conditional owners return opaque errors, add branch-prefix assembly when needed.
-            return self
-                .evaluate_legacy(batch)
-                .map(EvaluatedRowPrefix::complete);
-        }
-        if batch.num_rows() == 0 && self.short_circuit_any_arg_null {
-            return Ok(EvaluatedRowPrefix::complete(ColumnarValue::Array(
-                arrow::array::new_empty_array(self.return_type()),
-            )));
-        }
-        self.evaluate_eager_and_invoke(batch, true)
-    }
+        let arg_fields = self
+            .args
+            .iter()
+            .map(|e| e.return_field(batch.schema_ref()))
+            .collect::<Result<Vec<_>>>()?;
 
-    fn evaluate_selected_rows_until_error(
-        &self,
-        batch: &RecordBatch,
-        selection: &arrow::array::BooleanArray,
-    ) -> Result<EvaluatedRowPrefix> {
-        datafusion_physical_expr_common::physical_expr::evaluate_selected_rows_until_error(
-            self, batch, selection,
-        )
+        let input_empty = args.is_empty();
+        let input_all_scalar = args
+            .iter()
+            .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
+
+        // evaluate the function
+        let output = self.fun.invoke_with_args(ScalarFunctionArgs {
+            args,
+            arg_fields,
+            number_rows: batch.num_rows(),
+            return_field: Arc::clone(&self.return_field),
+            config_options: Arc::clone(&self.config_options),
+        })?;
+
+        if let ColumnarValue::Array(array) = &output
+            && array.len() != batch.num_rows()
+        {
+            // If the arguments are a non-empty slice of scalar values, we can assume that
+            // returning a one-element array is equivalent to returning a scalar.
+            let preserve_scalar = array.len() == 1 && !input_empty && input_all_scalar;
+            return if preserve_scalar {
+                ScalarValue::try_from_array(array, 0).map(ColumnarValue::Scalar)
+            } else {
+                internal_err!(
+                    "UDF {} returned a different number of rows than expected. Expected: {}, Got: {}",
+                    self.name,
+                    batch.num_rows(),
+                    array.len()
+                )
+            };
+        }
+        Ok(output)
     }
 
     fn return_field(&self, _input_schema: &Schema) -> Result<FieldRef> {
@@ -659,16 +327,25 @@ impl PhysicalExpr for ScalarFunctionExpr {
     fn get_properties(&self, children: &[ExprProperties]) -> Result<ExprProperties> {
         let sort_properties = self.fun.output_ordering(children)?;
         let preserves_lex_ordering = self.fun.preserves_lex_ordering(children)?;
+        let strictly_order_preserving = self.fun.strictly_order_preserving(children)?;
         let children_range = children
             .iter()
             .map(|props| &props.range)
             .collect::<Vec<_>>();
         let range = self.fun().evaluate_bounds(&children_range)?;
+        // Unbounded Null bounds carry no type information, even from an override.
+        // Recover the resolved output type while preserving all other intervals.
+        let range = if range.data_type() == DataType::Null && range.is_unbounded() {
+            Interval::make_unbounded(self.return_type()).unwrap_or(range)
+        } else {
+            range
+        };
 
         Ok(ExprProperties {
             sort_properties,
             range,
             preserves_lex_ordering,
+            strictly_order_preserving,
         })
     }
 
@@ -698,14 +375,16 @@ impl PhysicalExpr for ScalarFunctionExpr {
 mod tests {
     use super::*;
     use crate::expressions::Column;
-    use arrow::datatypes::Field;
+    use arrow::datatypes::{Field, IntervalUnit, TimeUnit};
+    use datafusion_expr::sort_properties::SortProperties;
     use datafusion_expr::{ScalarUDFImpl, Signature};
     use datafusion_physical_expr_common::physical_expr::is_volatile;
 
-    /// Test helper to create a mock UDF with a specific volatility
+    /// Test UDF with configurable volatility and return type, using default bounds.
     #[derive(Debug, PartialEq, Eq, Hash)]
     struct MockScalarUDF {
         signature: Signature,
+        return_type: DataType,
     }
 
     impl ScalarUDFImpl for MockScalarUDF {
@@ -718,18 +397,404 @@ mod tests {
         }
 
         fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
-            Ok(DataType::Int32)
+            Ok(self.return_type.clone())
         }
 
         fn invoke_with_args(&self, _args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-            Ok(ColumnarValue::Scalar(ScalarValue::Int32(Some(42))))
+            Ok(ColumnarValue::Scalar(ScalarValue::try_from(
+                &self.return_type,
+            )?))
         }
+    }
+
+    /// Builds `date_bin(stride, ts)` and checks whether locality analysis is allowed.
+    fn date_bin_supports_locality_with_stride(
+        function: Arc<ScalarUDF>,
+        stride: Arc<dyn PhysicalExpr>,
+    ) -> Result<bool> {
+        let schema = Schema::new(vec![
+            Field::new(
+                "stride",
+                DataType::Interval(IntervalUnit::MonthDayNano),
+                true,
+            ),
+            Field::new("ts", DataType::Timestamp(TimeUnit::Nanosecond, None), true),
+        ]);
+        let expr = ScalarFunctionExpr::try_new(
+            function,
+            vec![stride, Arc::new(Column::new("ts", 1))],
+            &schema,
+            Arc::new(ConfigOptions::default()),
+        )?;
+        expr.supports_range_key_locality_analysis(&schema)
+    }
+
+    #[test]
+    fn range_key_locality_analysis_receives_literal_values() -> Result<()> {
+        let function = datafusion_functions::datetime::date_bin();
+        let hour = Arc::new(Literal::new(ScalarValue::new_interval_mdn(
+            0,
+            0,
+            3_600_000_000_000,
+        )));
+        let month = Arc::new(Literal::new(ScalarValue::new_interval_mdn(1, 0, 0)));
+
+        assert!(date_bin_supports_locality_with_stride(
+            Arc::clone(&function),
+            hour
+        )?);
+        assert!(!date_bin_supports_locality_with_stride(function, month)?);
+        Ok(())
+    }
+
+    #[test]
+    fn range_key_locality_analysis_preserves_aliases() -> Result<()> {
+        let date_bin = datafusion_functions::datetime::date_bin();
+        let function =
+            Arc::new(date_bin.as_ref().clone().with_aliases(["date_bin_alias"]));
+        let hour = Arc::new(Literal::new(ScalarValue::new_interval_mdn(
+            0,
+            0,
+            3_600_000_000_000,
+        )));
+        let month = Arc::new(Literal::new(ScalarValue::new_interval_mdn(1, 0, 0)));
+
+        assert!(date_bin_supports_locality_with_stride(
+            Arc::clone(&function),
+            hour
+        )?);
+        assert!(!date_bin_supports_locality_with_stride(function, month)?);
+        Ok(())
+    }
+
+    #[test]
+    fn range_key_locality_analysis_rejects_non_literal_parameters() -> Result<()> {
+        use crate::expressions::CastExpr;
+
+        let function = datafusion_functions::datetime::date_bin();
+        let column = Arc::new(Column::new("stride", 0));
+        let hour = Arc::new(Literal::new(ScalarValue::new_interval_mdn(
+            0,
+            0,
+            3_600_000_000_000,
+        )));
+        let cast = Arc::new(CastExpr::new(
+            hour,
+            DataType::Interval(IntervalUnit::MonthDayNano),
+            None,
+        ));
+
+        assert!(!date_bin_supports_locality_with_stride(
+            Arc::clone(&function),
+            column
+        )?);
+        assert!(!date_bin_supports_locality_with_stride(function, cast)?);
+        Ok(())
+    }
+
+    #[test]
+    fn range_key_locality_analysis_accepts_date_trunc() -> Result<()> {
+        let schema = Schema::new(vec![Field::new(
+            "ts",
+            DataType::Timestamp(TimeUnit::Nanosecond, None),
+            true,
+        )]);
+        let expr = ScalarFunctionExpr::try_new(
+            datafusion_functions::datetime::date_trunc(),
+            vec![
+                Arc::new(Literal::new(ScalarValue::from("hour"))),
+                Arc::new(Column::new("ts", 0)),
+            ],
+            &schema,
+            Arc::new(ConfigOptions::default()),
+        )?;
+        assert!(expr.supports_range_key_locality_analysis(&schema)?);
+        Ok(())
+    }
+
+    fn default_bounds_expr(return_type: DataType) -> ScalarFunctionExpr {
+        ScalarFunctionExpr::try_new(
+            Arc::new(ScalarUDF::from(MockScalarUDF {
+                signature: Signature::exact(vec![], Volatility::Immutable),
+                return_type,
+            })),
+            vec![],
+            &Schema::empty(),
+            Arc::new(ConfigOptions::default()),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn properties_recover_return_type_without_changing_bounds_evaluation() {
+        for data_type in [
+            DataType::Null,
+            DataType::Boolean,
+            DataType::Int32,
+            DataType::UInt64,
+            DataType::Float64,
+            DataType::Utf8,
+            DataType::Timestamp(TimeUnit::Second, None),
+            DataType::Timestamp(TimeUnit::Nanosecond, Some("America/Goose_Bay".into())),
+            DataType::Time32(TimeUnit::Millisecond),
+            DataType::Time64(TimeUnit::Microsecond),
+            DataType::List(Arc::new(Field::new("item", DataType::Int32, true))),
+        ] {
+            let expr = default_bounds_expr(data_type.clone());
+            let properties = expr.get_properties(&[]).unwrap();
+            assert_eq!(
+                properties.range,
+                Interval::make_unbounded(&data_type).unwrap()
+            );
+            assert_eq!(properties.sort_properties, SortProperties::Unordered);
+            assert!(!properties.preserves_lex_ordering);
+            assert!(!properties.strictly_order_preserving);
+            // Direct bounds evaluation does not use the property-analysis fallback.
+            assert_eq!(
+                expr.evaluate_bounds(&[]).unwrap(),
+                Interval::make_unbounded(&DataType::Null).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn properties_keep_unknown_bounds_for_unsupported_return_type() {
+        // This unit is not supported for Time32 by ScalarValue/Interval.
+        let data_type = DataType::Time32(TimeUnit::Nanosecond);
+        assert!(Interval::make_unbounded(&data_type).is_err());
+        let properties = default_bounds_expr(data_type).get_properties(&[]).unwrap();
+        assert_eq!(
+            properties.range,
+            Interval::make_unbounded(&DataType::Null).unwrap()
+        );
+    }
+
+    #[test]
+    fn datetime_properties_use_resolved_return_types() {
+        use datafusion_functions::datetime::date_bin::DateBinFunc;
+        use datafusion_functions::datetime::from_unixtime::FromUnixtimeFunc;
+
+        for source_type in [
+            DataType::Timestamp(TimeUnit::Second, None),
+            DataType::Timestamp(TimeUnit::Nanosecond, Some("UTC".into())),
+            DataType::Time32(TimeUnit::Millisecond),
+            DataType::Time64(TimeUnit::Microsecond),
+        ] {
+            let expr = ScalarFunctionExpr::try_new(
+                Arc::new(ScalarUDF::from(DateBinFunc::new())),
+                vec![
+                    Arc::new(Literal::new(ScalarValue::new_interval_mdn(
+                        0,
+                        0,
+                        60_000_000_000,
+                    ))),
+                    Arc::new(Column::new("ts", 0)),
+                ],
+                &Schema::new(vec![Field::new("ts", source_type.clone(), true)]),
+                Arc::new(ConfigOptions::default()),
+            )
+            .unwrap();
+            let properties = expr
+                .get_properties(&[
+                    ExprProperties::new_unknown().with_order(SortProperties::Singleton),
+                    ExprProperties::new_unknown()
+                        .with_range(Interval::make_unbounded(&source_type).unwrap()),
+                ])
+                .unwrap();
+            assert_eq!(
+                properties.range,
+                Interval::make_unbounded(&source_type).unwrap()
+            );
+        }
+
+        for (session_tz, explicit_tz, expected_tz) in [
+            (None, None, None),
+            (Some("America/Denver"), None, Some("America/Denver")),
+            (
+                Some("America/Denver"),
+                Some("America/Goose_Bay"),
+                Some("America/Goose_Bay"),
+            ),
+        ] {
+            let mut config = ConfigOptions::default();
+            config.execution.time_zone = session_tz.map(|tz| tz.parse().unwrap());
+            let udf = FromUnixtimeFunc::new_with_config(&config);
+            let mut args: Vec<Arc<dyn PhysicalExpr>> =
+                vec![Arc::new(Column::new("c", 0))];
+            if let Some(tz) = explicit_tz {
+                args.push(Arc::new(Literal::new(ScalarValue::from(tz))));
+            }
+            let children = vec![ExprProperties::new_unknown(); args.len()];
+            let expr = ScalarFunctionExpr::try_new(
+                Arc::new(ScalarUDF::from(udf)),
+                args,
+                &Schema::new(vec![Field::new("c", DataType::Int64, true)]),
+                Arc::new(config),
+            )
+            .unwrap();
+            // The literal's timezone was resolved during construction, even
+            // though the child intervals here contain no value information.
+            let expected =
+                DataType::Timestamp(TimeUnit::Second, expected_tz.map(Into::into));
+            assert_eq!(
+                expr.get_properties(&children).unwrap().range,
+                Interval::make_unbounded(&expected).unwrap()
+            );
+        }
+    }
+
+    #[test]
+    fn checked_time_arithmetic_uses_recovered_function_type() -> Result<()> {
+        use crate::expressions::BinaryExpr;
+        use arrow::compute::SortOptions;
+        use datafusion_expr::Operator;
+        use datafusion_functions::datetime::date_trunc::DateTruncFunc;
+
+        let time_type = DataType::Time64(TimeUnit::Nanosecond);
+        let precision = Arc::new(Literal::new(ScalarValue::from("hour")));
+        let precision_properties = precision.get_properties(&[])?;
+        let date_trunc = ScalarFunctionExpr::try_new(
+            Arc::new(ScalarUDF::from(DateTruncFunc::new())),
+            vec![precision, Arc::new(Column::new("t", 0))],
+            &Schema::new(vec![Field::new("t", time_type.clone(), true)]),
+            Arc::new(ConfigOptions::default()),
+        )?;
+        let time_properties = ExprProperties::new_unknown()
+            .with_order(SortProperties::Ordered(SortOptions::default()))
+            .with_range(Interval::make_unbounded(&time_type)?);
+        let truncated_properties =
+            date_trunc.get_properties(&[precision_properties, time_properties])?;
+        assert_eq!(
+            truncated_properties.range,
+            Interval::make_unbounded(&time_type)?
+        );
+        assert_eq!(
+            truncated_properties.sort_properties,
+            SortProperties::Ordered(SortOptions::default())
+        );
+        let interval = Arc::new(Literal::new(ScalarValue::new_interval_mdn(
+            0,
+            0,
+            7_200_000_000_000,
+        )));
+        let interval_properties = interval.get_properties(&[])?;
+        let shifted = BinaryExpr::new(Arc::new(date_trunc), Operator::Plus, interval)
+            .with_fail_on_overflow(true);
+
+        // Checked arithmetic still wraps time-of-day across midnight. Recovering
+        // the function's type is necessary to recognize this non-monotonic case.
+        assert_eq!(
+            shifted
+                .get_properties(&[truncated_properties, interval_properties])?
+                .sort_properties,
+            SortProperties::Unordered
+        );
+        Ok(())
+    }
+
+    #[derive(Debug, PartialEq, Eq, Hash)]
+    struct BoundsUDF {
+        inner: MockScalarUDF,
+        fail: bool,
+    }
+
+    impl ScalarUDFImpl for BoundsUDF {
+        fn name(&self) -> &str {
+            "bounds_function"
+        }
+
+        fn signature(&self) -> &Signature {
+            self.inner.signature()
+        }
+
+        fn return_type(&self, arg_types: &[DataType]) -> Result<DataType> {
+            self.inner.return_type(arg_types)
+        }
+
+        fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+            self.inner.invoke_with_args(args)
+        }
+
+        fn evaluate_bounds(&self, inputs: &[&Interval]) -> Result<Interval> {
+            if self.fail {
+                return internal_err!("bounds evaluation failed");
+            }
+            Ok(inputs[0].clone())
+        }
+    }
+
+    fn bounds_expr(fail: bool) -> ScalarFunctionExpr {
+        ScalarFunctionExpr::try_new(
+            Arc::new(ScalarUDF::from(BoundsUDF {
+                inner: MockScalarUDF {
+                    signature: Signature::exact(
+                        vec![DataType::Int32],
+                        Volatility::Immutable,
+                    ),
+                    return_type: DataType::Int32,
+                },
+                fail,
+            })),
+            vec![Arc::new(Column::new("a", 0))],
+            &Schema::new(vec![Field::new("a", DataType::Int32, true)]),
+            Arc::new(ConfigOptions::default()),
+        )
+        .unwrap()
+    }
+
+    #[test]
+    fn properties_preserve_udf_bounds() {
+        let expr = bounds_expr(false);
+        for (lower, upper) in [
+            (Some(0), Some(100)),
+            (Some(1), Some(1)),
+            (None, Some(100)),
+            (Some(0), None),
+            (None, None),
+        ] {
+            let bounds = Interval::make::<i32>(lower, upper).unwrap();
+            let child = ExprProperties::new_unknown().with_range(bounds.clone());
+            assert_eq!(expr.get_properties(&[child]).unwrap().range, bounds);
+            assert_eq!(expr.evaluate_bounds(&[&bounds]).unwrap(), bounds);
+        }
+    }
+
+    #[test]
+    fn properties_recover_type_from_explicit_unknown_bounds() {
+        let expr = bounds_expr(false);
+        let bounds = Interval::make_unbounded(&DataType::Null).unwrap();
+        let child = ExprProperties::new_unknown().with_range(bounds.clone());
+        assert_eq!(
+            expr.get_properties(&[child]).unwrap().range,
+            Interval::make_unbounded(&DataType::Int32).unwrap()
+        );
+        assert_eq!(expr.evaluate_bounds(&[&bounds]).unwrap(), bounds);
+    }
+
+    #[test]
+    fn properties_propagate_udf_bounds_errors() {
+        let expr = bounds_expr(true);
+        let bounds = Interval::make::<i32>(Some(0), Some(100)).unwrap();
+        let child = ExprProperties::new_unknown().with_range(bounds.clone());
+        assert!(
+            expr.get_properties(&[child])
+                .unwrap_err()
+                .to_string()
+                .contains("bounds evaluation failed")
+        );
+        assert!(
+            expr.evaluate_bounds(&[&bounds])
+                .unwrap_err()
+                .to_string()
+                .contains("bounds evaluation failed")
+        );
     }
 
     #[test]
     fn test_scalar_function_volatile_node() {
         // Create a volatile UDF
         let volatile_udf = Arc::new(ScalarUDF::from(MockScalarUDF {
+            return_type: DataType::Int32,
             signature: Signature::uniform(
                 1,
                 vec![DataType::Float32],
@@ -739,6 +804,7 @@ mod tests {
 
         // Create a non-volatile UDF
         let stable_udf = Arc::new(ScalarUDF::from(MockScalarUDF {
+            return_type: DataType::Int32,
             signature: Signature::uniform(1, vec![DataType::Float32], Volatility::Stable),
         }));
 

@@ -1,20 +1,6 @@
-// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Declaration of built-in (higher order) functions.
 //! This module contains built-in functions' enumeration and metadata.
@@ -41,7 +27,6 @@ use arrow::array::{Array, RecordBatch};
 use arrow::datatypes::{DataType, FieldRef, Schema};
 use datafusion_common::config::{ConfigEntry, ConfigOptions};
 use datafusion_common::datatype::FieldExt;
-use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion_common::utils::remove_list_null_values;
 use datafusion_common::{
     Result, ScalarValue, exec_err, internal_datafusion_err, internal_err,
@@ -128,16 +113,11 @@ impl HigherOrderFunctionExpr {
     /// and not as a wrapped child of any arg
     pub fn try_new_with_schema(
         fun: Arc<HigherOrderUDF>,
-        mut args: Vec<Arc<dyn PhysicalExpr>>,
+        args: Vec<Arc<dyn PhysicalExpr>>,
         schema: &Schema,
         config_options: Arc<ConfigOptions>,
     ) -> Result<Self> {
         let name = fun.name().to_string();
-        for arg in &mut args {
-            if let Some(lambda) = arg.downcast_ref::<LambdaExpr>() {
-                *arg = Arc::new(lambda.with_input_schema_size(schema.fields().len())?);
-            }
-        }
         let mut slots = Vec::with_capacity(args.len());
         let arg_fields = args
             .iter()
@@ -344,16 +324,23 @@ impl PhysicalExpr for HigherOrderFunctionExpr {
                         .map(|(name, param)| param.renamed(name.as_str()))
                         .collect();
 
-                    let capture_indices = lambda.capture_indices();
+                    // lambda.projection may include indexes of nested lambda variables not present on this batch
+                    let projection = lambda
+                        .projection()
+                        .iter()
+                        .copied()
+                        .filter(|i| *i < batch.num_columns())
+                        .collect::<Vec<_>>();
 
                     Ok(ValueOrLambda::Lambda(LambdaArgument::new(
                         params,
                         Arc::clone(lambda.projected_body()),
-                        if capture_indices.is_empty() {
+                        if projection.is_empty() {
                             None
                         } else {
-                            Some(batch.project(capture_indices)?)
+                            Some(batch.project(&projection)?)
                         },
+                        lambda.used_param_indices(),
                     )))
                 }
                 ArgSlot::Value => {
@@ -424,7 +411,7 @@ impl PhysicalExpr for HigherOrderFunctionExpr {
 
     fn with_new_children(
         self: Arc<Self>,
-        mut children: Vec<Arc<dyn PhysicalExpr>>,
+        children: Vec<Arc<dyn PhysicalExpr>>,
     ) -> Result<Arc<dyn PhysicalExpr>> {
         if children.len() != self.args.len() {
             return internal_err!(
@@ -437,38 +424,17 @@ impl PhysicalExpr for HigherOrderFunctionExpr {
         // Re-derive `slots` for the new children using the original slot kinds
         // as the source of truth for which positions must (still) be lambdas.
         let mut new_slots = Vec::with_capacity(children.len());
-        for (i, child) in children.iter_mut().enumerate() {
+        for (i, child) in children.iter().enumerate() {
             match &self.slots[i] {
-                ArgSlot::Lambda(original) => {
-                    let mut lambda = wrapped_lambda(child).cloned().ok_or_else(|| {
+                ArgSlot::Lambda(_) => {
+                    let lambda = wrapped_lambda(child).ok_or_else(|| {
                         plan_datafusion_err!(
                             "{} unable to unwrap lambda from {} at position {i}",
-                            child,
+                            &children[i],
                             self.name()
                         )
                     })?;
-                    if lambda.input_schema_size().is_none() {
-                        let size = original.input_schema_size().ok_or_else(|| {
-                            internal_datafusion_err!(
-                                "higher-order lambda has no input schema"
-                            )
-                        })?;
-                        lambda = lambda.with_input_schema_size(size)?;
-                        *child = Arc::clone(child)
-                            .transform_down(|expr| {
-                                if expr.is::<LambdaExpr>() {
-                                    Ok(Transformed::new(
-                                        Arc::new(lambda.clone()) as Arc<dyn PhysicalExpr>,
-                                        true,
-                                        TreeNodeRecursion::Jump,
-                                    ))
-                                } else {
-                                    Ok(Transformed::no(expr))
-                                }
-                            })?
-                            .data;
-                    }
-                    new_slots.push(ArgSlot::Lambda(Arc::new(lambda)));
+                    new_slots.push(ArgSlot::Lambda(Arc::new(lambda.clone())));
                 }
                 ArgSlot::Value => {
                     if child.is::<LambdaExpr>() {
@@ -531,15 +497,18 @@ mod tests {
 
     use super::*;
     use crate::HigherOrderFunctionExpr;
+    use crate::create_physical_expr;
     use crate::expressions::Column;
     use crate::expressions::NoOp;
     use crate::expressions::lambda;
     use crate::expressions::not;
-    use arrow::array::NullArray;
     use arrow::array::RecordBatchOptions;
+    use arrow::array::{ArrayRef, Int32Array};
     use arrow::datatypes::{DataType, Field, Schema};
     use datafusion_common::Result;
     use datafusion_common::assert_contains;
+    use datafusion_expr::execution_props::ExecutionProps;
+    use datafusion_expr::physical_planning_context::PhysicalPlanningContext;
     use datafusion_expr::{
         HigherOrderFunctionArgs, HigherOrderSignature, HigherOrderUDF, HigherOrderUDFImpl,
     };
@@ -567,9 +536,11 @@ mod tests {
             _step: usize,
             _fields: &[ValueOrLambda<FieldRef, Option<FieldRef>>],
         ) -> Result<LambdaParametersProgress> {
-            Ok(LambdaParametersProgress::Complete(vec![vec![Arc::new(
-                Field::new("", DataType::Null, true),
-            )]]))
+            // Offer two params; single-param lambdas just ignore the second.
+            Ok(LambdaParametersProgress::Complete(vec![vec![
+                Arc::new(Field::new("", DataType::Int32, true)),
+                Arc::new(Field::new("", DataType::Int32, true)),
+            ]]))
         }
 
         fn return_field_from_args(
@@ -589,7 +560,18 @@ mod tests {
         ) -> Result<ColumnarValue> {
             match &args.args[0] {
                 ValueOrLambda::Lambda(lambda) => lambda.evaluate(
-                    &[&|| Ok(Arc::new(NullArray::new(args.number_rows)))],
+                    &[
+                        // Sentinel for the first param, distinct from the second's value.
+                        &|| {
+                            Ok(Arc::new(Int32Array::from(vec![-1000; args.number_rows]))
+                                as ArrayRef)
+                        },
+                        &|| {
+                            Ok(Arc::new(Int32Array::from_iter_values(
+                                (0..args.number_rows as i32).map(|i| 10 * (i + 1)),
+                            )) as ArrayRef)
+                        },
+                    ],
                     |arrays| Ok(arrays.to_vec()),
                 ),
                 ValueOrLambda::Value(value) => Ok(value.clone()),
@@ -736,5 +718,55 @@ mod tests {
             result.to_string(),
             "mock_function received a lambda via with_new_children at position 0 that wasn't a lambda before"
         );
+    }
+
+    /// Exercises the real planner end to end (not hand-picked indices) to
+    /// check the "captures before own-params" layout invariant.
+    #[test]
+    fn test_higher_order_function_two_lambda_params_capture_and_unused_param() {
+        use datafusion_common::DFSchema;
+        use datafusion_expr::expr::{HigherOrderFunction, LambdaVariable};
+        use datafusion_expr::{Expr, col, lambda as logical_lambda};
+
+        let fun = Arc::new(HigherOrderUDF::new_from_impl(MockHigherOrderUDF {
+            signature: HigherOrderSignature::variadic_any(Volatility::Stable),
+        }));
+
+        // Body uses capture "a" and param "v"; param "k" is left unused.
+        let v = Expr::LambdaVariable(LambdaVariable::new(
+            "v".to_string(),
+            Some(Arc::new(Field::new("v", DataType::Int32, true))),
+        ));
+        let body = col("a") + v;
+        let lambda_expr = logical_lambda(["k", "v"], body);
+
+        let schema = DFSchema::from_unqualified_fields(
+            vec![Field::new("a", DataType::Int32, false)].into(),
+            std::collections::HashMap::new(),
+        )
+        .unwrap();
+
+        let physical_expr = create_physical_expr(
+            &Expr::HigherOrderFunction(HigherOrderFunction::new(fun, vec![lambda_expr])),
+            &schema,
+            &ExecutionProps::new(),
+            &PhysicalPlanningContext::default(),
+        )
+        .unwrap();
+
+        let batch = RecordBatch::try_new(
+            Arc::clone(schema.inner()),
+            vec![Arc::new(Int32Array::from(vec![1, 2, 3])) as ArrayRef],
+        )
+        .unwrap();
+
+        let result = physical_expr.evaluate(&batch).unwrap();
+        let ColumnarValue::Array(result) = result else {
+            unreachable!()
+        };
+
+        // a + v; k's sentinel (-1000) must not leak into the result.
+        let expected = Int32Array::from(vec![11, 22, 33]);
+        assert_eq!(result.as_ref(), &expected);
     }
 }

@@ -1,20 +1,6 @@
-// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Physical lambda expression: [`LambdaExpr`]
 
@@ -23,20 +9,18 @@ use std::sync::Arc;
 
 use crate::{
     ScalarFunctionExpr,
-    expressions::{BinaryExpr, Column, LambdaVariable, Literal},
-    higher_order_function::HigherOrderFunctionExpr,
+    expressions::{Column, LambdaVariable},
     physical_expr::PhysicalExpr,
-    utils::compact_lambda_captures,
 };
 use arrow::{
     datatypes::{DataType, Schema},
     record_batch::RecordBatch,
 };
-use datafusion_common::{HashSet, Result, internal_err};
 use datafusion_common::{
-    plan_err,
-    tree_node::{TreeNode, TreeNodeRecursion},
+    HashMap, plan_err,
+    tree_node::{Transformed, TreeNode, TreeNodeRecursion, TreeNodeVisitor},
 };
+use datafusion_common::{HashSet, Result, internal_err};
 use datafusion_expr::ColumnarValue;
 
 /// Represents a lambda with the given parameters names and body
@@ -44,21 +28,15 @@ use datafusion_expr::ColumnarValue;
 pub struct LambdaExpr {
     params: Vec<String>,
     body: Arc<dyn PhysicalExpr>,
-    /// Body over compact captures followed by every declared parameter slot.
     projected_body: Arc<dyn PhysicalExpr>,
-    /// Source input indices in compact capture order, excluding this lambda's parameters.
-    /// Empty until the enclosing higher-order expression binds the input width.
-    capture_indices: Vec<usize>,
-    /// None is unbound; Some(0) is a known empty enclosing input schema.
-    input_schema_size: Option<usize>,
+    projection: Vec<usize>,
+    used_param_indices: Vec<usize>,
 }
 
 // Manually derive PartialEq and Hash to work around https://github.com/rust-lang/rust/issues/78808 [https://github.com/apache/datafusion/issues/13196]
 impl PartialEq for LambdaExpr {
     fn eq(&self, other: &Self) -> bool {
-        self.params.eq(&other.params)
-            && self.body.eq(&other.body)
-            && self.input_schema_size.eq(&other.input_schema_size)
+        self.params.eq(&other.params) && self.body.eq(&other.body)
     }
 }
 
@@ -66,16 +44,11 @@ impl Hash for LambdaExpr {
     fn hash<H: std::hash::Hasher>(&self, state: &mut H) {
         self.params.hash(state);
         self.body.hash(state);
-        self.input_schema_size.hash(state);
     }
 }
 
 impl LambdaExpr {
-    /// Creates a lambda whose enclosing input width is not yet bound.
-    ///
-    /// The enclosing higher-order expression binds that width before evaluation,
-    /// then derives captures followed by all declared parameter slots. An empty
-    /// capture list on this unbound expression is provisional, not capture-free.
+    /// Create a new lambda expression with the given parameters and body.
     pub fn try_new(params: Vec<String>, body: Arc<dyn PhysicalExpr>) -> Result<Self> {
         if !all_unique(&params) {
             return plan_err!(
@@ -86,63 +59,76 @@ impl LambdaExpr {
 
         check_async_udf(&body)?;
 
-        Self::new(params, body, None)
+        Ok(Self::new(params, body))
     }
 
-    fn new(
-        params: Vec<String>,
-        body: Arc<dyn PhysicalExpr>,
-        input_schema_size: Option<usize>,
-    ) -> Result<Self> {
-        let Some(input_size) = input_schema_size else {
-            return Ok(Self {
-                params,
-                projected_body: Arc::clone(&body),
-                body,
-                capture_indices: vec![],
-                input_schema_size,
-            });
+    fn new(params: Vec<String>, body: Arc<dyn PhysicalExpr>) -> Self {
+        let own_params: HashSet<String> = params.iter().cloned().collect();
+
+        let mut visitor = CollectUsedVisitor {
+            own_params: &own_params,
+            used_indices: HashSet::new(),
+            used_param_names: HashSet::new(),
+            shadow_stack: Vec::new(),
         };
-        let mut used_column_indices = HashSet::new();
+        body.visit(&mut visitor).expect("visitor is infallible");
+        let CollectUsedVisitor {
+            used_indices,
+            used_param_names,
+            ..
+        } = visitor;
 
-        body.apply(|node| {
-            if let Some(lambda) = node.downcast_ref::<LambdaExpr>() {
-                used_column_indices.extend(
-                    lambda
-                        .capture_indices()
-                        .iter()
-                        .copied()
-                        .filter(|index| *index < input_size),
-                );
-                return Ok(TreeNodeRecursion::Jump);
-            }
-            if let Some(col) = node.downcast_ref::<Column>() {
-                if col.index() < input_size {
-                    used_column_indices.insert(col.index());
+        let mut projection = used_indices.into_iter().collect::<Vec<_>>();
+
+        projection.sort_unstable();
+
+        let column_index_map = projection
+            .iter()
+            .copied()
+            .enumerate()
+            .map(|(new_idx, original)| (original, new_idx))
+            .collect::<HashMap<_, _>>();
+
+        let projected_body = Arc::clone(&body)
+            .transform_down(|e| {
+                if let Some(column) = e.downcast_ref::<Column>() {
+                    let original = column.index();
+                    let projected = *column_index_map.get(&original).unwrap();
+                    if projected != original {
+                        return Ok(Transformed::yes(Arc::new(Column::new(
+                            column.name(),
+                            projected,
+                        ))));
+                    }
+                } else if let Some(lambda_variable) = e.downcast_ref::<LambdaVariable>() {
+                    let original = lambda_variable.index();
+                    let projected = *column_index_map.get(&original).unwrap();
+                    if projected != original {
+                        return Ok(Transformed::yes(Arc::new(LambdaVariable::new(
+                            projected,
+                            Arc::clone(lambda_variable.field()),
+                        ))));
+                    }
                 }
-            } else if let Some(var) = node.downcast_ref::<LambdaVariable>() {
-                if var.index() < input_size {
-                    used_column_indices.insert(var.index());
-                }
-            }
+                Ok(Transformed::no(e))
+            })
+            .expect("closure should be infallible")
+            .data;
 
-            Ok(TreeNodeRecursion::Continue)
-        })?;
+        let used_param_indices = params
+            .iter()
+            .enumerate()
+            .filter(|(_, name)| used_param_names.contains(*name))
+            .map(|(i, _)| i)
+            .collect();
 
-        let mut capture_indices = used_column_indices.into_iter().collect::<Vec<_>>();
-
-        capture_indices.sort();
-
-        let projected_body =
-            compact_lambda_captures(Arc::clone(&body), input_size, &capture_indices)?;
-
-        Ok(Self {
+        Self {
             params,
             body,
             projected_body,
-            capture_indices,
-            input_schema_size,
-        })
+            projection,
+            used_param_indices,
+        }
     }
 
     /// Get the lambda's params names
@@ -155,74 +141,103 @@ impl LambdaExpr {
         &self.body
     }
 
-    /// Source input indices in ascending compact column order, excluding own parameter slots.
-    /// This list is provisional while `input_schema_size()` is None.
-    pub(crate) fn capture_indices(&self) -> &[usize] {
-        &self.capture_indices
+    #[cfg(feature = "proto")]
+    /// Reconstruct a [`LambdaExpr`] from a proto node.
+    pub fn try_from_proto(
+        node: &datafusion_proto_models::protobuf::PhysicalExprNode,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx<'_>,
+    ) -> Result<Arc<dyn PhysicalExpr>> {
+        use datafusion_physical_expr_common::expect_expr_variant;
+        use datafusion_proto_models::protobuf;
+
+        let lambda = expect_expr_variant!(
+            node,
+            protobuf::physical_expr_node::ExprType::Lambda,
+            "LambdaExpr",
+        );
+        let protobuf::PhysicalLambdaExprNode { params, body } = &**lambda;
+
+        Ok(Arc::new(LambdaExpr::try_new(
+            params.clone(),
+            ctx.decode_required_expression(body.as_deref(), "LambdaExpr", "body")?,
+        )?))
     }
 
-    /// Body over compact captures followed by all declared parameters.
+    pub(crate) fn projection(&self) -> &[usize] {
+        &self.projection
+    }
+
     pub(crate) fn projected_body(&self) -> &Arc<dyn PhysicalExpr> {
         &self.projected_body
     }
 
-    /// Complete enclosing width, or None until bound; Some(0) is a bound empty input.
-    pub(crate) fn input_schema_size(&self) -> Option<usize> {
-        self.input_schema_size
+    /// Indices into [`params`](Self::params) of the parameters the body
+    /// actually references, in declaration order. See `CollectUsedVisitor`
+    /// in this module.
+    ///
+    /// Relies on the planner appending each lambda's own params after
+    /// captures, matching the `captures ++ used_params` layout
+    /// `LambdaArgument::new` builds.
+    pub fn used_param_indices(&self) -> &[usize] {
+        &self.used_param_indices
     }
+}
 
-    pub(crate) fn with_input_schema_size(&self, size: usize) -> Result<Self> {
-        Self::new(self.params.clone(), Arc::clone(&self.body), Some(size))
-    }
+/// Walks the body of a [`LambdaExpr`] and collects, on a single pass:
+///
+/// * `used_indices` — every `Column` / `LambdaVariable` index referenced
+///   anywhere in the tree (including inside nested lambdas). This drives
+///   the `projection` used to slice the outer batch.
+/// * `used_param_names` — the subset of *this* lambda's `own_params` that
+///   the body actually references.
+///
+///   A nested lambda can declare its own parameter with the same name as
+///   one of `own_params` — a distinct variable that happens to reuse the
+///   name (variable shadowing). E.g. in
+///   `(k, v) -> func(col, (k, v2) -> k + v2 + v)`, the inner `k` is not
+///   `own_params`' `k`; only `v` should flow up as used, not `k`.
+///
+///   `shadow_stack` holds one frame per nested `LambdaExpr` currently being
+///   visited, each frame being that lambda's own parameter names. A
+///   `LambdaVariable` only counts toward `used_param_names` if its name
+///   isn't in any active frame (i.e. not shadowed).
+///
+/// The stack is maintained via `TreeNodeVisitor`'s `f_down` / `f_up`:
+/// push a frame when entering a nested [`LambdaExpr`], pop it when leaving.
+struct CollectUsedVisitor<'a> {
+    own_params: &'a HashSet<String>,
+    used_indices: HashSet<usize>,
+    used_param_names: HashSet<String>,
+    shadow_stack: Vec<HashSet<String>>,
+}
 
-    pub(crate) fn with_new_body_and_input_schema_size(
-        &self,
-        body: Arc<dyn PhysicalExpr>,
-        size: usize,
-    ) -> Result<Self> {
-        check_async_udf(&body)?;
-        Self::new(self.params.clone(), body, Some(size))
-    }
+impl TreeNodeVisitor<'_> for CollectUsedVisitor<'_> {
+    type Node = Arc<dyn PhysicalExpr>;
 
-    /// Reuses normalization only for an enclosing lambda's sorted capture compaction.
-    /// Arithmetic and higher-order bodies retain their projected body; other
-    /// reconstruction kinds derive it again.
-    pub(crate) fn with_compacted_outer_captures(
-        &self,
-        body: Arc<dyn PhysicalExpr>,
-        input_schema_size: usize,
-        capture_indices: Vec<usize>,
-    ) -> Result<Self> {
-        check_async_udf(&body)?;
-        // Other reconstruction kinds may change more than input indices.
-        let can_reuse_projected_body = !self.body.exists(|node| {
-            Ok(!(node.is::<Column>()
-                || node.is::<LambdaVariable>()
-                || node.is::<Literal>()
-                || node.is::<BinaryExpr>()
-                || node.is::<HigherOrderFunctionExpr>()
-                || node.is::<LambdaExpr>()))
-        })?;
-        if !can_reuse_projected_body {
-            return Self::new(self.params.clone(), body, Some(input_schema_size));
+    fn f_down(&mut self, node: &Self::Node) -> Result<TreeNodeRecursion> {
+        if let Some(col) = node.downcast_ref::<Column>() {
+            self.used_indices.insert(col.index());
+        } else if let Some(var) = node.downcast_ref::<LambdaVariable>() {
+            self.used_indices.insert(var.index());
+
+            let name = var.name();
+            let shadowed = self.shadow_stack.iter().any(|frame| frame.contains(name));
+            if !shadowed && self.own_params.contains(name) {
+                self.used_param_names.insert(name.to_string());
+            }
+        } else if let Some(nested) = node.downcast_ref::<LambdaExpr>() {
+            self.shadow_stack
+                .push(nested.params.iter().cloned().collect());
         }
-        if capture_indices.len() != self.capture_indices.len()
-            || capture_indices.windows(2).any(|pair| pair[0] >= pair[1])
-            || capture_indices
-                .last()
-                .is_some_and(|index| *index >= input_schema_size)
-        {
-            return internal_err!(
-                "lambda capture compaction changed capture order or bounds"
-            );
+
+        Ok(TreeNodeRecursion::Continue)
+    }
+
+    fn f_up(&mut self, node: &Self::Node) -> Result<TreeNodeRecursion> {
+        if node.downcast_ref::<LambdaExpr>().is_some() {
+            self.shadow_stack.pop();
         }
-        Ok(Self {
-            params: self.params.clone(),
-            body,
-            projected_body: Arc::clone(&self.projected_body),
-            capture_indices,
-            input_schema_size: Some(input_schema_size),
-        })
+        Ok(TreeNodeRecursion::Continue)
     }
 }
 
@@ -262,19 +277,45 @@ impl PhysicalExpr for LambdaExpr {
 
         check_async_udf(body)?;
 
-        Ok(Arc::new(Self::new(
-            self.params.clone(),
-            Arc::clone(body),
-            self.input_schema_size,
-        )?))
+        Ok(Arc::new(Self::new(self.params.clone(), Arc::clone(body))))
     }
 
     fn fmt_sql(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         write!(f, "({}) -> {}", self.params.join(", "), self.body)
     }
+
+    #[cfg(feature = "proto")]
+    fn try_to_proto(
+        &self,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx<'_>,
+    ) -> Result<Option<datafusion_proto_models::protobuf::PhysicalExprNode>> {
+        use datafusion_proto_models::protobuf;
+
+        // Exhaustive destructure: adding a field to `LambdaExpr` without
+        // deciding how it is serialized is a compile error, not a silent
+        // round-trip gap.
+        let Self {
+            params,
+            body,
+            // Derived from `params` and `body` by `try_new` on decode.
+            projected_body: _,
+            projection: _,
+            used_param_indices: _,
+        } = self;
+
+        Ok(Some(protobuf::PhysicalExprNode {
+            expr_id: None,
+            expr_type: Some(protobuf::physical_expr_node::ExprType::Lambda(Box::new(
+                protobuf::PhysicalLambdaExprNode {
+                    params: params.clone(),
+                    body: Some(Box::new(ctx.encode_child(body)?)),
+                },
+            ))),
+        }))
+    }
 }
 
-/// Create a lambda expression
+/// Create a lambda expression.
 pub fn lambda(
     params: impl IntoIterator<Item = impl Into<String>>,
     body: Arc<dyn PhysicalExpr>,
@@ -313,9 +354,14 @@ fn check_async_udf(body: &Arc<dyn PhysicalExpr>) -> Result<()> {
 
 #[cfg(test)]
 mod tests {
-    use crate::expressions::{NoOp, lambda::lambda};
-    use arrow::{array::RecordBatch, datatypes::Schema};
+    use crate::expressions::{Column, LambdaVariable, NoOp, lambda::lambda};
+    use arrow::{
+        array::RecordBatch,
+        datatypes::{DataType, Field, Schema},
+    };
     use std::sync::Arc;
+
+    use super::LambdaExpr;
 
     #[test]
     fn test_lambda_evaluate() {
@@ -327,5 +373,271 @@ mod tests {
     #[test]
     fn test_lambda_duplicate_name() {
         assert!(lambda(["a", "a"], Arc::new(NoOp::new())).is_err());
+    }
+
+    /// A two-parameter lambda whose body only references the second
+    /// parameter (`v`) must report only `v` as used. The higher-order
+    /// function uses this set to push only `v` into the merged batch, so
+    /// the body's compressed `LambdaVariable` index for `v` lines up with
+    /// the batch layout.
+    #[test]
+    fn test_used_params_collects_only_referenced_param() {
+        let v_field = Arc::new(Field::new("v", DataType::Int32, true));
+        let body = Arc::new(LambdaVariable::new(1, Arc::clone(&v_field)));
+
+        let lambda =
+            LambdaExpr::try_new(vec!["k".to_string(), "v".to_string()], body).unwrap();
+
+        assert_eq!(lambda.projection(), &[1]);
+        assert_eq!(lambda.used_param_indices(), &[1]);
+    }
+
+    /// A body that references neither declared parameter reports no used params.
+    #[test]
+    fn test_used_params_all_unused() {
+        let body = Arc::new(NoOp::new());
+
+        let lambda =
+            LambdaExpr::try_new(vec!["k".to_string(), "v".to_string()], body).unwrap();
+
+        assert!(lambda.projection().is_empty());
+        assert!(lambda.used_param_indices().is_empty());
+    }
+
+    /// A three-parameter lambda that skips the middle parameter reports only the ends as used.
+    #[test]
+    fn test_used_params_three_params_middle_unused() {
+        let a_field = Arc::new(Field::new("a", DataType::Int32, true));
+        let c_field = Arc::new(Field::new("c", DataType::Int32, true));
+        let body = Arc::new(crate::expressions::BinaryExpr::new(
+            Arc::new(LambdaVariable::new(0, Arc::clone(&a_field))),
+            datafusion_expr::Operator::Plus,
+            Arc::new(LambdaVariable::new(2, Arc::clone(&c_field))),
+        ));
+
+        let lambda = LambdaExpr::try_new(
+            vec!["a".to_string(), "b".to_string(), "c".to_string()],
+            body,
+        )
+        .unwrap();
+
+        assert_eq!(lambda.used_param_indices(), &[0, 2]);
+    }
+
+    /// Referencing params out of declaration order still reports both as used.
+    #[test]
+    fn test_used_params_both_used_in_reverse_reference_order() {
+        let k_field = Arc::new(Field::new("k", DataType::Int32, true));
+        let v_field = Arc::new(Field::new("v", DataType::Int32, true));
+        let body = Arc::new(crate::expressions::BinaryExpr::new(
+            Arc::new(LambdaVariable::new(1, Arc::clone(&v_field))),
+            datafusion_expr::Operator::Plus,
+            Arc::new(LambdaVariable::new(0, Arc::clone(&k_field))),
+        ));
+
+        let lambda =
+            LambdaExpr::try_new(vec!["k".to_string(), "v".to_string()], body).unwrap();
+
+        assert_eq!(lambda.projection(), &[0, 1]);
+        assert_eq!(lambda.used_param_indices(), &[0, 1]);
+    }
+
+    /// Inside a nested lambda that re-declares one of the outer parameter
+    /// names, only the non-shadowed outer references should be reported as
+    /// used by the outer lambda. In
+    /// `(k, v) -> func(col, (k, v2) -> k + v2 + v)` the inner `k` shadows
+    /// the outer `k`, so the outer lambda must only see `v` as used.
+    #[test]
+    fn test_used_params_handles_shadowing_inside_nested_lambda() {
+        let outer_k_field = Arc::new(Field::new("k", DataType::Int32, true));
+        let outer_v_field = Arc::new(Field::new("v", DataType::Int32, true));
+        let inner_v2_field = Arc::new(Field::new("v2", DataType::Int32, true));
+
+        // Inner lambda body references "k" (inner's), "v2" (inner's), and
+        // "v" (outer's). Build it directly with the dense compressed
+        // indices the inner LambdaExpr::new would produce: sorted referenced
+        // indices, so the names alone matter here — what matters for
+        // shadow tracking is the names, not the indices.
+        let inner_body: Arc<dyn crate::PhysicalExpr> =
+            Arc::new(crate::expressions::BinaryExpr::new(
+                Arc::new(crate::expressions::BinaryExpr::new(
+                    Arc::new(LambdaVariable::new(1, Arc::clone(&outer_k_field))),
+                    datafusion_expr::Operator::Plus,
+                    Arc::new(LambdaVariable::new(2, Arc::clone(&inner_v2_field))),
+                )),
+                datafusion_expr::Operator::Plus,
+                Arc::new(LambdaVariable::new(0, Arc::clone(&outer_v_field))),
+            ));
+        let inner_lambda = Arc::new(
+            LambdaExpr::try_new(vec!["k".to_string(), "v2".to_string()], inner_body)
+                .unwrap(),
+        );
+
+        // Outer body wraps the inner lambda in a binary op next to a
+        // regular column reference so the walk has something non-trivial
+        // to descend through. The outer body references the inner lambda
+        // via `inner_lambda`.
+        let outer_body: Arc<dyn crate::PhysicalExpr> =
+            Arc::new(crate::expressions::BinaryExpr::new(
+                Arc::new(Column::new("col", 0)),
+                datafusion_expr::Operator::Plus,
+                inner_lambda,
+            ));
+
+        let outer_lambda =
+            LambdaExpr::try_new(vec!["k".to_string(), "v".to_string()], outer_body)
+                .unwrap();
+
+        assert_eq!(
+            outer_lambda.used_param_indices(),
+            &[1],
+            "only outer's `v` (index 1) should be reported as used; `k` (index 0) is \
+             shadowed inside the nested lambda"
+        );
+    }
+}
+
+/// Tests for the `try_to_proto` / `try_from_proto` hooks.
+#[cfg(all(test, feature = "proto"))]
+mod proto_tests {
+    use super::*;
+    use crate::proto_test_util::{
+        StubDecoder, StubEncoder, UnreachableDecoder, column_node,
+    };
+    use arrow::datatypes::Field;
+    use datafusion_common::DataFusionError;
+    use datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx;
+    use datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx;
+    use datafusion_proto_models::protobuf::{self, PhysicalExprNode};
+
+    /// A one-parameter lambda whose body references that parameter.
+    fn proto_lambda_fixture() -> LambdaExpr {
+        let v_field = Arc::new(Field::new("v", DataType::Int32, true));
+        LambdaExpr::try_new(
+            vec!["v".to_string()],
+            Arc::new(LambdaVariable::new(0, v_field)),
+        )
+        .unwrap()
+    }
+
+    fn proto_lambda_node(
+        params: Vec<String>,
+        body: Option<Box<PhysicalExprNode>>,
+    ) -> PhysicalExprNode {
+        PhysicalExprNode {
+            expr_id: None,
+            expr_type: Some(protobuf::physical_expr_node::ExprType::Lambda(Box::new(
+                protobuf::PhysicalLambdaExprNode { params, body },
+            ))),
+        }
+    }
+
+    #[test]
+    fn try_to_proto_encodes_lambda() {
+        let lambda = proto_lambda_fixture();
+        let encoder = StubEncoder::ok();
+        let ctx = PhysicalExprEncodeCtx::new(&encoder);
+
+        let node = lambda
+            .try_to_proto(&ctx)
+            .unwrap()
+            .expect("LambdaExpr should encode to Some(node)");
+
+        assert!(node.expr_id.is_none());
+        let lambda_node = match node.expr_type {
+            Some(protobuf::physical_expr_node::ExprType::Lambda(boxed)) => *boxed,
+            other => panic!("expected a LambdaExpr node, got {other:?}"),
+        };
+        assert_eq!(lambda_node.params, vec!["v".to_string()]);
+        assert!(lambda_node.body.is_some());
+    }
+
+    #[test]
+    fn try_to_proto_propagates_body_encode_error() {
+        let lambda = proto_lambda_fixture();
+        let encoder = StubEncoder::failing_on(1);
+        let ctx = PhysicalExprEncodeCtx::new(&encoder);
+
+        let err = lambda.try_to_proto(&ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 1")));
+    }
+
+    /// Decoding goes through `try_new`, which recomputes `projection`,
+    /// `projected_body`, and `used_param_indices` from the decoded body, so
+    /// they need no wire representation.
+    #[test]
+    fn try_from_proto_recomputes_derived_state() {
+        let node =
+            proto_lambda_node(vec!["v".to_string()], Some(Box::new(column_node("body"))));
+        let schema = Schema::empty();
+        let decoder = StubDecoder::ok();
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let decoded = LambdaExpr::try_from_proto(&node, &ctx).unwrap();
+        let lambda = decoded
+            .downcast_ref::<LambdaExpr>()
+            .expect("decoded expr should be a LambdaExpr");
+
+        assert_eq!(lambda.params(), &["v".to_string()]);
+        // The stub decodes the body to a `Column` at index 0: the projection
+        // covers exactly that index, no declared param is referenced, and an
+        // identity projection leaves the body untouched.
+        assert_eq!(lambda.projection(), &[0]);
+        assert!(lambda.used_param_indices().is_empty());
+        assert!(lambda.projected_body().eq(lambda.body()));
+    }
+
+    #[test]
+    fn try_from_proto_rejects_non_lambda_node() {
+        let node = column_node("a");
+        let schema = Schema::empty();
+        let decoder = UnreachableDecoder;
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = LambdaExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(
+            matches!(err, DataFusionError::Internal(msg) if msg.contains("PhysicalExprNode is not a LambdaExpr"))
+        );
+    }
+
+    #[test]
+    fn try_from_proto_rejects_missing_body() {
+        let node = proto_lambda_node(vec!["v".to_string()], None);
+        let schema = Schema::empty();
+        let decoder = UnreachableDecoder;
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = LambdaExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(
+            matches!(err, DataFusionError::Internal(msg) if msg.contains("LambdaExpr is missing required field 'body'"))
+        );
+    }
+
+    #[test]
+    fn try_from_proto_rejects_duplicate_params() {
+        let node = proto_lambda_node(
+            vec!["v".to_string(), "v".to_string()],
+            Some(Box::new(column_node("body"))),
+        );
+        let schema = Schema::empty();
+        let decoder = StubDecoder::ok();
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = LambdaExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(
+            matches!(err, DataFusionError::Plan(msg) if msg.contains("lambda params must be unique"))
+        );
+    }
+
+    #[test]
+    fn try_from_proto_propagates_body_decode_error() {
+        let node =
+            proto_lambda_node(vec!["v".to_string()], Some(Box::new(column_node("body"))));
+        let schema = Schema::empty();
+        let decoder = StubDecoder::failing_on(1);
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = LambdaExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 1")));
     }
 }
