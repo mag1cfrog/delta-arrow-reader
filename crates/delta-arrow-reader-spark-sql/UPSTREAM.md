@@ -6,6 +6,14 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail CONV adapter shares prefix parsing and overflow checks
+between fixed positive and negative destination bases (#168). A positive
+destination prints the unsigned 64-bit value. A negative input at or above
+the signed magnitude boundary saturates to the unsigned maximum when the
+destination is positive. Signed formatting uses the unsigned magnitude
+to handle the minimum signed value.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/conv-positive.sql.json) cover both ANSI modes.
+
 The local Sail adapters preserve SQL NULL in IS_VALID_UTF8, REGEXP_SUBSTR
 and TO_JSON (#168). UTF-8 validation distinguishes missing input from
 malformed bytes. Pattern wrapping preserves a missing pattern. TO_JSON
@@ -287,8 +295,8 @@ includes the string-function signatures resolved with binary operands.
 
 Spark CONV accepts a constant negative destination base from -36 through -2.
 The Sail adapter parses the input digits as an unsigned 64-bit magnitude,
-formats the signed result and applies Spark's ANSI overflow rule. Positive
-destination bases and column bases keep their existing evaluator.
+formats the signed result and applies Spark's ANSI overflow rule.
+Column-valued bases remain unsupported.
 The [Spark capture](tests/fixtures/conv-signed-bases/spark.json.gz) covers
 the signed destination range and the 64-bit boundaries.
 

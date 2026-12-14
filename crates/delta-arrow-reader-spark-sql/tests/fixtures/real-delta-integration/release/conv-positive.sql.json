@@ -1,0 +1,848 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "fixed_0",
+      "sql": "SELECT conv(v, 2, 10) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "2"
+          ],
+          [
+            "18446744073709551614"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_1",
+      "sql": "SELECT conv(v, 2, 16) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "2"
+          ],
+          [
+            "FFFFFFFFFFFFFFFE"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_2",
+      "sql": "SELECT conv(v, 8, 10) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "8"
+          ],
+          [
+            "18446744073709551608"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_3",
+      "sql": "SELECT conv(v, 8, 16) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "8"
+          ],
+          [
+            "FFFFFFFFFFFFFFF8"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_4",
+      "sql": "SELECT conv(v, 10, 10) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "10"
+          ],
+          [
+            "18446744073709551606"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_5",
+      "sql": "SELECT conv(v, 10, 16) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "A"
+          ],
+          [
+            "FFFFFFFFFFFFFFF6"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_6",
+      "sql": "SELECT conv(v, 16, 10) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "16"
+          ],
+          [
+            "18446744073709551600"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "10"
+          ],
+          [
+            "18446744073709551606"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_7",
+      "sql": "SELECT conv(v, 16, 16) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "10"
+          ],
+          [
+            "FFFFFFFFFFFFFFF0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "A"
+          ],
+          [
+            "FFFFFFFFFFFFFFF6"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_8",
+      "sql": "SELECT conv(v, 36, 10) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "36"
+          ],
+          [
+            "18446744073709551580"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "10"
+          ],
+          [
+            "18446744073709551606"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_9",
+      "sql": "SELECT conv(v, 36, 16) AS result FROM VALUES (1,'10'), (2,'-10'), (3,'0'), (4,'-0'), (5,'a'), (6,'-a'), (7,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "24"
+          ],
+          [
+            "FFFFFFFFFFFFFFDC"
+          ],
+          [
+            "0"
+          ],
+          [
+            "0"
+          ],
+          [
+            "A"
+          ],
+          [
+            "FFFFFFFFFFFFFFF6"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_10",
+      "sql": "SELECT conv('',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_11",
+      "sql": "SELECT conv('-',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_12",
+      "sql": "SELECT conv('-0',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_13",
+      "sql": "SELECT conv('0',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_14",
+      "sql": "SELECT conv('10000000000000000',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "18446744073709551615"
+          ]
+        ]
+      },
+      "ansi_on": {
+        "condition": "ARITHMETIC_OVERFLOW"
+      }
+    },
+    {
+      "id": "fixed_15",
+      "sql": "SELECT conv('-FFFFFFFFFFFFFFFF',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "18446744073709551615"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_16",
+      "sql": "SELECT conv('00000000000000000001',16,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_17",
+      "sql": "SELECT conv('-10',16,-1) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_18",
+      "sql": "SELECT conv('-10',16,-37) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_19",
+      "sql": "SELECT conv('-10',16,0) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "fixed_20",
+      "sql": "SELECT conv('-10',16,36) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "3W5E11264SGS0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "negative_boundary",
+      "sql": "SELECT conv(v,16,10) AS result FROM VALUES (1,'-7FFFFFFFFFFFFFFF'), (2,'-8000000000000000'), (3,'-8000000000000001'), (4,'-FFFFFFFFFFFFFFFE'), (5,'FFFFFFFFFFFFFFFF') AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "9223372036854775809"
+          ],
+          [
+            "18446744073709551615"
+          ],
+          [
+            "18446744073709551615"
+          ],
+          [
+            "18446744073709551615"
+          ],
+          [
+            "18446744073709551615"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "spaces",
+      "sql": "SELECT conv(v,16,10) AS result FROM VALUES (1,' +F '), (2,'  -F '), (3,'FZ'), (4,'-Z'), (5,'  '), (6,NULL) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "0"
+          ],
+          [
+            "18446744073709551601"
+          ],
+          [
+            "15"
+          ],
+          [
+            "0"
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "partition_digits",
+      "sql": "SELECT id, conv(region, 16, 10) AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "5",
+            "0"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            "0"
+          ],
+          [
+            "8",
+            "0"
+          ],
+          [
+            "9",
+            "0"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "binary_digits",
+      "sql": "SELECT id, conv(CASE id WHEN 1 THEN '10' WHEN 2 THEN '-10' WHEN 3 THEN '0' WHEN 4 THEN '-0' WHEN 5 THEN 'a' WHEN 6 THEN '-a' WHEN 7 THEN NULL WHEN 8 THEN '11zzz' ELSE ' 1 ' END, 2, 10) AS result FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "2"
+          ],
+          [
+            "2",
+            "18446744073709551614"
+          ],
+          [
+            "3",
+            "0"
+          ],
+          [
+            "4",
+            "0"
+          ],
+          [
+            "5",
+            "0"
+          ],
+          [
+            "6",
+            "0"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "3"
+          ],
+          [
+            "9",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "decimal_digits",
+      "sql": "SELECT id, conv(-id,10,16) AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "FFFFFFFFFFFFFFFF"
+          ],
+          [
+            "3",
+            "FFFFFFFFFFFFFFFD"
+          ],
+          [
+            "4",
+            "FFFFFFFFFFFFFFFC"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "base_sixteen",
+      "sql": "SELECT id, conv(CASE WHEN id=1 THEN 10 WHEN id=3 THEN -10 ELSE CAST(NULL AS INT) END,16,10) AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "16"
+          ],
+          [
+            "3",
+            "18446744073709551600"
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "overflow_column",
+      "sql": "SELECT conv(CASE WHEN id=3 THEN '10000000000000000' ELSE '1' END,16,10) AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "18446744073709551615"
+          ],
+          [
+            "1"
+          ]
+        ]
+      },
+      "ansi_on": {
+        "condition": "ARITHMETIC_OVERFLOW"
+      }
+    },
+    {
+      "id": "signed_control",
+      "sql": "SELECT id, conv(CASE id WHEN 1 THEN '-10' WHEN 3 THEN 'a' ELSE NULL END,16,-10) AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "-16"
+          ],
+          [
+            "3",
+            "10"
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "scalar_negative",
+      "sql": "SELECT conv('-10',2,10) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "18446744073709551614"
+          ]
+        ]
+      }
+    }
+  ]
+}
