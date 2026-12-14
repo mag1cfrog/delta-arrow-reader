@@ -50,11 +50,11 @@ Request IDs connect each response and disconnect to its source and identity,
 including when reads overlap.
 Assertions are required by that verifier; optimized Python execution is rejected.
 
-Pinned snapshot reads currently lose the backend authorization classification:
-their diagnostic has `source_kind: "unknown"` and `recovery: "unknown"`. The tests
-check the actual expired/denied storage response separately. Unpinned inspection
-also checks the reachable `permission_denied` / `request_access` diagnostic. An
-unknown recovery is not evidence that the CLI identified an authorization error.
+The tests check the storage response separately from the CLI diagnostic.
+For HTTP 403 (`AccessDenied`), both a pinned read and an unpinned inspection
+report `permission_denied` and recommend `request_access`. For HTTP 400
+(`ExpiredToken`), the pinned read reports `unknown` for both `source_kind`
+and `recovery`. The fixture verifies that renewing the token restores access.
 
 Run the fixture checks through the existing test commands:
 

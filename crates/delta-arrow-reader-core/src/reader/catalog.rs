@@ -47,6 +47,7 @@ pub struct DeltaCatalogCommit {
 #[derive(Clone, Debug)]
 pub struct DeltaCatalogSnapshot {
     /// Latest version confirmed by the catalog, including already published commits.
+    /// Delta Kernel supports versions through `i64::MAX`.
     pub max_version: u64,
     /// Contiguous, ascending tail of confirmed staged commits. May be empty when published.
     pub commits: Vec<DeltaCatalogCommit>,
@@ -57,7 +58,7 @@ impl DeltaCatalogSnapshot {
         &self,
         table_root: &Url,
     ) -> delta_kernel::KernelResult<Vec<LogPath>> {
-        if self.max_version == u64::MAX {
+        if self.max_version > i64::MAX as u64 {
             return Err(delta_kernel::KernelError::unsupported(
                 "catalog version exceeds the supported Kernel range",
             ));

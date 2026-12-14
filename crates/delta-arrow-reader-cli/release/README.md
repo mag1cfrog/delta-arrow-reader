@@ -640,7 +640,7 @@ cargo run --locked --package xtask --target-dir target/cli-build -- cli build-ar
 ```
 
 Set these variables to the full source SHA, workspace version, and installed
-exact Rust release, such as `1.94.1`. Use the same values for both architectures.
+exact Rust release, such as `1.95.0`. Use the same values for both architectures.
 The command places xtask itself and the CLI build under `target/cli-build`.
 The output directory must not exist. Before execution, extract the validated
 platform archive to a new directory outside the checkout:
@@ -766,7 +766,7 @@ an additional public artifact.
 
 Run the tool from the source checkout used to build the binary. Supply its
 workspace version, full lowercase commit SHA, and exact Rust release version
-(for example, `1.94.0`). The destination must not exist.
+(for example, `1.95.0`). The destination must not exist.
 
 ```sh
 cargo xtask cli artifacts package target/cli-inputs/amd64 \

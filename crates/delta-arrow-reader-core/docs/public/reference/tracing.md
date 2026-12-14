@@ -467,9 +467,9 @@ category, such as `invalid_projection`.
 
 | Source family | Categories |
 | --- | --- |
-| Delta snapshot and log | `missing_version`, `missing_metadata`, `missing_protocol`, `missing_metadata_and_protocol`, `invalid_protocol`, `invalid_checkpoint`, `invalid_log_path`, `missing_log_history` |
+| Delta snapshot and log | `empty_log`, `missing_version`, `missing_metadata`, `missing_protocol`, `missing_metadata_and_protocol`, `invalid_protocol`, `invalid_checkpoint`, `invalid_log_path`, `missing_log_history` |
 | Catalog commit validation | `invalid_catalog_commit_metadata`, `invalid_catalog_commit_filename`, `catalog_commit_version_mismatch` |
-| Schema and values | `schema`, `missing_column`, `unexpected_column_type`, `invalid_partition_values`, `missing_data`, `engine_data_type`, `type_extraction`, `invalid_scalar`, `invalid_decimal`, `invalid_struct_data`, `invalid_expression`, `invalid_column_mapping`, `invalid_utf8`, `invalid_integer`, `invalid_interval`, `literal_transform`, `invalid_statistics` |
+| Schema and values | `schema`, `missing_column`, `unexpected_column_type`, `invalid_partition_values`, `missing_data`, `engine_data_type`, `type_extraction`, `invalid_scalar`, `invalid_decimal`, `invalid_struct_data`, `invalid_expression`, `invalid_column_mapping`, `invalid_utf8`, `invalid_integer`, `invalid_interval`, `invalid_statistics` |
 | Storage and configuration | `not_found`, `permission_denied`, `unauthenticated`, `invalid_path`, `invalid_table_location`, `invalid_storage_configuration`, `already_exists`, `precondition`, `not_modified`, `unsupported` |
 | I/O and transport | `timeout`, `connection_refused`, `connection_reset`, `connection_aborted`, `not_connected`, `broken_pipe`, `unexpected_eof`, `invalid_data`, `invalid_input`, `interrupted`, `out_of_memory`, `storage_full`, `storage_quota_exceeded`, `http_connect`, `http_request`, `http_decode`, `http_parse`, `connection_closed`, `http_cancelled` |
 | Tasks | `worker_panicked`, `worker_cancelled`, `worker_failed` |
@@ -479,10 +479,10 @@ category, such as `invalid_projection`.
 
 </details>
 
-`empty_log` identifies a table with no Delta log entries. `missing_version`
-means the reader could not find the requested snapshot version. The reader
-classifies typed errors in the source chain and reports `unknown` when it
-cannot identify a cause.
+`empty_log` means the reader found no commits or checkpoints. If the requested
+version predates the oldest retained commit or checkpoint, the reader reports
+`missing_version`. An explicit version above `i64::MAX` returns `unsupported`.
+The reader reports `unknown` when the error chain has no recognizable cause.
 
 Categories such as `parquet`, `arrow`, and `worker_failed` can also reflect a
 dependency that retained a broad category but converted its detailed cause into

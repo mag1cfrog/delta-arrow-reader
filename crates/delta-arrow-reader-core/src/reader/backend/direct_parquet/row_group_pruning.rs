@@ -146,8 +146,8 @@ impl RowGroupStats<'_> {
         // Floating min/max exclude NaNs, which Arrow orders below or above all
         // non-NaNs. Integer-to-float widening cannot introduce NaNs, so check
         // the physical statistics rather than the requested scalar type.
-        // Only an explicit zero NaN count makes these bounds complete. The
-        // compatibility reader supplies counts until parquet-rs exposes them.
+        // Use only a zero count validated against the raw footer. Duplicate
+        // or overflowing fields can otherwise look like a genuine zero.
         matches!(
             self.stats(column),
             Some(Statistics::Float(_) | Statistics::Double(_))

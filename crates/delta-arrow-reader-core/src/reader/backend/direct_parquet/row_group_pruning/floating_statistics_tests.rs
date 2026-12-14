@@ -586,6 +586,53 @@ async fn unfiltered_values(table: &DeltaTable, fixture: &Fixture) -> TestResult<
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn malformed_nan_counts_fail_reads_only_when_the_footer_cannot_be_decoded() -> TestResult {
+    for (field, decodable) in [
+        (CountField::Count(-1), false),
+        (CountField::WrongType, false),
+        (CountField::Duplicate(1, 0), true),
+        (CountField::Count(i64::MAX), true),
+    ] {
+        let ty = DataType::Float64;
+        let mut fixture = Fixture::new(&ty, &ty, EnabledStatistics::Chunk)?;
+        // Group 1 contains a positive NaN that the ordinary bounds omit.
+        fixture.bytes = with_nan_counts(
+            &fixture.bytes,
+            &[vec![], vec![CountField::Missing, field.clone()]],
+        );
+        let (_root, table) = fixture.table().await?;
+        for filtered in [false, true] {
+            let mut scan = table.scan().with_target_partitions(1)?;
+            if filtered {
+                scan = scan.with_predicate(compare(&ty, DeltaComparison::Gt, 100.0));
+            }
+            let result = scan
+                .build()
+                .await?
+                .into_stream()
+                .try_collect::<Vec<_>>()
+                .await;
+            if decodable {
+                let expected = if filtered {
+                    expected_ids(&matching_rows(
+                        &fixture.values,
+                        Arc::new(Float64Array::from(vec![100.0])),
+                        DeltaComparison::Gt,
+                    )?)
+                } else {
+                    (0..fixture.values.len() as i32).collect()
+                };
+                assert_eq!(ids(&result?), expected, "{field:?}, filtered={filtered}");
+            } else {
+                let error = result.unwrap_err();
+                assert_eq!(error.reason(), "parquet_read_setup_failed", "{field:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn floating_statistics_public_streaming_matches_unfiltered_arrow() -> TestResult {
     let mut failures = Vec::new();
     let mut checked = 0;

@@ -752,6 +752,13 @@ impl DeltaKernelEngineContext {
         version: Option<u64>,
         catalog_snapshot: Option<&DeltaCatalogSnapshot>,
     ) -> delta_kernel::KernelResult<KernelSnapshot> {
+        // Kernel accepts u64 versions but replays the log with signed 64-bit
+        // versions. Check before discovery so the error is independent of retention.
+        if version.is_some_and(|version| version > i64::MAX as u64) {
+            return Err(delta_kernel::KernelError::unsupported(
+                "snapshot version exceeds the supported Kernel range",
+            ));
+        }
         // Kernel's URL path must be relative to the already configured store.
         let store_relative_table_url = with_object_store_path(
             self.file_resolution_url.clone(),
@@ -784,11 +791,6 @@ impl DeltaKernelEngineContext {
                 .build(self.engine().as_ref())
                 .map_err(kernel_source)?,
             Some(version) => {
-                if version == u64::MAX {
-                    return Err(delta_kernel::KernelError::unsupported(
-                        "snapshot version exceeds the supported Kernel range",
-                    ));
-                }
                 // Load the latest snapshot within a bounded listing. Kernel's
                 // at_version searches backward across numeric gaps in the log.
                 let engine = VersionedEngine::new(Arc::clone(self.engine()), version);

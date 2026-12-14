@@ -76,12 +76,16 @@ snapshot, or pass unsigned decimal digits from `0` through
 are rejected. Missing values, unknown options, and extra arguments are errors.
 Running `dar` without a subcommand exits with status 2.
 
-The parser accepts the full u64 range. The current Kernel cannot load version
-`18446744073709551615`; requesting it returns a snapshot error (status 1).
+The parser accepts the full `u64` range. Delta Kernel uses signed 64-bit log
+versions, so the largest version you can load is `9223372036854775807`.
+Passing a larger value within the parser's range exits with status 1. JSON
+diagnostics report `snapshot_load` with `source_kind` set to `unsupported`.
+If you omit `--table-version` and Kernel discovers an out-of-range version,
+the load can fail with `source_kind` set to `unknown`.
 
-Explicit versions use a forward listing of retained log entries up to the
-requested version. Kernel validates the commits and checkpoints in that listing.
-Discovery does not search numeric version gaps.
+For a pinned version on direct storage, the reader lists retained log entries
+in order. It can look past the requested version to distinguish an empty log
+from expired history. It skips gaps without probing each version number.
 
 </details>
 

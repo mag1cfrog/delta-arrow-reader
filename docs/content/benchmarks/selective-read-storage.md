@@ -172,7 +172,7 @@ The focused HTTP check can run without MinIO:
 GOTOOLCHAIN=go1.24.7 go test -race -v \
   benches/selective_read/network_proxy.go \
   benches/selective_read/network_proxy_test.go
-cargo +1.94.1 test --locked -p xtask --bin xtask selective_read::network::
+cargo test --locked -p xtask --bin xtask selective_read::network::
 ```
 
 Both checks are manual. This transport adds no CI job or performance threshold.
