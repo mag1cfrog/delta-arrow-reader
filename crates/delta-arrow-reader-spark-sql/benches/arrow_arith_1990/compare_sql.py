@@ -10,6 +10,10 @@ EXPRESSIONS = [
     "a + b", "a - b", "a * b", "a + nb", "x + y", "x - y", "x * y",
     "try_add(x, y)", "x DIV y", "make_ym_interval(yr, mo)",
 ]
+UPSTREAM = [
+    "a + CAST(b AS DECIMAL(18, 3))", "a DIV b", "a / b",
+    "x DIV NULLIF(y, 7L)", "x DIV 7L",
+]
 
 
 def measure(driver, query):
@@ -18,7 +22,7 @@ def measure(driver, query):
     return digest, int(plan), int(total)
 
 
-def compare(stock, fork):
+def compare(stock, fork, expressions=EXPRESSIONS):
     drivers = [stock, fork]
     # Give each process the same number of hot and cold starts across the six orders.
     orders = sorted(set(permutations((0, 0, 1, 1))))
@@ -26,7 +30,7 @@ def compare(stock, fork):
     writer.writerow(["ansi", "expr", "round", "digest", "stock_plan_ns", "stock_ns",
                      "stock_repeat_plan_ns", "stock_repeat_ns", "fork_plan_ns", "fork_ns",
                      "fork_repeat_plan_ns", "fork_repeat_ns"])
-    for expr in EXPRESSIONS:
+    for expr in expressions:
         for ansi in ("true", "false"):
             query = f"{ansi} {expr}"
             expected = measure(stock, query)[0]
@@ -52,4 +56,4 @@ def compare(stock, fork):
 if __name__ == "__main__":
     config = dict(stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
     with subprocess.Popen([sys.argv[1]], **config) as stock, subprocess.Popen([sys.argv[2]], **config) as fork:
-        compare(stock, fork)
+        compare(stock, fork, EXPRESSIONS + UPSTREAM if "--upstream" in sys.argv else EXPRESSIONS)

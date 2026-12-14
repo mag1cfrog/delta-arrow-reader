@@ -257,11 +257,16 @@ fn time_pair(
 
 fn main() {
     let timing = !cfg!(feature = "counts");
+    let upstream = std::env::args().nth(1).as_deref() == Some("--upstream");
     if timing {
         println!("type,shape,rows,workers,op,round,reps,stock_ns,fork_ns,stock_repeat_ns");
     } else {
         check_errors();
-        println!("type,shape,rows,op,calls,bytes");
+        if upstream {
+            println!("type,shape,rows,op,main_calls,main_bytes,fork_calls,fork_bytes");
+        } else {
+            println!("type,shape,rows,op,calls,bytes");
+        }
     }
     for kind in ["i8", "i16", "i32", "i64", "decimal"] {
         for n in [0, 1, 33, 8192, 1_000_000] {
@@ -278,7 +283,10 @@ fn main() {
                 if !shape.contains("null") {
                     assert!(!a.is_nullable() && !b.is_nullable());
                 }
-                for (op, stock, fork) in OPS.into_iter().chain(extra) {
+                let division: Option<(&str, Kernel, Kernel)> = (upstream
+                    && matches!(kind, "i64" | "decimal"))
+                .then_some(("arrow_div", stock::numeric::div, staging::numeric::div));
+                for (op, stock, fork) in OPS.into_iter().chain(extra).chain(division) {
                     let x = stock(&a, &b).unwrap();
                     let y = fork(&a, &b).unwrap();
                     assert_eq!(x.to_data(), y.to_data());
@@ -293,8 +301,15 @@ fn main() {
                                 allocations::count(|| drop(black_box(k(&a, &b).unwrap())))
                             };
                             let (calls, bytes) = count(stock);
-                            assert_eq!((calls, bytes), count(fork));
-                            println!("{kind},{shape},{n},{op},{calls},{bytes}");
+                            let (fork_calls, fork_bytes) = count(fork);
+                            if upstream {
+                                println!(
+                                    "{kind},{shape},{n},{op},{calls},{bytes},{fork_calls},{fork_bytes}"
+                                );
+                            } else {
+                                assert_eq!((calls, bytes), (fork_calls, fork_bytes));
+                                println!("{kind},{shape},{n},{op},{calls},{bytes}");
+                            }
                         }
                     }
                 }

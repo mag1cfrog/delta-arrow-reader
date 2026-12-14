@@ -1,17 +1,17 @@
-# Keep the Arrow arithmetic override for now (#1990)
+# Arrow arithmetic in the published 60.2.0 release (#1990)
+
+The [follow-up on Arrow main](upstream.md) narrows the remaining SQL
+slowdown to BIGINT `DIV` with ANSI off and two columns without NULLs.
 
 Published `arrow-arith` 60.2.0 gave the same results as staging, but replacing
 it increased the time to plan and collect a million-row decimal projection
 by 48% to 67% on an M2 Max. The cost also showed up in BIGINT `DIV` with
-ANSI off. Keep the fork while we investigate those two paths.
+ANSI off.
 
-Before removing the override, repeat the SQL comparison on the two-core
-Linux worker. Start with `SELECT a + b FROM t` on two non-NULL DECIMAL(16,2)
-columns. Check the [decimal planner](../../vendor/sail/crates/sail-plan/src/function/scalar/math.rs)
+These measurements cover the [decimal planner](../../vendor/sail/crates/sail-plan/src/function/scalar/math.rs)
 and [legacy integer division](../../vendor/sail/crates/sail-plan/src/function/scalar/integer_divide.rs)
-separately. Any local optimization needs to preserve decimal precision,
-scale, overflow behavior and NULL handling. Recheck with the next Arrow
-or Rust release before adding engine code.
+on staging. Keep precision, scale, overflow behavior and NULL handling
+in the comparison when evaluating a newer release.
 
 ## Spark SQL
 
@@ -48,7 +48,8 @@ The large difference in Arrow's checked BIGINT kernels below did not carry
 over to ordinary BIGINT SQL. For example, [SparkCheckedArithmetic](../../vendor/sail/crates/sail-function/src/scalar/math/spark_checked_arithmetic.rs)
 already handles successful same-width integer arrays locally for ANSI and
 TRY operations. The isolated DIV calculation also missed the slowdown
-seen in the full ANSI-off query. That difference still needs investigation.
+seen in the full ANSI-off query. The [same-revision comparison](upstream.md#bigint-division)
+tests the effect of our loop directly in that query.
 
 ### SQL inputs and timing
 

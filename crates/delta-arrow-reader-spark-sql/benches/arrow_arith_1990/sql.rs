@@ -4,7 +4,8 @@ use std::io::{self, BufRead, Write};
 use std::sync::Arc;
 use std::time::Instant;
 
-use arrow::array::{ArrayRef, Decimal128Array, Int32Array, Int64Array, RecordBatch};
+use arrow::array::{ArrayRef, BooleanArray, Decimal128Array, Int32Array, Int64Array, RecordBatch};
+use arrow::compute::filter;
 use datafusion::datasource::MemTable;
 use datafusion::execution::SessionStateBuilder;
 use datafusion::physical_plan::collect;
@@ -112,10 +113,16 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         for batch in &result {
             rows += batch.num_rows();
             let column = batch.column(0);
-            if let Some(nulls) = column.nulls() {
-                hash.write(nulls.validity());
-            }
-            for buffer in column.to_data().buffers() {
+            // Arrow may leave different bytes behind a NULL. Compare the
+            // validity mask and just the values visible to the SQL caller.
+            let data = if let Some(nulls) = column.nulls().filter(|n| n.null_count() > 0) {
+                hash.write(nulls.inner().sliced().as_slice());
+                let valid = BooleanArray::new(nulls.inner().clone(), None);
+                filter(column.as_ref(), &valid)?.to_data()
+            } else {
+                column.to_data()
+            };
+            for buffer in data.buffers() {
                 hash.write(buffer.as_slice());
             }
         }
