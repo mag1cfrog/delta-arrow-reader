@@ -345,3 +345,12 @@ async fn url_query_argument() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn variant_numeric_merge() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/variant-numeric-merge.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

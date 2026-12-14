@@ -1,0 +1,224 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "schema",
+      "sql": "SELECT schema_of_variant_agg(parse_json(v)) AS result FROM VALUES (0, '{\"x\":1}'), (1, '{\"x\":1e0}') AS t(i,v)",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "OBJECT<x: DOUBLE>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "reverse",
+      "sql": "SELECT schema_of_variant_agg(parse_json(v)) AS result FROM VALUES (0, '{\"x\":1e0}'), (1, '{\"x\":1}') AS t(i,v)",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "OBJECT<x: DOUBLE>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "partition_merge",
+      "sql": "SELECT schema_of_variant_agg(parse_json(CASE WHEN region IS NULL THEN '{\"x\":1}' WHEN region='us-west' THEN '{\"x\":1e0}' ELSE NULL END)) AS result FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "OBJECT<x: DOUBLE>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "grouped",
+      "sql": "SELECT region, schema_of_variant_agg(parse_json(CASE WHEN customer_name IS NULL THEN '{\"x\":2e0}' WHEN customer_name='a' THEN '{\"x\":3}' ELSE '{\"x\":null}' END)) AS result FROM customers GROUP BY region ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "OBJECT<x: DOUBLE>"
+          ],
+          [
+            "us-east",
+            "OBJECT<x: DOUBLE>"
+          ],
+          [
+            "us-west",
+            "OBJECT<x: DOUBLE>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active",
+      "sql": "SELECT schema_of_variant_agg(parse_json(CASE id WHEN 1 THEN '1' WHEN 3 THEN '1e0' ELSE NULL END)) AS result FROM active",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "DOUBLE"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "nested",
+      "sql": "SELECT schema_of_variant_agg(parse_json(CASE WHEN id=1 THEN '{\"a\":[{\"x\":1}]}' ELSE '{\"a\":[{\"x\":2e1}]}' END)) AS result FROM active",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "OBJECT<a: ARRAY<OBJECT<x: DOUBLE>>>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "array",
+      "sql": "SELECT id, schema_of_variant(parse_json(CASE id WHEN 1 THEN '[1,1e0]' WHEN 3 THEN '[1e0,1]' ELSE '[1,null]' END)) AS result FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "ARRAY<DOUBLE>"
+          ],
+          [
+            "3",
+            "ARRAY<DOUBLE>"
+          ],
+          [
+            "4",
+            "ARRAY<BIGINT>"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "decimal_mix",
+      "sql": "SELECT schema_of_variant_agg(parse_json(CASE id WHEN 1 THEN '1.25' WHEN 3 THEN '1' ELSE '1e0' END)) AS result FROM active",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "DOUBLE"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "same_type",
+      "sql": "SELECT schema_of_variant_agg(parse_json('1')) AS big, schema_of_variant_agg(parse_json('1e0')) AS dbl FROM customers",
+      "expected": {
+        "schema": [
+          {
+            "name": "big",
+            "type": "string"
+          },
+          {
+            "name": "dbl",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "BIGINT",
+            "DOUBLE"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "incompatible",
+      "sql": "SELECT schema_of_variant_agg(parse_json(CASE WHEN id=1 THEN 'true' ELSE '1e0' END)) AS result FROM active",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "VARIANT"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty_rows",
+      "sql": "SELECT schema_of_variant_agg(parse_json('1')) AS result FROM customers WHERE id<0",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "VOID"
+          ]
+        ]
+      }
+    }
+  ]
+}

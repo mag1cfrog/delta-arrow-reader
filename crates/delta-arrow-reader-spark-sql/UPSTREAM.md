@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail VARIANT schema merger widens BIGINT and DOUBLE to DOUBLE
+in either order (#168). Aggregate states, nested object fields and array
+elements share this rule. Decimal handling and incompatible types retain
+their previous rules.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/variant-numeric-merge.sql.json) cover both ANSI modes.
+
 The local Sail TRY_PARSE_URL adapter treats the third argument as a
 parameter name only for QUERY (#168). A missing value in that position
 produces SQL NULL. Two-argument calls still extract the requested part,

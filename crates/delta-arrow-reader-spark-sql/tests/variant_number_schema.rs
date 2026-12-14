@@ -14,9 +14,18 @@ async fn captured_variant_numbers_match_spark() -> TestResult {
     let ctx = SessionContext::new_with_state(
         configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
     );
-    let open: Value = serde_json::from_str(include_str!(
+    let mut open: Value = serde_json::from_str(include_str!(
         "fixtures/variant-number-schema/open-controls.json"
     ))?;
+    // Recheck the original BIGINT/DOUBLE control against its frozen Spark rows.
+    let fixed: Value = serde_json::from_str(include_str!(
+        "fixtures/real-delta-integration/release/variant-numeric-merge.sql.json"
+    ))?;
+    let resolved = fixed["cases"].as_array().ok_or("missing release cases")?;
+    open["grouped"]
+        .as_array_mut()
+        .ok_or("missing grouped controls")?
+        .retain(|sql| !resolved.iter().any(|case| &case["sql"] == sql));
     for (group, capture) in [
         (
             "grouped",
@@ -101,7 +110,7 @@ async fn captured_variant_numbers_match_spark() -> TestResult {
         assert_eq!(
             checked,
             if group == "grouped" {
-                [38, 38]
+                [39, 39]
             } else {
                 [33, 33]
             }
