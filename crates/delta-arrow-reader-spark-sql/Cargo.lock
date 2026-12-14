@@ -1275,8 +1275,6 @@ dependencies = [
 [[package]]
 name = "datafusion-expr"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "c79c079c96532190b643d20f942be8d320417b47dfdfcbf240095eaf5511d7cf"
 dependencies = [
  "arrow",
  "arrow-schema 60.2.0",
@@ -6196,10 +6194,6 @@ dependencies = [
 
 [[patch.unused]]
 name = "datafusion-datasource"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-expr"
 version = "54.1.0"
 
 [[patch.unused]]

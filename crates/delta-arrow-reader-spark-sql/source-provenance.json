@@ -53,8 +53,8 @@
     },
     {
       "package": "datafusion-expr",
-      "version": "54.1.0",
-      "registry_archive_sha256": "eeb14d374767ee0fc62dc79a5ba8bcf8a63c14e993c7d992d0e63adfa23d77d3",
+      "version": "56.0.0",
+      "registry_archive_sha256": "c79c079c96532190b643d20f942be8d320417b47dfdfcbf240095eaf5511d7cf",
       "source": "vendor/dependencies/datafusion-expr"
     },
     {

@@ -114,6 +114,7 @@ version = "56.0.0"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = [
     "datafusion-common",
+    "datafusion-expr",
     "datafusion-physical-expr-common",
 ]
 
@@ -124,7 +125,6 @@ version = "54.1.0"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = [
     "datafusion-datasource",
-    "datafusion-expr",
     "datafusion-functions",
     "datafusion-functions-nested",
     "datafusion-optimizer",
