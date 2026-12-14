@@ -19,6 +19,7 @@ use datafusion_proto_models::protobuf;
 
 use crate::dml::MergeIntoClauseKind;
 use crate::expr::NullTreatment;
+use crate::window_frame::RangeOffsetArithmetic;
 use crate::{WindowFrame, WindowFrameBound, WindowFrameUnits};
 
 impl From<protobuf::WindowFrameUnits> for WindowFrameUnits {
@@ -72,6 +73,12 @@ impl TryFrom<&WindowFrameBound> for protobuf::WindowFrameBound {
 
     fn try_from(bound: &WindowFrameBound) -> Result<Self, Self::Error> {
         Ok(match bound {
+            WindowFrameBound::PrecedingNullOffset(_)
+            | WindowFrameBound::FollowingNullOffset(_) => {
+                return Err(ToProtoError::NotImplemented(
+                    "Explicit NULL window offsets cannot be encoded as unbounded".into(),
+                ));
+            }
             WindowFrameBound::CurrentRow => Self {
                 window_frame_bound_type: protobuf::WindowFrameBoundType::CurrentRow
                     .into(),
@@ -122,6 +129,11 @@ impl TryFrom<&WindowFrame> for protobuf::WindowFrame {
     type Error = ToProtoError;
 
     fn try_from(window: &WindowFrame) -> Result<Self, Self::Error> {
+        if window.range_offset_arithmetic() != RangeOffsetArithmetic::DataFusion {
+            return Err(ToProtoError::NotImplemented(
+                "WindowFrame protobuf cannot encode Spark RANGE arithmetic".into(),
+            ));
+        }
         Ok(Self {
             window_frame_units: protobuf::WindowFrameUnits::from(window.units).into(),
             start_bound: Some((&window.start_bound).try_into()?),
@@ -179,6 +191,33 @@ impl From<NullTreatment> for protobuf::NullTreatment {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reject_lossy_spark_window_encoding() {
+        use arrow::datatypes::DataType;
+
+        for bound in [
+            WindowFrameBound::PrecedingNullOffset(DataType::Int32),
+            WindowFrameBound::FollowingNullOffset(DataType::Int32),
+        ] {
+            assert!(matches!(
+                protobuf::WindowFrameBound::try_from(&bound),
+                Err(ToProtoError::NotImplemented(_))
+            ));
+        }
+        for ansi_mode in [false, true] {
+            let frame = WindowFrame::new_bounds(
+                WindowFrameUnits::Range,
+                WindowFrameBound::Preceding(ScalarValue::Int32(Some(1))),
+                WindowFrameBound::CurrentRow,
+            )
+            .with_range_offset_arithmetic(RangeOffsetArithmetic::Spark { ansi_mode });
+            assert!(matches!(
+                protobuf::WindowFrame::try_from(&frame),
+                Err(ToProtoError::NotImplemented(_))
+            ));
+        }
+    }
 
     #[test]
     fn window_frame_roundtrip() -> Result<(), Box<dyn std::error::Error>> {
