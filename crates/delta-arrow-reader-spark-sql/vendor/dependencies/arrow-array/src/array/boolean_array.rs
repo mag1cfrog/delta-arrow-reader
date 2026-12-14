@@ -1,25 +1,11 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use crate::array::print_long_array;
-use crate::builder::BooleanBuilder;
+use crate::builder::{BooleanBufferBuilder, BooleanBuilder};
 use crate::iterator::BooleanIter;
 use crate::{Array, ArrayAccessor, ArrayRef, Scalar};
-use arrow_buffer::bit_chunk_iterator::UnalignedBitChunk;
 use arrow_buffer::{BooleanBuffer, Buffer, MutableBuffer, NullBuffer, bit_util};
 use arrow_data::{ArrayData, ArrayDataBuilder};
 use arrow_schema::DataType;
@@ -74,8 +60,8 @@ pub struct BooleanArray {
 impl std::fmt::Debug for BooleanArray {
     fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
         write!(f, "BooleanArray\n[\n")?;
-        print_long_array(self, f, |array, index, f| {
-            std::fmt::Debug::fmt(&array.value(index), f)
+        print_long_array(self, f, &mut |index, f| {
+            std::fmt::Debug::fmt(&self.value(index), f)
         })?;
         write!(f, "]")
     }
@@ -90,6 +76,17 @@ impl BooleanArray {
     pub fn new(values: BooleanBuffer, nulls: Option<NullBuffer>) -> Self {
         if let Some(n) = nulls.as_ref() {
             assert_eq!(values.len(), n.len());
+        }
+        Self { values, nulls }
+    }
+
+    /// Create a new [`BooleanArray`] from the provided values and nulls without validation.
+    ///
+    /// # Safety
+    /// - `values.len() == nulls.len()` if `nulls` is `Some`
+    pub unsafe fn new_unchecked(values: BooleanBuffer, nulls: Option<NullBuffer>) -> Self {
+        if cfg!(feature = "force_validate") {
+            return Self::new(values, nulls);
         }
         Self { values, nulls }
     }
@@ -140,6 +137,9 @@ impl BooleanArray {
     }
 
     /// Returns a zero-copy slice of this array with the indicated offset and length.
+    ///
+    /// # Panics
+    /// Panics if `offset + length > self.len()`
     pub fn slice(&self, offset: usize, length: usize) -> Self {
         Self {
             values: self.values.slice(offset, length),
@@ -155,16 +155,6 @@ impl BooleanArray {
     /// Returns the underlying [`BooleanBuffer`] holding all the values of this array
     pub fn values(&self) -> &BooleanBuffer {
         &self.values
-    }
-
-    /// Block size for chunked fold operations in [`Self::has_true`] and [`Self::has_false`].
-    /// Using `chunks_exact` with this size lets the compiler fully unroll the inner
-    /// fold (no inner branch/loop), enabling short-circuit exits every N chunks.
-    const CHUNK_FOLD_BLOCK_SIZE: usize = 16;
-
-    /// Returns an [`UnalignedBitChunk`] over this array's values.
-    fn unaligned_bit_chunks(&self) -> UnalignedBitChunk<'_> {
-        UnalignedBitChunk::new(self.values().values(), self.values().offset(), self.len())
     }
 
     /// Returns the number of non null, true values within this array.
@@ -202,16 +192,7 @@ impl BooleanArray {
                 let value_chunks = self.values().bit_chunks().iter_padded();
                 null_chunks.zip(value_chunks).any(|(n, v)| (n & v) != 0)
             }
-            None => {
-                let bit_chunks = self.unaligned_bit_chunks();
-                let chunks = bit_chunks.chunks();
-                let mut exact = chunks.chunks_exact(Self::CHUNK_FOLD_BLOCK_SIZE);
-                let found = bit_chunks.prefix().unwrap_or(0) != 0
-                    || exact.any(|block| block.iter().fold(0u64, |acc, &c| acc | c) != 0);
-                found
-                    || exact.remainder().iter().any(|&c| c != 0)
-                    || bit_chunks.suffix().unwrap_or(0) != 0
-            }
+            None => self.values().has_true(),
         }
     }
 
@@ -228,35 +209,7 @@ impl BooleanArray {
                 let value_chunks = self.values().bit_chunks().iter_padded();
                 null_chunks.zip(value_chunks).any(|(n, v)| (n & !v) != 0)
             }
-            None => {
-                let bit_chunks = self.unaligned_bit_chunks();
-                // UnalignedBitChunk zeros padding bits; fill them with 1s so
-                // they don't appear as false values.
-                let lead_mask = !((1u64 << bit_chunks.lead_padding()) - 1);
-                let trail_mask = if bit_chunks.trailing_padding() == 0 {
-                    u64::MAX
-                } else {
-                    (1u64 << (64 - bit_chunks.trailing_padding())) - 1
-                };
-                let (prefix_fill, suffix_fill) = match (bit_chunks.prefix(), bit_chunks.suffix()) {
-                    (Some(_), Some(_)) => (!lead_mask, !trail_mask),
-                    (Some(_), None) => (!lead_mask | !trail_mask, 0),
-                    (None, Some(_)) => (0, !trail_mask),
-                    (None, None) => (0, 0),
-                };
-                let chunks = bit_chunks.chunks();
-                let mut exact = chunks.chunks_exact(Self::CHUNK_FOLD_BLOCK_SIZE);
-                let found = bit_chunks
-                    .prefix()
-                    .is_some_and(|v| (v | prefix_fill) != u64::MAX)
-                    || exact
-                        .any(|block| block.iter().fold(u64::MAX, |acc, &c| acc & c) != u64::MAX);
-                found
-                    || exact.remainder().iter().any(|&c| c != u64::MAX)
-                    || bit_chunks
-                        .suffix()
-                        .is_some_and(|v| (v | suffix_fill) != u64::MAX)
-            }
+            None => self.values().has_false(),
         }
     }
 
@@ -608,6 +561,70 @@ impl BooleanArray {
         }
     }
 
+    /// Returns a new [`BooleanArray`] of the same length where only the first
+    /// `n` non-null `true` positions remain `true`; any `true` positions
+    /// beyond the first `n` are replaced with `false`. The null buffer is
+    /// preserved unchanged.
+    ///
+    /// If this array has at most `n` non-null `true` values, `self` is
+    /// returned unchanged.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// # use arrow_array::BooleanArray;
+    /// let a = BooleanArray::from(vec![true, false, true, true, false, true]);
+    /// // Keep only the first 2 `true` positions; later trues become false.
+    /// let r = a.take_n_true(2);
+    /// assert_eq!(r, BooleanArray::from(vec![true, false, true, false, false, false]));
+    /// ```
+    pub fn take_n_true(self, n: usize) -> BooleanArray {
+        let len = self.len();
+        // `set_indices` scans 64 bits at a time via `trailing_zeros`, so locating
+        // the first set bit beyond the retained prefix is cheaper than visiting
+        // every bit. When a null buffer is present, skip set bits whose
+        // corresponding entry is null so only non-null trues count toward `n`
+        // (matching `true_count` semantics).
+        let mut iter = self.values.set_indices();
+        let end = match self.nulls.as_ref() {
+            Some(nulls) => iter.filter(|&i| nulls.is_valid(i)).nth(n),
+            None => iter.nth(n),
+        };
+        let Some(end) = end else {
+            return self;
+        };
+
+        let bit_offset = self.values.offset();
+        let inner_buf = self.values.into_inner();
+
+        match inner_buf.into_mutable() {
+            Ok(mut mutable_buffer) => {
+                // Unique ownership: zero trailing bits in place.
+                let actual_end = bit_offset + end;
+                let raw_bytes = mutable_buffer.as_slice_mut();
+                let byte_idx = actual_end / 8;
+                let bits_to_keep = actual_end % 8;
+                if bits_to_keep == 0 {
+                    raw_bytes[byte_idx..].fill(0);
+                } else {
+                    raw_bytes[byte_idx] &= (1_u8 << bits_to_keep) - 1;
+                    raw_bytes[byte_idx + 1..].fill(0);
+                }
+                BooleanArray::new(
+                    BooleanBuffer::new(mutable_buffer.into(), bit_offset, len),
+                    self.nulls,
+                )
+            }
+            Err(buf) => {
+                // Shared buffer: copy the retained prefix then pad with false.
+                let mut builder = BooleanBufferBuilder::new(len);
+                builder.append_buffer(&BooleanBuffer::new(buf, bit_offset, end));
+                builder.append_n(len - end, false);
+                BooleanArray::new(builder.finish(), self.nulls)
+            }
+        }
+    }
+
     /// Deconstruct this array into its constituent parts
     pub fn into_parts(self) -> (BooleanBuffer, Option<NullBuffer>) {
         (self.values, self.nulls)
@@ -838,7 +855,7 @@ impl BooleanArray {
     ///
     /// Panics if the iterator does not report an upper bound on `size_hint()`.
     #[inline]
-    #[allow(
+    #[expect(
         private_bounds,
         reason = "We will expose BooleanAdapter if there is a need"
     )]
@@ -923,7 +940,7 @@ mod tests {
         }
     }
     use arrow_buffer::Buffer;
-    use rand::{Rng, rng};
+    use rand::{RngExt, rng};
 
     #[test]
     fn test_boolean_fmt_debug() {
@@ -1084,6 +1101,10 @@ mod tests {
     fn test_boolean_array_from_iter_with_larger_upper_bound() {
         // See https://github.com/apache/arrow-rs/issues/8505
         // This returns an upper size hint of 4
+        #[expect(
+            clippy::iter_filter_is_some,
+            reason = "the point of the test is the size hint of `filter`, which `flatten` does not have"
+        )]
         let iterator = vec![Some(true), None, Some(false), None]
             .into_iter()
             .filter(Option::is_some);
@@ -1092,6 +1113,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_boolean_array_builder() {
         // Test building a boolean array with ArrayData builder and offset
         // 000011011
@@ -1343,6 +1365,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_not() {
         let arr = BooleanArray::from(vec![true, false, true, false]);
         let result = arr.bitwise_unary(|x| !x);
@@ -1351,6 +1374,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_preserves_nulls() {
         let arr = BooleanArray::from(vec![Some(true), None, Some(false), Some(true)]);
         let result = arr.bitwise_unary(|x| !x);
@@ -1363,6 +1387,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_mut_unshared() {
         let arr = BooleanArray::from(vec![true, false, true, false]);
         let info = PointerInfo::new(&arr);
@@ -1373,6 +1398,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_mut_shared() {
         let arr = BooleanArray::from(vec![true, false, true, false]);
         let info = PointerInfo::new(&arr);
@@ -1386,6 +1412,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_mut_with_nulls() {
         let arr = BooleanArray::from(vec![Some(true), None, Some(false)]);
         let result = arr.bitwise_unary_mut(|x| !x).unwrap();
@@ -1567,6 +1594,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_sliced() {
         // Slicing creates a non-zero offset into the underlying buffer.
         let arr = BooleanArray::from(vec![true, false, true, true, false]);
@@ -1580,6 +1608,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_bitwise_unary_mut_sliced() {
         // Slicing shares the buffer, so _mut must return Err.
         let arr = BooleanArray::from(vec![true, false, true, true, false]);
@@ -1629,5 +1658,83 @@ mod tests {
         let expected = left.bitwise_bin_op(&right, |a, b| a & b);
         let result = left.bitwise_bin_op_mut_or_clone(&right, |a, b| a & b);
         assert_eq!(result, expected);
+    }
+
+    #[test]
+    fn test_take_n_true_keeps_first_n_matches() {
+        let a = BooleanArray::from(vec![true, false, true, true, false, true, true]);
+        // true positions: 0, 2, 3, 5, 6
+        let r = a.clone().take_n_true(3);
+        assert_eq!(r.len(), a.len());
+        assert_eq!(r.true_count(), 3);
+        let out: Vec<bool> = (0..r.len()).map(|i| r.value(i)).collect();
+        assert_eq!(
+            out,
+            vec![true, false, true, true, false, false, false],
+            "first three trues should survive, the rest become false"
+        );
+    }
+
+    #[test]
+    fn test_take_n_true_passes_through_when_already_small_enough() {
+        let a = BooleanArray::from(vec![true, false, true, false]);
+        let r = a.clone().take_n_true(5);
+        assert_eq!(r.len(), a.len());
+        assert_eq!(r.true_count(), 2);
+        assert_eq!(r, a);
+    }
+
+    #[test]
+    fn test_take_n_true_zero_returns_all_false() {
+        let a = BooleanArray::from(vec![true, true, true]);
+        let r = a.take_n_true(0);
+        assert_eq!(r.len(), 3);
+        assert_eq!(r.true_count(), 0);
+    }
+
+    #[test]
+    fn test_take_n_true_preserves_nulls_and_skips_them() {
+        // Non-null trues: positions 0, 3, 5. Null at 2 must not count toward `n`.
+        let a = BooleanArray::from(vec![
+            Some(true),
+            Some(false),
+            None,
+            Some(true),
+            Some(false),
+            Some(true),
+        ]);
+        assert_eq!(a.true_count(), 3);
+        let len = a.len();
+
+        let r = a.take_n_true(2);
+        assert_eq!(r.len(), len);
+        assert_eq!(r.true_count(), 2);
+        // Null buffer is preserved unchanged.
+        assert_eq!(r.null_count(), 1);
+        assert!(r.is_null(2));
+        // First two non-null trues kept; the third (position 5) becomes false.
+        assert!(r.value(0));
+        assert!(!r.value(1));
+        assert!(r.value(3));
+        assert!(!r.value(4));
+        assert!(!r.value(5));
+    }
+
+    #[test]
+    fn test_take_n_true_empty_array() {
+        let a = BooleanArray::from(Vec::<bool>::new());
+        let r = a.take_n_true(5);
+        assert_eq!(r.len(), 0);
+        assert_eq!(r.true_count(), 0);
+    }
+
+    #[test]
+    fn test_take_n_true_unique_buffer() {
+        // unique buffer ownership -> mutable in-place path.
+        let arr = BooleanArray::from(vec![true, false, true, true, false, true, true]);
+        let result = arr.take_n_true(3);
+        assert_eq!(result.true_count(), 3);
+        let values: Vec<bool> = (0..result.len()).map(|i| result.value(i)).collect();
+        assert_eq!(values, vec![true, false, true, true, false, false, false]);
     }
 }

@@ -43,7 +43,7 @@ fn list_casts_only_convert_visible_values() -> TestResult {
     let source = Arc::new(Field::new("source", DataType::Decimal128(8, 1), true));
     let target = Arc::new(
         Field::new("amount", DataType::Decimal128(10, 2), true)
-            .with_metadata([("unit".to_owned(), "synthetic".to_owned())].into()),
+            .with_metadata([("unit", "synthetic")]),
     );
     let backing = ListArray::try_new(
         source.clone(),
@@ -366,8 +366,7 @@ fn list_casts_preserve_identity_and_apply_target_fields() -> TestResult {
                 );
             }
             let renamed = Arc::new(
-                Field::new("renamed", child_type, true)
-                    .with_metadata([("unit".to_owned(), "synthetic".to_owned())].into()),
+                Field::new("renamed", child_type, true).with_metadata([("unit", "synthetic")]),
             );
             for target_type in list_layouts(renamed) {
                 let output = cast(&input, &target_type)?;
@@ -399,8 +398,7 @@ fn zero_width_list_casts_keep_rows_and_nulls() -> TestResult {
             assert_eq!(input.len(), 2, "{source_type}");
             for child_type in [DataType::Int32, DataType::Int64] {
                 let target = Arc::new(
-                    Field::new("renamed", child_type, true)
-                        .with_metadata([("unit".to_owned(), "synthetic".to_owned())].into()),
+                    Field::new("renamed", child_type, true).with_metadata([("unit", "synthetic")]),
                 );
                 let mut target_types = list_layouts(target.clone());
                 target_types[4] = DataType::FixedSizeList(target, 0);

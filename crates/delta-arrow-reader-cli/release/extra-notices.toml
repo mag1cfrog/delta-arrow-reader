@@ -147,8 +147,8 @@ shared_files = ["crates/delta-arrow-reader-spark-sql/vendor/sail/LICENSE"]
 
 [[local]]
 project = "Apache Arrow Rust"
-revision = "0ff81c1215cc026a1de93ce3d2078df1ecba6f09"
-version = "58.4.0"
+revision = "5d46410e46b2f5c09fc5dbdef856efcc28541c85"
+version = "60.2.0"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
 packages = ["arrow-arith", "arrow-array", "arrow-cast"]
 

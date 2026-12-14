@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use crate::builder::{ArrayBuilder, FixedSizeBinaryBuilder, PrimitiveBuilder};
 use crate::types::ArrowDictionaryKeyType;
@@ -159,9 +146,13 @@ where
         Ok(Self {
             state,
             dedup,
-            keys_builder: new_keys
-                .into_builder()
-                .expect("underlying buffer has no references"),
+            keys_builder: new_keys.into_builder().map_err(|_| {
+                ArrowError::ComputeError(
+                    "Internal Error: the keys just derived from the source builder are \
+                     unexpectedly shared, so they cannot be reused as a builder"
+                        .to_string(),
+                )
+            })?,
             values_builder,
             byte_width,
         })
@@ -316,6 +307,7 @@ where
             .data_type(data_type)
             .child_data(vec![values.into_data()]);
 
+        // SAFETY: builder is constructed from valid key/value arrays produced by the builder
         DictionaryArray::from(unsafe { builder.build_unchecked() })
     }
 
@@ -335,6 +327,7 @@ where
             .data_type(data_type)
             .child_data(vec![values.into_data()]);
 
+        // SAFETY: builder is constructed from valid key/value arrays produced by the builder
         DictionaryArray::from(unsafe { builder.build_unchecked() })
     }
 
@@ -370,6 +363,7 @@ where
             .data_type(data_type)
             .child_data(vec![values.into_data()]);
 
+        // SAFETY: builder is constructed from valid key/value arrays produced by the builder
         DictionaryArray::from(unsafe { builder.build_unchecked() })
     }
 }
@@ -631,9 +625,9 @@ mod tests {
         assert_eq!(
             values,
             vec![
-                Some("aaa".as_bytes()),
-                Some("bbb".as_bytes()),
-                Some("ccc".as_bytes())
+                Some(b"aaa".as_slice()),
+                Some(b"bbb".as_slice()),
+                Some(b"ccc".as_slice())
             ]
         );
 
@@ -650,7 +644,7 @@ mod tests {
             .unwrap()
             .into_iter()
             .collect::<Vec<_>>();
-        assert_eq!(values, [Some("ddd".as_bytes()), Some("eee".as_bytes())]);
+        assert_eq!(values, [Some(b"ddd".as_slice()), Some(b"eee".as_slice())]);
 
         // Check that we have all of the expected values
         let all_values = dict2
@@ -663,11 +657,11 @@ mod tests {
         assert_eq!(
             all_values,
             [
-                Some("aaa".as_bytes()),
-                Some("bbb".as_bytes()),
-                Some("ccc".as_bytes()),
-                Some("ddd".as_bytes()),
-                Some("eee".as_bytes())
+                Some(b"aaa".as_slice()),
+                Some(b"bbb".as_slice()),
+                Some(b"ccc".as_slice()),
+                Some(b"ddd".as_slice()),
+                Some(b"eee".as_slice())
             ]
         );
     }

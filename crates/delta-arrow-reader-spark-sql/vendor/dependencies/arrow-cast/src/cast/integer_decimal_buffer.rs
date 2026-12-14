@@ -38,10 +38,10 @@ impl Drop for Recycled {
         // A result may be released on a different thread. Return its buffer
         // there, or free it normally if that thread's cache is full or gone.
         let _ = IDLE.try_with(|slot| {
-            if let Ok(mut slot) = slot.try_borrow_mut() {
-                if slot.is_none() {
-                    *slot = self.0.take();
-                }
+            if let Ok(mut slot) = slot.try_borrow_mut()
+                && slot.is_none()
+            {
+                *slot = self.0.take();
             }
         });
     }
@@ -56,7 +56,7 @@ pub(super) fn unary<T: ArrowPrimitiveType, D: ArrowPrimitiveType>(
         return array.unary(op);
     }
     let recycled = IDLE
-        .try_with(|slot| slot.try_borrow_mut().ok().and_then(|mut slot| slot.take()))
+        .try_with(|slot| slot.try_borrow_mut().ok()?.take())
         .ok()
         .flatten()
         .filter(|buffer| buffer.len() == bytes && buffer.as_ptr().cast::<D::Native>().is_aligned());
@@ -99,9 +99,10 @@ mod tests {
     #[test]
     fn reuse_preserves_retained_results_and_thread_ownership() {
         IDLE.with(|slot| slot.borrow_mut().take());
-        let source =
-            Int64Array::from_iter((0..8194).map(|i| (i % 5 != 0).then_some(i as i64 - 4000)))
-                .slice(1, 8192);
+        let source = (0..8194)
+            .map(|i| (i % 5 != 0).then_some(i as i64 - 4000))
+            .collect::<Int64Array>()
+            .slice(1, 8192);
         let first = unary::<Int64Type, Decimal128Type>(&source, i128::from);
         assert_eq!(
             first.get_buffer_memory_size(),

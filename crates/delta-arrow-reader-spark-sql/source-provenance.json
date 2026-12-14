@@ -35,8 +35,8 @@
     },
     {
       "package": "arrow-cast",
-      "version": "58.4.0",
-      "registry_archive_sha256": "3a8a327c9649f30d8406995f27642b68df354713cca3baaaf100f076f18d5f34",
+      "version": "60.2.0",
+      "registry_archive_sha256": "fcad6713dda348c245cd6ef36a578b4362c143c3a9dd829aa19e89f407c3e48b",
       "source": "vendor/dependencies/arrow-cast"
     },
     {
@@ -59,14 +59,14 @@
     },
     {
       "package": "arrow-array",
-      "version": "58.4.0",
-      "registry_archive_sha256": "ae33dad492b7df00a217563a7b0ef2874df68a0deea1b1a3acf628152f7f7a69",
+      "version": "60.2.0",
+      "registry_archive_sha256": "a7a75080e8066219ed2d1e3b8fd2eb0b1a4b35d03b6fa87fb1035e93bd8dac95",
       "source": "vendor/dependencies/arrow-array"
     },
     {
       "package": "arrow-arith",
-      "version": "58.4.0",
-      "registry_archive_sha256": "0a41203398f0eaa6f7ec8e62c0da742a21abf282c148fc157f6c35c90e29981a",
+      "version": "60.2.0",
+      "registry_archive_sha256": "e5a50de298a7c0069ad475c66db65e731df547e85a9e1e7b6e7e0bf8f0c53725",
       "source": "vendor/dependencies/arrow-arith"
     },
     {

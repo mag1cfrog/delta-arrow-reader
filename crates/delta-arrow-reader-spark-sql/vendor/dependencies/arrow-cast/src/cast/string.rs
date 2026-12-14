@@ -1,23 +1,26 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use crate::cast::*;
+use crate::parse::{
+    IntervalParseConfig, IntervalUnit as IntervalParseUnit, NANOS_PER_DAY,
+    parse_interval_month_day_nano_config,
+};
 use arrow_buffer::NullBuffer;
+
+pub(crate) fn cast_bool_to_string<A>(array: &dyn Array) -> Result<ArrayRef, ArrowError>
+where
+    A: Array + FromIterator<Option<&'static str>> + 'static,
+{
+    let array: A = array
+        .as_boolean()
+        .iter()
+        .map(|v| v.map(|b| if b { "true" } else { "false" }))
+        .collect();
+    Ok(Arc::new(array))
+}
 
 /// The first input row that the strict string parser could not convert.
 #[derive(Debug)]
@@ -101,7 +104,7 @@ pub(crate) fn value_to_string<O: OffsetSizeTrait>(
     let formatter = ArrayFormatter::try_new(array, &options.format_options)?;
     let nulls = array.nulls();
     for i in 0..array.len() {
-        match nulls.map(|x| x.is_null(i)).unwrap_or_default() {
+        match nulls.is_some_and(|x| x.is_null(i)) {
             true => builder.append_null(),
             false => {
                 formatter.value(i).write(&mut builder)?;
@@ -124,7 +127,7 @@ pub(crate) fn value_to_string_view(
     // TODO: replace with write to builder after https://github.com/apache/arrow-rs/issues/6373
     let mut buffer = String::new();
     for i in 0..array.len() {
-        match nulls.map(|x| x.is_null(i)).unwrap_or_default() {
+        match nulls.is_some_and(|x| x.is_null(i)) {
             true => builder.append_null(),
             false => {
                 // write to buffer first and then copy into target array
@@ -215,10 +218,117 @@ fn parse_string_rows_iter<'a, P: Parser, I: Iterator<Item = Option<&'a str>>>(
     (values, None)
 }
 
+/// Parse a string to a duration, accepting integer strings (interpreted
+/// in the target unit) and interval strings with units, such as
+/// `"1 hour 10 minutes"`.
+fn parse_duration<D>(string: &str) -> Result<i64, ArrowError>
+where
+    D: ArrowTemporalType<Native = i64> + Parser,
+{
+    if let Some(duration) = D::parse(string) {
+        return Ok(duration);
+    }
+
+    let (unit, scale) = match D::DATA_TYPE {
+        DataType::Duration(TimeUnit::Second) => (IntervalParseUnit::Second, 1_000_000_000),
+        DataType::Duration(TimeUnit::Millisecond) => (IntervalParseUnit::Millisecond, 1_000_000),
+        DataType::Duration(TimeUnit::Microsecond) => (IntervalParseUnit::Microsecond, 1_000),
+        DataType::Duration(TimeUnit::Nanosecond) => (IntervalParseUnit::Nanosecond, 1),
+        _ => unreachable!(),
+    };
+
+    let interval = parse_interval_month_day_nano_config(
+        string,
+        IntervalParseConfig::new(unit).reject_fractional_calendar_units(),
+    )
+    .map_err(|_| {
+        ArrowError::CastError(format!(
+            "Cannot cast string '{string}' to value of {} type",
+            D::DATA_TYPE
+        ))
+    })?;
+
+    if interval.months != 0 {
+        return Err(ArrowError::ComputeError(
+            "Cannot convert interval containing non-zero months to duration".to_string(),
+        ));
+    }
+
+    let nanos = NANOS_PER_DAY as i128 * interval.days as i128 + interval.nanoseconds as i128;
+    i64::try_from(nanos / scale as i128).map_err(|_| {
+        ArrowError::CastError(format!(
+            "Cannot cast string '{string}' to value of {} type",
+            D::DATA_TYPE
+        ))
+    })
+}
+
+/// Casts generic string arrays to a Duration type
+pub(crate) fn cast_string_to_duration<D, O>(
+    array: &dyn Array,
+    cast_options: &CastOptions,
+) -> Result<ArrayRef, ArrowError>
+where
+    D: ArrowTemporalType<Native = i64> + Parser,
+    O: OffsetSizeTrait,
+{
+    let string_array = array.as_string::<O>();
+    parse_duration_iter::<D, _>(
+        string_array.iter(),
+        cast_options,
+        string_array.nulls().cloned(),
+    )
+}
+
+/// Casts string view arrays to a Duration type
+pub(crate) fn cast_view_to_duration<D>(
+    array: &dyn Array,
+    cast_options: &CastOptions,
+) -> Result<ArrayRef, ArrowError>
+where
+    D: ArrowTemporalType<Native = i64> + Parser,
+{
+    let string_view_array = array.as_string_view();
+    parse_duration_iter::<D, _>(
+        string_view_array.iter(),
+        cast_options,
+        string_view_array.nulls().cloned(),
+    )
+}
+
+fn parse_duration_iter<'a, D, I>(
+    iter: I,
+    cast_options: &CastOptions,
+    nulls: Option<NullBuffer>,
+) -> Result<ArrayRef, ArrowError>
+where
+    D: ArrowTemporalType<Native = i64> + Parser,
+    I: Iterator<Item = Option<&'a str>>,
+{
+    let array = if cast_options.safe {
+        let iter = iter.map(|x| {
+            let v = x?;
+            parse_duration::<D>(v).ok()
+        });
+
+        unsafe { PrimitiveArray::<D>::from_trusted_len_iter(iter) }
+    } else {
+        let v = iter
+            .map(|x| match x {
+                Some(v) => parse_duration::<D>(v),
+                None => Ok(D::Native::default()),
+            })
+            .collect::<Result<Vec<_>, ArrowError>>()?;
+        PrimitiveArray::try_new(v.into(), nulls)?
+    };
+
+    Ok(Arc::new(array) as ArrayRef)
+}
+
 /// Casts generic string arrays to an ArrowTimestampType (TimeStampNanosecondArray, etc.)
 pub(crate) fn cast_string_to_timestamp<O: OffsetSizeTrait, T: ArrowTimestampType>(
     array: &dyn Array,
-    to_tz: &Option<Arc<str>>,
+    to_tz: Option<&Arc<str>>,
     cast_options: &CastOptions,
 ) -> Result<ArrayRef, ArrowError> {
     let array = array.as_string::<O>();
@@ -229,13 +339,13 @@ pub(crate) fn cast_string_to_timestamp<O: OffsetSizeTrait, T: ArrowTimestampType
         }
         None => cast_string_to_timestamp_impl(array.iter(), &Utc, cast_options)?,
     };
-    Ok(Arc::new(out.with_timezone_opt(to_tz.clone())))
+    Ok(Arc::new(out.with_timezone_opt(to_tz.cloned())))
 }
 
 /// Casts string view arrays to an ArrowTimestampType (TimeStampNanosecondArray, etc.)
 pub(crate) fn cast_view_to_timestamp<T: ArrowTimestampType>(
     array: &dyn Array,
-    to_tz: &Option<Arc<str>>,
+    to_tz: Option<&Arc<str>>,
     cast_options: &CastOptions,
 ) -> Result<ArrayRef, ArrowError> {
     let array = array.as_string_view();
@@ -246,7 +356,7 @@ pub(crate) fn cast_view_to_timestamp<T: ArrowTimestampType>(
         }
         None => cast_string_to_timestamp_impl(array.iter(), &Utc, cast_options)?,
     };
-    Ok(Arc::new(out.with_timezone_opt(to_tz.clone())))
+    Ok(Arc::new(out.with_timezone_opt(to_tz.cloned())))
 }
 
 fn cast_string_to_timestamp_impl<
@@ -261,10 +371,8 @@ fn cast_string_to_timestamp_impl<
 ) -> Result<PrimitiveArray<T>, ArrowError> {
     if cast_options.safe {
         let iter = iter.map(|v| {
-            v.and_then(|v| {
-                let naive = string_to_datetime(tz, v).ok()?.naive_utc();
-                T::from_naive_datetime(naive, None)
-            })
+            let naive = string_to_datetime(tz, v?).ok()?.naive_utc();
+            T::from_naive_datetime(naive, None)
         });
         // Benefit:
         //     20% performance improvement
@@ -410,7 +518,7 @@ where
     F: Fn(&str) -> Result<ArrowType::Native, ArrowError> + Copy,
 {
     let interval_array = if cast_options.safe {
-        let iter = iter.map(|v| v.and_then(|v| parse_function(v).ok()));
+        let iter = iter.map(|v| parse_function(v?).ok());
 
         // Benefit:
         //     20% performance improvement
@@ -438,7 +546,7 @@ where
     B: Extend<Option<&'a str>>,
     I: Iterator<Item = Option<&'a [u8]>>,
 {
-    builder.extend(iter.map(|value| value.and_then(|bytes| std::str::from_utf8(bytes).ok())));
+    builder.extend(iter.map(|value| std::str::from_utf8(value?).ok()));
 }
 
 pub(crate) fn cast_binary_to_string<O: OffsetSizeTrait>(
@@ -459,9 +567,11 @@ pub(crate) fn cast_binary_to_string<O: OffsetSizeTrait>(
                 .all(|value| std::str::from_utf8(value).is_ok())
         {
             true => {
-                // Only visible non-NULL values contribute to this fallback.
-                let mut builder =
-                    GenericStringBuilder::<O>::with_capacity(array.len(), array.value_data().len());
+                // Retained bytes outside the slice and NULL payloads need not be UTF-8.
+                // Reserve only the bytes the offsets span, not the whole values buffer.
+                let offsets = array.offsets();
+                let data_len = (offsets.last() - offsets.first()).as_usize();
+                let mut builder = GenericStringBuilder::<O>::with_capacity(array.len(), data_len);
 
                 extend_valid_utf8(&mut builder, array.iter());
                 Ok(Arc::new(builder.finish()))
