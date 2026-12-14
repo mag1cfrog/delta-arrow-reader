@@ -8,6 +8,10 @@ The implementation consolidates the accepted frozen Spark experiment. It is not
 enabled in the DAR CLI or Python package. Known compatibility gaps remain in the
 [restart plan](../../plans/spark-sql-restart.md).
 
+Before changing a function, planning rule or dependency override, read the
+[Spark SQL decisions](docs/decisions/README.md). They explain which code
+the engine owns and how to compare staging with published crates.
+
 The [read-only analytics checklist](tests/fixtures/real-delta-integration/README.md#read-only-analytics-on-registered-delta-tables)
 lists the query forms under review for the first release on registered Delta
 tables. It links each form to a Spark 4.2.0 reference in both ANSI modes.
