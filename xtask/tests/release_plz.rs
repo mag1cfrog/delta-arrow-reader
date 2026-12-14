@@ -497,3 +497,153 @@ fn release_pr_uses_a_prepared_config_outside_the_checkout() -> Result<()> {
     assert!(publish["with"]["config"].is_null());
     Ok(())
 }
+
+#[test]
+fn runner_lock_sync_uses_the_release_pr_result_only() -> Result<()> {
+    let workflow: Value =
+        serde_yaml_ng::from_str(include_str!("../../.github/workflows/release-plz.yml"))?;
+    let steps = workflow["jobs"]["release-pr"]["steps"].as_array().unwrap();
+    let create = steps
+        .iter()
+        .position(|step| step["with"]["command"] == "release-pr")
+        .unwrap();
+    assert_eq!(steps[create]["id"], "release-pr");
+    let sync = &steps[create + 1];
+    assert_eq!(sync["if"], "steps.release-pr.outputs.prs_created == 'true'");
+    assert_eq!(
+        sync["env"]["RELEASE_PR"],
+        "${{ steps.release-pr.outputs.pr }}"
+    );
+    assert_eq!(
+        sync["env"]["GH_TOKEN"],
+        "${{ steps.generate-token.outputs.token }}"
+    );
+    assert_eq!(sync["run"], "cargo xtask sync-release-runner-lock");
+    Ok(())
+}
+
+#[cfg(unix)]
+#[test]
+fn runner_lock_sync_changes_only_the_local_reader_in_a_fresh_release_pr() -> Result<()> {
+    use base64::{Engine as _, engine::general_purpose::STANDARD};
+    use serde_json::json;
+    use std::os::unix::fs::PermissionsExt;
+
+    let dir = tempfile::tempdir()?;
+    let root = dir.path();
+    let repo = "mag1cfrog/delta-arrow-reader";
+    let branch = "release-plz-test";
+    let base = "a".repeat(40);
+    let head = "b".repeat(40);
+    let path = "benches/selective_read/runners/dar/Cargo.lock";
+    let lock = "[[package]]\nname = \"delta-arrow-reader\"\nversion = \"1.2.3\"\ndependencies = [\n \"other\",\n]\n\n[[package]]\nname = \"other\"\nversion = \"1.2.3\"\n";
+    let updated = lock.replacen("1.2.3", "1.2.4", 1);
+    fs::create_dir_all(root.join(path).parent().unwrap())?;
+    fs::write(root.join(path), lock)?;
+    fs::write(
+        root.join("Cargo.toml"),
+        "[workspace.package]\nversion = \"1.2.3\"\n",
+    )?;
+    let pr = json!({
+        "number": 123, "state": "open", "user": {"login": "release-plz-bot-mag1cfrog[bot]"},
+        "base": {"repo": {"full_name": repo}, "ref": "main", "sha": base},
+        "head": {"repo": {"full_name": repo}, "ref": branch, "sha": head}
+    });
+    let gh = root.join("gh");
+    fs::write(
+        &gh,
+        r#"#!/bin/sh
+set -eu
+case "$*" in
+  *'repos/mag1cfrog/delta-arrow-reader/pulls/123') cat pr.json ;;
+  *"commits/$HEAD_SHA") cat commit.json ;;
+  *"contents/Cargo.toml?ref=$HEAD_SHA "*) cat release.toml ;;
+  *"contents/benches/selective_read/runners/dar/Cargo.lock?ref=$HEAD_SHA "*) cat remote.lock ;;
+  *'graphql --input '*)
+    for arg do input=$arg; done
+    cp "$input" request.json
+    test ! -e race || exit 1
+    printf '{"data":{"createCommitOnBranch":{"commit":{"oid":"cccccccccccccccccccccccccccccccccccccccc"}}}}' ;;
+  *) echo "unexpected gh command $*" >&2; exit 1 ;;
+esac
+"#,
+    )?;
+    fs::set_permissions(&gh, fs::Permissions::from_mode(0o755))?;
+    let run = || {
+        Command::new(env!("CARGO_BIN_EXE_xtask"))
+            .arg("sync-release-runner-lock")
+            .current_dir(root)
+            .env("PATH", format!("{}:/usr/bin:/bin", root.display()))
+            .env("GITHUB_REPOSITORY", repo)
+            .env("GITHUB_SHA", &base)
+            .env("HEAD_SHA", &head)
+            .env(
+                "RELEASE_PR",
+                json!({"number":123, "head_branch":branch, "base_branch":"main"}).to_string(),
+            )
+            .output()
+    };
+    fs::write(root.join("pr.json"), pr.to_string())?;
+    let commit = json!({"parents":[{"sha":base}], "sha":head, "author":pr["user"]});
+    fs::write(root.join("commit.json"), commit.to_string())?;
+    fs::write(
+        root.join("release.toml"),
+        "[workspace.package]\nversion = \"1.2.4\"\n",
+    )?;
+    fs::write(root.join("remote.lock"), lock)?;
+    let output = run()?;
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
+    let request = root.join("request.json");
+    let body: Value = serde_json::from_slice(&fs::read(&request)?)?;
+    let input = &body["variables"]["input"];
+    assert_eq!(
+        input["branch"],
+        json!({"repositoryNameWithOwner":repo, "branchName":branch})
+    );
+    assert_eq!(input["expectedHeadOid"], head);
+    assert_eq!(
+        input["fileChanges"],
+        json!({"additions":[{"path":path,"contents":STANDARD.encode(&updated)}]})
+    );
+    assert_eq!(fs::read_to_string(root.join(path))?, lock);
+    fs::remove_file(&request)?;
+    fs::write(root.join("race"), "")?;
+    assert!(!run()?.status.success());
+    fs::remove_file(&request)?;
+    fs::remove_file(root.join("race"))?;
+    fs::write(root.join("remote.lock"), &updated)?;
+    assert!(run()?.status.success());
+    assert!(!request.exists());
+    fs::write(root.join("remote.lock"), format!("{lock}# other changes\n"))?;
+    assert!(!run()?.status.success());
+    assert!(!request.exists());
+    fs::write(root.join("remote.lock"), lock)?;
+    for key in ["/sha", "/parents/0/sha", "/author/login"] {
+        let mut invalid = commit.clone();
+        *invalid.pointer_mut(key).unwrap() = json!("unexpected");
+        fs::write(root.join("commit.json"), invalid.to_string())?;
+        assert!(!run()?.status.success(), "{key}");
+        assert!(!request.exists());
+    }
+    fs::write(root.join("commit.json"), commit.to_string())?;
+    for key in [
+        "/user/login",
+        "/base/ref",
+        "/base/sha",
+        "/head/ref",
+        "/head/repo/full_name",
+        "/state",
+        "/head/sha",
+    ] {
+        let mut invalid = pr.clone();
+        *invalid.pointer_mut(key).unwrap() = json!("unexpected");
+        fs::write(root.join("pr.json"), invalid.to_string())?;
+        assert!(!run()?.status.success(), "{key}");
+        assert!(!request.exists());
+    }
+    Ok(())
+}
