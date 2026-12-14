@@ -21,9 +21,10 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use crate::PhysicalExpr;
-use crate::expressions::Literal;
+use crate::expressions::{BinaryExpr, Column, Literal};
+use crate::utils::plan_expression_input_projection;
 
-use arrow::array::{Array, RecordBatch};
+use arrow::array::{Array, Float64Array, RecordBatch};
 use arrow::datatypes::{DataType, FieldRef, Schema};
 use datafusion_common::config::{ConfigEntry, ConfigOptions};
 use datafusion_common::{Result, ScalarValue, internal_err};
@@ -31,9 +32,30 @@ use datafusion_expr::interval_arithmetic::Interval;
 use datafusion_expr::sort_properties::ExprProperties;
 use datafusion_expr::type_coercion::functions::fields_with_udf;
 use datafusion_expr::{
-    ColumnarValue, ExpressionPlacement, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF,
-    ScalarUDFImpl, Volatility, expr_vec_fmt,
+    ColumnarValue, EvaluatedRowPrefix, ExpressionPlacement, Operator, ReturnFieldArgs,
+    ScalarFunctionArgs, ScalarUDF, ScalarUDFImpl, Volatility, expr_vec_fmt,
 };
+
+// This addition has no casts, callbacks or arithmetic errors on excluded rows.
+fn is_float64_column_plus_literal(expr: &dyn PhysicalExpr, batch: &RecordBatch) -> bool {
+    let Some(addition) = expr.downcast_ref::<BinaryExpr>() else {
+        return false;
+    };
+    if addition.op() != &Operator::Plus {
+        return false;
+    }
+    let (Some(column), Some(literal)) = (
+        addition.left().downcast_ref::<Column>(),
+        addition.right().downcast_ref::<Literal>(),
+    ) else {
+        return false;
+    };
+    matches!(literal.value(), ScalarValue::Float64(_))
+        && batch
+            .columns()
+            .get(column.index())
+            .is_some_and(|array| array.as_any().is::<Float64Array>())
+}
 
 /// Physical expression of a scalar function
 pub struct ScalarFunctionExpr {
@@ -42,6 +64,11 @@ pub struct ScalarFunctionExpr {
     args: Vec<Arc<dyn PhysicalExpr>>,
     return_field: FieldRef,
     config_options: Arc<ConfigOptions>,
+    // Fixed by the UDF instance at planning time, avoiding a per-batch trait call.
+    short_circuit_first_arg_null: bool,
+    short_circuit_any_arg_null: bool,
+    returns_first_non_null: bool,
+    requires_row_ordered_errors: bool,
 }
 
 impl Debug for ScalarFunctionExpr {
@@ -56,6 +83,319 @@ impl Debug for ScalarFunctionExpr {
 }
 
 impl ScalarFunctionExpr {
+    fn evaluate_eager_and_invoke(
+        &self,
+        batch: &RecordBatch,
+        retain_row_errors: bool,
+    ) -> Result<EvaluatedRowPrefix> {
+        use arrow::array::BooleanArray;
+
+        let mut active: Option<BooleanArray> = None;
+        let mut args: Vec<ColumnarValue> = Vec::with_capacity(self.args.len());
+        let mut pending_failure = None;
+        let mut rows = batch.num_rows();
+        let evaluate_selected =
+            |expr: &dyn PhysicalExpr, input: &RecordBatch, mask: &BooleanArray| {
+                if retain_row_errors {
+                    expr.evaluate_selected_rows_until_error(input, mask)
+                } else {
+                    expr.evaluate_selection(input, mask)
+                        .map(EvaluatedRowPrefix::complete)
+                }
+            };
+        for expr in &self.args {
+            let prefix_batch;
+            let input = if rows == batch.num_rows() {
+                batch
+            } else {
+                prefix_batch = batch.slice(0, rows);
+                &prefix_batch
+            };
+            let mut output = match &active {
+                Some(mask) => {
+                    if !mask.has_true() {
+                        evaluate_selected(expr.as_ref(), input, mask)?
+                    } else if let Some(literal) = expr.downcast_ref::<Literal>() {
+                        // Reuse the stored scalar instead of filtering the whole input batch.
+                        EvaluatedRowPrefix::complete(ColumnarValue::Scalar(
+                            literal.value().clone(),
+                        ))
+                    } else {
+                        let (projection, projected) =
+                            plan_expression_input_projection(expr)?;
+                        if projection.len() < input.num_columns() {
+                            let selected_input = input.project(&projection)?;
+                            evaluate_selected(projected.as_ref(), &selected_input, mask)?
+                        } else {
+                            evaluate_selected(expr.as_ref(), input, mask)?
+                        }
+                    }
+                }
+                None if retain_row_errors => expr.evaluate_rows_until_error(input)?,
+                None => EvaluatedRowPrefix::complete(expr.evaluate(input)?),
+            };
+            if retain_row_errors {
+                output.validate(rows)?;
+            }
+            if let Some(failure) = output.failure.take() {
+                rows = failure.row_index;
+                if rows == 0 {
+                    return Ok(EvaluatedRowPrefix {
+                        values: ColumnarValue::Array(arrow::array::new_empty_array(
+                            self.return_type(),
+                        )),
+                        failure: Some(failure),
+                    });
+                }
+                for value in &mut args {
+                    if let ColumnarValue::Array(array) = value {
+                        *array = array.slice(0, rows);
+                    }
+                }
+                if let Some(mask) = &mut active {
+                    *mask = mask.slice(0, rows);
+                }
+                pending_failure = Some(failure);
+            }
+            if self.short_circuit_any_arg_null {
+                match &output.values {
+                    ColumnarValue::Scalar(value) if value.is_null() => {
+                        active = Some(BooleanArray::from(vec![false; rows]));
+                    }
+                    ColumnarValue::Array(array) => {
+                        if let Some(nulls) = array.logical_nulls()
+                            && nulls.null_count() > 0
+                        {
+                            // Selection already restores NULLs for previously skipped rows.
+                            active = Some(BooleanArray::new(nulls.inner().clone(), None));
+                        }
+                    }
+                    _ => {}
+                }
+            }
+            args.push(output.values);
+        }
+        let prefix_batch;
+        let input = if rows == batch.num_rows() {
+            batch
+        } else {
+            prefix_batch = batch.slice(0, rows);
+            &prefix_batch
+        };
+        let mut output = self.invoke_evaluated_rows(input, args, retain_row_errors)?;
+        if output.failure.is_none() {
+            output.failure = pending_failure;
+        }
+        if retain_row_errors {
+            output.validate(batch.num_rows())?;
+        }
+        Ok(output)
+    }
+
+    fn evaluate_first_non_null(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
+        use arrow::compute::{is_null, kernels::zip::zip};
+
+        let Some((first, rest)) = self.args.split_first() else {
+            return internal_err!("{} requires at least one argument", self.name);
+        };
+        let mut result = first.evaluate(batch)?;
+        for expr in rest {
+            result = match result {
+                ColumnarValue::Scalar(value) if value.is_null() => {
+                    expr.evaluate(batch)?
+                }
+                ColumnarValue::Scalar(_) => break,
+                ColumnarValue::Array(array) => {
+                    let pending = is_null(&array)?;
+                    if pending.true_count() == 0 {
+                        return Ok(ColumnarValue::Array(array));
+                    }
+                    if pending.true_count() == batch.num_rows() {
+                        expr.evaluate(batch)?
+                    } else {
+                        let next = expr
+                            .evaluate_selection(batch, &pending)?
+                            .into_array(batch.num_rows())?;
+                        ColumnarValue::Array(zip(&pending, &next, &array)?)
+                    }
+                }
+            };
+        }
+        Ok(result)
+    }
+
+    // Invoked after argument evaluation and any NULL selection.
+    // Keep the normal result validation.
+    fn invoke_evaluated(
+        &self,
+        batch: &RecordBatch,
+        args: Vec<ColumnarValue>,
+    ) -> Result<ColumnarValue> {
+        self.invoke_evaluated_rows(batch, args, false)?
+            .into_result()
+    }
+
+    fn invoke_evaluated_rows(
+        &self,
+        batch: &RecordBatch,
+        args: Vec<ColumnarValue>,
+        retain_row_errors: bool,
+    ) -> Result<EvaluatedRowPrefix> {
+        let arg_fields = self
+            .args
+            .iter()
+            .map(|e| e.return_field(batch.schema_ref()))
+            .collect::<Result<Vec<_>>>()?;
+
+        let input_empty = args.is_empty();
+        let input_all_scalar = args
+            .iter()
+            .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
+
+        // evaluate the function
+        let function_args = ScalarFunctionArgs {
+            args,
+            arg_fields,
+            number_rows: batch.num_rows(),
+            return_field: Arc::clone(&self.return_field),
+            config_options: Arc::clone(&self.config_options),
+        };
+        let mut output = if retain_row_errors {
+            self.fun.invoke_rows_until_error(function_args)?
+        } else {
+            EvaluatedRowPrefix::complete(self.fun.invoke_with_args(function_args)?)
+        };
+        let rows = output
+            .failure
+            .as_ref()
+            .map_or(batch.num_rows(), |failure| failure.row_index);
+
+        if let ColumnarValue::Array(array) = &output.values
+            && array.len() != rows
+        {
+            // If the arguments are a non-empty slice of scalar values, we can assume that
+            // returning a one-element array is equivalent to returning a scalar.
+            let preserve_scalar = array.len() == 1 && !input_empty && input_all_scalar;
+            if preserve_scalar && output.failure.is_none() {
+                output.values =
+                    ColumnarValue::Scalar(ScalarValue::try_from_array(array, 0)?);
+            } else {
+                return internal_err!(
+                    "UDF {} returned a different number of rows than expected. Expected: {}, Got: {}",
+                    self.name,
+                    rows,
+                    array.len()
+                );
+            }
+        }
+        Ok(output)
+    }
+
+    fn evaluate_legacy(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
+        // Empty batches skip all arguments on conditional evaluation paths.
+        if batch.num_rows() == 0
+            && (self.returns_first_non_null
+                || self.short_circuit_first_arg_null
+                || self.short_circuit_any_arg_null)
+        {
+            return Ok(ColumnarValue::Array(arrow::array::new_empty_array(
+                self.return_type(),
+            )));
+        }
+        if self.returns_first_non_null {
+            return self.evaluate_first_non_null(batch);
+        }
+        if self.short_circuit_any_arg_null {
+            return self.evaluate_eager_and_invoke(batch, false)?.into_result();
+        }
+        let Some(first) = self.args.first() else {
+            return self.invoke_evaluated(batch, Vec::new());
+        };
+        let first = first.evaluate(batch)?;
+        if self.short_circuit_first_arg_null {
+            use arrow::array::{Array, BooleanArray, new_null_array};
+            use arrow::compute::{filter, filter_record_batch};
+            use datafusion_physical_expr_common::utils::scatter;
+            match &first {
+                ColumnarValue::Scalar(value) if value.is_null() => {
+                    return Ok(ColumnarValue::Scalar(ScalarValue::try_new_null(
+                        self.return_type(),
+                    )?));
+                }
+                ColumnarValue::Array(array) => {
+                    if let Some(nulls) = array.logical_nulls()
+                        && nulls.null_count() > 0
+                    {
+                        if nulls.null_count() == array.len() {
+                            return Ok(ColumnarValue::Array(new_null_array(
+                                self.return_type(),
+                                array.len(),
+                            )));
+                        }
+                        if array.len() == batch.num_rows() && self.args.len() == 2 {
+                            let right = &self.args[1];
+                            let right_type = if let Some(column) =
+                                right.downcast_ref::<Column>()
+                            {
+                                batch
+                                    .columns()
+                                    .get(column.index())
+                                    .map(|a| a.data_type().clone())
+                            } else if let Some(literal) = right.downcast_ref::<Literal>()
+                            {
+                                Some(literal.value().data_type())
+                            } else if array.data_type() == &DataType::Float64
+                                && is_float64_column_plus_literal(right.as_ref(), batch)
+                            {
+                                Some(DataType::Float64)
+                            } else {
+                                None
+                            };
+                            if right_type.is_some_and(|right_type| {
+                                self.fun.kernel_accepts_null_first_arg(&[
+                                    array.data_type().clone(),
+                                    right_type,
+                                ])
+                            }) {
+                                let right = right.evaluate(batch)?;
+                                return self.invoke_evaluated(batch, vec![first, right]);
+                            }
+                        }
+                        let mask = BooleanArray::new(nulls.inner().clone(), None);
+                        let selected = filter_record_batch(batch, &mask)?;
+                        // A column has already been filtered with the input batch.
+                        // Reuse it; computed left operands still need their own selection.
+                        let selected_first =
+                            if let Some(column) = self.args[0].downcast_ref::<Column>() {
+                                Arc::clone(selected.column(column.index()))
+                            } else {
+                                filter(array.as_ref(), &mask)?
+                            };
+                        let mut args = Vec::with_capacity(self.args.len());
+                        args.push(ColumnarValue::Array(selected_first));
+                        for expr in &self.args[1..] {
+                            args.push(expr.evaluate(&selected)?);
+                        }
+                        let result = self
+                            .invoke_evaluated(&selected, args)?
+                            .into_array(selected.num_rows())?;
+                        return Ok(ColumnarValue::Array(scatter(
+                            &mask,
+                            result.as_ref(),
+                        )?));
+                    }
+                }
+                _ => {}
+            }
+        }
+        let mut args = Vec::with_capacity(self.args.len());
+        args.push(first);
+        for expr in &self.args[1..] {
+            args.push(expr.evaluate(batch)?);
+        }
+        self.invoke_evaluated(batch, args)
+    }
+
     /// Create a new Scalar function
     pub fn new(
         name: &str,
@@ -65,6 +405,10 @@ impl ScalarFunctionExpr {
         config_options: Arc<ConfigOptions>,
     ) -> Self {
         Self {
+            requires_row_ordered_errors: fun.inner().requires_row_ordered_errors(),
+            returns_first_non_null: fun.inner().returns_first_non_null_argument(),
+            short_circuit_first_arg_null: fun.inner().short_circuits_on_null_first_arg(),
+            short_circuit_any_arg_null: fun.inner().short_circuits_on_any_null_argument(),
             fun,
             name: name.to_owned(),
             args,
@@ -99,6 +443,10 @@ impl ScalarFunctionExpr {
         };
         let return_field = fun.return_field_from_args(ret_args)?;
         Ok(Self {
+            requires_row_ordered_errors: fun.inner().requires_row_ordered_errors(),
+            returns_first_non_null: fun.inner().returns_first_non_null_argument(),
+            short_circuit_first_arg_null: fun.inner().short_circuits_on_null_first_arg(),
+            short_circuit_any_arg_null: fun.inner().short_circuits_on_any_null_argument(),
             fun,
             name,
             args,
@@ -202,6 +550,10 @@ impl PartialEq for ScalarFunctionExpr {
             args,
             return_field,
             config_options,
+            short_circuit_first_arg_null: _, // derived from fun
+            short_circuit_any_arg_null: _,   // derived from fun
+            returns_first_non_null: _,       // derived from fun
+            requires_row_ordered_errors: _,  // derived from fun
         } = self;
         fun.eq(&o.fun)
             && name.eq(&o.name)
@@ -221,6 +573,10 @@ impl Hash for ScalarFunctionExpr {
             args,
             return_field,
             config_options: _, // expensive to hash, and often equal
+            short_circuit_first_arg_null: _, // derived from fun
+            short_circuit_any_arg_null: _, // derived from fun
+            returns_first_non_null: _, // derived from fun
+            requires_row_ordered_errors: _, // derived from fun
         } = self;
         fun.hash(state);
         name.hash(state);
@@ -245,50 +601,39 @@ impl PhysicalExpr for ScalarFunctionExpr {
     }
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        let args = self
-            .args
-            .iter()
-            .map(|e| e.evaluate(batch))
-            .collect::<Result<Vec<_>>>()?;
-
-        let arg_fields = self
-            .args
-            .iter()
-            .map(|e| e.return_field(batch.schema_ref()))
-            .collect::<Result<Vec<_>>>()?;
-
-        let input_empty = args.is_empty();
-        let input_all_scalar = args
-            .iter()
-            .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
-
-        // evaluate the function
-        let output = self.fun.invoke_with_args(ScalarFunctionArgs {
-            args,
-            arg_fields,
-            number_rows: batch.num_rows(),
-            return_field: Arc::clone(&self.return_field),
-            config_options: Arc::clone(&self.config_options),
-        })?;
-
-        if let ColumnarValue::Array(array) = &output
-            && array.len() != batch.num_rows()
-        {
-            // If the arguments are a non-empty slice of scalar values, we can assume that
-            // returning a one-element array is equivalent to returning a scalar.
-            let preserve_scalar = array.len() == 1 && !input_empty && input_all_scalar;
-            return if preserve_scalar {
-                ScalarValue::try_from_array(array, 0).map(ColumnarValue::Scalar)
-            } else {
-                internal_err!(
-                    "UDF {} returned a different number of rows than expected. Expected: {}, Got: {}",
-                    self.name,
-                    batch.num_rows(),
-                    array.len()
-                )
-            };
+        if self.requires_row_ordered_errors {
+            self.evaluate_rows_until_error(batch)?.into_result()
+        } else {
+            self.evaluate_legacy(batch)
         }
-        Ok(output)
+    }
+
+    fn evaluate_rows_until_error(
+        &self,
+        batch: &RecordBatch,
+    ) -> Result<EvaluatedRowPrefix> {
+        if self.returns_first_non_null || self.short_circuit_first_arg_null {
+            // shortcut: these conditional owners return opaque errors, add branch-prefix assembly when needed.
+            return self
+                .evaluate_legacy(batch)
+                .map(EvaluatedRowPrefix::complete);
+        }
+        if batch.num_rows() == 0 && self.short_circuit_any_arg_null {
+            return Ok(EvaluatedRowPrefix::complete(ColumnarValue::Array(
+                arrow::array::new_empty_array(self.return_type()),
+            )));
+        }
+        self.evaluate_eager_and_invoke(batch, true)
+    }
+
+    fn evaluate_selected_rows_until_error(
+        &self,
+        batch: &RecordBatch,
+        selection: &arrow::array::BooleanArray,
+    ) -> Result<EvaluatedRowPrefix> {
+        datafusion_physical_expr_common::physical_expr::evaluate_selected_rows_until_error(
+            self, batch, selection,
+        )
     }
 
     fn return_field(&self, _input_schema: &Schema) -> Result<FieldRef> {

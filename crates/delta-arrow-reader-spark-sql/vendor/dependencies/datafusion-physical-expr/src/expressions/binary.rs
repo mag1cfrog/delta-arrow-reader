@@ -236,6 +236,68 @@ fn boolean_op(
     op(ll, rr).map(|t| Arc::new(t) as _)
 }
 
+/// Reuse an owned floating intermediate before falling back to borrowed addition.
+/// An Int64 right operand represents a fused Int64-to-Float64 cast.
+fn apply_float64_add(lhs: ColumnarValue, rhs: &ColumnarValue) -> Result<ColumnarValue> {
+    use arrow::buffer::NullBuffer;
+    use arrow::compute::kernels::numeric::add;
+
+    let lhs = match (lhs, rhs) {
+        (ColumnarValue::Array(left), ColumnarValue::Array(right))
+            if Arc::strong_count(&left) == 1
+                && left.len() == right.len()
+                && left
+                    .as_primitive::<Float64Type>()
+                    .values()
+                    .inner()
+                    .ptr_offset()
+                    == 0 =>
+        {
+            let values = left.as_primitive::<Float64Type>().clone();
+            drop(left);
+            let (_, values, nulls) = values.into_parts();
+            // Retain the allocation layout and explicitly preserve prefix-slice length.
+            match values.into_inner().into_mutable() {
+                Ok(mut values) => {
+                    values.truncate(right.len() * size_of::<f64>());
+                    if right.data_type() == &DataType::Int64 {
+                        // Same conversion as num_traits' Int64-to-Float64 cast:
+                        // rounding is possible, but overflow is not.
+                        values
+                            .typed_data_mut::<f64>()
+                            .iter_mut()
+                            .zip(right.as_primitive::<Int64Type>().values())
+                            .for_each(|(left, right)| *left += *right as f64);
+                    } else {
+                        values
+                            .typed_data_mut::<f64>()
+                            .iter_mut()
+                            .zip(right.as_primitive::<Float64Type>().values())
+                            .for_each(|(left, right)| *left += *right);
+                    }
+                    let nulls = NullBuffer::union(nulls.as_ref(), right.nulls());
+                    return Ok(ColumnarValue::Array(Arc::new(Float64Array::new(
+                        values.into(),
+                        nulls,
+                    ))));
+                }
+                Err(values) => ColumnarValue::Array(Arc::new(Float64Array::new(
+                    values.into(),
+                    nulls,
+                ))),
+            }
+        }
+        // ponytail: nonzero offsets and right-buffer reuse stay on borrowed addition.
+        (lhs, _) => lhs,
+    };
+    if rhs.data_type() == DataType::Int64 {
+        // Int64-to-Float64 produces the same values in strict and safe modes.
+        apply(&lhs, &rhs.cast_to(&DataType::Float64, None)?, add)
+    } else {
+        apply(&lhs, rhs, add)
+    }
+}
+
 /// Returns true if both operands are Date types (Date32 or Date64)
 /// Used to detect Date - Date operations which should return Int64 (days difference)
 fn is_date_minus_date(lhs: &DataType, rhs: &DataType) -> bool {
@@ -548,6 +610,9 @@ impl PhysicalExpr for BinaryExpr {
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         use arrow::compute::kernels::numeric::*;
 
+        if batch.num_rows() == 0 && matches!(self.op, Operator::And | Operator::Or) {
+            return Ok(ColumnarValue::Array(new_empty_array(&DataType::Boolean)));
+        }
         if self.op == Operator::And {
             return self.evaluate_conjunction(batch);
         }
@@ -557,7 +622,32 @@ impl PhysicalExpr for BinaryExpr {
 
         // Check if we can apply short-circuit evaluation.
         match check_short_circuit(&lhs, &self.op) {
-            ShortCircuitStrategy::None => {}
+            ShortCircuitStrategy::None => {
+                // A true LHS must suppress even a fallible RHS. NULL still needs it.
+                if self.op == Operator::Or
+                    && let ColumnarValue::Array(left) = &lhs
+                    && let Ok(left) = as_boolean_array(left)
+                    && left.has_true()
+                    && !is_cheap_and_infallible(&self.right, batch.schema_ref())
+                {
+                    let mask = BooleanArray::new(
+                        match left.nulls() {
+                            Some(nulls) => &!left.values() | &!nulls.inner(),
+                            None => !left.values(),
+                        },
+                        None,
+                    );
+                    let rhs = self.right.evaluate_selection(batch, &mask)?;
+                    return self
+                        .evaluate_with_resolved_args(
+                            lhs.into_array(batch.num_rows())?,
+                            &DataType::Boolean,
+                            rhs.into_array(batch.num_rows())?,
+                            &DataType::Boolean,
+                        )
+                        .map(ColumnarValue::Array);
+                }
+            }
             ShortCircuitStrategy::ReturnLeft => return Ok(lhs),
             ShortCircuitStrategy::ReturnRight => {
                 let rhs = self.right.evaluate(batch)?;
@@ -618,8 +708,22 @@ impl PhysicalExpr for BinaryExpr {
             }
         }
 
-        let rhs = self.right.evaluate(batch)?;
         let left_data_type = lhs.data_type();
+        if self.op == Operator::Plus && left_data_type == DataType::Float64 {
+            if let Some(cast) = self.right.downcast_ref::<crate::expressions::CastExpr>()
+            {
+                if cast.cast_type() == &DataType::Float64 {
+                    // Evaluate each operand once, in the original left-to-right order.
+                    let rhs = cast.expr().evaluate(batch)?;
+                    if rhs.data_type() == DataType::Int64 {
+                        return apply_float64_add(lhs, &rhs);
+                    }
+                    let rhs = cast.cast_evaluated(batch, rhs)?;
+                    return apply_float64_add(lhs, &rhs);
+                }
+            }
+        }
+        let rhs = self.right.evaluate(batch)?;
         let right_data_type = rhs.data_type();
 
         let schema = batch.schema();
@@ -637,6 +741,12 @@ impl PhysicalExpr for BinaryExpr {
                 if is_time_minus_interval(&left_data_type, &right_data_type) =>
             {
                 return apply_time_interval(&lhs, &rhs, true);
+            }
+            Operator::Plus
+                if left_data_type == DataType::Float64
+                    && right_data_type == DataType::Float64 =>
+            {
+                return apply_float64_add(lhs, &rhs);
             }
             Operator::Plus if self.fail_on_overflow => return apply(&lhs, &rhs, add),
             Operator::Plus => return apply(&lhs, &rhs, add_wrapping),
@@ -1196,9 +1306,8 @@ impl BinaryExpr {
 
     /// Evaluates nested `AND`s together to avoid repeated filtering (#25035).
     ///
-    /// When at most [`PRE_SELECTION_THRESHOLD`] of original rows remain,
-    /// filters before conjuncts that may be costly or fail, so they never see
-    /// rows nested evaluation would skip. `NULL` rows stay for a later `false`.
+    /// Always skip decided rows before a potentially fallible operand.
+    /// `NULL` rows stay for a later `false`.
     fn evaluate_conjunction(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         // Keep each filter mask for the final scatter.
         let mut selections = vec![];
@@ -1207,12 +1316,9 @@ impl BinaryExpr {
 
         // Returns whether to go on to the next conjunct.
         let mut evaluate = |conjunct: &Arc<dyn PhysicalExpr>| -> Result<bool> {
-            if let Some(undecided) = rows_to_filter_before(
-                conjunct,
-                &result,
-                batch.schema_ref(),
-                batch.num_rows(),
-            ) {
+            if let Some(undecided) =
+                rows_to_filter_before(conjunct, &result, batch.schema_ref())
+            {
                 let array = result.to_array(input.num_rows())?;
                 // Every kept row is true when there are no NULLs.
                 result = if array.null_count() == 0 {
@@ -1420,14 +1526,11 @@ fn pre_selection_scatter(
     Ok(ColumnarValue::Array(Arc::new(boolean_result)))
 }
 
-/// Selects undecided rows when some are false, at most
-/// [`PRE_SELECTION_THRESHOLD`] of the original batch remain, and evaluating
-/// `conjunct` on all rows is not cheap and infallible.
+/// A conjunct that can fail may only run on undecided rows.
 fn rows_to_filter_before(
     conjunct: &Arc<dyn PhysicalExpr>,
     result: &ColumnarValue,
     schema: &Schema,
-    num_rows: usize,
 ) -> Option<BooleanArray> {
     let ColumnarValue::Array(array) = result else {
         return None;
@@ -1435,10 +1538,8 @@ fn rows_to_filter_before(
     let undecided = not_false(array.as_boolean());
     let undecided_count = undecided.true_count();
     // Classify last: it walks the whole conjunct.
-    (undecided_count < array.len()
-        && undecided_count as f32 / num_rows as f32 <= PRE_SELECTION_THRESHOLD
-        && !is_cheap_and_infallible(conjunct, schema))
-    .then_some(undecided)
+    (undecided_count < array.len() && !is_cheap_and_infallible(conjunct, schema))
+        .then_some(undecided)
 }
 
 /// Whether evaluating `expr` on all rows is cheap and cannot fail.
@@ -1800,6 +1901,280 @@ mod tests {
         let left_expr = try_cast(left, schema, lhs)?;
         let right_expr = try_cast(right, schema, rhs)?;
         binary(left_expr, op, right_expr, schema)
+    }
+
+    #[test]
+    fn float64_add_owned_matches_borrowed() -> Result<()> {
+        use arrow::compute::kernels::numeric::add;
+        let bits = |a: &ArrayRef| {
+            a.as_primitive::<Float64Type>()
+                .iter()
+                .map(|v| v.map(f64::to_bits))
+                .collect::<Vec<_>>()
+        };
+        let values = [
+            0.0,
+            -0.0,
+            1.5,
+            -2.25,
+            f64::MAX,
+            f64::MIN_POSITIVE,
+            f64::from_bits(1),
+            f64::INFINITY,
+            f64::NEG_INFINITY,
+            f64::from_bits(0x7ff8000000000001),
+        ];
+        for len in [0, 1, 17, 8192] {
+            for nulls in [false, true] {
+                for ownership in [
+                    "unique",
+                    "shared_arc",
+                    "shared_buffer",
+                    "alias",
+                    "slice",
+                    "prefix",
+                    "cast",
+                    "shared_nulls",
+                ] {
+                    let source_len = if matches!(ownership, "slice" | "prefix") {
+                        len + 2
+                    } else {
+                        len
+                    };
+                    let input: Float64Array = (0..source_len)
+                        .map(|i| {
+                            (!(nulls && i % 3 == 0)).then_some(values[i % values.len()])
+                        })
+                        .collect();
+                    let input = if ownership == "cast" {
+                        input.try_unary(|v| Ok::<f64, ArrowError>(v))?
+                    } else {
+                        input
+                    };
+                    let sliced = if ownership == "slice" {
+                        input.slice(1, len)
+                    } else {
+                        input.slice(0, len)
+                    };
+                    drop(input);
+                    let left: ArrayRef = Arc::new(sliced);
+                    let keepalive: Option<ArrayRef> = match ownership {
+                        "shared_arc" => Some(Arc::clone(&left)),
+                        "shared_buffer" => {
+                            Some(Arc::new(left.as_primitive::<Float64Type>().clone()))
+                        }
+                        _ => None,
+                    };
+                    let shared_nulls = (ownership == "shared_nulls")
+                        .then(|| left.nulls().cloned())
+                        .flatten();
+                    let null_bits =
+                        shared_nulls.as_ref().map(|n| n.iter().collect::<Vec<_>>());
+                    let input_bits = bits(&left);
+                    let input_ptr = left.as_primitive::<Float64Type>().values().as_ptr();
+                    let right: ArrayRef = if ownership == "alias" {
+                        Arc::clone(&left)
+                    } else {
+                        Arc::new(
+                            (0..len)
+                                .map(|i| {
+                                    (!(nulls && i % 5 == 0))
+                                        .then_some(values[(i + 3) % values.len()])
+                                })
+                                .collect::<Float64Array>(),
+                        )
+                    };
+                    let right_bits = bits(&right);
+                    let right = ColumnarValue::Array(right);
+                    let left = ColumnarValue::Array(left);
+                    let expected = bits(&apply(&left, &right, add)?.into_array(len)?);
+                    let actual = apply_float64_add(left, &right)?.into_array(len)?;
+                    assert_eq!(bits(&actual), expected, "{len} {nulls} {ownership}");
+                    if matches!(ownership, "unique" | "prefix" | "cast") && len > 0 {
+                        assert_eq!(
+                            actual.as_primitive::<Float64Type>().values().as_ptr(),
+                            input_ptr,
+                            "{len} {nulls} {ownership}"
+                        );
+                    }
+                    if let Some(original) = keepalive {
+                        assert_eq!(bits(&original), input_bits);
+                    }
+                    if let Some(nulls) = shared_nulls {
+                        assert_eq!(Some(nulls.iter().collect::<Vec<_>>()), null_bits);
+                    }
+                    if let ColumnarValue::Array(right) = right {
+                        assert_eq!(bits(&right), right_bits);
+                    }
+                }
+            }
+        }
+        let array = || {
+            ColumnarValue::Array(Arc::new(Float64Array::from(vec![
+                Some(-0.0),
+                None,
+                Some(f64::INFINITY),
+            ])))
+        };
+        for scalar in [Some(0.0), Some(-0.0), Some(f64::NAN), None] {
+            for left_scalar in [false, true] {
+                let scalar = ColumnarValue::Scalar(ScalarValue::Float64(scalar));
+                let (left, right) = if left_scalar {
+                    (scalar, array())
+                } else {
+                    (array(), scalar)
+                };
+                let expected = apply(&left, &right, add)?.into_array(3)?;
+                let actual = apply_float64_add(left, &right)?.into_array(3)?;
+                assert_eq!(bits(&actual), bits(&expected));
+            }
+        }
+        let scalar = ColumnarValue::Scalar(ScalarValue::Float64(Some(-0.0)));
+        let expected = apply(&scalar, &scalar, add)?;
+        let actual = apply_float64_add(scalar.clone(), &scalar)?;
+        assert!(matches!(actual, ColumnarValue::Scalar(_)));
+        assert_eq!(bits(&actual.into_array(1)?), bits(&expected.into_array(1)?));
+        let left = ColumnarValue::Array(Arc::new(Float64Array::from(vec![1.0, 2.0])));
+        let right = ColumnarValue::Array(Arc::new(Float64Array::from(vec![1.0])));
+        let expected = apply(&left, &right, add).unwrap_err().to_string();
+        assert_eq!(
+            apply_float64_add(left, &right).unwrap_err().to_string(),
+            expected
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn float64_add_fused_integer_cast_matches_separate_cast() -> Result<()> {
+        use crate::expressions::CastExpr;
+        use arrow::compute::CastOptions;
+        use arrow::compute::kernels::numeric::add;
+
+        let bits = |value: ColumnarValue, len| {
+            Ok::<_, datafusion_common::DataFusionError>(
+                value
+                    .into_array(len)?
+                    .as_primitive::<Float64Type>()
+                    .iter()
+                    .map(|v| v.map(f64::to_bits))
+                    .collect::<Vec<_>>(),
+            )
+        };
+        let floats = [
+            0.0,
+            -0.0,
+            1.25,
+            -2.5,
+            f32::from_bits(1),
+            f32::MIN_POSITIVE,
+            f32::MAX,
+            f32::INFINITY,
+            f32::NEG_INFINITY,
+            f32::NAN,
+        ];
+        let integers = [
+            i64::MIN,
+            i64::MAX,
+            -(1_i64 << 53) - 1,
+            (1_i64 << 53) - 1,
+            1_i64 << 53,
+            (1_i64 << 53) + 1,
+            -1,
+            0,
+            1,
+        ];
+        for len in [0, 1, 17, 8192] {
+            for nulls in [false, true] {
+                let input: Float32Array = (0..len)
+                    .map(|i| (!(nulls && i % 3 == 0)).then_some(floats[i % floats.len()]))
+                    .collect();
+                let shared = input.unary::<_, Float64Type>(|v| v as f64);
+                let right: Int64Array = (0..len)
+                    .map(|i| {
+                        (!(nulls && i % 5 == 0)).then_some(integers[i % integers.len()])
+                    })
+                    .collect();
+                let text: StringArray = (0..len)
+                    .map(|i| match i % 3 {
+                        0 => Some("1.25"),
+                        1 => Some("invalid"),
+                        _ => None,
+                    })
+                    .collect();
+                let batch = RecordBatch::try_from_iter([
+                    ("f32", Arc::new(input) as ArrayRef),
+                    ("f64", Arc::new(shared) as ArrayRef),
+                    ("i64", Arc::new(right) as ArrayRef),
+                    ("text", Arc::new(text) as ArrayRef),
+                ])?;
+                for safe in [false, true] {
+                    let options = CastOptions {
+                        safe,
+                        ..Default::default()
+                    };
+                    for unique_left in [false, true] {
+                        let left: Arc<dyn PhysicalExpr> = if unique_left {
+                            Arc::new(CastExpr::new(
+                                Arc::new(Column::new("f32", 0)),
+                                DataType::Float64,
+                                Some(options.clone()),
+                            ))
+                        } else {
+                            Arc::new(Column::new("f64", 1))
+                        };
+                        // Include non-Int64 casts to exercise the unchanged cast fallback.
+                        let sources: Vec<Arc<dyn PhysicalExpr>> = vec![
+                            Arc::new(Column::new("i64", 2)),
+                            Arc::new(Column::new("f32", 0)),
+                            Arc::new(Column::new("text", 3)),
+                            Arc::new(Literal::new(ScalarValue::Int64(Some(i64::MAX)))),
+                            Arc::new(Literal::new(ScalarValue::Int64(None))),
+                        ];
+                        for source in sources {
+                            let right: Arc<dyn PhysicalExpr> = Arc::new(CastExpr::new(
+                                source,
+                                DataType::Float64,
+                                Some(options.clone()),
+                            ));
+                            let expected = left
+                                .evaluate(&batch)
+                                .and_then(|left| {
+                                    right
+                                        .evaluate(&batch)
+                                        .and_then(|right| apply(&left, &right, add))
+                                })
+                                .and_then(|value| bits(value, len));
+                            for fail_on_overflow in [false, true] {
+                                let expression = BinaryExpr::new(
+                                    Arc::clone(&left),
+                                    Operator::Plus,
+                                    Arc::clone(&right),
+                                )
+                                .with_fail_on_overflow(fail_on_overflow);
+                                let actual = expression
+                                    .evaluate(&batch)
+                                    .and_then(|v| bits(v, len));
+                                match (&expected, actual) {
+                                    (Ok(expected), Ok(actual)) => {
+                                        assert_eq!(*expected, actual)
+                                    }
+                                    (Err(expected), Err(actual)) => {
+                                        assert_eq!(
+                                            expected.to_string(),
+                                            actual.to_string()
+                                        )
+                                    }
+                                    other => {
+                                        panic!("different fused cast outcome: {other:?}")
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        Ok(())
     }
 
     #[test]
@@ -6742,7 +7117,7 @@ mod tests {
                 id_lt(50),
                 id_lt(30),
                 id_lt(20),
-                // Filter when 20% remain.
+                // Filter before each recorded operand.
                 id_lt(10),
                 // Filter again to the undecided rows.
                 logical2physical(&logical_col("id").gt_eq(expr_lit(0)), &schema),
@@ -6750,7 +7125,7 @@ mod tests {
             ],
             &batch,
         )?;
-        assert_eq!(rows, vec![100, 100, 100, 20, 10, 10]);
+        assert_eq!(rows, vec![100, 50, 30, 20, 10, 10]);
         let expected: BooleanArray = (0..100).map(|id| Some(id < 5)).collect();
         assert_eq!(&expected, result.as_boolean());
         Ok(())
@@ -6916,20 +7291,19 @@ mod tests {
         // Filter before fallible work when few rows remain; keep NULLs.
         let expected = BooleanArray::from((0..10).map(|i| i < 2).collect::<Vec<_>>());
         assert_eq!(
-            rows_to_filter_before(&fallible, &few_left, &schema, 10),
+            rows_to_filter_before(&fallible, &few_left, &schema),
             Some(expected)
         );
-        assert_eq!(rows_to_filter_before(&cheap, &few_left, &schema, 10), None);
+        assert_eq!(rows_to_filter_before(&cheap, &few_left, &schema), None);
         assert_eq!(
-            rows_to_filter_before(&fallible, &many_left, &schema, 10),
-            None
+            rows_to_filter_before(&fallible, &many_left, &schema),
+            Some(BooleanArray::from(
+                (0..10).map(|i| i < 3).collect::<Vec<_>>()
+            ))
         );
-        assert_eq!(
-            rows_to_filter_before(&fallible, &all_true, &schema, 10),
-            None
-        );
+        assert_eq!(rows_to_filter_before(&fallible, &all_true, &schema), None);
         let scalar = ColumnarValue::Scalar(ScalarValue::Boolean(None));
-        assert_eq!(rows_to_filter_before(&fallible, &scalar, &schema, 10), None);
+        assert_eq!(rows_to_filter_before(&fallible, &scalar, &schema), None);
     }
 
     #[test]

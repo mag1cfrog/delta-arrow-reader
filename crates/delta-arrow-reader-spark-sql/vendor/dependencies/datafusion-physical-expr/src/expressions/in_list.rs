@@ -331,6 +331,9 @@ impl PhysicalExpr for InListExpr {
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         let num_rows = batch.num_rows();
+        if num_rows == 0 {
+            return Ok(ColumnarValue::Array(new_empty_array(&DataType::Boolean)));
+        }
         let value = self.expr.evaluate(batch)?;
         let r = match &self.static_filter {
             Some(filter) => {
@@ -372,7 +375,7 @@ impl PhysicalExpr for InListExpr {
                 }
             }
             None => {
-                // No static filter: iterate through each expression, compare, and OR results.
+                // Compare once per list item and OR the results.
                 // Use Arrow's vectorized eq kernel for types it supports (primitive,
                 // boolean, string, binary, dictionary), falling back to row-by-row
                 // comparator for unsupported types (nested, RunEndEncoded, etc.).
@@ -380,11 +383,21 @@ impl PhysicalExpr for InListExpr {
                 // outside `compare_one` avoids rescanning it for every item.
                 let value = normalize_in_list_value(value).into_array(num_rows)?;
                 let lhs_supports_arrow_eq = supports_arrow_eq(value.data_type());
+                let lookup_nulls = value.logical_nulls();
+                let mut remaining = BooleanArray::new(
+                    lookup_nulls.as_ref().map_or_else(
+                        || BooleanBuffer::new_set(num_rows),
+                        |nulls| nulls.inner().clone(),
+                    ),
+                    None,
+                );
 
-                // Helper: compare value against a single list expression
-                let compare_one = |expr: &Arc<dyn PhysicalExpr>| -> Result<BooleanArray> {
-                    match normalize_in_list_value(expr.evaluate(batch)?) {
+                let compare_one = |item: ColumnarValue| -> Result<BooleanArray> {
+                    match normalize_in_list_value(item) {
                         ColumnarValue::Array(array) => {
+                            if array.data_type() == &DataType::Null {
+                                return Ok(BooleanArray::new_null(num_rows));
+                            }
                             if lhs_supports_arrow_eq
                                 && supports_arrow_eq(array.data_type())
                             {
@@ -398,8 +411,10 @@ impl PhysicalExpr for InListExpr {
                                 let buffer = BooleanBuffer::collect_bool(num_rows, |i| {
                                     cmp(i, i).is_eq()
                                 });
-                                let nulls =
-                                    NullBuffer::union(value.nulls(), array.nulls());
+                                let nulls = NullBuffer::union(
+                                    lookup_nulls.as_ref(),
+                                    array.logical_nulls().as_ref(),
+                                );
                                 Ok(BooleanArray::new(buffer, nulls))
                             }
                         }
@@ -407,7 +422,7 @@ impl PhysicalExpr for InListExpr {
                             // Check if scalar is null once, before the loop
                             if scalar.is_null() {
                                 // If scalar is null, all comparisons return null
-                                Ok(BooleanArray::from(vec![None; num_rows]))
+                                Ok(BooleanArray::new_null(num_rows))
                             } else if lhs_supports_arrow_eq {
                                 let scalar_datum = scalar.to_scalar()?;
                                 Ok(arrow_eq(&value, &scalar_datum)?)
@@ -423,27 +438,47 @@ impl PhysicalExpr for InListExpr {
                                 let buffer = BooleanBuffer::collect_bool(num_rows, |i| {
                                     cmp(i, 0).is_eq()
                                 });
-                                Ok(BooleanArray::new(buffer, value.nulls().cloned()))
+                                Ok(BooleanArray::new(buffer, lookup_nulls.clone()))
                             }
                         }
                     }
                 };
 
-                // Evaluate first expression directly to avoid a redundant
-                // or_kleene with an all-false accumulator.
-                let mut found = if let Some(first) = self.list.first() {
-                    compare_one(first)?
-                } else {
-                    BooleanArray::new(BooleanBuffer::new_unset(num_rows), None)
-                };
-
-                for expr in self.list.iter().skip(1) {
-                    // Short-circuit: if every non-null row is already true,
-                    // no further list items can change the result.
-                    if found.null_count() == 0 && !found.has_false() {
+                // Empty native lists retain false even for a NULL lookup.
+                let mut found = BooleanArray::new(
+                    BooleanBuffer::new_unset(num_rows),
+                    if self.list.is_empty() {
+                        None
+                    } else {
+                        lookup_nulls.clone()
+                    },
+                );
+                for (index, expr) in self.list.iter().enumerate() {
+                    if index > 0 {
+                        let matched = match found.nulls() {
+                            Some(valid) => found.values() & valid.inner(),
+                            None => found.values().clone(),
+                        };
+                        let unmatched = !&matched;
+                        remaining =
+                            BooleanArray::new(remaining.values() & &unmatched, None);
+                    }
+                    // NULL lookup rows and prior matches cannot need another item.
+                    if !remaining.has_true() {
                         break;
                     }
-                    found = or_kleene(&found, &compare_one(expr)?)?;
+                    // Literals need no filtered batch, even on partially matched batches.
+                    let item = if expr.is::<Literal>() {
+                        expr.evaluate(batch)?
+                    } else {
+                        expr.evaluate_selection(batch, &remaining)?
+                    };
+                    let compared = compare_one(item)?;
+                    found = if index == 0 {
+                        compared
+                    } else {
+                        or_kleene(&found, &compared)?
+                    };
                 }
 
                 if self.negated { not(&found)? } else { found }
@@ -556,6 +591,237 @@ mod tests {
     use datafusion_physical_expr_common::physical_expr::fmt_sql;
     use insta::assert_snapshot;
     use itertools::Itertools;
+
+    #[test]
+    fn all_null_primitive_lists_preserve_shapes() -> Result<()> {
+        use arrow::array::new_null_array;
+        use arrow::compute::cast;
+
+        let base = Arc::new(Int32Array::from_iter(
+            (0..8193).map(|i| (i % 3 != 0).then_some(i % 97)),
+        )) as ArrayRef;
+        let mut checks = 0;
+        for dt in [
+            DataType::Int8,
+            DataType::Int16,
+            DataType::Int32,
+            DataType::Int64,
+            DataType::UInt8,
+            DataType::UInt16,
+            DataType::UInt32,
+            DataType::UInt64,
+            DataType::Float32,
+            DataType::Float64,
+        ] {
+            let values = cast(&base, &dt)?;
+            let dictionary = Arc::new(DictionaryArray::try_new(
+                Int32Array::from_iter((0..8193).map(|i| (i % 5 != 0).then_some(i))),
+                Arc::clone(&values),
+            )?) as ArrayRef;
+            for length in [1, 4, 129] {
+                for haystack in [
+                    new_null_array(&dt, length),
+                    Arc::new(DictionaryArray::try_new(
+                        Int32Array::new_null(length),
+                        values.slice(1, 1),
+                    )?) as ArrayRef,
+                    Arc::new(DictionaryArray::try_new(
+                        Int32Array::from(vec![0; length]),
+                        new_null_array(&dt, 1),
+                    )?) as ArrayRef,
+                ] {
+                    for (kind, needle) in [
+                        ("empty", values.slice(1, 0)),
+                        ("one", values.slice(1, 1)),
+                        ("below_cutoff", values.slice(1, 8191)),
+                        ("at_cutoff", values.slice(1, 8192)),
+                        ("above_cutoff", Arc::clone(&values)),
+                        ("dictionary", Arc::clone(&dictionary)),
+                        ("scalar", Arc::clone(&values)),
+                        ("scalar_null", Arc::clone(&values)),
+                    ] {
+                        let schema = Arc::new(Schema::new(vec![Field::new(
+                            "a",
+                            needle.data_type().clone(),
+                            true,
+                        )]));
+                        let batch =
+                            RecordBatch::try_new(Arc::clone(&schema), vec![needle])?;
+                        let input = match kind {
+                            "scalar" => lit(ScalarValue::try_from_array(&values, 1)?),
+                            "scalar_null" => {
+                                lit(ScalarValue::try_from_array(&values, 0)?)
+                            }
+                            _ => col("a", &schema)?,
+                        };
+                        for negated in [false, true] {
+                            for factory in ["array", "literals", "constant_casts"] {
+                                let expr = if factory == "array" {
+                                    InListExpr::try_new_from_array(
+                                        Arc::clone(&input),
+                                        Arc::clone(&haystack),
+                                        negated,
+                                        &schema,
+                                    )?
+                                } else {
+                                    let list = (0..length)
+                                        .map(|i| {
+                                            let literal =
+                                                lit(ScalarValue::try_from_array(
+                                                    &haystack, i,
+                                                )?);
+                                            Ok(if factory == "constant_casts" {
+                                                Arc::new(
+                                                    crate::expressions::CastExpr::new(
+                                                        literal,
+                                                        haystack.data_type().clone(),
+                                                        None,
+                                                    ),
+                                                )
+                                                    as Arc<dyn PhysicalExpr>
+                                            } else {
+                                                literal
+                                            })
+                                        })
+                                        .collect::<Result<Vec<_>>>()?;
+                                    InListExpr::try_new(
+                                        Arc::clone(&input),
+                                        list,
+                                        negated,
+                                        &schema,
+                                    )?
+                                };
+                                assert_eq!(
+                                    expr.static_filter.as_ref().unwrap().null_count(),
+                                    length,
+                                    "{dt:?} {kind} {factory} haystack={haystack:?}"
+                                );
+                                assert!(expr.nullable(&schema)?);
+                                let expr = Arc::new(expr) as Arc<dyn PhysicalExpr>;
+                                let rewritten = Arc::clone(&expr).with_new_children(
+                                    expr.children().into_iter().cloned().collect(),
+                                )?;
+                                for expr in [expr, rewritten] {
+                                    let actual = expr
+                                        .evaluate(&batch)?
+                                        .into_array(batch.num_rows())?;
+                                    assert_eq!(
+                                        as_boolean_array(&actual),
+                                        &BooleanArray::new_null(batch.num_rows()),
+                                        "{dt:?} {kind} {factory} length={length} negated={negated}",
+                                    );
+                                    checks += 1;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert_eq!(checks, 8640);
+        Ok(())
+    }
+
+    #[test]
+    fn all_null_lists_preserve_errors_and_controls() -> Result<()> {
+        use arrow::array::new_null_array;
+        use arrow::compute::cast;
+
+        let base = Arc::new(Int32Array::from(vec![Some(1), None, Some(2)])) as ArrayRef;
+        let mixed = Arc::new(Int32Array::from(vec![Some(1), None])) as ArrayRef;
+        let error_schema =
+            Arc::new(Schema::new(vec![Field::new("a", DataType::Utf8, false)]));
+        let error_batch = RecordBatch::try_new(
+            Arc::clone(&error_schema),
+            vec![Arc::new(StringArray::from(vec!["invalid"]))],
+        )?;
+        for dt in [
+            DataType::Int8,
+            DataType::Int16,
+            DataType::Int32,
+            DataType::Int64,
+            DataType::UInt8,
+            DataType::UInt16,
+            DataType::UInt32,
+            DataType::UInt64,
+            DataType::Float32,
+            DataType::Float64,
+        ] {
+            let values = cast(&base, &dt)?;
+            let schema = Arc::new(Schema::new(vec![Field::new("a", dt.clone(), true)]));
+            let batch = RecordBatch::try_new(Arc::clone(&schema), vec![values])?;
+            let failing_input = crate::expressions::cast(
+                col("a", &error_schema)?,
+                &error_schema,
+                dt.clone(),
+            )?;
+            let expected_error = failing_input
+                .evaluate(&error_batch)
+                .unwrap_err()
+                .to_string();
+            for negated in [false, true] {
+                for (haystack, expected) in [
+                    (
+                        new_null_array(&dt, 0),
+                        vec![Some(negated), None, Some(negated)],
+                    ),
+                    (cast(&mixed, &dt)?, vec![Some(!negated), None, None]),
+                ] {
+                    let expr = InListExpr::try_new_from_array(
+                        col("a", &schema)?,
+                        haystack,
+                        negated,
+                        &schema,
+                    )?;
+                    let actual = expr.evaluate(&batch)?.into_array(batch.num_rows())?;
+                    assert_eq!(as_boolean_array(&actual), &BooleanArray::from(expected));
+                }
+                let haystack = new_null_array(&dt, 4);
+                let literals = (0..4)
+                    .map(|i| ScalarValue::try_from_array(&haystack, i).map(lit))
+                    .collect::<Result<Vec<_>>>()?;
+                for expr in [
+                    InListExpr::try_new_from_array(
+                        Arc::clone(&failing_input),
+                        Arc::clone(&haystack),
+                        negated,
+                        &error_schema,
+                    )?,
+                    InListExpr::try_new(
+                        Arc::clone(&failing_input),
+                        literals.clone(),
+                        negated,
+                        &error_schema,
+                    )?,
+                ] {
+                    assert_eq!(
+                        expr.evaluate(&error_batch).unwrap_err().to_string(),
+                        expected_error
+                    );
+                }
+                // Type validation must still reject typed NULL lists before construction.
+                assert!(
+                    InListExpr::try_new_from_array(
+                        col("a", &error_schema)?,
+                        haystack,
+                        negated,
+                        &error_schema
+                    )
+                    .is_err()
+                );
+                assert!(
+                    InListExpr::try_new(
+                        col("a", &error_schema)?,
+                        literals,
+                        negated,
+                        &error_schema
+                    )
+                    .is_err()
+                );
+            }
+        }
+        Ok(())
+    }
 
     type InListCastResult = (Arc<dyn PhysicalExpr>, Vec<Arc<dyn PhysicalExpr>>);
 

@@ -90,7 +90,7 @@ impl ArrayStaticFilter {
         negated: bool,
     ) -> Result<BooleanArray> {
         let needle_nulls = needles.logical_nulls();
-        let haystack_has_nulls = self.in_array.null_count() != 0;
+        let haystack_has_nulls = self.in_array.logical_null_count() != 0;
 
         with_hashes([needles], &self.state, |needle_hashes| {
             let cmp = make_comparator(needles, &self.in_array, SortOptions::default())?;
@@ -112,7 +112,7 @@ impl ArrayStaticFilter {
 
 impl StaticFilter for ArrayStaticFilter {
     fn null_count(&self) -> usize {
-        self.in_array.null_count()
+        self.in_array.logical_null_count()
     }
 
     /// Checks if values in `v` are contained in the `in_array` using this hash set for lookup.

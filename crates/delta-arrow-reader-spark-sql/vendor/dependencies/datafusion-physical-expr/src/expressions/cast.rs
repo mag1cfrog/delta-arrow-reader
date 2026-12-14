@@ -8,7 +8,7 @@ use std::sync::Arc;
 
 use crate::physical_expr::PhysicalExpr;
 
-use arrow::compute::{CastOptions, can_cast_types};
+use arrow::compute::{CastOptions, can_cast_types as can_cast_arrow_types};
 use arrow::datatypes::{DataType, DataType::*, Field, FieldRef, Metadata, Schema};
 use arrow::record_batch::RecordBatch;
 use arrow::util::display::{ArrayFormatterFactory, DurationFormat, FormatOptions};
@@ -22,6 +22,7 @@ use datafusion_common::{Result, not_impl_err};
 use datafusion_expr_common::columnar_value::ColumnarValue;
 use datafusion_expr_common::interval_arithmetic::Interval;
 use datafusion_expr_common::sort_properties::ExprProperties;
+use datafusion_physical_expr_common::physical_expr::EvaluatedRowPrefix;
 
 const DEFAULT_CAST_OPTIONS: CastOptions<'static> = CastOptions {
     safe: false,
@@ -121,14 +122,16 @@ impl Hash for OwnedCastOptions {
     }
 }
 
-/// Check if name-based struct casting is allowed by validating field compatibility.
+/// Check native CAST's conversion rules, including name-based nested struct casts.
 ///
-/// This function applies the same validation rules as execution time to ensure
-/// planning-time validation matches runtime validation, enabling fail-fast behavior
-/// instead of deferring errors to execution. Handles structs at any nesting level
-/// (e.g., `List<Struct>`, `Dictionary<_, Struct>`).
-fn can_cast_named_struct_types(source: &DataType, target: &DataType) -> bool {
-    validate_data_type_compatibility("", source, target).is_ok()
+/// The caller handles identity-cast elision before this check. Explicit target
+/// Fields can still require validation when their data types are equal.
+pub fn can_cast_types(source: &DataType, target: &DataType) -> bool {
+    if requires_nested_struct_cast(source, target) {
+        validate_data_type_compatibility("", source, target).is_ok()
+    } else {
+        can_cast_arrow_types(source, target)
+    }
 }
 
 /// CAST expression casts an expression to a specific data type and returns a runtime error on invalid cast
@@ -184,6 +187,30 @@ impl Hash for CastExpr {
 }
 
 impl CastExpr {
+    pub(super) fn cast_evaluated(
+        &self,
+        batch: &RecordBatch,
+        value: ColumnarValue,
+    ) -> Result<ColumnarValue> {
+        let cast_options = self.cast_options();
+        value
+            .cast_to(self.cast_type(), Some(&cast_options))
+            .map_err(|error| {
+                let source = self
+                    .expr
+                    .return_field(batch.schema().as_ref())
+                    .ok()
+                    .filter(|field| !field.name().is_empty())
+                    .map(|field| format!("field '{}'", field.name()))
+                    .unwrap_or_else(|| format!("expression '{}'", self.expr));
+                error.context(format!(
+                    "Failed to cast {source} from {} to {}",
+                    value.data_type(),
+                    self.cast_type()
+                ))
+            })
+    }
+
     /// Create a new `CastExpr` using only a `DataType`.
     ///
     /// This constructor creates a type-only cast where metadata and nullability
@@ -581,27 +608,31 @@ impl PhysicalExpr for CastExpr {
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         let value = self.expr.evaluate(batch)?;
-        let cast_options = self.cast_options();
-        value
-            .cast_to(self.cast_type(), Some(&cast_options))
-            .map_err(|error| {
-                let source = self
-                    .expr
-                    .return_field(batch.schema().as_ref())
-                    .ok()
-                    .filter(|field| !field.name().is_empty())
-                    .map(|field| format!("field '{}'", field.name()))
-                    .unwrap_or_else(|| format!("expression '{}'", self.expr));
-                error.context(format!(
-                    "Failed to cast {source} from {} to {}",
-                    value.data_type(),
-                    self.cast_type()
-                ))
-            })
+        self.cast_evaluated(batch, value)
     }
 
     fn return_field(&self, input_schema: &Schema) -> Result<FieldRef> {
         self.resolved_target_field(input_schema)
+    }
+
+    fn evaluate_rows_until_error(
+        &self,
+        batch: &RecordBatch,
+    ) -> Result<EvaluatedRowPrefix> {
+        let mut output = self.expr.evaluate_rows_until_error(batch)?;
+        output.validate(batch.num_rows())?;
+        output.values = self.cast_evaluated(batch, output.values)?;
+        Ok(output)
+    }
+
+    fn evaluate_selected_rows_until_error(
+        &self,
+        batch: &RecordBatch,
+        selection: &arrow::array::BooleanArray,
+    ) -> Result<EvaluatedRowPrefix> {
+        datafusion_physical_expr_common::physical_expr::evaluate_selected_rows_until_error(
+            self, batch, selection,
+        )
     }
 
     fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
@@ -778,12 +809,7 @@ pub fn cast_with_options(
         return Ok(Arc::clone(&expr));
     }
 
-    let can_build_cast = if requires_nested_struct_cast(&expr_type, &cast_type) {
-        can_cast_named_struct_types(&expr_type, &cast_type)
-    } else {
-        can_cast_types(&expr_type, &cast_type)
-    };
-
+    let can_build_cast = can_cast_types(&expr_type, &cast_type);
     if !can_build_cast {
         return not_impl_err!("Unsupported CAST from {expr_type} to {cast_type}");
     }
@@ -828,17 +854,7 @@ pub fn cast_with_target_field(
         }
     }
 
-    let can_build_cast = if requires_nested_struct_cast(&expr_type, cast_type) {
-        // Allow casts involving structs (including nested inside Lists, Dictionaries,
-        // etc.) that pass name-based compatibility validation. This validation is
-        // applied at planning time (now) to fail fast, rather than deferring errors
-        // to execution time. The name-based casting logic will be executed at runtime
-        // via ColumnarValue::cast_to.
-        can_cast_named_struct_types(&expr_type, cast_type)
-    } else {
-        can_cast_types(&expr_type, cast_type)
-    };
-
+    let can_build_cast = can_cast_types(&expr_type, cast_type);
     if !can_build_cast {
         return not_impl_err!("Unsupported CAST from {expr_type} to {cast_type}");
     }
