@@ -1,0 +1,478 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "basic_add",
+      "sql": "SELECT NULL + NULL AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "basic_subtract",
+      "sql": "SELECT NULL - NULL AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "basic_multiply",
+      "sql": "SELECT NULL * NULL AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "literal_columns",
+      "sql": "SELECT id, NULL + NULL AS a, NULL - NULL AS s, NULL * NULL AS m FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "double"
+          },
+          {
+            "name": "s",
+            "type": "double"
+          },
+          {
+            "name": "m",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ],
+          [
+            "5",
+            null,
+            null,
+            null
+          ],
+          [
+            "6",
+            null,
+            null,
+            null
+          ],
+          [
+            "7",
+            null,
+            null,
+            null
+          ],
+          [
+            "8",
+            null,
+            null,
+            null
+          ],
+          [
+            "9",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "inferred",
+      "sql": "SELECT id, n + n AS a, n - NULL AS s, NULL * n AS m FROM (SELECT id, NULL AS n FROM active) t ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "double"
+          },
+          {
+            "name": "s",
+            "type": "double"
+          },
+          {
+            "name": "m",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "inferred_pair",
+      "sql": "SELECT id, a + b AS v1, b - a AS v2, a * b AS v3 FROM (SELECT id, NULL AS a, CASE WHEN id=3 THEN NULL ELSE NULL END AS b FROM active) t ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v1",
+            "type": "double"
+          },
+          {
+            "name": "v2",
+            "type": "double"
+          },
+          {
+            "name": "v3",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "SELECT NULL + NULL AS a, NULL - NULL AS s, NULL * NULL AS m FROM customers WHERE id < 0",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "double"
+          },
+          {
+            "name": "s",
+            "type": "double"
+          },
+          {
+            "name": "m",
+            "type": "double"
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "nested",
+      "sql": "SELECT id, (NULL - NULL) + id AS a, id * (NULL + NULL) AS b, (NULL * NULL) - id AS c FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "double"
+          },
+          {
+            "name": "b",
+            "type": "double"
+          },
+          {
+            "name": "c",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typed_peer",
+      "sql": "SELECT id, id + NULL AS a, NULL - id AS s, id * NULL AS m FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "integer"
+          },
+          {
+            "name": "s",
+            "type": "integer"
+          },
+          {
+            "name": "m",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ],
+          [
+            "5",
+            null,
+            null,
+            null
+          ],
+          [
+            "6",
+            null,
+            null,
+            null
+          ],
+          [
+            "7",
+            null,
+            null,
+            null
+          ],
+          [
+            "8",
+            null,
+            null,
+            null
+          ],
+          [
+            "9",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typed_both",
+      "sql": "SELECT CAST(NULL AS INT) + CAST(NULL AS INT) AS a, CAST(NULL AS BIGINT) - NULL AS s, NULL * CAST(NULL AS SMALLINT) AS m",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "integer"
+          },
+          {
+            "name": "s",
+            "type": "long"
+          },
+          {
+            "name": "m",
+            "type": "short"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "try_controls",
+      "sql": "SELECT try_add(NULL,NULL) AS a, try_subtract(NULL,NULL) AS s, try_multiply(NULL,NULL) AS m FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "double"
+          },
+          {
+            "name": "s",
+            "type": "double"
+          },
+          {
+            "name": "m",
+            "type": "double"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null
+          ],
+          [
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "values_control",
+      "sql": "SELECT region, sum(id+1) AS a, sum(id-1) AS s, sum(id*2) AS m FROM customers GROUP BY region ORDER BY region",
+      "expected": {
+        "schema": [
+          {
+            "name": "region",
+            "type": "string"
+          },
+          {
+            "name": "a",
+            "type": "long"
+          },
+          {
+            "name": "s",
+            "type": "long"
+          },
+          {
+            "name": "m",
+            "type": "long"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            "9",
+            "3",
+            "12"
+          ],
+          [
+            "us-east",
+            "27",
+            "21",
+            "48"
+          ],
+          [
+            "us-west",
+            "18",
+            "12",
+            "30"
+          ]
+        ]
+      }
+    }
+  ]
+}

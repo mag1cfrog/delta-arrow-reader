@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail planner coerces two untyped NULL operands to DOUBLE for
+addition, subtraction and multiplication (#168). Casting the operands
+keeps their expressions in the plan. A typed operand still determines the
+numeric type when the other operand is an untyped NULL.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/null-arithmetic.sql.json) cover both ANSI modes.
+
 The local Sail VARIANT schema merger widens BIGINT and DOUBLE to DOUBLE
 in either order (#168). Aggregate states, nested object fields and array
 elements share this rule. Decimal handling and incompatible types retain

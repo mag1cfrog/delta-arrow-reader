@@ -222,7 +222,9 @@ fn coerce_spark_arithmetic_operands(
     right_type: &DataType,
     ansi_mode: bool,
 ) -> (Expr, Expr) {
-    if is_float_decimal_pair(left_type, right_type)
+    // Two untyped NULLs have no numeric peer. Spark defaults both to DOUBLE.
+    if (left_type.is_null() && right_type.is_null())
+        || is_float_decimal_pair(left_type, right_type)
         || (ansi_mode
             && ((left_type == &DataType::Float32 && right_type.is_integer())
                 || (right_type == &DataType::Float32 && left_type.is_integer())))
