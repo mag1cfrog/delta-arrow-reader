@@ -112,7 +112,10 @@ project = "Apache DataFusion"
 revision = "7e7ae72a820e2bf87da1205b96639fba334ed2f7"
 version = "56.0.0"
 directory = "crates/delta-arrow-reader-spark-sql/vendor/dependencies"
-packages = ["datafusion-common"]
+packages = [
+    "datafusion-common",
+    "datafusion-physical-expr-common",
+]
 
 [[local]]
 project = "Apache DataFusion"
@@ -126,7 +129,6 @@ packages = [
     "datafusion-functions-nested",
     "datafusion-optimizer",
     "datafusion-physical-expr",
-    "datafusion-physical-expr-common",
     "datafusion-physical-optimizer",
     "datafusion-physical-plan",
     "datafusion-spark",

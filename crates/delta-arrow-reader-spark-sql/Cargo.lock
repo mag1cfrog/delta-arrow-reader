@@ -1517,8 +1517,6 @@ dependencies = [
 [[package]]
 name = "datafusion-physical-expr-common"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5c7a0eab92a39b5874905dfa96f7d4f99522dd68cdd99826fe9b55a80f35a9a9"
 dependencies = [
  "arrow",
  "chrono",
@@ -6218,10 +6216,6 @@ version = "54.1.0"
 
 [[patch.unused]]
 name = "datafusion-physical-expr"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-physical-expr-common"
 version = "54.1.0"
 
 [[patch.unused]]

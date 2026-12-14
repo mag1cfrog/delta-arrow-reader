@@ -71,8 +71,8 @@
     },
     {
       "package": "datafusion-physical-expr-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "72d0d0057fc5a502d45c870cb6d47c66eb7bdd5edb1bd71ad6f3f724975ac2a8",
+      "version": "56.0.0",
+      "registry_archive_sha256": "5c7a0eab92a39b5874905dfa96f7d4f99522dd68cdd99826fe9b55a80f35a9a9",
       "source": "vendor/dependencies/datafusion-physical-expr-common"
     },
     {
