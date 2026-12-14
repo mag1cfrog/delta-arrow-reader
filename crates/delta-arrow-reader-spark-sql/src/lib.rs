@@ -56,8 +56,9 @@ pub use sail_plan::config::PlanConfig as SparkSqlOptions;
 ///
 /// The builder retains the host's configuration, runtime and other rules. This
 /// replaces its query planner with one supporting native DataFusion plans and
-/// the retained Spark nodes. A physical rule binds computed Spark CONCAT
-/// join keys before the host's physical rules run.
+/// the retained Spark nodes. For computed Spark CONCAT equijoin
+/// keys the planner prepends a physical rule to that query alone. The host's
+/// rules see the executable expression with its input columns already bound.
 ///
 /// When the builder has no logical optimizer of its own, this also adds a
 /// rule for Spark queries right after filter pushdown in DataFusion's
@@ -89,7 +90,7 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
         }
         *builder.optimizer() = Some(optimizer);
     }
-    builder = concat_join::configure(builder);
+    builder = builder.with_query_planner(Arc::new(concat_join::ConcatJoinKeyPlanner));
     for rule in spark_rules {
         builder = builder.with_analyzer_rule(rule);
     }
