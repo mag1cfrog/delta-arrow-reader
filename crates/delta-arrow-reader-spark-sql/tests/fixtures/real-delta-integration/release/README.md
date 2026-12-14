@@ -18,5 +18,5 @@ spellings that cannot coexist in a case-insensitive Spark session.
 
 For queries that depend on the partition count, `verify_partitions` sets
 both the session and the registered Delta scan to the requested count.
-The 1915 cases run with 1, 2 and 4 target partitions. Earlier tests keep
+The 1915 and 1916 cases run with 1, 2 and 4 target partitions. Earlier tests keep
 their single-partition setup.

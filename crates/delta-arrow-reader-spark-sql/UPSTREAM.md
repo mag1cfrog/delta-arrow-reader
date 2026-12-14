@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local DataFusion 54.1.0 expression fork preserves output positions
+when mapping functional dependencies through a projection (#1916).
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/1916.sql.json)
+include the [Mosha grouping suite](https://github.com/apache/spark/blob/v4.2.0/sql/core/src/test/resources/sql-tests/inputs/group-by-all-mosha.sql)
+case 4, with its original rows supplied by a CTE.
+
 The local Sail aggregate resolver uses the input name of a grouped column
 when binding HAVING after GROUP BY ALL (#1915). Projection aliases remain
 available when no grouped column matches. The [reference queries](tests/fixtures/real-delta-integration/release/1915.sql.json)
@@ -471,9 +477,11 @@ identified the repeated lookups in this rule.
 
 DataFusion's `projection_schema` skips remapping column positions when
 the input schema has no functional dependencies and the projection has
-no wildcard. Field resolution and validation still run. Projections over
-constrained inputs and wildcard projections use the original mapping.
-This local change addresses the dependency lookup attributed in the
+no wildcard. Field resolution and validation still run. For constrained inputs, `datafusion-expr/src/logical_plan/plan.rs` now
+reserves a position even when a projected expression has no matching input
+field. Wildcards use their expanded output width. This keeps later grouped
+columns in their original output slots when pruning ORDER BY (#1916).
+The original fast path addresses the dependency lookup attributed in the
 [wide planning report](benches/reports/planning-1390-round2-wide-metadata.md).
 The [schema tests](tests/projection_columns/dependencies.rs) check both routes.
 

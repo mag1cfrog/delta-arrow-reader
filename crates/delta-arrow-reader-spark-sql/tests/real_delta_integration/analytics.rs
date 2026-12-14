@@ -54,6 +54,13 @@ async fn run(ctx: &SessionContext, sql: &str, ansi_mode: bool) -> TestResult<Val
     )
     .await?;
     let physical = query.create_physical_plan(ctx).await?;
+    executed_rows(ctx, physical).await
+}
+
+async fn executed_rows(
+    ctx: &SessionContext,
+    physical: Arc<dyn datafusion::physical_plan::ExecutionPlan>,
+) -> TestResult<Value> {
     let schema = physical.schema();
     let batches = collect(physical, ctx.task_ctx()).await?;
     for batch in &batches {
@@ -253,4 +260,44 @@ async fn group_by_all_having_names() -> TestResult {
         &[1, 2, 4],
     )
     .await
+}
+
+#[tokio::test]
+async fn grouped_sort_ties() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/1916.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}
+
+#[tokio::test]
+async fn native_grouped_sort_control() -> TestResult {
+    let cases: Value = serde_json::from_str(include_str!(
+        "../fixtures/real-delta-integration/release/1916.sql.json"
+    ))?;
+    let case = cases["cases"]
+        .as_array()
+        .ok_or("missing cases")?
+        .iter()
+        .find(|case| case["id"] == "order_delta_explicit")
+        .ok_or("missing Delta control")?;
+    // Pin native SQL literal widths to the types Spark infers for the same rows.
+    let sql = "SELECT i, count(i) AS ci, f FROM (
+        SELECT CAST(CASE id WHEN 3 THEN 1337 ELSE 42 END AS INT) AS i,
+               CAST(CASE id WHEN 1 THEN '9.75' WHEN 3 THEN '1.2345' ELSE '13.37' END AS DECIMAL(6,4)) AS f
+        FROM active
+    ) t GROUP BY i, f ORDER BY i, ci, f";
+    for n in [1, 2, 4] {
+        let (spark, _tables, _stores) = analytics_session(n).await?;
+        let native = context_with_partitions(QueryPath::Native, n);
+        native.register_table("active", spark.table_provider("active").await?)?;
+        let plan = native.sql(sql).await?.create_physical_plan().await?;
+        assert_eq!(
+            executed_rows(&native, plan).await?,
+            case["expected"],
+            "partitions={n}"
+        );
+    }
+    Ok(())
 }

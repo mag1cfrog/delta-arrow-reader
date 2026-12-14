@@ -43,3 +43,34 @@ fn projection_preserves_fields_and_remaps_existing_dependencies() -> Result<()> 
     }
     Ok(())
 }
+
+#[test]
+fn projection_keeps_group_positions_across_unmapped_expressions() -> Result<()> {
+    use datafusion::logical_expr::lit;
+    let schema = Schema::new(vec![
+        Field::new("i", DataType::Int32, false),
+        Field::new("f", DataType::Int32, false),
+        Field::new("n", DataType::Int64, false),
+    ]);
+    let constraints = Constraints::new_unverified(vec![Constraint::PrimaryKey(vec![0, 1])]);
+    let input = Arc::new(LogicalPlan::EmptyRelation(EmptyRelation {
+        produce_one_row: false,
+        schema: Arc::new(DFSchema::try_from(schema)?.with_functional_dependencies(
+            FunctionalDependencies::new_from_constraints(Some(&constraints), 3),
+        )?),
+    }));
+    for middle in [
+        col("n").alias("ci").alias("counted"),
+        (col("n") + lit(1_i64)).alias("added"),
+        lit(0_i32),
+    ] {
+        let output = Projection::try_new(vec![col("i"), middle.clone(), col("f")], input.clone())?;
+        let deps = output.schema.functional_dependencies();
+        assert_eq!(deps.len(), 1);
+        assert_eq!(deps[0].source_indices, vec![0, 2]);
+        assert_eq!(deps[0].target_indices, vec![0, 1, 2]);
+        let partial = Projection::try_new(vec![col("i"), middle], input.clone())?;
+        assert!(partial.schema.functional_dependencies().is_empty());
+    }
+    Ok(())
+}
