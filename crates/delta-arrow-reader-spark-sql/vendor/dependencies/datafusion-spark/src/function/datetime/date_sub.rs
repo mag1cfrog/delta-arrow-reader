@@ -1,35 +1,57 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
 use arrow::array::ArrayRef;
 use arrow::compute;
-use arrow::datatypes::{DataType, Date32Type, Field, FieldRef};
+use arrow::datatypes::{DataType, Date32Type, FieldRef};
 use datafusion_common::cast::{
     as_date32_array, as_int8_array, as_int16_array, as_int32_array,
 };
 use datafusion_common::{Result, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    TypeSignature, Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, TypeSignature, Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
+
+/// Spark's `DateSub` is a null-intolerant `BinaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `date_sub` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#date_sub>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the date that is `num_days` days before `start_date`. \
+        A negative `num_days` moves the date forwards. DataFusion has no built-in `date_sub`. \
+        Returns NULL if either input is NULL. \
+        The arithmetic wraps around on overflow instead of returning an error. \
+        `num_days` must be INT, SMALLINT or TINYINT. Integer literals are BIGINT in DataFusion, \
+        so cast them (for example `1::INT`; see [#97](https://github.com/apache/datafusion-spark/issues/97)). `start_date` must be a DATE; strings are not implicitly cast as they are in Spark ([#41](https://github.com/apache/datafusion-spark/issues/41)).",
+    syntax_example = "date_sub(start_date, num_days)",
+    sql_example = r#"```sql
+> SELECT date_sub(DATE '2016-07-30', 1::INT);
+2016-07-29
+> SELECT date_sub(DATE '2016-07-30', -5::INT);
+2016-08-04
+> SELECT date_sub(NULL::DATE, 1::INT);
+NULL
+```"#,
+    argument(
+        name = "start_date",
+        description = "DATE expression. NULL returns NULL."
+    ),
+    argument(
+        name = "num_days",
+        description = "INT, SMALLINT or TINYINT number of days to subtract. Negative values add days. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkDateSub {
     signature: Signature,
@@ -70,12 +92,13 @@ impl ScalarUDFImpl for SparkDateSub {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
-        Ok(Arc::new(Field::new(
-            self.name(),
-            DataType::Date32,
-            nullable,
-        )))
+        Ok(NULLABILITY.return_field(self.name(), DataType::Date32, args.arg_fields))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -129,6 +152,7 @@ fn spark_date_sub(args: &[ArrayRef]) -> Result<ArrayRef> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use arrow::datatypes::Field;
 
     #[test]
     fn test_date_sub_nullability_non_nullable_args() {

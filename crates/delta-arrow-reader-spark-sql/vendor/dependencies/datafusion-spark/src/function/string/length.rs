@@ -1,34 +1,49 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::array::{
     Array, ArrayRef, AsArray, BinaryArrayType, PrimitiveArray, StringArrayType,
 };
-use arrow::datatypes::{DataType, Field, FieldRef, Int32Type};
+use arrow::datatypes::{DataType, FieldRef, Int32Type};
 use datafusion_common::exec_err;
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `length` expression
+use crate::function::nullability::{SparkNullability, spark_nullability};
+
+/// Spark's `Length` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `length` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#length>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns the number of characters in a string, or the number of bytes in a binary value. \
+        Trailing spaces and binary zeros are counted. NULL returns NULL. \
+        Unlike DataFusion's `length`/`character_length`, binary input is accepted, \
+        and the result is always `Int32`, including for `LargeUtf8` input.",
+    syntax_example = "length(expr)",
+    alternative_syntax = "char_length(expr)",
+    alternative_syntax = "character_length(expr)",
+    alternative_syntax = "len(expr)",
+    sql_example = r#"```sql
+> SELECT length('Spark SQL ');
+10
+> SELECT length(x'537061726b2053514c');
+9
+```"#,
+    argument(
+        name = "expr",
+        description = "String or binary expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkLengthFunc {
     signature: Signature,
@@ -66,6 +81,10 @@ impl SparkLengthFunc {
 }
 
 impl ScalarUDFImpl for SparkLengthFunc {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "length"
     }
@@ -95,10 +114,11 @@ impl ScalarUDFImpl for SparkLengthFunc {
         &self,
         args: ReturnFieldArgs,
     ) -> datafusion_common::Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
         // spark length always returns Int32
-        Ok(Arc::new(Field::new(self.name(), DataType::Int32, nullable)))
+        Ok(NULLABILITY.return_field(self.name(), DataType::Int32, args.arg_fields))
     }
+
+    spark_nullability!(NULLABILITY);
 }
 
 fn spark_length(args: &[ArrayRef]) -> datafusion_common::Result<ArrayRef> {
@@ -200,6 +220,7 @@ mod tests {
     use crate::function::utils::test::test_scalar_function;
     use arrow::array::Int32Array;
     use arrow::datatypes::DataType::Int32;
+    use arrow::datatypes::Field;
     use datafusion_common::{Result, ScalarValue};
 
     macro_rules! test_spark_length_string {

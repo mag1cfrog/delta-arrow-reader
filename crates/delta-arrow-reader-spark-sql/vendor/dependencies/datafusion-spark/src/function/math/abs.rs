@@ -1,46 +1,56 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::array::*;
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, FieldRef};
 use arrow::error::ArrowError;
 use datafusion_common::{DataFusionError, Result, ScalarValue, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, Volatility,
 };
 use datafusion_functions::{
-    downcast_named_arg, make_abs_function, make_try_abs_function,
-    make_wrapping_abs_function,
+    downcast_named_arg, make_abs_function, make_wrapping_abs_function,
 };
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `abs` expression
+use crate::function::error_utils::ARITHMETIC_OVERFLOW_ERROR;
+use crate::function::nullability::{SparkNullability, spark_nullability};
+
+fn arithmetic_overflow_error() -> ArrowError {
+    ArrowError::ComputeError(ARITHMETIC_OVERFLOW_ERROR.to_string())
+}
+
+/// Spark's `Abs` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `abs` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#abs>
-///
-/// Returns the absolute value of input
-/// Returns NULL if input is NULL, returns NaN if input is NaN.
-///
-/// Differences with DataFusion abs:
-///  - Spark's ANSI-compliant dialect, when off (i.e. `spark.sql.ansi.enabled=false`), taking absolute value on the minimal value of a signed integer returns the value as is. DataFusion's abs throws "DataFusion error: Arrow error: Compute error" on arithmetic overflow
-///
-/// TODOs:
-///  - Spark's abs also supports ANSI interval types: YearMonthIntervalType and DayTimeIntervalType. DataFusion's abs doesn't.
-///
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the absolute value of `expr`, with the same type as the input. \
+        Unlike DataFusion's `abs`, which always errors on overflow, the result for the minimum value of a \
+        signed integer type (for example `-2147483648` for INT) depends on ANSI mode: with \
+        `datafusion.execution.enable_ansi_mode` off it is returned unchanged, and with it on the function \
+        fails with `ARITHMETIC_OVERFLOW`. Returns NULL if the input is NULL and NaN if it is NaN, and \
+        the absolute value of -0.0 is 0. Spark's interval types are not supported yet.",
+    syntax_example = "abs(expr)",
+    sql_example = r#"```sql
+> SELECT abs(-1);
+1
+> SELECT abs(-99999999.99::DECIMAL(10, 2));
+99999999.99
+> SELECT abs((-2147483648)::INT);
+-2147483648
+```"#,
+    argument(
+        name = "expr",
+        description = "Numeric expression: integer, floating-point or decimal. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkAbs {
     signature: Signature,
@@ -76,11 +86,14 @@ impl ScalarUDFImpl for SparkAbs {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let input_field = &args.arg_fields[0];
-        let out_dt = input_field.data_type().clone();
-        let out_nullable = input_field.is_nullable();
+        let data_type = args.arg_fields[0].data_type().clone();
+        Ok(NULLABILITY.return_field(self.name(), data_type, args.arg_fields))
+    }
 
-        Ok(Arc::new(Field::new(self.name(), out_dt, out_nullable)))
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -91,13 +104,7 @@ impl ScalarUDFImpl for SparkAbs {
 macro_rules! scalar_compute_op {
     ($ENABLE_ANSI_MODE:expr, $INPUT:ident, $SCALAR_TYPE:ident) => {{
         let result = if $ENABLE_ANSI_MODE {
-            $INPUT.checked_abs().ok_or_else(|| {
-                ArrowError::ComputeError(format!(
-                    "{} overflow on abs({:?})",
-                    stringify!($SCALAR_TYPE),
-                    $INPUT
-                ))
-            })?
+            $INPUT.checked_abs().ok_or_else(arithmetic_overflow_error)?
         } else {
             $INPUT.wrapping_abs()
         };
@@ -107,13 +114,7 @@ macro_rules! scalar_compute_op {
     }};
     ($ENABLE_ANSI_MODE:expr, $INPUT:ident, $PRECISION:expr, $SCALE:expr, $SCALAR_TYPE:ident) => {{
         let result = if $ENABLE_ANSI_MODE {
-            $INPUT.checked_abs().ok_or_else(|| {
-                ArrowError::ComputeError(format!(
-                    "{} overflow on abs({:?})",
-                    stringify!($SCALAR_TYPE),
-                    $INPUT
-                ))
-            })?
+            $INPUT.checked_abs().ok_or_else(arithmetic_overflow_error)?
         } else {
             $INPUT.wrapping_abs()
         };
@@ -122,6 +123,18 @@ macro_rules! scalar_compute_op {
             $PRECISION,
             $SCALE,
         )))
+    }};
+}
+
+macro_rules! make_try_spark_abs_function {
+    ($ARRAY_TYPE:ident) => {{
+        |input: &ArrayRef| {
+            let array = downcast_named_arg!(&input, "abs arg", $ARRAY_TYPE);
+            let res: $ARRAY_TYPE = array
+                .try_unary(|x| x.checked_abs().ok_or_else(arithmetic_overflow_error))
+                .map(|v| v.with_data_type(input.data_type().clone()))?;
+            Ok(Arc::new(res) as ArrayRef)
+        }
     }};
 }
 
@@ -142,7 +155,7 @@ pub fn spark_abs(
             | DataType::UInt64 => Ok(args[0].clone()),
             DataType::Int8 => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Int8Array)
+                    make_try_spark_abs_function!(Int8Array)
                 } else {
                     make_wrapping_abs_function!(Int8Array)
                 };
@@ -150,7 +163,7 @@ pub fn spark_abs(
             }
             DataType::Int16 => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Int16Array)
+                    make_try_spark_abs_function!(Int16Array)
                 } else {
                     make_wrapping_abs_function!(Int16Array)
                 };
@@ -158,7 +171,7 @@ pub fn spark_abs(
             }
             DataType::Int32 => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Int32Array)
+                    make_try_spark_abs_function!(Int32Array)
                 } else {
                     make_wrapping_abs_function!(Int32Array)
                 };
@@ -166,7 +179,7 @@ pub fn spark_abs(
             }
             DataType::Int64 => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Int64Array)
+                    make_try_spark_abs_function!(Int64Array)
                 } else {
                     make_wrapping_abs_function!(Int64Array)
                 };
@@ -182,7 +195,7 @@ pub fn spark_abs(
             }
             DataType::Decimal128(_, _) => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Decimal128Array)
+                    make_try_spark_abs_function!(Decimal128Array)
                 } else {
                     make_wrapping_abs_function!(Decimal128Array)
                 };
@@ -190,7 +203,7 @@ pub fn spark_abs(
             }
             DataType::Decimal256(_, _) => {
                 let abs_fun = if enable_ansi_mode {
-                    make_try_abs_function!(Decimal256Array)
+                    make_try_spark_abs_function!(Decimal256Array)
                 } else {
                     make_wrapping_abs_function!(Decimal256Array)
                 };
@@ -229,6 +242,7 @@ pub fn spark_abs(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use arrow::datatypes::Field;
     use arrow::datatypes::i256;
 
     macro_rules! eval_array_legacy_mode {
@@ -361,9 +375,11 @@ mod tests {
             let args = ColumnarValue::Array(Arc::new(input));
             match spark_abs(&[args], true) {
                 Err(e) => {
-                    assert!(
-                        e.to_string().contains("overflow on abs"),
-                        "Error message did not match. Actual message: {e}"
+                    assert_eq!(
+                        e.strip_backtrace(),
+                        format!(
+                            "Arrow error: Compute error: {ARITHMETIC_OVERFLOW_ERROR}"
+                        )
                     );
                 }
                 _ => unreachable!(),

@@ -1,32 +1,43 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{ArrayRef, AsArray, Date32Array};
-use arrow::datatypes::{DataType, Date32Type, Field, FieldRef};
+use arrow::datatypes::{DataType, Date32Type, FieldRef};
 use chrono::{Datelike, Duration, NaiveDate};
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, ScalarValue, exec_datafusion_err, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, Volatility,
 };
+use datafusion_macros::user_doc;
 
+/// Spark's `LastDay` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `last_day` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#last_day>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the last day of the month that `date` falls in, taking leap years into account. \
+        DataFusion has no built-in `last_day`. Returns NULL if `date` is NULL. \
+        The input must be a DATE; strings and timestamps are not implicitly cast as they are in Spark ([#41](https://github.com/apache/datafusion-spark/issues/41)).",
+    syntax_example = "last_day(date)",
+    sql_example = r#"```sql
+> SELECT last_day(DATE '2009-01-12');
+2009-01-31
+> SELECT last_day(DATE '2016-02-07');
+2016-02-29
+> SELECT last_day(NULL::DATE);
+NULL
+```"#,
+    argument(name = "date", description = "DATE expression. NULL returns NULL.")
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkLastDay {
     signature: Signature,
@@ -60,15 +71,13 @@ impl ScalarUDFImpl for SparkLastDay {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let Some(field) = args.arg_fields.first() else {
-            return internal_err!("Spark `last_day` expects exactly one argument");
-        };
+        Ok(NULLABILITY.return_field(self.name(), DataType::Date32, args.arg_fields))
+    }
 
-        Ok(Arc::new(Field::new(
-            self.name(),
-            DataType::Date32,
-            field.is_nullable(),
-        )))
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -139,6 +148,7 @@ mod tests {
     use super::*;
     use crate::function::utils::test::test_scalar_function;
     use arrow::array::Array;
+    use arrow::datatypes::Field;
 
     #[test]
     fn test_last_day_nullability_matches_input() {

@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::array::{
     Array, ArrayRef, Capacities, FixedSizeListArray, GenericListArray, MutableArrayData,
@@ -26,18 +13,42 @@ use arrow::datatypes::FieldRef;
 use datafusion_common::cast::{
     as_fixed_size_list_array, as_large_list_array, as_list_array,
 };
+use datafusion_common::utils::offset_span_len;
 use datafusion_common::{
     Result, ScalarValue, exec_err, internal_err, utils::take_function_args,
 };
 use datafusion_expr::{
-    ArrayFunctionArgument, ArrayFunctionSignature, ColumnarValue, ScalarFunctionArgs,
-    ScalarUDFImpl, Signature, TypeSignature, Volatility,
+    ArrayFunctionArgument, ArrayFunctionSignature, ColumnarValue, Documentation,
+    ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature, Volatility,
 };
+use datafusion_macros::user_doc;
 use rand::rng;
 use rand::rngs::StdRng;
 use rand::{Rng, SeedableRng, seq::SliceRandom};
 use std::sync::Arc;
 
+/// Spark-compatible `shuffle` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#shuffle>
+#[user_doc(
+    doc_section(label = "Array Functions"),
+    description = "Returns a random permutation of the array. DataFusion has no built-in `shuffle`. \
+        NULL elements are kept and shuffled with the others, and a NULL array returns NULL. \
+        With a `seed`, the order is the same on every run. It comes from a different random number generator \
+        than Spark's, so it does not match Spark's order for the same seed.",
+    syntax_example = "shuffle(array[, seed])",
+    sql_example = r#"```sql
+> SELECT shuffle(array(1, 2, 3, 4, 5, NULL), 1);
+[1, 4, NULL, 2, 5, 3]
+> SELECT shuffle(NULL);
+NULL
+```"#,
+    argument(name = "array", description = "Array to shuffle. NULL returns NULL."),
+    argument(
+        name = "seed",
+        description = "Optional constant integer seed. A NULL seed is the same as no seed, which gives a different order on each call."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkShuffle {
     signature: Signature,
@@ -96,6 +107,10 @@ impl ScalarUDFImpl for SparkShuffle {
         Ok(Arc::clone(&args.arg_fields[0]))
     }
 
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         if args.args.is_empty() || args.args.len() > 2 {
             return exec_err!("shuffle expects 1 or 2 argument(s)");
@@ -140,17 +155,17 @@ fn extract_seed(seed_arg: &ColumnarValue) -> Result<Option<u64>> {
 fn array_shuffle_with_seed(arg: &[ArrayRef], seed: Option<u64>) -> Result<ArrayRef> {
     let [input_array] = take_function_args("shuffle", arg)?;
     match &input_array.data_type() {
-        List(field) => {
+        List(_) => {
             let array = as_list_array(input_array)?;
-            general_array_shuffle::<i32>(array, field, seed)
+            general_array_shuffle::<i32>(array, seed)
         }
-        LargeList(field) => {
+        LargeList(_) => {
             let array = as_large_list_array(input_array)?;
-            general_array_shuffle::<i64>(array, field, seed)
+            general_array_shuffle::<i64>(array, seed)
         }
-        FixedSizeList(field, _) => {
+        FixedSizeList(_, _) => {
             let array = as_fixed_size_list_array(input_array)?;
-            fixed_size_array_shuffle(array, field, seed)
+            fixed_size_array_shuffle(array, seed)
         }
         Null => Ok(Arc::clone(input_array)),
         array_type => exec_err!(
@@ -162,14 +177,16 @@ fn array_shuffle_with_seed(arg: &[ArrayRef], seed: Option<u64>) -> Result<ArrayR
 
 fn general_array_shuffle<O: OffsetSizeTrait>(
     array: &GenericListArray<O>,
-    field: &FieldRef,
     seed: Option<u64>,
 ) -> Result<ArrayRef> {
     let values = array.values();
     let original_data = values.to_data();
-    let capacity = Capacities::Array(original_data.len());
-    let mut offsets = vec![O::usize_as(0)];
-    let mut nulls = vec![];
+    // Each null row emits one placeholder child value.
+    let capacity =
+        Capacities::Array(offset_span_len(array.offsets()) + array.null_count());
+    let mut offsets = Vec::with_capacity(array.len() + 1);
+    offsets.push(O::usize_as(0));
+    let mut nulls = Vec::with_capacity(array.len());
     let mut mutable =
         MutableArrayData::with_capacities(vec![&original_data], false, capacity);
     let mut rng = if let Some(s) = seed {
@@ -179,13 +196,13 @@ fn general_array_shuffle<O: OffsetSizeTrait>(
         let seed = rng().random::<u64>();
         StdRng::seed_from_u64(seed)
     };
+    let mut indices: Vec<usize> = Vec::new();
 
     for (row_index, offset_window) in array.offsets().windows(2).enumerate() {
         // skip the null value
         if array.is_null(row_index) {
             nulls.push(false);
-            offsets.push(offsets[row_index] + O::one());
-            mutable.extend(0, 0, 1);
+            offsets.push(offsets[row_index]);
             continue;
         }
         nulls.push(true);
@@ -194,13 +211,13 @@ fn general_array_shuffle<O: OffsetSizeTrait>(
         let length = (end - start).to_usize().unwrap();
 
         // Create indices and shuffle them
-        let mut indices: Vec<usize> =
-            (start.to_usize().unwrap()..end.to_usize().unwrap()).collect();
+        indices.clear();
+        indices.extend(start.to_usize().unwrap()..end.to_usize().unwrap());
         indices.shuffle(&mut rng);
 
         // Add shuffled elements
         for &index in &indices {
-            mutable.extend(0, index, index + 1);
+            mutable.try_extend(0, index, index + 1)?;
         }
 
         offsets.push(offsets[row_index] + O::usize_as(length));
@@ -208,7 +225,7 @@ fn general_array_shuffle<O: OffsetSizeTrait>(
 
     let data = mutable.freeze();
     Ok(Arc::new(GenericListArray::<O>::try_new(
-        Arc::clone(field),
+        Arc::clone(array.value_field()),
         OffsetBuffer::<O>::new(offsets.into()),
         arrow::array::make_array(data),
         Some(nulls.into()),
@@ -217,13 +234,12 @@ fn general_array_shuffle<O: OffsetSizeTrait>(
 
 fn fixed_size_array_shuffle(
     array: &FixedSizeListArray,
-    field: &FieldRef,
     seed: Option<u64>,
 ) -> Result<ArrayRef> {
     let values = array.values();
     let original_data = values.to_data();
     let capacity = Capacities::Array(original_data.len());
-    let mut nulls = vec![];
+    let mut nulls = Vec::with_capacity(array.len());
     let mut mutable =
         MutableArrayData::with_capacities(vec![&original_data], false, capacity);
     let value_length = array.value_length() as usize;
@@ -234,12 +250,13 @@ fn fixed_size_array_shuffle(
         let seed = rng().random::<u64>();
         StdRng::seed_from_u64(seed)
     };
+    let mut indices: Vec<usize> = Vec::with_capacity(value_length);
 
     for row_index in 0..array.len() {
         // skip the null value
         if array.is_null(row_index) {
             nulls.push(false);
-            mutable.extend(0, 0, value_length);
+            mutable.try_extend(0, 0, value_length)?;
             continue;
         }
         nulls.push(true);
@@ -248,18 +265,19 @@ fn fixed_size_array_shuffle(
         let end = start + value_length;
 
         // Create indices and shuffle them
-        let mut indices: Vec<usize> = (start..end).collect();
+        indices.clear();
+        indices.extend(start..end);
         indices.shuffle(&mut rng);
 
         // Add shuffled elements
         for &index in &indices {
-            mutable.extend(0, index, index + 1);
+            mutable.try_extend(0, index, index + 1)?;
         }
     }
 
     let data = mutable.freeze();
     Ok(Arc::new(FixedSizeListArray::try_new(
-        Arc::clone(field),
+        Arc::clone(array.value_field()),
         array.value_length(),
         arrow::array::make_array(data),
         Some(nulls.into()),
@@ -269,8 +287,45 @@ fn fixed_size_array_shuffle(
 #[cfg(test)]
 mod tests {
     use super::*;
+    use arrow::array::{Int32Array, ListArray};
+    use arrow::buffer::NullBuffer;
     use arrow::datatypes::Field;
     use datafusion_expr::ReturnFieldArgs;
+
+    #[test]
+    fn test_shuffle_null_lists() -> Result<()> {
+        let field = Arc::new(Field::new_list_field(DataType::Int32, false));
+        let input = ListArray::new(
+            Arc::clone(&field),
+            OffsetBuffer::new(vec![0, 0, 0, 1, 1].into()),
+            Arc::new(Int32Array::from(vec![42])),
+            Some(NullBuffer::from(vec![false, true, true, false])),
+        );
+        let empty_child = ListArray::new(
+            Arc::clone(&field),
+            OffsetBuffer::new(vec![0, 0, 0].into()),
+            Arc::new(Int32Array::from(Vec::<i32>::new())),
+            Some(NullBuffer::from(vec![false, true])),
+        );
+
+        for (list, expected_values_len) in
+            [(empty_child, 0), (input.clone(), 1), (input.slice(3, 1), 0)]
+        {
+            for data_type in [list.data_type().clone(), LargeList(Arc::clone(&field))] {
+                let array = arrow::compute::cast(&list, &data_type)?;
+                let result = array_shuffle_with_seed(&[Arc::clone(&array)], Some(0))?;
+                assert_eq!(result.as_ref(), array.as_ref());
+                // Null rows need no placeholder child value.
+                let values_len = match data_type {
+                    List(_) => as_list_array(&result)?.values().len(),
+                    LargeList(_) => as_large_list_array(&result)?.values().len(),
+                    _ => unreachable!(),
+                };
+                assert_eq!(values_len, expected_values_len);
+            }
+        }
+        Ok(())
+    }
 
     #[test]
     fn test_shuffle_nullability() {
@@ -311,5 +366,27 @@ mod tests {
         // The result should be nullable (same as input)
         assert!(result.is_nullable());
         assert_eq!(result.data_type(), nullable_field.data_type());
+    }
+
+    #[test]
+    fn test_sliced_capacity() -> Result<()> {
+        use arrow::array::{Int64Array, ListArray};
+        use arrow::buffer::NullBuffer;
+        let field = Arc::new(Field::new_list_field(DataType::Int64, true));
+        let input = ListArray::new(
+            Arc::clone(&field),
+            OffsetBuffer::new(vec![0, 8192, 8195, 8195, 16384].into()),
+            Arc::new(Int64Array::from_iter_values(0..16384)),
+            Some(NullBuffer::from(vec![true, true, false, true])),
+        );
+        for data_type in [input.data_type().clone(), LargeList(field)] {
+            let input = arrow::compute::cast(&input, &data_type)?;
+            for len in [0, 2] {
+                let result = array_shuffle_with_seed(&[input.slice(1, len)], Some(0))?;
+                assert_eq!(result.len(), len);
+                assert!(result.get_buffer_memory_size() < 1024);
+            }
+        }
+        Ok(())
     }
 }

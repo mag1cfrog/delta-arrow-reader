@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::array::ArrayRef;
 use arrow::compute::ilike;
@@ -21,13 +8,41 @@ use arrow::datatypes::{DataType, Field};
 use datafusion_common::{Result, exec_err, internal_err};
 use datafusion_expr::ColumnarValue;
 use datafusion_expr::{
-    ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// ILIKE function for case-insensitive pattern matching
+/// Spark-compatible `ilike` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#ilike>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns true if `str` matches `pattern`, ignoring case. \
+        In the pattern, `_` matches any one character and `%` matches any sequence of characters. \
+        Returns NULL if either argument is NULL. \
+        This is the function form of the `ILIKE` operator, which DataFusion supports only as an operator. \
+        Spark's optional third `escape` argument is not supported.",
+    syntax_example = "ilike(str, pattern)",
+    sql_example = r#"```sql
+> SELECT ilike('Spark', '_PARK');
+true
+> SELECT ilike('Spark', 'xyz');
+false
+> SELECT ilike('Spark', NULL);
+NULL
+```"#,
+    argument(
+        name = "str",
+        description = "String expression to match. NULL returns NULL."
+    ),
+    argument(
+        name = "pattern",
+        description = "String pattern, using `_` and `%` as wildcards. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkILike {
     signature: Signature,
@@ -48,6 +63,10 @@ impl SparkILike {
 }
 
 impl ScalarUDFImpl for SparkILike {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "ilike"
     }

@@ -1,31 +1,26 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::float_normalize::normalize_floats;
+use crate::function::functions_nested_utils::list_element_field;
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{
     Array, AsArray, BooleanArray, BooleanBufferBuilder, GenericListArray, OffsetSizeTrait,
 };
 use arrow::buffer::{BooleanBuffer, NullBuffer};
-use arrow::datatypes::DataType;
+use arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion_common::{Result, exec_err};
+use datafusion_expr::ReturnFieldArgs;
 use datafusion_expr::{
     ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
 };
 use datafusion_functions_nested::array_has::array_has_udf;
 use std::sync::Arc;
+
+/// Spark's `ArrayContains` is a null-intolerant `BinaryExpression`. It is also nullable
+/// when the array can hold NULL elements.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
 
 /// Spark-compatible `array_contains` function.
 ///
@@ -35,6 +30,10 @@ use std::sync::Arc;
 ///   return `null` (because the element might have been the null).
 /// - If the result is `false` and the input array row has no null elements,
 ///   return `false`.
+///
+/// Spark compares floating point elements with `-0.0 == 0.0` and `NaN == NaN`,
+/// while `array_has` compares them by their bits. Both arguments are therefore
+/// normalized first, at any depth of list and struct elements.
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkArrayContains {
     signature: Signature,
@@ -67,7 +66,23 @@ impl ScalarUDFImpl for SparkArrayContains {
         Ok(DataType::Boolean)
     }
 
-    fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+    fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
+        let contains_null = list_element_field(args.arg_fields[0].data_type())
+            .is_none_or(|field| field.is_nullable());
+        let nullable = NULLABILITY.nullable(args.arg_fields) || contains_null;
+        Ok(Arc::new(Field::new(
+            self.name(),
+            DataType::Boolean,
+            nullable,
+        )))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn invoke_with_args(&self, mut args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        for arg in &mut args.args {
+            *arg = normalize_floats(arg)?;
+        }
         let haystack = args.args[0].clone();
         let array_has_result = array_has_udf().invoke_with_args(args)?;
 
@@ -159,5 +174,65 @@ fn mask_with_list_nulls(
     match list_nulls {
         Some(n) => &buf & n.inner(),
         None => buf,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use arrow::array::{FixedSizeListArray, Float64Array};
+    use datafusion_common::ScalarValue;
+
+    fn return_field_nullable(array_nullable: bool, element_nullable: bool) -> bool {
+        let element = Arc::new(Field::new("item", DataType::Int64, element_nullable));
+        let arg_fields = [
+            Arc::new(Field::new("a", DataType::List(element), array_nullable)),
+            Arc::new(Field::new("v", DataType::Int64, false)),
+        ];
+        SparkArrayContains::new()
+            .return_field_from_args(ReturnFieldArgs {
+                arg_fields: &arg_fields,
+                scalar_arguments: &[None, None],
+            })
+            .unwrap()
+            .is_nullable()
+    }
+
+    #[test]
+    fn return_field_is_nullable_when_the_array_can_hold_nulls() {
+        assert!(!return_field_nullable(false, false));
+        assert!(return_field_nullable(true, false));
+        assert!(return_field_nullable(false, true));
+    }
+
+    #[test]
+    fn zero_width_fixed_size_list_keeps_its_row() {
+        // One valid row of a zero-width list, without a null buffer to infer the length from.
+        let field = Arc::new(Field::new("item", DataType::Float64, true));
+        let haystack = FixedSizeListArray::try_new_with_length(
+            Arc::clone(&field),
+            0,
+            Arc::new(Float64Array::from(Vec::<f64>::new())),
+            None,
+            1,
+        )
+        .unwrap();
+        assert_eq!(haystack.len(), 1);
+
+        let result = SparkArrayContains::new()
+            .invoke_with_args(ScalarFunctionArgs {
+                args: vec![
+                    ColumnarValue::Array(Arc::new(haystack)),
+                    ColumnarValue::Scalar(ScalarValue::Float64(Some(1.0))),
+                ],
+                arg_fields: vec![],
+                number_rows: 1,
+                return_field: Arc::new(Field::new("result", DataType::Boolean, true)),
+                config_options: Default::default(),
+            })
+            .unwrap()
+            .to_array(1)
+            .unwrap();
+        assert_eq!(result.as_boolean(), &BooleanArray::from(vec![Some(false)]));
     }
 }

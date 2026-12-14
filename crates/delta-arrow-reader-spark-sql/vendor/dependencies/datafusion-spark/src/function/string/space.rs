@@ -1,20 +1,8 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{
     Array, ArrayRef, DictionaryArray, Int32Array, StringArray, StringBuilder,
     as_dictionary_array,
@@ -23,12 +11,33 @@ use arrow::datatypes::{DataType, Int32Type};
 use datafusion_common::cast::as_int32_array;
 use datafusion_common::{Result, ScalarValue, exec_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `space` expression
+/// Spark's `StringSpace` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `space` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#space>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns a string of `n` spaces. \
+        A value of 0 or less returns an empty string, and NULL returns NULL. \
+        DataFusion has no built-in equivalent. \
+        `n` must be an INT, and integer literals are BIGINT in DataFusion, so cast them (`space(2::INT)`; see [#97](https://github.com/apache/datafusion-spark/issues/97)).",
+    syntax_example = "space(n)",
+    sql_example = r#"```sql
+> SELECT concat(space(2::INT), 'Spark');
+  Spark
+> SELECT space(-1::INT);
+-- empty string
+```"#,
+    argument(name = "n", description = "INT number of spaces. NULL returns NULL.")
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkSpace {
     signature: Signature,
@@ -59,6 +68,10 @@ impl SparkSpace {
 }
 
 impl ScalarUDFImpl for SparkSpace {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "space"
     }
@@ -76,6 +89,8 @@ impl ScalarUDFImpl for SparkSpace {
         };
         Ok(return_type)
     }
+
+    spark_nullability!(NULLABILITY, return_type);
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         spark_space(&args.args)

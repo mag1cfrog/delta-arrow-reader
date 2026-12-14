@@ -329,7 +329,7 @@ fn regex_expression_coercion_preserves_string_layouts_nulls_and_flags() -> TestR
             &left_type,
         )?;
         let right = cast(
-            &StringArray::from(vec![Some("(a)"), Some("(a)"), None, Some("(a)")]),
+            &StringArray::from(vec![Some("(a)b"), Some("(a)b"), None, Some("(a)b")]),
             &right_type,
         )?;
         let batch = RecordBatch::try_from_iter([("s", left.clone()), ("re", right.clone())])?;
@@ -418,7 +418,7 @@ fn regex_coerces_dictionary_values_without_changing_like() -> TestResult {
             let expression = Like::new(
                 false,
                 Box::new(col("s")),
-                Box::new(lit(if regex { "a" } else { "a%" })),
+                Box::new(lit(if regex { "(a)b" } else { "a%" })),
                 None,
                 case_insensitive,
             );

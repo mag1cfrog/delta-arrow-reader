@@ -1,22 +1,10 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{Array, ArrayRef, AsArray};
 use arrow::compute::cast;
 use arrow::datatypes::DataType::{
@@ -26,10 +14,35 @@ use arrow::datatypes::{DataType, Float32Type, Float64Type};
 use datafusion_common::{Result, assert_eq_or_internal_err, exec_err};
 use datafusion_expr::sort_properties::{ExprProperties, SortProperties};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
+/// Spark's `Rint` is a null-intolerant `UnaryMathExpression`, which is always nullable.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `rint` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#rint>
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the whole number closest to `expr`, as a DOUBLE. Halves round to the even \
+        neighbor (2.5 becomes 2, 3.5 becomes 4, -2.5 becomes -2), unlike `round`, which rounds halves away \
+        from zero. DataFusion has no built-in `rint`. Integer inputs are returned as DOUBLE. \
+        Returns NULL if the input is NULL.",
+    syntax_example = "rint(expr)",
+    sql_example = r#"```sql
+> SELECT rint(12.3456);
+12
+> SELECT rint(2.5);
+2
+> SELECT rint(3.5);
+4
+```"#,
+    argument(name = "expr", description = "Numeric expression. NULL returns NULL.")
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkRint {
     signature: Signature,
@@ -60,6 +73,12 @@ impl ScalarUDFImpl for SparkRint {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(Float64)
+    }
+
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {

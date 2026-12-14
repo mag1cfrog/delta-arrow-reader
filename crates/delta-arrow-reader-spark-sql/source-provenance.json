@@ -17,8 +17,8 @@
     },
     {
       "package": "datafusion-functions",
-      "version": "54.1.0",
-      "registry_archive_sha256": "5f64c983bbbdcb729d921a2b2ac3375598719b5cc0c30345ad664936f3176fc7",
+      "version": "56.0.0",
+      "registry_archive_sha256": "197f383e6564b565dd1090a1370eb8d0d5e7319b814a65f5796b57953c1fb670",
       "source": "vendor/dependencies/datafusion-functions"
     },
     {
@@ -121,8 +121,8 @@
       "modified_files": [
         {
           "path": "src/unparser/expr.rs",
-          "registry_source_sha256": "64628e7d5ba75b777876a60bf8eaeb02af00f28c666a1dd2b4f08643e54eb35e",
-          "vendored_source_sha256": "a983549cfeac48310bedf3a089fdc79f53799b38674a1980605a144f8ac1600d",
+          "registry_source_sha256": "384b9cbba14ba7ec3dd8512b39601ba3afc792051b15e1d890713b057ed1e663",
+          "vendored_source_sha256": "d2ac18314cbdc48928e923d1f4e4b56e6860a79088c82d9813ff44fa6b96c94b",
           "change": "Emit an explicit typed CAST for new NULL-offset bounds through the existing checked SQL type converter; retain the DAR modification notice."
         }
       ],
@@ -177,16 +177,22 @@
     },
     {
       "package": "datafusion-functions-nested",
-      "version": "54.1.0",
-      "registry_archive_sha256": "75f0bdfeef16d96417b9632ef855645376b242e9006a126dfd0bedfc54a93f5f",
+      "version": "56.0.0",
+      "registry_archive_sha256": "4d9d0f96a05df677b91a49eb41c29605bae6e63e56889b07deab2b7aba77032e",
       "source": "vendor/dependencies/datafusion-functions-nested",
-      "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
-      "change_summary": "Match native MAP_ENTRIES physical entry fields to its declared output and use checked Arrow constructors.",
+      "upstream_commit": "7e7ae72a820e2bf87da1205b96639fba334ed2f7",
+      "change_summary": "Align MAP_ENTRIES fields with the declared result and support mixed offsets in MAP.",
       "modified_files": [
         {
+          "path": "src/map.rs",
+          "registry_source_sha256": "5d0ac0cdf56e44fa059c9ded4c8f6218207133a97145264af3cdd4e355a0fb98",
+          "vendored_source_sha256": "9b51fb60158cd49c6b41bd18b12ae04cc20d33ac3fc8aa53197e391e8e5752e8",
+          "change": "Preserve NULL keys and widen mixed list offsets before the shared array kernel."
+        },
+        {
           "path": "src/map_entries.rs",
-          "registry_source_sha256": "7d03540abfdce0966d99bbfab268d64a5fc8d7a72238ae45848c1cb185cdb297",
-          "vendored_source_sha256": "eb4d7bc013539dc6ecc7ff5aed8859452a7d1bd19c08060a8b11034ec9a6c690",
+          "registry_source_sha256": "9406100941da37a55d7a13de29cbf4ae100e07db48d324c63ed080e007a8772f",
+          "vendored_source_sha256": "d452610dd03a6bff6e3516b7b913562d56c57d8a49d556a538ad973f23d3cf0e",
           "change": "Reuse the original child arrays under the declared result fields, preserving list offsets and NULLs."
         }
       ],
@@ -197,16 +203,22 @@
     },
     {
       "package": "datafusion-spark",
-      "version": "54.1.0",
-      "registry_archive_sha256": "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e",
+      "version": "56.1.0",
+      "registry_archive_sha256": "9d0c93c32819261ff09d98bce0b9a104cad3056bb8feca1f9d9b2747cb9adde9",
       "source": "vendor/dependencies/datafusion-spark",
-      "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
-      "change_summary": "Compute fixed Float64 WIDTH_BUCKET bounds and count once per batch.",
+      "upstream_commit": "a803521da618c2bed74be4eae5a4c7330f15b5c7",
+      "change_summary": "Reuse literal JSON_TUPLE keys and fixed WIDTH_BUCKET bounds within each batch.",
       "modified_files": [
         {
+          "path": "src/function/json/json_tuple.rs",
+          "registry_source_sha256": "ac67aefd6025817f8c5fd50afbd9f5668d08faf1260eeaee2d051335af77cd65",
+          "vendored_source_sha256": "b0c4527fa5719c2e832b24eb42e4a273a6d17561d56fdcf75ea59ade4f292883",
+          "change": "Keep each literal field name once across the input batch."
+        },
+        {
           "path": "src/function/math/width_bucket.rs",
-          "registry_source_sha256": "b6df9a3ae0fa852b4026c3f446f697a1223e59c6b87c0587a814cf7432631f7e",
-          "vendored_source_sha256": "c6552e2036554be615054608b1b965883d39f5cfccdc4af9c02495ec82efaedd",
+          "registry_source_sha256": "359229fb263d9be9f6e44a0fa0a2822a95d72b5d6fd93a1afd9a94b00599f343",
+          "vendored_source_sha256": "bdf5057da1e036ecd038ccdb93348417411d4ccf2a3ab9aca2dd58562eb38126",
           "change": "Reuse the scalar bounds and count for a Float64 input array."
         }
       ],
