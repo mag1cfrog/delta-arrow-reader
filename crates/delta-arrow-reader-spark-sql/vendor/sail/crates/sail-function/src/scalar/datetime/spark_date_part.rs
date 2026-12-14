@@ -279,7 +279,23 @@ impl ScalarUDFImpl for SparkDatePart {
                     true,
                 )))
             })
-            .unwrap_or_else(|| self.inner.return_field_from_args(args))
+            .unwrap_or_else(|| {
+                let source = &args.arg_fields[1];
+                // DataFusion includes values outside the calendar range in
+                // its nullability estimate. Spark's date parts follow the
+                // input field for supported dates and timestamps.
+                let required = !source.is_nullable()
+                    && matches!(
+                        source.data_type(),
+                        DataType::Date32 | DataType::Date64 | DataType::Timestamp(_, _)
+                    );
+                let result = self.inner.return_field_from_args(args)?;
+                Ok(if required && result.data_type() == &DataType::Int32 {
+                    Arc::new(result.as_ref().clone().with_nullable(false))
+                } else {
+                    result
+                })
+            })
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {

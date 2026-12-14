@@ -1721,7 +1721,8 @@ pub(crate) fn try_check_local_row_errors(
     }
     let expr = prepare_clock(expr.clone())?.data;
     let expr = prepare.precheck_expression(expr, input.schema(), true)?;
-    create_physical_expr(&expr, input.schema(), &prepare.props)?.evaluate(&batch)?;
+    create_physical_expr(&expr, input.schema(), &prepare.props, &Default::default())?
+        .evaluate(&batch)?;
     Ok(true)
 }
 
@@ -2206,7 +2207,7 @@ fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result
         Arc::clone(schema.inner()),
         vec![Arc::new(StringArray::from(vec!["abc"])) as ArrayRef],
     )?;
-    let value = create_physical_expr(&local, &schema, &prepare.props)?
+    let value = create_physical_expr(&local, &schema, &prepare.props, &Default::default())?
         .evaluate(&batch)?
         .into_array(1)?;
     assert_eq!(value.null_count(), 1);
@@ -2720,7 +2721,12 @@ impl Prepare {
         // Native type admission precedes NULL folding or empty-input pruning.
         for expr in &project.expr {
             if eligible(expr)? {
-                let _ = create_physical_expr(expr, project.input.schema(), &self.props)?;
+                let _ = create_physical_expr(
+                    expr,
+                    project.input.schema(),
+                    &self.props,
+                    &Default::default(),
+                )?;
             }
         }
         let input = self
@@ -3573,7 +3579,7 @@ impl Prepare {
                             .data;
                         let expr = materialize_metadata_literals(expr)?.data;
                         let expr = simplifier.simplify(expr)?;
-                        create_physical_expr(&expr, project.input.schema(), &self.props)?
+                        create_physical_expr(&expr, project.input.schema(), &self.props, &Default::default())?
                             .evaluate(batch)?;
                     }
                 }
@@ -3714,7 +3720,8 @@ impl Prepare {
             vec![],
             &RecordBatchOptions::new().with_row_count(Some(1)),
         )?;
-        create_physical_expr(expr, &DFSchema::empty(), &self.props)?.evaluate(&batch)
+        create_physical_expr(expr, &DFSchema::empty(), &self.props, &Default::default())?
+            .evaluate(&batch)
     }
 
     fn check_constant_slice_parameters(&self, plan: &LogicalPlan) -> Result<()> {
@@ -3930,8 +3937,13 @@ impl Prepare {
                             && is_locally_evaluable(expr, true)? =>
                     {
                         let expr = self.precheck_expression(expr.clone(), &schema, true)?;
-                        let error = match create_physical_expr(&expr, &schema, &self.props)?
-                            .evaluate(&batch)
+                        let error = match create_physical_expr(
+                            &expr,
+                            &schema,
+                            &self.props,
+                            &Default::default(),
+                        )?
+                        .evaluate(&batch)
                         {
                             Ok(_) => return Ok(TreeNodeRecursion::Continue),
                             Err(error) => error,
@@ -4007,7 +4019,13 @@ impl Prepare {
                         if !expr.transformed {
                             return Err(error);
                         }
-                        create_physical_expr(&expr.data, &schema, &self.props)?.evaluate(&batch)?;
+                        create_physical_expr(
+                            &expr.data,
+                            &schema,
+                            &self.props,
+                            &Default::default(),
+                        )?
+                        .evaluate(&batch)?;
                     }
                     None => {
                         let expr = if !arithmetic
@@ -4122,7 +4140,14 @@ impl Prepare {
                     .iter()
                     .map(|row| {
                         row.iter()
-                            .map(|e| create_physical_expr(e, &values.schema, &self.props))
+                            .map(|e| {
+                                create_physical_expr(
+                                    e,
+                                    &values.schema,
+                                    &self.props,
+                                    &Default::default(),
+                                )
+                            })
                             .collect::<Result<Vec<_>>>()
                     })
                     .collect::<Result<Vec<_>>>()?;
@@ -4157,9 +4182,14 @@ impl Prepare {
                     .map(|e| {
                         let e =
                             self.precheck_expression(e.clone(), project.input.schema(), true)?;
-                        create_physical_expr(&e, project.input.schema(), &self.props)?
-                            .evaluate(input)?
-                            .into_array(input.num_rows())
+                        create_physical_expr(
+                            &e,
+                            project.input.schema(),
+                            &self.props,
+                            &Default::default(),
+                        )?
+                        .evaluate(input)?
+                        .into_array(input.num_rows())
                     })
                     .collect::<Result<Vec<_>>>()?;
                 RecordBatch::try_new_with_options(
@@ -4193,9 +4223,14 @@ impl Prepare {
                     return Ok(None);
                 }
                 let predicate = self.precheck_expression(predicate, filter.input.schema(), true)?;
-                let mask = create_physical_expr(&predicate, filter.input.schema(), &self.props)?
-                    .evaluate(input)?
-                    .into_array(input.num_rows())?;
+                let mask = create_physical_expr(
+                    &predicate,
+                    filter.input.schema(),
+                    &self.props,
+                    &Default::default(),
+                )?
+                .evaluate(input)?
+                .into_array(input.num_rows())?;
                 filter_record_batch(input, mask.as_boolean())?
             }
             LogicalPlan::Aggregate(aggregate)

@@ -50,8 +50,11 @@ pub(super) fn split_correlated_rows<'a>(
                 .rewrite(&mut pull_up)
                 .data()?;
             if pull_up.can_pull_up {
-                // Correlation can appear only in the selected value.
-                let join_filter = conjunction(pull_up.join_filters).unwrap_or_else(|| lit(true));
+                // DataFusion keeps outer references distinct while resolving inner aliases.
+                // Both inputs are in scope at this join, so bind the outer columns here.
+                let join_filter = conjunction(pull_up.join_filters)
+                    .map(strip_outer_reference)
+                    .unwrap_or_else(|| lit(true));
                 return Ok(Some(CorrelatedRows {
                     input: inner,
                     join_filter,

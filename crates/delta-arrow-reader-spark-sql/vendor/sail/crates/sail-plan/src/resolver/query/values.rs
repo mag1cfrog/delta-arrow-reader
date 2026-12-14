@@ -97,10 +97,20 @@ impl PlanResolver<'_> {
                 }
                 let coerced = simplifier.coerce(expr.clone(), &schema)?;
                 // Validate input types before a NULL divisor can discard a fallible cast.
-                let original = create_physical_expr(&coerced, &schema, session.execution_props())?;
+                let original = create_physical_expr(
+                    &coerced,
+                    &schema,
+                    session.execution_props(),
+                    &Default::default(),
+                )?;
                 let pruned = coerced.transform_down(|expr| prune_null_divisor(expr, &schema))?;
                 prepared_constants.push(if pruned.transformed {
-                    create_physical_expr(&pruned.data, &schema, session.execution_props())?
+                    create_physical_expr(
+                        &pruned.data,
+                        &schema,
+                        session.execution_props(),
+                        &Default::default(),
+                    )?
                 } else {
                     original
                 });

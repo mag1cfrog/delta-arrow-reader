@@ -7,8 +7,7 @@ use datafusion::catalog::TableFunctionArgs;
 use datafusion::datasource::{TableProvider, provider_as_source, source_as_provider};
 use datafusion_common::{Column, DFSchema, ScalarValue, TableReference};
 use datafusion_expr::{
-    Expr, LogicalPlan, LogicalPlanBuilder, Projection, ScalarUDF, TableScan, TableSource, cast,
-    col, lit,
+    Expr, LogicalPlan, LogicalPlanBuilder, Projection, ScalarUDF, TableSource, cast, col, lit,
 };
 use rand::{RngExt, rng};
 use sail_common::spec;
@@ -374,13 +373,13 @@ impl PlanResolver<'_> {
             table_source
         };
 
-        let table_scan = LogicalPlan::TableScan(TableScan::try_new(
-            table_reference,
-            table_source,
-            projection,
-            filters,
-            fetch,
-        )?);
+        let table_scan = LogicalPlan::TableScan(
+            datafusion_expr::logical_plan::TableScanBuilder::new(table_reference, table_source)
+                .with_projection(projection)
+                .with_filters(filters)
+                .with_fetch(fetch)
+                .build()?,
+        );
 
         let plan = if !has_duplicates {
             let names = state.register_source_fields(table_scan.schema().fields(), metadata);

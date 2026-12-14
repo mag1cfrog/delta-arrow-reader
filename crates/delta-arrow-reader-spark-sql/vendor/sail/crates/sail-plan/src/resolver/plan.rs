@@ -72,8 +72,14 @@ impl PlanResolver<'_> {
             Ok(TreeNodeRecursion::Continue)
         })?;
 
-        // All fields are typed; Spark checks windows before each aggregate's other errors.
-        for function in &functions {
+        Self::validate_aggregate_functions(&functions)
+    }
+
+    pub(super) fn validate_aggregate_functions<'a>(
+        functions: impl IntoIterator<Item = &'a AggregateFunction> + Clone,
+    ) -> PlanResult<()> {
+        // Spark checks windows before each aggregate's other errors.
+        for function in functions.clone() {
             let count_if = function
                 .func
                 .aliases()
@@ -95,7 +101,7 @@ impl PlanResolver<'_> {
                 ));
             }
         }
-        for function in &functions {
+        for function in functions {
             let count_if = function
                 .func
                 .aliases()

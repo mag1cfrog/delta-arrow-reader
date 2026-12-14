@@ -1,8 +1,11 @@
 //! Keep a retained Spark input sort below its row-error consumer.
 
+use datafusion::physical_plan::execution_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
+use datafusion::physical_plan::{ChildStats, InputDistributionRequirements, StatisticsArgs};
 use std::sync::Arc;
 
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
+#[cfg(test)]
 use datafusion::physical_expr::Distribution;
 use datafusion::physical_plan::execution_plan::CardinalityEffect;
 use datafusion::physical_plan::metrics::MetricsSet;
@@ -38,6 +41,15 @@ impl DisplayAs for InputSortBoundaryExec {
 }
 
 impl ExecutionPlan for InputSortBoundaryExec {
+    fn apply_expressions(
+        &self,
+        f: &mut dyn FnMut(
+            &Arc<dyn datafusion::physical_expr::PhysicalExpr>,
+        ) -> Result<datafusion_common::tree_node::TreeNodeRecursion>,
+    ) -> Result<datafusion_common::tree_node::TreeNodeRecursion> {
+        self.sort.apply_expressions(f)
+    }
+
     fn name(&self) -> &'static str {
         "InputSortBoundaryExec"
     }
@@ -46,8 +58,8 @@ impl ExecutionPlan for InputSortBoundaryExec {
         self.sort.properties()
     }
 
-    fn required_input_distribution(&self) -> Vec<Distribution> {
-        self.sort.required_input_distribution()
+    fn input_distribution_requirements(&self) -> InputDistributionRequirements {
+        self.sort.input_distribution_requirements()
     }
 
     fn benefits_from_input_partitioning(&self) -> Vec<bool> {
@@ -62,10 +74,21 @@ impl ExecutionPlan for InputSortBoundaryExec {
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
+        self.replace_children(
+            children,
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )
+    }
+
+    fn replace_children(
+        self: Arc<Self>,
+        children: Vec<Arc<dyn ExecutionPlan>>,
+        options: ReplaceChildrenOptions,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
         if children.len() != 1 {
             return internal_err!("InputSortBoundaryExec requires exactly one child");
         }
-        Self::from_rebuilt_sort(Arc::new(self.sort.clone()).with_new_children(children)?)
+        Self::from_rebuilt_sort(Arc::new(self.sort.clone()).replace_children(children, options)?)
     }
 
     fn reset_state(self: Arc<Self>) -> Result<Arc<dyn ExecutionPlan>> {
@@ -85,8 +108,16 @@ impl ExecutionPlan for InputSortBoundaryExec {
         self.sort.metrics()
     }
 
-    fn partition_statistics(&self, partition: Option<usize>) -> Result<Arc<Statistics>> {
-        self.sort.partition_statistics(partition)
+    fn child_stats_requests(&self, partition: Option<usize>) -> Vec<ChildStats> {
+        self.sort.child_stats_requests(partition)
+    }
+
+    fn statistics_from_inputs(
+        &self,
+        input_stats: &[Arc<Statistics>],
+        args: &StatisticsArgs,
+    ) -> Result<Arc<Statistics>> {
+        self.sort.statistics_from_inputs(input_stats, args)
     }
 
     fn fetch(&self) -> Option<usize> {
@@ -107,7 +138,7 @@ mod tests {
     use datafusion::physical_expr::expressions::Column;
     use datafusion::physical_expr::{LexOrdering, PhysicalExpr, PhysicalSortExpr};
     use datafusion::physical_optimizer::PhysicalOptimizerRule;
-    use datafusion::physical_optimizer::enforce_sorting::EnforceSorting;
+    use datafusion::physical_optimizer::ensure_requirements::EnsureRequirements;
     use datafusion::physical_optimizer::projection_pushdown::ProjectionPushdown;
     use datafusion::physical_plan::empty::EmptyExec;
     use datafusion::physical_plan::projection::ProjectionExec;
@@ -164,23 +195,37 @@ mod tests {
         );
 
         let boundary: Arc<dyn ExecutionPlan> = Arc::new(InputSortBoundaryExec::new(sort));
-        let rebuilt = boundary.clone().with_new_children(vec![input.clone()])?;
+        let rebuilt = boundary.clone().replace_children(
+            vec![input.clone()],
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )?;
         assert_eq!(rebuilt.schema(), boundary.schema());
         assert!(matches!(
-            rebuilt.required_input_distribution().as_slice(),
+            rebuilt
+                .input_distribution_requirements()
+                .into_per_child()
+                .as_slice(),
             [Distribution::UnspecifiedDistribution]
         ));
         assert_eq!(
             rebuilt.properties().output_ordering(),
             boundary.properties().output_ordering()
         );
-        assert!(boundary.clone().with_new_children(vec![]).is_err());
+        assert!(
+            boundary
+                .clone()
+                .replace_children(
+                    vec![],
+                    ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute)
+                )
+                .is_err()
+        );
         let reset = rebuilt.reset_state()?;
         assert_eq!(reset.name(), "InputSortBoundaryExec");
         assert!(reset.children()[0].downcast_ref::<EmptyExec>().is_some());
         let mut protected = projection(reset)?;
         for _ in 0..2 {
-            protected = EnforceSorting::new().optimize(protected, &options)?;
+            protected = EnsureRequirements::new().optimize(protected, &options)?;
             protected = ProjectionPushdown::new().optimize(protected, &options)?;
             assert!(protected.downcast_ref::<ProjectionExec>().is_some());
             assert_eq!(protected.children()[0].name(), "InputSortBoundaryExec");

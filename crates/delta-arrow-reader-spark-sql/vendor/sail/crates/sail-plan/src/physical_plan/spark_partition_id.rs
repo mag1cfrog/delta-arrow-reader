@@ -1,6 +1,9 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
+use datafusion::physical_plan::execution_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
+use datafusion::physical_plan::{ChildStats, StatisticsArgs};
 use std::pin::Pin;
 use std::sync::Arc;
+
 use std::task::{Context, Poll};
 
 use datafusion::arrow::array::{ArrayRef, Int32Array};
@@ -65,6 +68,15 @@ impl DisplayAs for SparkPartitionIdExec {
 }
 
 impl ExecutionPlan for SparkPartitionIdExec {
+    fn apply_expressions(
+        &self,
+        _f: &mut dyn FnMut(
+            &Arc<dyn datafusion::physical_expr::PhysicalExpr>,
+        ) -> Result<datafusion_common::tree_node::TreeNodeRecursion>,
+    ) -> Result<datafusion_common::tree_node::TreeNodeRecursion> {
+        Ok(datafusion_common::tree_node::TreeNodeRecursion::Continue)
+    }
+
     fn name(&self) -> &'static str {
         "SparkPartitionIdExec"
     }
@@ -93,6 +105,17 @@ impl ExecutionPlan for SparkPartitionIdExec {
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
+        self.replace_children(
+            children,
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )
+    }
+
+    fn replace_children(
+        self: Arc<Self>,
+        children: Vec<Arc<dyn ExecutionPlan>>,
+        _options: ReplaceChildrenOptions,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
         let [input] = children.as_slice() else {
             return internal_err!("SparkPartitionIdExec requires exactly one child");
         };
@@ -117,8 +140,16 @@ impl ExecutionPlan for SparkPartitionIdExec {
         )?))
     }
 
-    fn partition_statistics(&self, partition: Option<usize>) -> Result<Arc<Statistics>> {
-        let mut stats = Arc::unwrap_or_clone(self.input.partition_statistics(partition)?);
+    fn child_stats_requests(&self, partition: Option<usize>) -> Vec<ChildStats> {
+        vec![ChildStats::At(partition)]
+    }
+
+    fn statistics_from_inputs(
+        &self,
+        input_stats: &[Arc<Statistics>],
+        _args: &StatisticsArgs,
+    ) -> Result<Arc<Statistics>> {
+        let mut stats = Arc::unwrap_or_clone(Arc::clone(&input_stats[0]));
         let col_idx = self.schema.index_of(&self.column_name)?;
         let unknown_col_stats = ColumnStatistics::new_unknown();
         if col_idx <= stats.column_statistics.len() {
@@ -227,7 +258,13 @@ mod tests {
             return internal_err!("out-of-range partition ID unexpectedly succeeded");
         };
         assert!(error.to_string().contains("does not fit in i32"), "{error}");
-        assert!(plan.with_new_children(vec![]).is_err());
+        assert!(
+            plan.replace_children(
+                vec![],
+                ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute)
+            )
+            .is_err()
+        );
         Ok(())
     }
 }

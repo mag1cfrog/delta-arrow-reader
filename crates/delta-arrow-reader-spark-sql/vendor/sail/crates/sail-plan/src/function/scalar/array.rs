@@ -1534,7 +1534,7 @@ mod tests {
                             let values = make_values(double, left);
                             let element = Arc::new(
                                 Field::new_list_field(values.data_type().clone(), true)
-                                    .with_metadata([("origin".into(), "float-bits".into())].into()),
+                                    .with_metadata([("origin", "float-bits")]),
                             );
                             let list = ListArray::try_new(
                                 element.clone(),
@@ -1623,7 +1623,7 @@ mod tests {
         ]));
         let element = Arc::new(
             Field::new_list_field(DataType::Int32, true)
-                .with_metadata([("origin".into(), "overlap-element".into())].into()),
+                .with_metadata([("origin", "overlap-element")]),
         );
         for ansi_mode in [true, false] {
             let config = Arc::new(crate::config::PlanConfig {
@@ -1644,7 +1644,7 @@ mod tests {
                 for (offset, len) in [(0, 4), (1, 2), (1, 0)] {
                     let schema = Arc::new(Schema::new(vec![
                         Field::new("left", storage.clone(), true)
-                            .with_metadata([("source".into(), "left".into())].into()),
+                            .with_metadata([("source", "left")]),
                         Field::new("right", storage.clone(), false),
                     ]));
                     let batch = RecordBatch::try_new(
@@ -1900,7 +1900,7 @@ mod tests {
     }
 
     #[test]
-    fn flatten_preserves_membership_failure_for_nested_map_values() -> PlanResult<()> {
+    fn flatten_preserves_nested_map_values_with_or_without_an_alias() -> PlanResult<()> {
         use crate::function::common::FunctionContextInput;
         use arrow::array::{ArrayRef, Int64Builder, ListArray, MapBuilder, StringBuilder};
         use arrow::buffer::OffsetBuffer;
@@ -1920,7 +1920,7 @@ mod tests {
         let outer: ArrayRef = Arc::new(ListArray::try_new(
             Arc::new(Field::new_list_field(map_lists.data_type().clone(), true)),
             OffsetBuffer::new(vec![0, 1].into()),
-            map_lists,
+            map_lists.clone(),
             None,
         )?);
         let input_schema = Arc::new(Schema::new(vec![Field::new(
@@ -1950,13 +1950,11 @@ mod tests {
                     .create_physical_expr(expression, &schema)?
                     .evaluate(&batch))
             };
-            let direct = evaluate(col("nested"))?.expect_err("Map stays on the membership path");
-            let original = evaluate(col("nested").alias("legacy_nested"))?
-                .expect_err("the generic membership probe cannot encode a Map");
-            assert_eq!(
-                direct.find_root().to_string(),
-                original.find_root().to_string()
-            );
+            for argument in [col("nested"), col("nested").alias("legacy_nested")] {
+                let flattened = evaluate(argument)??.into_array(1)?;
+                flattened.to_data().validate_full()?;
+                assert_eq!(flattened.as_ref(), map_lists.as_ref());
+            }
         }
         Ok(())
     }
@@ -1975,7 +1973,7 @@ mod tests {
                 for outer_nullable in [false, true] {
                     let element = Arc::new(
                         Field::new("element", DataType::Int32, element_nullable)
-                            .with_metadata([("origin".into(), "flatten-leaf".into())].into()),
+                            .with_metadata([("origin", "flatten-leaf")]),
                     );
                     let values: ArrayRef = Arc::new(Int32Array::from(vec![
                         Some(1),
@@ -2112,7 +2110,7 @@ mod tests {
         for nullable in [false, true] {
             let element = Arc::new(
                 Field::new("kept_element", DataType::Int32, nullable)
-                    .with_metadata([("source".into(), "coordinate-test".into())].into()),
+                    .with_metadata([("source", "coordinate-test")]),
             );
             let input = ListArray::try_new(
                 element.clone(),
@@ -2164,7 +2162,7 @@ mod tests {
         for nullable in [false, true] {
             let element = Arc::new(
                 Field::new("kept_element", DataType::Int64, nullable)
-                    .with_metadata([("source".into(), "scalar-coordinates".into())].into()),
+                    .with_metadata([("source", "scalar-coordinates")]),
             );
             let input = ListArray::try_new(
                 element.clone(),
@@ -2242,9 +2240,9 @@ mod tests {
         let primitive: ArrayRef = Arc::new(Int32Array::from(vec![1, 2, 2, 3]));
         let children = vec![
             Field::new("required_value", DataType::Int32, false)
-                .with_metadata([("source".into(), "constant-required-child".into())].into()),
+                .with_metadata([("source", "constant-required-child")]),
             Field::new("optional_value", DataType::Int32, true)
-                .with_metadata([("source".into(), "constant-optional-child".into())].into()),
+                .with_metadata([("source", "constant-optional-child")]),
         ];
         let struct_values: ArrayRef = Arc::new(StructArray::try_new(
             children.into(),
@@ -2262,7 +2260,7 @@ mod tests {
         ] {
             let element = Arc::new(
                 Field::new("kept_element", values.data_type().clone(), element_nullable)
-                    .with_metadata([("source".into(), "constant-coordinate-test".into())].into()),
+                    .with_metadata([("source", "constant-coordinate-test")]),
             );
             let input = ListArray::try_new(
                 element.clone(),
@@ -2322,7 +2320,7 @@ mod tests {
             let primitive: ArrayRef = Arc::new(Int32Array::from(vec![1, 2, 2, 3]));
             let nested_element = Arc::new(
                 Field::new("nested_value", DataType::Int32, false)
-                    .with_metadata([("source".into(), "nested-coordinate-test".into())].into()),
+                    .with_metadata([("source", "nested-coordinate-test")]),
             );
             let nested: ArrayRef = Arc::new(ListArray::try_new(
                 nested_element,
@@ -2332,12 +2330,10 @@ mod tests {
             )?);
             let struct_values = StructArray::try_new(
                 vec![
-                    Field::new("required_value", DataType::Int32, false).with_metadata(
-                        [("source".into(), "constant-required-child".into())].into(),
-                    ),
-                    Field::new("optional_value", DataType::Int32, true).with_metadata(
-                        [("source".into(), "constant-optional-child".into())].into(),
-                    ),
+                    Field::new("required_value", DataType::Int32, false)
+                        .with_metadata([("source", "constant-required-child")]),
+                    Field::new("optional_value", DataType::Int32, true)
+                        .with_metadata([("source", "constant-optional-child")]),
                 ]
                 .into(),
                 vec![
@@ -2360,9 +2356,8 @@ mod tests {
             }
             for values in children {
                 let element = Arc::new(
-                    Field::new("kept_element", values.data_type().clone(), nullable).with_metadata(
-                        [("source".into(), "constant-coordinate-test".into())].into(),
-                    ),
+                    Field::new("kept_element", values.data_type().clone(), nullable)
+                        .with_metadata([("source", "constant-coordinate-test")]),
                 );
                 for large in [false, true] {
                     let storage = if large {
@@ -2609,7 +2604,7 @@ mod tests {
         for element_nullable in [false, true] {
             let element = Arc::new(
                 Field::new("kept_element", DataType::Int32, element_nullable)
-                    .with_metadata([("tag".into(), "kept".into())].into()),
+                    .with_metadata([("tag", "kept")]),
             );
             let array: ArrayRef = Arc::new(ListArray::try_new(
                 element,
@@ -2893,10 +2888,8 @@ mod tests {
         let schema = Arc::new(Schema::new(vec![
             Field::new("a", array.data_type().clone(), true),
             Field::new("unrelated", DataType::Int64, false),
-            Field::new("coordinate", DataType::Int64, true)
-                .with_metadata([("kind".into(), "start".into())].into()),
-            Field::new("coordinate", DataType::Int64, false)
-                .with_metadata([("kind".into(), "length".into())].into()),
+            Field::new("coordinate", DataType::Int64, true).with_metadata([("kind", "start")]),
+            Field::new("coordinate", DataType::Int64, false).with_metadata([("kind", "length")]),
         ]));
         let batch = RecordBatch::try_new(
             schema.clone(),
@@ -2981,7 +2974,7 @@ mod tests {
     }
 
     #[test]
-    fn slice_cleans_hidden_null_children_only_for_required_elements() -> PlanResult<()> {
+    fn slice_cleans_hidden_null_children_for_required_and_nullable_elements() -> PlanResult<()> {
         use arrow::array::{Array, ArrayRef, AsArray, Int32Array, LargeListArray, StructArray};
         use arrow::buffer::{NullBuffer, OffsetBuffer};
         use arrow::datatypes::Schema;
@@ -2990,9 +2983,9 @@ mod tests {
         let structured: ArrayRef = Arc::new(StructArray::try_new(
             vec![
                 Field::new("required_value", DataType::Int32, false)
-                    .with_metadata([("tag".into(), "required".into())].into()),
+                    .with_metadata([("tag", "required")]),
                 Field::new("optional_value", DataType::Int32, true)
-                    .with_metadata([("tag".into(), "optional".into())].into()),
+                    .with_metadata([("tag", "optional")]),
             ]
             .into(),
             vec![
@@ -3006,7 +2999,7 @@ mod tests {
                 for large in [false, true] {
                     let element = Arc::new(
                         Field::new("kept_element", values.data_type().clone(), element_nullable)
-                            .with_metadata([("tag".into(), "kept".into())].into()),
+                            .with_metadata([("tag", "kept")]),
                     );
                     let input: ArrayRef = if large {
                         Arc::new(LargeListArray::try_new(
@@ -3051,14 +3044,7 @@ mod tests {
                     assert_eq!(first.as_ref(), values.slice(0, 1).as_ref());
                     assert!(!result.is_null(0));
                     assert!(result.is_null(1));
-                    assert_eq!(
-                        offsets,
-                        if element_nullable {
-                            vec![0, 1, 2]
-                        } else {
-                            vec![0, 1, 1]
-                        }
-                    );
+                    assert_eq!(offsets, vec![0, 1, 1]);
                 }
             }
         }

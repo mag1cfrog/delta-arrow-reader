@@ -687,8 +687,7 @@ mod tests {
     #[test]
     fn nested_display_appends_preserve_typed_lookup_policies() -> PlanResult<()> {
         let leaf = Arc::new(
-            Field::new("Leaf", DataType::Int32, false)
-                .with_metadata([("source".into(), "child".into())].into()),
+            Field::new("Leaf", DataType::Int32, false).with_metadata([("source", "child")]),
         );
         let record = DataType::Struct(vec![leaf.clone()].into());
         let map = |value_type| {
@@ -757,7 +756,7 @@ mod tests {
             let field = Arc::new(Field::new("base", data_type, true));
             let schema = Arc::new(DFSchema::new_with_metadata(
                 vec![(None, field.clone())],
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             let mut actual_display = "base".to_string();
             let resolved = PlanResolver::resolve_nested_field_and_append_display(
@@ -810,7 +809,7 @@ mod tests {
         let field = Arc::new(Field::new("base", data_type, false));
         let schema = Arc::new(DFSchema::new_with_metadata(
             vec![(None, field.clone())],
-            Default::default(),
+            datafusion::arrow::datatypes::Metadata::default(),
         )?);
         let mut display = "base".to_string();
         let resolved = PlanResolver::resolve_nested_field_and_append_display(
@@ -852,7 +851,7 @@ mod tests {
             }
             let schema = Arc::new(DFSchema::new_with_metadata(
                 fields.clone(),
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             for parts in [
                 vec!["p", "id"],
@@ -890,7 +889,7 @@ mod tests {
             );
             let struct_only = Arc::new(DFSchema::new_with_metadata(
                 vec![(Some(qualifier.clone()), nested.clone())],
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             assert_eq!(
                 resolver.resolve_field_or_nested_field(
@@ -916,8 +915,10 @@ mod tests {
                     true,
                 )),
             ));
-            let duplicate_schema =
-                Arc::new(DFSchema::new_with_metadata(fields, Default::default())?);
+            let duplicate_schema = Arc::new(DFSchema::new_with_metadata(
+                fields,
+                datafusion::arrow::datatypes::Metadata::default(),
+            )?);
             assert!(matches!(
                 resolver.resolve_field_or_nested_field(
                     &["p", "id"].into(),
@@ -963,7 +964,7 @@ mod tests {
                 }
                 let schema = Arc::new(DFSchema::new_with_metadata(
                     fields.clone(),
-                    Default::default(),
+                    datafusion::arrow::datatypes::Metadata::default(),
                 )?);
                 let mut names = vec![spec::ObjectName::from(["p", "p", "id"])];
                 if let Some(catalog) = qualifier.catalog() {
@@ -986,7 +987,10 @@ mod tests {
                         true,
                     )),
                 ));
-                let duplicates = Arc::new(DFSchema::new_with_metadata(fields, Default::default())?);
+                let duplicates = Arc::new(DFSchema::new_with_metadata(
+                    fields,
+                    datafusion::arrow::datatypes::Metadata::default(),
+                )?);
                 for name in &names {
                     assert!(matches!(
                         resolver.resolve_field_or_nested_field(name, &duplicates, &state, false),
@@ -1004,7 +1008,7 @@ mod tests {
         ));
         let schema = Arc::new(DFSchema::new_with_metadata(
             vec![(Some(TableReference::bare("p")), scalar)],
-            Default::default(),
+            datafusion::arrow::datatypes::Metadata::default(),
         )?);
         let name = spec::ObjectName::from(["p", "p", "id"]);
         assert!(matches!(
@@ -1042,7 +1046,7 @@ mod tests {
             let qualifier = TableReference::bare("p");
             let outer = Arc::new(DFSchema::new_with_metadata(
                 vec![(Some(qualifier.clone()), outer_field.clone())],
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             let fields = local_type
                 .map(|data_type| {
@@ -1052,7 +1056,10 @@ mod tests {
                     )]
                 })
                 .unwrap_or_default();
-            let local = Arc::new(DFSchema::new_with_metadata(fields, Default::default())?);
+            let local = Arc::new(DFSchema::new_with_metadata(
+                fields,
+                datafusion::arrow::datatypes::Metadata::default(),
+            )?);
             let mut scope = state.enter_query_scope(outer);
             let resolved = resolver.resolve_expression_attribute(
                 ["p", "id"].into(),
