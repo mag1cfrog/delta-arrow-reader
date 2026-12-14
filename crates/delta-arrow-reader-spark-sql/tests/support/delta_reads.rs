@@ -93,13 +93,13 @@ impl TableProvider for RecordingDeltaProvider {
     async fn scan(
         &self,
         state: &dyn Session,
-        projection: Option<&Vec<usize>>,
+        projection: Option<&[usize]>,
         filters: &[Expr],
         limit: Option<usize>,
     ) -> DataFusionResult<Arc<dyn ExecutionPlan>> {
         let schema = self.schema();
         let columns = projection
-            .cloned()
+            .map(<[usize]>::to_vec)
             .unwrap_or_else(|| (0..schema.fields().len()).collect())
             .into_iter()
             .map(|index| schema.field(index).name().clone())
@@ -461,9 +461,10 @@ impl ParquetReadLayout {
             for (column_index, column) in group.columns().iter().enumerate() {
                 let (start, length) = column.byte_range();
                 let pages = metadata
-                    .offset_index()
-                    .map(|groups| {
-                        groups[group_index][column_index]
+                    .page_index()
+                    .and_then(|index| index.offset_index(group_index, column_index))
+                    .map(|index| {
+                        index
                             .page_locations
                             .iter()
                             .map(|page| {

@@ -256,11 +256,11 @@ fn sample_counts() -> [Vec<CountField>; 2] {
 #[test]
 fn nan_counts_distinguish_missing_zero_positive_and_invalid_counts() {
     let bytes = sample();
-    assert!(
-        NanCounts::decode(footer(&bytes), &metadata(&bytes))
-            .0
-            .is_empty()
-    );
+    let counts = NanCounts::decode(footer(&bytes), &metadata(&bytes));
+    for row in 0..2 {
+        assert_eq!(counts.get(row, 1), Some(row as u64));
+        assert_eq!(counts.get(row, 2), Some(1 - row as u64));
+    }
     for (field, expected) in [
         (CountField::Missing, None),
         (CountField::Count(0), Some(0)),
@@ -273,8 +273,9 @@ fn nan_counts_distinguish_missing_zero_positive_and_invalid_counts() {
         (CountField::Duplicate(0, 0), None),
     ] {
         let encoded = with_nan_counts(&bytes, &vec![vec![field.clone(); 3]; 2]);
-        let native = metadata(&encoded);
-        let counts = NanCounts::decode(footer(&encoded), &native);
+        // Exercise the independent wire checks even if parquet-rs rejects
+        // the malformed count before returning any metadata.
+        let counts = NanCounts::decode(footer(&encoded), &metadata(&bytes));
         for row in 0..2 {
             assert_eq!(counts.get(row, 0), None, "non-floating column");
             assert_eq!(counts.get(row, 1), expected, "{field:?}");
@@ -365,7 +366,6 @@ async fn nan_counts_reuse_footer_requests_page_indexes_and_cached_metadata()
         tests::{TestDir, metrics, reader, task},
     };
     use crate::DeltaScanExecutionOptions;
-    use parquet::arrow::async_reader::{AsyncFileReader, ParquetObjectReader};
     use std::{fs, sync::Arc};
 
     let root = TestDir::new("nan-count-footer-io")?;
@@ -386,23 +386,14 @@ async fn nan_counts_reuse_footer_requests_page_indexes_and_cached_metadata()
                 .with_metadata_cache(Arc::new(ParquetMetadataCache::default()));
                 let object =
                     reader.resolve_parquet_object(&task("part.parquet", Some(file_size))?)?;
-                let mut source = ParquetObjectReader::new(object.store, object.path.clone())
-                    .with_file_size(file_size);
-                if let Some(hint) = hint {
-                    source = source.with_footer_size_hint(hint);
-                }
                 let parquet = if compatibility {
-                    let loaded = reader
-                        .load_parquet_metadata(&object.path, file_size, &mut source, &options)
-                        .await?;
+                    let loaded = reader.load_parquet_metadata(&object, &options).await?;
                     for row in 0..2 {
                         assert_eq!(loaded.nan_counts.get(row, 1), Some(row as u64));
                         assert_eq!(loaded.nan_counts.get(row, 2), Some(1 - row as u64));
                     }
                     let before = metrics.snapshot();
-                    let cached = reader
-                        .load_parquet_metadata(&object.path, file_size, &mut source, &options)
-                        .await?;
+                    let cached = reader.load_parquet_metadata(&object, &options).await?;
                     assert!(Arc::ptr_eq(&loaded, &cached));
                     assert_eq!(
                         metrics.snapshot().parquet_data_file_range_get_operations,
@@ -414,9 +405,22 @@ async fn nan_counts_reuse_footer_requests_page_indexes_and_cached_metadata()
                     );
                     loaded.parquet.clone()
                 } else {
-                    source.get_metadata(Some(&options)).await?
+                    Arc::new(
+                        ParquetMetaDataReader::new()
+                            .with_metadata_options(Some(options.metadata_options().clone()))
+                            .with_column_index_policy(options.column_index_policy())
+                            .with_offset_index_policy(options.offset_index_policy())
+                            .with_prefetch_hint(hint)
+                            .load_and_finish(&object, file_size)
+                            .await?,
+                    )
                 };
-                assert_eq!(parquet.offset_index().is_some(), has_row_filter);
+                assert_eq!(
+                    parquet
+                        .page_index()
+                        .is_some_and(|index| index.has_offset_indexes()),
+                    has_row_filter
+                );
                 snapshots.push(metrics.snapshot());
             }
             assert_eq!(
@@ -533,8 +537,7 @@ fn nan_counts_reject_overflowing_wire_integers() {
         let mut counts = sample_counts();
         counts[0][2] = CountField::Encoded(wire);
         let bytes = with_nan_counts(&bytes, &counts);
-        // Native parquet-rs skips this unknown field, so the side reader must
-        // reject its invalid encoding without relying on native validation.
+        // Native metadata decoding succeeds even when this integer overflows.
         let native = metadata(&bytes);
         assert!(
             NanCounts::decode(footer(&bytes), &native).0.is_empty(),
@@ -655,20 +658,24 @@ fn with_overflowing_field_id() -> Bytes {
     });
     let mut raw = footer(&bytes).to_vec();
     assert_eq!(raw.pop(), Some(0));
-    // parquet-rs 58 skips no bytes for the unknown boolean list, then reads its
-    // true byte as a field header. A decoder that consumes the boolean reaches
-    // this delta-one field after ID 32767, so native success is not sufficient.
+    // The delta-one field after ID 32767 overflows the signed field ID.
     raw.extend_from_slice(&[0x16, 0x00, 0x00]);
     replace_footer(&bytes, &raw)
 }
 
-#[tokio::test]
-async fn native_metadata_success_does_not_allow_field_id_overflow()
--> Result<(), Box<dyn std::error::Error>> {
+#[test]
+fn native_and_captured_metadata_reject_field_id_overflow() {
     let bytes = with_overflowing_field_id();
-    let native = metadata(&bytes);
-    assert!(NanCounts::decode(footer(&bytes), &native).0.is_empty());
-    assert_public_scan_preserves_nan(bytes).await
+    assert!(
+        ParquetMetaDataReader::new()
+            .parse_and_finish(&bytes)
+            .is_err()
+    );
+    assert!(
+        NanCounts::decode(footer(&bytes), &metadata(&sample()))
+            .0
+            .is_empty()
+    );
 }
 
 #[test]
@@ -811,7 +818,7 @@ fn nan_counts_follow_ids_after_nested_leaves_and_name_conflicts()
     use std::sync::Arc;
     let field = |name: &str, id: i32| {
         Field::new(name, DataType::Float64, true)
-            .with_metadata([(PARQUET_FIELD_ID_META_KEY.to_owned(), id.to_string())].into())
+            .with_metadata([(PARQUET_FIELD_ID_META_KEY.to_owned(), id.to_string())])
     };
     let nested = StructArray::from(vec![
         (
@@ -902,9 +909,8 @@ fn nan_counts_reject_boolean_collections_that_native_skips_differently() {
             .push((100, Value::List(TType::Bool, vec![Value::Bool(true)])));
         m.fields().push((101, Value::I64(0)));
     });
-    // This footer is well-formed, but parquet-rs 58 leaves the collection's true
-    // byte unconsumed and treats it as a struct field. Do not trust two different
-    // interpretations of the same footer just because both decoders succeed.
+    // Keep pruning conservative for extensions with ambiguous decoding in
+    // older readers, even when the native decoder accepts this footer.
     let native = metadata(&bytes);
     assert!(NanCounts::decode(footer(&bytes), &native).0.is_empty());
 }

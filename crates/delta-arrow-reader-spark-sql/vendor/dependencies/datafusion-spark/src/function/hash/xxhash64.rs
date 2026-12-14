@@ -1,28 +1,12 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
-use arrow::array::{
-    Array, ArrayRef, DictionaryArray, Int64Array, types::ArrowDictionaryKeyType,
-};
+use arrow::array::{ArrayRef, Int64Array, types::ArrowDictionaryKeyType};
 use arrow::buffer::{Buffer, ScalarBuffer};
-use arrow::compute::take;
-use arrow::datatypes::{ArrowNativeType, DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, Field, FieldRef};
 use datafusion_common::{Result, ScalarValue, internal_err};
 use datafusion_expr::{
     ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
@@ -30,6 +14,7 @@ use datafusion_expr::{
 };
 use twox_hash::XxHash64;
 
+use super::utils::hash_dictionary_values;
 use crate::create_hashes_internal;
 
 const DEFAULT_SEED: u64 = 42;
@@ -75,19 +60,29 @@ impl ScalarUDFImpl for SparkXxhash64 {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        let num_rows = args.number_rows;
-        let mut hashes: Vec<u64> = vec![DEFAULT_SEED; num_rows];
+        // When every argument is a scalar the result is the same for every row,
+        // so hash a single row and return a scalar. Otherwise expand scalars to
+        // the batch length so every array has `number_rows` entries.
+        let all_scalars = args
+            .args
+            .iter()
+            .all(|arg| matches!(arg, ColumnarValue::Scalar(_)));
+        let num_rows = if all_scalars { 1 } else { args.number_rows };
+        let arrays = args
+            .args
+            .iter()
+            .map(|arg| arg.to_array(num_rows))
+            .collect::<Result<Vec<_>>>()?;
 
-        let arrays = ColumnarValue::values_to_arrays(&args.args)?;
+        let mut hashes: Vec<u64> = vec![DEFAULT_SEED; num_rows];
         create_xxhash64_hashes(&arrays, &mut hashes)?;
 
-        if num_rows == 1 {
+        if all_scalars {
             Ok(ColumnarValue::Scalar(ScalarValue::Int64(Some(
                 hashes[0] as i64,
             ))))
         } else {
-            // Reinterpret Vec<u64> as ScalarBuffer<i64> without copying — both
-            // types have identical layout, and `as i64` is a bitcast.
+            // Reinterpret Vec<u64> as ScalarBuffer<i64> without copying.
             let buffer = ScalarBuffer::<i64>::from(Buffer::from_vec(hashes));
             Ok(ColumnarValue::Array(Arc::new(Int64Array::new(
                 buffer, None,
@@ -105,27 +100,14 @@ fn spark_compatible_xxhash64<T: AsRef<[u8]>>(data: T, seed: u64) -> u64 {
 fn create_xxhash64_hashes_dictionary<K: ArrowDictionaryKeyType>(
     array: &ArrayRef,
     hashes_buffer: &mut [u64],
-    first_col: bool,
+    seeds_are_pristine: bool,
 ) -> Result<()> {
-    let dict_array = array.as_any().downcast_ref::<DictionaryArray<K>>().unwrap();
-    if !first_col {
-        let unpacked = take(dict_array.values().as_ref(), dict_array.keys(), None)?;
-        create_xxhash64_hashes(&[unpacked], hashes_buffer)?;
-    } else {
-        // Hash each dictionary value once, then look up by key. This avoids
-        // redundant hashing of large dictionary entries (e.g. long strings).
-        let dict_values = Arc::clone(dict_array.values());
-        let mut dict_hashes = vec![DEFAULT_SEED; dict_values.len()];
-        create_xxhash64_hashes(&[dict_values], &mut dict_hashes)?;
-
-        for (hash, key) in hashes_buffer.iter_mut().zip(dict_array.keys().iter()) {
-            if let Some(key) = key {
-                *hash = dict_hashes[key.as_usize()]
-            }
-            // No update for Null keys, consistent with other types.
-        }
-    }
-    Ok(())
+    hash_dictionary_values::<K, u64>(
+        array,
+        hashes_buffer,
+        seeds_are_pristine,
+        create_xxhash64_hashes,
+    )
 }
 
 /// Create xxhash64 hash values for every row, based on the values in the columns.
@@ -147,7 +129,7 @@ fn create_xxhash64_hashes(arrays: &[ArrayRef], hashes_buffer: &mut [u64]) -> Res
 #[cfg(test)]
 mod tests {
     use super::*;
-    use arrow::array::{FixedSizeBinaryArray, Int32Array, StringArray};
+    use arrow::array::{DictionaryArray, FixedSizeBinaryArray, Int32Array, StringArray};
 
     #[test]
     fn test_xxhash64_nullability() -> Result<()> {
@@ -343,6 +325,61 @@ mod tests {
         assert_eq!(hashes[4], DEFAULT_SEED);
     }
 
+    /// A dictionary inside a list keeps the running hash instead of restarting from 42
+    #[test]
+    fn test_dictionary_element_in_list_matches_decoded() {
+        use arrow::array::ListArray;
+        use arrow::buffer::OffsetBuffer;
+        use arrow::datatypes::Int8Type;
+
+        let values: ArrayRef = Arc::new(Int32Array::from(vec![10, 20]));
+        let keys = arrow::array::Int8Array::from(vec![0i8, 1]);
+        let dict: ArrayRef =
+            Arc::new(DictionaryArray::<Int8Type>::try_new(keys, values).unwrap());
+        let decoded: ArrayRef = Arc::new(Int32Array::from(vec![10, 20]));
+
+        let as_list = |elems: ArrayRef| -> ArrayRef {
+            Arc::new(ListArray::new(
+                Arc::new(Field::new("item", elems.data_type().clone(), true)),
+                OffsetBuffer::new(vec![0i32, 2].into()),
+                elems,
+                None,
+            ))
+        };
+
+        let mut from_dict = vec![DEFAULT_SEED; 1];
+        create_xxhash64_hashes(&[as_list(dict)], &mut from_dict).unwrap();
+        let mut from_decoded = vec![DEFAULT_SEED; 1];
+        create_xxhash64_hashes(&[as_list(decoded)], &mut from_decoded).unwrap();
+        assert_eq!(from_dict, from_decoded);
+    }
+
+    /// Rows with different running hashes skip the fast path
+    #[test]
+    fn test_dictionary_with_nonuniform_seeds_matches_decoded() {
+        use arrow::datatypes::Int8Type;
+
+        let values: ArrayRef = Arc::new(Int32Array::from(vec![Some(10), Some(20), None]));
+        let keys =
+            arrow::array::Int8Array::from(vec![Some(0), Some(1), Some(2), None, Some(0)]);
+        let dict: ArrayRef =
+            Arc::new(DictionaryArray::<Int8Type>::try_new(keys, values).unwrap());
+        let decoded: ArrayRef = Arc::new(Int32Array::from(vec![
+            Some(10),
+            Some(20),
+            None,
+            None,
+            Some(10),
+        ]));
+
+        let seeds: Vec<u64> = vec![7, 38, 69, 100, 131];
+        let mut from_dict = seeds.clone();
+        create_xxhash64_hashes(&[dict], &mut from_dict).unwrap();
+        let mut from_decoded = seeds;
+        create_xxhash64_hashes(&[decoded], &mut from_decoded).unwrap();
+        assert_eq!(from_dict, from_decoded);
+    }
+
     #[test]
     fn test_xxhash64_dictionary_non_first_column() {
         use arrow::array::DictionaryArray;
@@ -363,12 +400,17 @@ mod tests {
 
     #[test]
     fn test_xxhash64_fixed_size_binary() {
-        let array = FixedSizeBinaryArray::from(vec![
-            Some(&[0x01, 0x02, 0x03, 0x04][..]),
-            Some(&[0x05, 0x06, 0x07, 0x08][..]),
-            None,
-            Some(&[0x00, 0x00, 0x00, 0x00][..]),
-        ]);
+        let array = FixedSizeBinaryArray::try_from_sparse_iter_with_size(
+            vec![
+                Some(&[0x01, 0x02, 0x03, 0x04][..]),
+                Some(&[0x05, 0x06, 0x07, 0x08][..]),
+                None,
+                Some(&[0x00, 0x00, 0x00, 0x00][..]),
+            ]
+            .into_iter(),
+            4,
+        )
+        .unwrap();
         let array_ref: ArrayRef = Arc::new(array);
 
         let mut hashes = vec![DEFAULT_SEED; 4];
@@ -419,6 +461,34 @@ mod tests {
     }
 
     #[test]
+    fn test_xxhash64_null_struct_ignores_fields() {
+        use arrow::array::StructArray;
+        use arrow::buffer::NullBuffer;
+        use arrow::datatypes::{Field, Fields};
+
+        // Row 1 is NULL but its fields still hold values.
+        let fields = Fields::from(vec![
+            Field::new("a", DataType::Int32, false),
+            Field::new("b", DataType::Utf8, false),
+        ]);
+        let struct_array = StructArray::new(
+            fields,
+            vec![
+                Arc::new(Int32Array::from(vec![1, 1])) as ArrayRef,
+                Arc::new(StringArray::from(vec!["x", "x"])) as ArrayRef,
+            ],
+            Some(NullBuffer::from(vec![true, false])),
+        );
+        let array_ref: ArrayRef = Arc::new(struct_array);
+
+        let mut hashes = vec![DEFAULT_SEED; 2];
+        create_xxhash64_hashes(&[array_ref], &mut hashes).unwrap();
+
+        assert_ne!(hashes[0], DEFAULT_SEED);
+        assert_eq!(hashes[1], DEFAULT_SEED);
+    }
+
+    #[test]
     fn test_xxhash64_list() {
         use arrow::array::ListArray;
         use arrow::buffer::OffsetBuffer;
@@ -441,5 +511,70 @@ mod tests {
             assert_ne!(*hash, DEFAULT_SEED);
         }
         assert_ne!(hashes[0], hashes[1]);
+    }
+
+    /// Non-canonical NaNs (sign bit or payload set) hash like the canonical NaN,
+    /// as in Spark. Not reachable from SQL except via negation.
+    #[test]
+    fn test_xxhash64_non_canonical_nan() {
+        use arrow::array::{Float32Array, Float64Array};
+        let f64s: ArrayRef = Arc::new(Float64Array::from(vec![
+            f64::NAN,
+            -f64::NAN,
+            f64::from_bits(0x7ff0_0000_0000_0001),
+            f64::from_bits(0xfff8_dead_beef_0001),
+        ]));
+        let mut hashes = vec![DEFAULT_SEED; 4];
+        create_xxhash64_hashes(&[f64s], &mut hashes).unwrap();
+        // Spark: xxhash64(CAST('NaN' AS DOUBLE))
+        assert!(hashes.iter().all(|&h| h as i64 == -3127944061524951246));
+
+        let f32s: ArrayRef = Arc::new(Float32Array::from(vec![
+            f32::NAN,
+            -f32::NAN,
+            f32::from_bits(0x7f80_0001),
+        ]));
+        let mut hashes = vec![DEFAULT_SEED; 3];
+        create_xxhash64_hashes(&[f32s], &mut hashes).unwrap();
+        // Spark: xxhash64(CAST('NaN' AS FLOAT))
+        assert!(hashes.iter().all(|&h| h as i64 == 2692338816207849720));
+    }
+
+    // An all-literal xxhash64(...) that is not constant-folded is evaluated with
+    // the batch's row count while every argument is a scalar. This cannot be
+    // reached from SQL.
+    #[test]
+    fn test_xxhash64_all_scalar_args_with_many_rows() -> Result<()> {
+        let args = vec![
+            ColumnarValue::Scalar(ScalarValue::Int32(Some(1))),
+            ColumnarValue::Scalar(ScalarValue::Utf8(Some("hello".to_string()))),
+        ];
+        let arg_fields = args
+            .iter()
+            .enumerate()
+            .map(|(i, arg)| Arc::new(Field::new(format!("a{i}"), arg.data_type(), true)))
+            .collect();
+        let out = SparkXxhash64::new().invoke_with_args(ScalarFunctionArgs {
+            args,
+            arg_fields,
+            number_rows: 3,
+            return_field: Arc::new(Field::new("xxhash64", DataType::Int64, false)),
+            config_options: Arc::new(datafusion_common::config::ConfigOptions::default()),
+        })?;
+        let mut expected = vec![DEFAULT_SEED];
+        create_xxhash64_hashes(
+            &[
+                Arc::new(Int32Array::from(vec![1])),
+                Arc::new(StringArray::from(vec!["hello"])),
+            ],
+            &mut expected,
+        )?;
+        match out {
+            ColumnarValue::Scalar(ScalarValue::Int64(Some(h))) => {
+                assert_eq!(h, expected[0] as i64)
+            }
+            other => panic!("expected an Int64 scalar, got {other:?}"),
+        }
+        Ok(())
     }
 }

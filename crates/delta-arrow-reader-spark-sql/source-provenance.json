@@ -5,80 +5,80 @@
   "dependency_origins": [
     {
       "package": "datafusion-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "ca43b263cdff57042cfa8fb817fb3469f4878933380dccff25f5e793580abbf9",
+      "version": "56.0.0",
+      "registry_archive_sha256": "9662d06bbe2dd999ec91ce363ca44798b6d0e30133d257486ec13eaff1811342",
       "source": "vendor/dependencies/datafusion-common"
     },
     {
       "package": "datafusion-physical-plan",
-      "version": "54.1.0",
-      "registry_archive_sha256": "9bc84da934c903407ba297971ebcc020c4c1a38aafd765d6c144c76eff3fa6a1",
+      "version": "56.0.0",
+      "registry_archive_sha256": "5acf70dcab32c05c21d33dfe2e4e10bcdf71f575fa798f08fc1e2e90c6733c43",
       "source": "vendor/dependencies/datafusion-physical-plan"
     },
     {
       "package": "datafusion-functions",
-      "version": "54.1.0",
-      "registry_archive_sha256": "5f64c983bbbdcb729d921a2b2ac3375598719b5cc0c30345ad664936f3176fc7",
+      "version": "56.0.0",
+      "registry_archive_sha256": "197f383e6564b565dd1090a1370eb8d0d5e7319b814a65f5796b57953c1fb670",
       "source": "vendor/dependencies/datafusion-functions"
     },
     {
       "package": "datafusion-optimizer",
-      "version": "54.1.0",
-      "registry_archive_sha256": "a0635620b050b81bb92764e99250868f654e2cd5ad1bece413283b3f73c83179",
+      "version": "56.0.0",
+      "registry_archive_sha256": "deb7d46d59b4b7db9ff579c69ddec71a67fec3001829297b56cb8e36a04a7092",
       "source": "vendor/dependencies/datafusion-optimizer"
     },
     {
       "package": "datafusion-physical-optimizer",
-      "version": "54.1.0",
-      "registry_archive_sha256": "86046eed10950c5f9aaed9acfd148e9bd2e1dfdfe4f9aef607d1447b271e4183",
+      "version": "56.0.0",
+      "registry_archive_sha256": "de0ec66fa1a41b6a72a2a354967979d9d540b8e0b54c2b4b6563c9d302babde9",
       "source": "vendor/dependencies/datafusion-physical-optimizer"
     },
     {
       "package": "arrow-cast",
-      "version": "58.4.0",
-      "registry_archive_sha256": "3a8a327c9649f30d8406995f27642b68df354713cca3baaaf100f076f18d5f34",
+      "version": "60.2.0",
+      "registry_archive_sha256": "fcad6713dda348c245cd6ef36a578b4362c143c3a9dd829aa19e89f407c3e48b",
       "source": "vendor/dependencies/arrow-cast"
     },
     {
       "package": "datafusion-physical-expr",
-      "version": "54.1.0",
-      "registry_archive_sha256": "8cabf7a86eb70b816729e33c81bf7767c936ee1226f607a114f5dac2decac8d0",
+      "version": "56.0.0",
+      "registry_archive_sha256": "54f7a129fb8bd5347c8a251cffd532ef2fdd383114a448dfe90063fd9d9a812c",
       "source": "vendor/dependencies/datafusion-physical-expr"
     },
     {
       "package": "datafusion-expr-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b7b19a8c95522bee8cbb313d74263b85e355d2b52f42e67ef5694bf5de9e9356",
+      "version": "56.0.0",
+      "registry_archive_sha256": "68c5e6d00c4a50bcbab0b98d4c5e452784c91314b2ef9ddd79ebaafae971d6a2",
       "source": "registry"
     },
     {
       "package": "datafusion-expr",
-      "version": "54.1.0",
-      "registry_archive_sha256": "eeb14d374767ee0fc62dc79a5ba8bcf8a63c14e993c7d992d0e63adfa23d77d3",
+      "version": "56.0.0",
+      "registry_archive_sha256": "c79c079c96532190b643d20f942be8d320417b47dfdfcbf240095eaf5511d7cf",
       "source": "vendor/dependencies/datafusion-expr"
     },
     {
       "package": "arrow-array",
-      "version": "58.4.0",
-      "registry_archive_sha256": "ae33dad492b7df00a217563a7b0ef2874df68a0deea1b1a3acf628152f7f7a69",
+      "version": "60.2.0",
+      "registry_archive_sha256": "a7a75080e8066219ed2d1e3b8fd2eb0b1a4b35d03b6fa87fb1035e93bd8dac95",
       "source": "vendor/dependencies/arrow-array"
     },
     {
       "package": "arrow-arith",
-      "version": "58.4.0",
-      "registry_archive_sha256": "0a41203398f0eaa6f7ec8e62c0da742a21abf282c148fc157f6c35c90e29981a",
+      "version": "60.2.0",
+      "registry_archive_sha256": "e5a50de298a7c0069ad475c66db65e731df547e85a9e1e7b6e7e0bf8f0c53725",
       "source": "vendor/dependencies/arrow-arith"
     },
     {
       "package": "datafusion-physical-expr-common",
-      "version": "54.1.0",
-      "registry_archive_sha256": "72d0d0057fc5a502d45c870cb6d47c66eb7bdd5edb1bd71ad6f3f724975ac2a8",
+      "version": "56.0.0",
+      "registry_archive_sha256": "5c7a0eab92a39b5874905dfa96f7d4f99522dd68cdd99826fe9b55a80f35a9a9",
       "source": "vendor/dependencies/datafusion-physical-expr-common"
     },
     {
       "package": "arrow-select",
-      "version": "58.4.0",
-      "registry_archive_sha256": "c58da39eb3d8350ad4a549e5c2bc49284dac554016c69829310350f1731b0aad",
+      "version": "60.2.0",
+      "registry_archive_sha256": "8d6a571e56e54b485b9f2d1dac4c3c34edcaffaa2668a23a7204108b66ef163d",
       "source": "registry"
     },
     {
@@ -89,21 +89,21 @@
     },
     {
       "package": "datafusion-functions-aggregate",
-      "version": "54.1.0",
-      "registry_archive_sha256": "89bc17041e424a47ed062f43df24d84aab8b57c4c3221e5c1a5eef46d6c5718b",
-      "source": "vendor/dependencies/datafusion-functions-aggregate"
+      "version": "56.0.0",
+      "registry_archive_sha256": "032f0b56b1783d1b454bbb34f119b4157474948cf7e8e0f90f87287ddb27a0b9",
+      "source": "registry"
     },
     {
       "package": "datafusion-datasource",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b840a8bce0bcbf5afad02946d438591e7c373f7afccaf3d874c04485772514dd",
+      "version": "56.0.0",
+      "registry_archive_sha256": "e2652b6cbc45682ce959ea23fba683ce16918e581eab43652a0826251f1b8b11",
       "source": "vendor/dependencies/datafusion-datasource",
       "change_summary": "Use the owned full table schema width for filter unprojection before column reassignment and file-source support checks, including custom sources with expression-only projections.",
       "modified_files": [
         {
           "path": "src/file_scan_config/mod.rs",
-          "registry_source_sha256": "8e7ba2660240ea968043d4bdd9e14ba075bcaa58a61f1563a0aeb9641e398beb",
-          "vendored_source_sha256": "10cbae93a13a58e755421865d89addd40f34712bd61e966056a28384072aaf94",
+          "registry_source_sha256": "8d8ff0c8049a449d2d5f3a774c2f00cac3a97e8c950b1a4a3f7b0d95f5c1d068",
+          "vendored_source_sha256": "de1ecdb14fdbc28e9a685145dd42a8897e7ee56e2a06b3204e0b38d0dd7423b8",
           "change": "Pass table_schema.fields().len() to unproject_expr_with_input_schema_size; add the DAR modification notice."
         }
       ],
@@ -114,15 +114,15 @@
     },
     {
       "package": "datafusion-sql",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b1d71cb454da682b2af7488e1fc1ddd72ee1b28f19297b8ccad73f0a21ee9a69",
+      "version": "56.0.0",
+      "registry_archive_sha256": "896599d41f0764a270caf2bdb75e6e49ff43e7d213ff0848d9b908ba28585bb6",
       "source": "vendor/dependencies/datafusion-sql",
       "change_summary": "Preserve explicit NULL RANGE offsets as typed SQL expressions while retaining native typed-NULL unbounded sentinels.",
       "modified_files": [
         {
           "path": "src/unparser/expr.rs",
-          "registry_source_sha256": "64628e7d5ba75b777876a60bf8eaeb02af00f28c666a1dd2b4f08643e54eb35e",
-          "vendored_source_sha256": "a983549cfeac48310bedf3a089fdc79f53799b38674a1980605a144f8ac1600d",
+          "registry_source_sha256": "384b9cbba14ba7ec3dd8512b39601ba3afc792051b15e1d890713b057ed1e663",
+          "vendored_source_sha256": "4bc191700a74dd81a668eaccb3d0430c41c302a2fafc79f81371732cf1acbef4",
           "change": "Emit an explicit typed CAST for new NULL-offset bounds through the existing checked SQL type converter; retain the DAR modification notice."
         }
       ],
@@ -177,16 +177,22 @@
     },
     {
       "package": "datafusion-functions-nested",
-      "version": "54.1.0",
-      "registry_archive_sha256": "75f0bdfeef16d96417b9632ef855645376b242e9006a126dfd0bedfc54a93f5f",
+      "version": "56.0.0",
+      "registry_archive_sha256": "4d9d0f96a05df677b91a49eb41c29605bae6e63e56889b07deab2b7aba77032e",
       "source": "vendor/dependencies/datafusion-functions-nested",
-      "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
-      "change_summary": "Match native MAP_ENTRIES physical entry fields to its declared output and use checked Arrow constructors.",
+      "upstream_commit": "7e7ae72a820e2bf87da1205b96639fba334ed2f7",
+      "change_summary": "Align MAP_ENTRIES fields with the declared result and support mixed offsets in MAP.",
       "modified_files": [
         {
+          "path": "src/map.rs",
+          "registry_source_sha256": "5d0ac0cdf56e44fa059c9ded4c8f6218207133a97145264af3cdd4e355a0fb98",
+          "vendored_source_sha256": "1dc2a47377d5bb5758844091072ee93be8c2fcb1ec05567b8f70eaed042abc94",
+          "change": "Preserve NULL keys and widen mixed list offsets before the shared array kernel."
+        },
+        {
           "path": "src/map_entries.rs",
-          "registry_source_sha256": "7d03540abfdce0966d99bbfab268d64a5fc8d7a72238ae45848c1cb185cdb297",
-          "vendored_source_sha256": "eb4d7bc013539dc6ecc7ff5aed8859452a7d1bd19c08060a8b11034ec9a6c690",
+          "registry_source_sha256": "9406100941da37a55d7a13de29cbf4ae100e07db48d324c63ed080e007a8772f",
+          "vendored_source_sha256": "d452610dd03a6bff6e3516b7b913562d56c57d8a49d556a538ad973f23d3cf0e",
           "change": "Reuse the original child arrays under the declared result fields, preserving list offsets and NULLs."
         }
       ],
@@ -197,16 +203,22 @@
     },
     {
       "package": "datafusion-spark",
-      "version": "54.1.0",
-      "registry_archive_sha256": "a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e",
+      "version": "56.1.0",
+      "registry_archive_sha256": "9d0c93c32819261ff09d98bce0b9a104cad3056bb8feca1f9d9b2747cb9adde9",
       "source": "vendor/dependencies/datafusion-spark",
-      "upstream_commit": "0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a",
-      "change_summary": "Compute fixed Float64 WIDTH_BUCKET bounds and count once per batch.",
+      "upstream_commit": "a803521da618c2bed74be4eae5a4c7330f15b5c7",
+      "change_summary": "Reuse literal JSON_TUPLE keys and fixed WIDTH_BUCKET bounds within each batch.",
       "modified_files": [
         {
+          "path": "src/function/json/json_tuple.rs",
+          "registry_source_sha256": "ac67aefd6025817f8c5fd50afbd9f5668d08faf1260eeaee2d051335af77cd65",
+          "vendored_source_sha256": "23e13996be42df0ac89cb2c62536e9995f78202635072a21d74e34766ef16462",
+          "change": "Keep each literal field name once across the input batch."
+        },
+        {
           "path": "src/function/math/width_bucket.rs",
-          "registry_source_sha256": "b6df9a3ae0fa852b4026c3f446f697a1223e59c6b87c0587a814cf7432631f7e",
-          "vendored_source_sha256": "c6552e2036554be615054608b1b965883d39f5cfccdc4af9c02495ec82efaedd",
+          "registry_source_sha256": "359229fb263d9be9f6e44a0fa0a2822a95d72b5d6fd93a1afd9a94b00599f343",
+          "vendored_source_sha256": "bdf5057da1e036ecd038ccdb93348417411d4ccf2a3ab9aca2dd58562eb38126",
           "change": "Reuse the scalar bounds and count for a Float64 input array."
         }
       ],

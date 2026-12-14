@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Idiomatic iterators for [`Array`](crate::Array)
 
@@ -67,10 +54,7 @@ impl<T: ArrayAccessor> ArrayIter<T> {
 
     #[inline]
     fn is_null(&self, idx: usize) -> bool {
-        self.logical_nulls
-            .as_ref()
-            .map(|x| x.is_null(idx))
-            .unwrap_or_default()
+        self.logical_nulls.as_ref().is_some_and(|x| x.is_null(idx))
     }
 }
 
@@ -201,7 +185,7 @@ mod tests {
     use crate::array::{ArrayRef, BinaryArray, BooleanArray, Int32Array, StringArray};
     use crate::iterator::ArrayIter;
     use rand::rngs::StdRng;
-    use rand::{Rng, SeedableRng};
+    use rand::{RngExt, SeedableRng};
     use std::fmt::Debug;
     use std::sync::Arc;
 
@@ -737,9 +721,9 @@ mod tests {
                 let mut actual = actual.clone();
                 let mut expected = expected.clone();
                 for _ in 0..expected.len() {
-                    #[allow(clippy::iter_nth_zero)]
+                    #[expect(clippy::iter_nth_zero)]
                     let actual_val = actual.nth(0);
-                    #[allow(clippy::iter_nth_zero)]
+                    #[expect(clippy::iter_nth_zero)]
                     let expected_val = expected.nth(0);
                     assert_eq!(actual_val, expected_val, "Failed on nth(0)");
                 }
@@ -776,9 +760,7 @@ mod tests {
                 let mut actual = actual.clone();
                 let mut expected = expected.clone();
                 for _ in 0..expected.len() {
-                    #[allow(clippy::iter_nth_zero)]
                     let actual_val = actual.nth_back(0);
-                    #[allow(clippy::iter_nth_zero)]
                     let expected_val = expected.nth_back(0);
                     assert_eq!(actual_val, expected_val, "Failed on nth_back(0)");
                 }
@@ -895,7 +877,7 @@ mod tests {
                 let mut items = Vec::with_capacity(iter.len());
 
                 let cb = |acc, item| {
-                    items.push(CallArgs { item, acc });
+                    items.push(CallArgs { acc, item });
 
                     item.map(|val| val + 100)
                 };
@@ -903,7 +885,6 @@ mod tests {
                 let result = if self.reverse {
                     iter.rfold(Some(1), cb)
                 } else {
-                    #[allow(clippy::manual_try_fold)]
                     iter.fold(Some(1), cb)
                 };
 

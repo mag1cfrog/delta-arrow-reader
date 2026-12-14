@@ -96,7 +96,7 @@ The equivalent Blob Storage URL is
 Both URLs point to the directory containing `_delta_log`. Keep the SAS token
 in `storage_options`, outside the URL and source code. This is one authentication
 option; other credentials use the storage backend's
-[Azure configuration keys](https://docs.rs/object_store/0.13.2/object_store/azure/enum.AzureConfigKey.html).
+[Azure configuration keys](https://docs.rs/object_store/0.14.3/object_store/azure/enum.AzureConfigKey.html).
 
 Once the table opens, use the same
 [Python reading methods](python.md#read-your-first-rows) as for a local table.

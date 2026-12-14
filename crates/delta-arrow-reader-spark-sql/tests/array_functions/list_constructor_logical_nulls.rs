@@ -48,8 +48,7 @@ fn assert_list_constructor_preserves_encoded_children<O: OffsetSizeTrait>() -> R
     let union_fields = UnionFields::try_new(
         vec![0, 1],
         vec![
-            Field::new("integer", DataType::Int32, true)
-                .with_metadata([("unit".into(), "count".into())].into()),
+            Field::new("integer", DataType::Int32, true).with_metadata([("unit", "count")]),
             Field::new("unused", DataType::Null, true),
         ],
     )?;
@@ -163,7 +162,7 @@ fn assert_list_constructor_preserves_encoded_children<O: OffsetSizeTrait>() -> R
                 for element_nullable in [false, true] {
                     let field = Arc::new(
                         Field::new("entry", values.data_type().clone(), element_nullable)
-                            .with_metadata([("origin".into(), "retained".into())].into()),
+                            .with_metadata([("origin", "retained")]),
                     );
                     let result = GenericListArray::<O>::try_new(
                         field.clone(),

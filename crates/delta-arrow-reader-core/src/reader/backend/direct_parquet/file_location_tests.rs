@@ -232,7 +232,7 @@ async fn kernel_batches(
             .parquet_handler()
             .read_parquet_files(&[FileMeta::new(location, 0, size)], schema, None)?
             .map(|batch| batch?.try_into_record_batch())
-            .collect::<delta_kernel::DeltaResult<Vec<_>>>()
+            .collect::<delta_kernel::KernelResult<Vec<_>>>()
     })
     .await??)
 }

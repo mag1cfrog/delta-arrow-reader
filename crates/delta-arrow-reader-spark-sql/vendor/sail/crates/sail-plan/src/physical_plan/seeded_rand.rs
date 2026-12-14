@@ -1,12 +1,14 @@
 //! Bind RAND occurrences to native projection and filter execution streams.
 
+use datafusion::physical_plan::execution_plan::{
+    ChildrenPropertiesMode, LimitBehavior, ReplaceChildrenOptions,
+};
+use datafusion::physical_plan::{ChildStats, InputDistributionRequirements, StatisticsArgs};
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::Schema;
 use datafusion::execution::{SendableRecordBatchStream, TaskContext};
-use datafusion::physical_expr::{
-    Distribution, OrderingRequirements, PhysicalExpr, ScalarFunctionExpr,
-};
+use datafusion::physical_expr::{OrderingRequirements, PhysicalExpr, ScalarFunctionExpr};
 use datafusion::physical_plan::execution_plan::CardinalityEffect;
 use datafusion::physical_plan::filter::FilterExec;
 use datafusion::physical_plan::metrics::MetricsSet;
@@ -95,6 +97,15 @@ impl DisplayAs for SeededRandExec {
 }
 
 impl ExecutionPlan for SeededRandExec {
+    fn apply_expressions(
+        &self,
+        f: &mut dyn FnMut(
+            &Arc<dyn datafusion::physical_expr::PhysicalExpr>,
+        ) -> Result<datafusion_common::tree_node::TreeNodeRecursion>,
+    ) -> Result<datafusion_common::tree_node::TreeNodeRecursion> {
+        self.native().apply_expressions(f)
+    }
+
     fn name(&self) -> &'static str {
         "SeededRandExec"
     }
@@ -103,8 +114,8 @@ impl ExecutionPlan for SeededRandExec {
         self.native().properties()
     }
 
-    fn required_input_distribution(&self) -> Vec<Distribution> {
-        self.native().required_input_distribution()
+    fn input_distribution_requirements(&self) -> InputDistributionRequirements {
+        self.native().input_distribution_requirements()
     }
 
     fn required_input_ordering(&self) -> Vec<Option<OrderingRequirements>> {
@@ -127,11 +138,22 @@ impl ExecutionPlan for SeededRandExec {
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
     ) -> Result<Arc<dyn ExecutionPlan>> {
+        self.replace_children(
+            children,
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )
+    }
+
+    fn replace_children(
+        self: Arc<Self>,
+        children: Vec<Arc<dyn ExecutionPlan>>,
+        options: ReplaceChildrenOptions,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
         let rebuilt = match self.as_ref() {
             Self::Projection(projection) => {
-                Arc::new(projection.clone()).with_new_children(children)?
+                Arc::new(projection.clone()).replace_children(children, options)?
             }
-            Self::Filter(filter) => Arc::new(filter.clone()).with_new_children(children)?,
+            Self::Filter(filter) => Arc::new(filter.clone()).replace_children(children, options)?,
         };
         wrap_rand_operator(rebuilt).map(|plan| plan.data)
     }
@@ -172,16 +194,24 @@ impl ExecutionPlan for SeededRandExec {
         self.native().metrics()
     }
 
-    fn partition_statistics(&self, partition: Option<usize>) -> Result<Arc<Statistics>> {
-        self.native().partition_statistics(partition)
+    fn child_stats_requests(&self, partition: Option<usize>) -> Vec<ChildStats> {
+        self.native().child_stats_requests(partition)
+    }
+
+    fn statistics_from_inputs(
+        &self,
+        input_stats: &[Arc<Statistics>],
+        args: &StatisticsArgs,
+    ) -> Result<Arc<Statistics>> {
+        self.native().statistics_from_inputs(input_stats, args)
     }
 
     fn fetch(&self) -> Option<usize> {
         self.native().fetch()
     }
 
-    fn supports_limit_pushdown(&self) -> bool {
-        self.native().supports_limit_pushdown()
+    fn limit_behavior(&self) -> LimitBehavior {
+        self.native().limit_behavior()
     }
 
     fn with_fetch(&self, fetch: Option<usize>) -> Option<Arc<dyn ExecutionPlan>> {

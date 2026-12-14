@@ -1,6 +1,7 @@
 //! Spark floating extrema compare normalized keys and retain the selected input bits.
 
 use std::cmp::Ordering;
+use std::collections::VecDeque;
 use std::mem::{size_of, size_of_val};
 use std::sync::Arc;
 
@@ -9,7 +10,7 @@ use arrow::array::{
 };
 use arrow::buffer::NullBuffer;
 use arrow::datatypes::{ArrowPrimitiveType, DataType, Float32Type, Float64Type};
-use datafusion::functions_aggregate::min_max::{self, MovingMin};
+use datafusion::functions_aggregate::min_max;
 use datafusion::physical_expr::expressions::Column;
 use datafusion_common::stats::Precision;
 use datafusion_common::{DFSchema, Result, ScalarValue, exec_err, plan_err};
@@ -267,10 +268,9 @@ impl<T: SparkFloat> GroupsAccumulator for FloatGroupsAccumulator<T> {
         &mut self,
         arrays: &[ArrayRef],
         groups: &[usize],
-        filter: Option<&BooleanArray>,
         total_groups: usize,
     ) -> Result<()> {
-        self.update_batch(arrays, groups, filter, total_groups)
+        self.update_batch(arrays, groups, None, total_groups)
     }
 
     fn evaluate(&mut self, emit: EmitTo) -> Result<ArrayRef> {
@@ -308,10 +308,6 @@ impl<T: SparkFloat> GroupsAccumulator for FloatGroupsAccumulator<T> {
         ))])
     }
 
-    fn supports_convert_to_state(&self) -> bool {
-        true
-    }
-
     fn size(&self) -> usize {
         size_of_val(self)
             + self.values.capacity() * size_of::<T::Native>()
@@ -319,33 +315,11 @@ impl<T: SparkFloat> GroupsAccumulator for FloatGroupsAccumulator<T> {
     }
 }
 
-#[derive(Debug, Clone)]
-struct WindowValue<F: ArrowNativeTypeOp> {
-    raw: F,
-    key: F,
-    arrival: u64,
-    is_max: bool,
-}
-
-impl<F: ArrowNativeTypeOp> PartialEq for WindowValue<F> {
-    fn eq(&self, other: &Self) -> bool {
-        self.partial_cmp(other) == Some(Ordering::Equal)
-    }
-}
-
-impl<F: ArrowNativeTypeOp> PartialOrd for WindowValue<F> {
-    fn partial_cmp(&self, other: &Self) -> Option<Ordering> {
-        let order = self.key.compare(other.key);
-        Some(
-            (if self.is_max { order.reverse() } else { order })
-                .then_with(|| self.arrival.cmp(&other.arrival)),
-        )
-    }
-}
-
 #[derive(Debug)]
 struct FloatSlidingAccumulator<T: SparkFloat> {
-    queue: MovingMin<WindowValue<T::Native>>,
+    // Candidates in arrival order, best first. Only non-NULL rows get a position.
+    candidates: VecDeque<(u64, T::Native)>,
+    first_arrival: u64,
     next_arrival: u64,
     is_max: bool,
 }
@@ -353,7 +327,8 @@ struct FloatSlidingAccumulator<T: SparkFloat> {
 impl<T: SparkFloat> FloatSlidingAccumulator<T> {
     fn new(is_max: bool) -> Self {
         Self {
-            queue: MovingMin::new(),
+            candidates: VecDeque::new(),
+            first_arrival: 0,
             next_arrival: 0,
             is_max,
         }
@@ -369,21 +344,32 @@ impl<T: SparkFloat> Accumulator for FloatSlidingAccumulator<T> {
                     "floating window arrival counter overflow".into(),
                 )
             })?;
-            self.queue.push(WindowValue {
-                raw: value,
-                key: T::normalize(value),
-                arrival,
-                is_max: self.is_max,
-            });
+            // A better, newer value outlives every candidate it displaces.
+            // Keep ties so the earliest zero sign or NaN payload survives.
+            while self
+                .candidates
+                .back()
+                .is_some_and(|&(_, old)| strictly_better::<T>(value, old, self.is_max))
+            {
+                self.candidates.pop_back();
+            }
+            self.candidates.push_back((arrival, value));
         }
         Ok(())
     }
 
     fn retract_batch(&mut self, arrays: &[ArrayRef]) -> Result<()> {
-        for _ in arrays[0].as_primitive::<T>().iter().flatten() {
-            if self.queue.pop().is_none() {
-                return exec_err!("floating window retracted more values than were admitted");
-            }
+        let count = (arrays[0].len() - arrays[0].null_count()) as u64;
+        if count > self.next_arrival - self.first_arrival {
+            return exec_err!("floating window retracted more values than were admitted");
+        }
+        self.first_arrival += count;
+        while self
+            .candidates
+            .front()
+            .is_some_and(|&(arrival, _)| arrival < self.first_arrival)
+        {
+            self.candidates.pop_front();
         }
         Ok(())
     }
@@ -401,11 +387,11 @@ impl<T: SparkFloat> Accumulator for FloatSlidingAccumulator<T> {
     }
 
     fn evaluate(&mut self) -> Result<ScalarValue> {
-        Ok(T::scalar(self.queue.min().map(|value| value.raw)))
+        Ok(T::scalar(self.candidates.front().map(|&(_, value)| value)))
     }
 
     fn size(&self) -> usize {
-        size_of_val(self) + self.queue.buffer_bytes()
+        size_of_val(self) + self.candidates.capacity() * size_of::<(u64, T::Native)>()
     }
 }
 
@@ -534,7 +520,7 @@ mod tests {
                 Some(true),
             ]);
             grouped.update_batch(
-                &[values.clone()],
+                std::slice::from_ref(&values),
                 &[0, 0, 1, 1, 2, 3, 4, 4],
                 Some(&filter),
                 6,
@@ -548,7 +534,7 @@ mod tests {
             let first = grouped.evaluate(EmitTo::First(2))?;
             assert_value::<T>(ScalarValue::try_from_array(&first, 0)?, Some(nan_a));
             assert_value::<T>(ScalarValue::try_from_array(&first, 1)?, Some(negative_zero));
-            grouped.merge_batch(&[array::<T>([Some(nan_a), Some(nan_b)])], &[0, 0], None, 4)?;
+            grouped.merge_batch(&[array::<T>([Some(nan_a), Some(nan_b)])], &[0, 0], 4)?;
             let rest = grouped.state(EmitTo::All)?;
             assert_value::<T>(
                 ScalarValue::try_from_array(&rest[0], 0)?,
@@ -560,7 +546,7 @@ mod tests {
             );
             assert_value::<T>(ScalarValue::try_from_array(&rest[0], 2)?, None);
             assert_value::<T>(ScalarValue::try_from_array(&rest[0], 3)?, None);
-            let unchanged = grouped.convert_to_state(&[values.clone()], None)?;
+            let unchanged = grouped.convert_to_state(std::slice::from_ref(&values), None)?;
             assert!(Arc::ptr_eq(&values, &unchanged[0]));
             let filtered = grouped.convert_to_state(&[values], Some(&filter))?;
             assert_value::<T>(ScalarValue::try_from_array(&filtered[0], 0)?, Some(nan_a));
@@ -591,24 +577,40 @@ mod tests {
     }
 
     #[test]
-    fn sliding_memory_counts_retained_queue_buffers_after_transfer_and_drain() -> Result<()> {
-        let mut zero_sized = MovingMin::<()>::new();
-        zero_sized.push(());
-        assert_eq!(zero_sized.buffer_bytes(), 0);
-        assert_eq!(zero_sized.pop(), Some(()));
-        assert_eq!(zero_sized.buffer_bytes(), 0);
+    fn sliding_memory_counts_retained_candidates_after_drain() -> Result<()> {
         let mut window = FloatSlidingAccumulator::<Float64Type>::new(false);
         let inline = window.size();
         let values = array::<Float64Type>((0..1024).map(|i| Some(f64::from(i))));
-        window.update_batch(&[values.clone()])?;
+        window.update_batch(std::slice::from_ref(&values))?;
         let grown = window.size();
-        assert!(grown > inline);
+        assert!(window.candidates.capacity() >= values.len());
+        assert_eq!(
+            grown,
+            inline + window.candidates.capacity() * size_of::<(u64, f64)>()
+        );
         window.retract_batch(&[values.slice(0, 1)])?;
-        let transferred = window.size();
-        assert!(transferred > grown);
+        assert_eq!(window.size(), grown);
         window.retract_batch(&[values.slice(1, values.len() - 1)])?;
         assert_value::<Float64Type>(window.evaluate()?, None);
-        assert_eq!(window.size(), transferred);
+        assert_eq!(window.size(), grown);
+        Ok(())
+    }
+
+    #[test]
+    fn retraction_counts_displaced_values_and_skips_nulls() -> Result<()> {
+        for is_max in [false, true] {
+            let mut window = FloatSlidingAccumulator::<Float64Type>::new(is_max);
+            let best = if is_max { 3.0 } else { -3.0 };
+            let values = array::<Float64Type>([Some(1.0), None, Some(2.0), Some(best), Some(0.0)]);
+            window.update_batch(&[values.slice(0, 4)])?;
+            assert_eq!(window.candidates.len(), 1);
+            window.retract_batch(&[values.slice(0, 3)])?;
+            assert_value::<Float64Type>(window.evaluate()?, Some(best));
+            assert!(window.retract_batch(&[values.slice(3, 2)]).is_err());
+            window.update_batch(&[values.slice(4, 1)])?;
+            window.retract_batch(&[values.slice(3, 1)])?;
+            assert_value::<Float64Type>(window.evaluate()?, Some(0.0));
+        }
         Ok(())
     }
 

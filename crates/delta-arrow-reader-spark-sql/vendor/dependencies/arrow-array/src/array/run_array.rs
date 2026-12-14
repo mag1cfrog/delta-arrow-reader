@@ -1,26 +1,13 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::any::Any;
 use std::sync::Arc;
 
 use arrow_buffer::{ArrowNativeType, BooleanBufferBuilder, NullBuffer, RunEndBuffer, ScalarBuffer};
 use arrow_data::{ArrayData, ArrayDataBuilder};
-use arrow_schema::{ArrowError, DataType, Field};
+use arrow_schema::{ArrowError, DataType, Field, FieldRef};
 
 use crate::{
     Array, ArrayAccessor, ArrayRef, PrimitiveArray,
@@ -64,7 +51,7 @@ macro_rules! ree_map {
 ///   ┌─────────────────┐  ┌─────────┐       ┌─────────────────┐
 /// │ │        A        │  │    2    │ │     │        A        │
 ///   ├─────────────────┤  ├─────────┤       ├─────────────────┤
-/// │ │        D        │  │    3    │ │     │        A        │    run length of 'A' = runs_ends[0] - 0 = 2
+/// │ │        D        │  │    3    │ │     │        A        │    run length of 'A' = run_ends[0] - 0 = 2
 ///   ├─────────────────┤  ├─────────┤       ├─────────────────┤
 /// │ │        B        │  │    6    │ │     │        D        │    run length of 'D' = run_ends[1] - run_ends[0] = 1
 ///   └─────────────────┘  └─────────┘       ├─────────────────┤
@@ -73,11 +60,65 @@ macro_rules! ree_map {
 /// └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┘     │        B        │
 ///                                          ├─────────────────┤
 ///                RunArray                  │        B        │    run length of 'B' = run_ends[2] - run_ends[1] = 3
-///               length = 3                 └─────────────────┘
+///          offset = 0, len = 6             └─────────────────┘
 ///
 ///                                             Logical array
 ///                                                Contents
 /// ```
+///
+/// # `offset` and `len`
+///
+/// The [`Array::len`] and [`Array::offset`] for a `RunArray` refer to the
+/// **logical** length, not the `run_ends` and `values` child arrays. In the
+/// example above the `RunArray` has length `6` even though `run_ends` and
+/// `values` each contain `3` elements.
+///
+/// The values in `run_ends` represent indexes of the *unsliced* logical array.
+/// This allows zero-copy [`RunArray::slice`]: `run_ends` and `values` are left
+/// untouched and only `offset` and `len` are adjusted.
+///
+/// A [`RunArray`] must satisfy the following invariants:
+///
+/// * every run end is greater than zero and `run_ends` is strictly increasing
+/// * `run_ends` has no null values
+/// * `run_ends` and `values` have the same length
+/// * if `len > 0`, the last run end is greater than or equal to `offset + len`.
+///
+/// Note an empty `RunArray` (`len == 0`) is valid even when `run_ends` is empty
+/// or its last run end is less than `offset`. Note this is more permissive than
+/// the Arrow C++ implementation.
+///
+/// The example below shows the same array as above after calling `slice(1, 3)`
+///
+/// ```text
+/// ┌ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┐
+///   ┌─────────────────┐  ┌─────────┐       ┌ ─ ─ ─ ─ ─ ─ ─ ─ ┐
+/// │ │        A        │  │    2    │ │              A             logical index 0: before offset, not visible
+///   ├─────────────────┤  ├─────────┤       ┌─────────────────┐ ◄── offset = 1
+/// │ │        D        │  │    3    │ │     │        A        │    logical index 1 < run_ends[0] = 2, so 'A'
+///   ├─────────────────┤  ├─────────┤       ├─────────────────┤
+/// │ │        B        │  │    6    │ │     │        D        │    logical index 2 < run_ends[1] = 3, so 'D'
+///   └─────────────────┘  └─────────┘       ├─────────────────┤
+/// │        values          run_ends  │     │        B        │    logical index 3 < run_ends[2] = 6, so 'B'
+///                                          └─────────────────┘ ◄── offset + len = 4
+/// └ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─ ─┘              B             logical index 4: after offset + len, not visible
+///                                          ├ ─ ─ ─ ─ ─ ─ ─ ─ ┤
+///                RunArray                           B             logical index 5: after offset + len, not visible
+///          offset = 1, len = 3             └ ─ ─ ─ ─ ─ ─ ─ ─ ┘
+///
+///                                             Logical array
+///                                                Contents
+/// ```
+///
+/// # Sliced child arrays
+///
+/// [`RunArray::slice`] doesn't slice child arrays, but a `RunArray` may be
+/// built (for example from [`ArrayData`]) from child arrays that are already
+/// sliced. In that case each child's own `offset` and `len` are respected,
+/// independently of the logical `offset` and `len` of the `RunArray`:
+///
+/// * Run `i` ends at `run_ends.value(i)`, the `i`th (logical) element
+/// * The value of run `i` is `values.value(i)`, the `i`th (logical) element
 ///
 /// [run-end encoded values]: https://arrow.apache.org/docs/format/Columnar.html#run-end-encoded-layout
 /// [run-length encoding (RLE)]: https://en.wikipedia.org/wiki/Run-length_encoding
@@ -110,43 +151,89 @@ impl<R: RunEndIndexType> RunArray<R> {
 
     /// Attempts to create a [`RunArray`] using the given `run_ends` and `values`.
     ///
+    /// The resulting array is unsliced: its logical offset is `0` and its logical
+    /// length is the last value of `run_ends` (or `0` if `run_ends` is empty).
+    ///
     /// # Errors
+    ///
+    /// Returns an error if the [`RunArray` invariants] are not satisfied:
     ///
     /// - If `run_ends` and `values` have different lengths
     /// - If `run_ends` has any null values
     /// - If `run_ends` doesn't consist of strictly increasing positive integers
+    ///
+    /// [`RunArray` invariants]: RunArray#offset-and-len
     pub fn try_new(run_ends: &PrimitiveArray<R>, values: &dyn Array) -> Result<Self, ArrowError> {
-        let run_ends_type = run_ends.data_type().clone();
-        let values_type = values.data_type().clone();
-        let ree_array_type = DataType::RunEndEncoded(
-            Arc::new(Field::new("run_ends", run_ends_type, false)),
-            Arc::new(Field::new("values", values_type, true)),
+        // 1. run_ends and values must have the same (physical) length.
+        if run_ends.len() != values.len() {
+            return Err(ArrowError::InvalidArgumentError(format!(
+                "The run_ends array length should be the same as values array length. Run_ends array length is {}, values array length is {}",
+                run_ends.len(),
+                values.len()
+            )));
+        }
+
+        // 2. run_ends must not contain null values.
+        if run_ends.nulls().is_some() {
+            return Err(ArrowError::InvalidArgumentError(
+                "Found null values in run_ends array. The run_ends array should not have null values."
+                    .to_string(),
+            ));
+        }
+
+        // 3. run_ends must be strictly increasing, strictly positive integers.
+        if let Some(first) = run_ends.values().first() {
+            let mut prev_value = *first;
+            if prev_value <= R::Native::usize_as(0) {
+                return Err(ArrowError::InvalidArgumentError(format!(
+                    "The values in run_ends array should be strictly positive. Found value {prev_value:?} at index 0 that does not match the criteria."
+                )));
+            }
+
+            for (ix, &run_end) in run_ends.values().iter().enumerate().skip(1) {
+                if run_end <= prev_value {
+                    return Err(ArrowError::InvalidArgumentError(format!(
+                        "The values in run_ends array should be strictly increasing. Found value {run_end:?} at index {ix} with previous value {prev_value:?} that does not match the criteria."
+                    )));
+                }
+                prev_value = run_end;
+            }
+        }
+
+        let data_type = DataType::RunEndEncoded(
+            Arc::new(Field::new(
+                Field::REE_RUN_ENDS_FIELD_DEFAULT_NAME,
+                run_ends.data_type().clone(),
+                false,
+            )),
+            Arc::new(Field::new(
+                Field::REE_VALUES_FIELD_DEFAULT_NAME,
+                values.data_type().clone(),
+                true,
+            )),
         );
-        let len = RunArray::logical_len(run_ends);
-        let builder = ArrayDataBuilder::new(ree_array_type)
-            .len(len)
-            .add_child_data(run_ends.to_data())
-            .add_child_data(values.to_data());
 
-        // `build_unchecked` is used to avoid recursive validation of child arrays.
-        let array_data = unsafe { builder.build_unchecked() };
+        let logical_len = RunArray::logical_len(run_ends);
+        // Safety: validated above that the run ends are strictly increasing, strictly
+        // positive integers, so the last value equals the logical length.
+        let run_ends_buffer =
+            unsafe { RunEndBuffer::new_unchecked(run_ends.values().clone(), 0, logical_len) };
 
-        // Safety: `validate_data` checks below
-        //    1. The given array data has exactly two child arrays.
-        //    2. The first child array (run_ends) has valid data type.
-        //    3. run_ends array does not have null values
-        //    4. run_ends array has non-zero and strictly increasing values.
-        //    5. The length of run_ends array and values array are the same.
-        array_data.validate_data()?;
-
-        Ok(array_data.into())
+        Ok(Self {
+            data_type,
+            run_ends: run_ends_buffer,
+            values: values.slice(0, values.len()),
+        })
     }
 
     /// Create a new [`RunArray`] from the provided parts, without validation
     ///
     /// # Safety
     ///
-    /// Safe if [`Self::try_new`] would not error
+    /// Safe if [`Self::try_new`] would not error, that is if `run_ends` and
+    /// `values` satisfy the [`RunArray` invariants]
+    ///
+    /// [`RunArray` invariants]: RunArray#offset-and-len
     pub unsafe fn new_unchecked(
         data_type: DataType,
         run_ends: RunEndBuffer<R::Native>,
@@ -206,6 +293,22 @@ impl<R: RunEndIndexType> RunArray<R> {
         (self.data_type, self.run_ends, self.values)
     }
 
+    /// The field that describes the run ends of this array.
+    pub fn run_ends_field(&self) -> &FieldRef {
+        match &self.data_type {
+            DataType::RunEndEncoded(f, _) => f,
+            _ => unreachable!(),
+        }
+    }
+
+    /// The field that describes the values of this array.
+    pub fn values_field(&self) -> &FieldRef {
+        match &self.data_type {
+            DataType::RunEndEncoded(_, f) => f,
+            _ => unreachable!(),
+        }
+    }
+
     /// Returns a reference to the [`RunEndBuffer`].
     pub fn run_ends(&self) -> &RunEndBuffer<R::Native> {
         &self.run_ends
@@ -245,13 +348,20 @@ impl<R: RunEndIndexType> RunArray<R> {
     /// assert_eq!(new_run_array.run_ends().values(), &[2, 3, 5]);
     /// ```
     pub fn with_values(&self, values: ArrayRef) -> Self {
-        assert_eq!(values.len(), self.values().len());
+        assert_eq!(values.len(), self.values.len());
         let (run_ends_field, values_field) = match &self.data_type {
-            DataType::RunEndEncoded(r, v) => (r, v),
+            DataType::RunEndEncoded(r, v) => {
+                let new_v = Arc::new(Field::new(
+                    v.name(),
+                    values.data_type().clone(),
+                    v.is_nullable(),
+                ));
+                (r, new_v)
+            }
             _ => unreachable!("RunArray should have type RunEndEncoded"),
         };
-        let data_type =
-            DataType::RunEndEncoded(Arc::clone(run_ends_field), Arc::clone(values_field));
+        let data_type = DataType::RunEndEncoded(Arc::clone(run_ends_field), values_field);
+
         Self {
             data_type,
             run_ends: self.run_ends.clone(),
@@ -346,6 +456,22 @@ impl<R: RunEndIndexType> RunArray<R> {
     }
 }
 
+/// Converts an [`ArrayData`] into a [`RunArray`].
+///
+/// The `len` and `offset` of `data` become the logical length and offset of the
+/// [`RunArray`]; see the [`RunArray`] documentation for how they relate to the
+/// run ends.
+///
+/// The `offset` and `len` of the `run_ends` child are respected: only the `len`
+/// elements starting at `offset` are used as run ends. See [Sliced child
+/// arrays].
+///
+/// [Sliced child arrays]: RunArray#sliced-child-arrays
+///
+/// # Panics
+///
+/// Panics if `data` is not a [`DataType::RunEndEncoded`] array with a `run_ends`
+/// child of type `R`, or does not have exactly two children.
 impl<R: RunEndIndexType> From<ArrayData> for RunArray<R> {
     // The method assumes the caller already validated the data using `ArrayData::validate_data()`
     fn from(data: ArrayData) -> Self {
@@ -367,9 +493,9 @@ impl<R: RunEndIndexType> From<ArrayData> for RunArray<R> {
         // deconstruct the run ends child array
         let (
             run_end_data_type,
-            _run_end_len,
+            run_end_len,
             _run_end_nulls,
-            _run_end_offset,
+            run_end_offset,
             run_end_buffers,
             _run_end_child_data,
         ) = run_end_child.into_parts();
@@ -377,7 +503,7 @@ impl<R: RunEndIndexType> From<ArrayData> for RunArray<R> {
         let [run_end_buffer]: [arrow_buffer::Buffer; 1] = run_end_buffers
             .try_into()
             .expect("Run ends should have exactly one buffer");
-        let scalar = ScalarBuffer::from(run_end_buffer);
+        let scalar = ScalarBuffer::new(run_end_buffer, run_end_offset, run_end_len);
         let run_ends = unsafe { RunEndBuffer::new_unchecked(scalar, offset, len) };
 
         let values = make_array(values_child);
@@ -619,7 +745,7 @@ pub type Int32RunArray = RunArray<Int32Type>;
 /// ```
 pub type Int64RunArray = RunArray<Int64Type>;
 
-/// A [`RunArray`] typed typed on its child values array
+/// A [`RunArray`] typed on its child values array
 ///
 /// Implements [`ArrayAccessor`] and [`IntoIterator`] allowing fast access to its elements
 ///
@@ -781,14 +907,38 @@ where
         RunArrayIter::new(self)
     }
 }
+/// An array that can be downcast to a [`RunArray`] of any run end type and any value type.
+///
+/// This can be used to efficiently implement kernels for all possible run end
+/// types without needing to create specialized implementations for each key type.
+pub trait AnyRunEndArray: Array {
+    /// Returns the values of this array.
+    fn values(&self) -> &Arc<dyn Array>;
+
+    /// Returns a new run-end encoded array with the given values, preserving the
+    /// existing run ends.
+    fn with_values(&self, values: ArrayRef) -> ArrayRef;
+}
+
+impl<R: RunEndIndexType> AnyRunEndArray for RunArray<R> {
+    fn values(&self) -> &Arc<dyn Array> {
+        &self.values
+    }
+
+    fn with_values(&self, values: ArrayRef) -> ArrayRef {
+        Arc::new(RunArray::<R>::with_values(self, values))
+    }
+}
 
 #[cfg(test)]
 mod tests {
-    use rand::Rng;
+    use rand::RngExt;
     use rand::rng;
     use rand::seq::SliceRandom;
 
     use super::*;
+    use crate::Float32Array;
+    use crate::Int64Array;
     use crate::builder::PrimitiveRunBuilder;
     use crate::cast::AsArray;
     use crate::new_empty_array;
@@ -861,7 +1011,7 @@ mod tests {
                     None => {
                         assert!(physical_array.is_null(*physical_ix))
                     }
-                };
+                }
             });
     }
     #[test]
@@ -1055,6 +1205,25 @@ mod tests {
         let expected = ArrowError::InvalidArgumentError("The run_ends array length should be the same as values array length. Run_ends array length is 3, values array length is 4".to_string());
         assert_eq!(expected.to_string(), actual.err().unwrap().to_string());
     }
+    #[test]
+    fn test_run_array_with_values_changes_value_type() {
+        let values = StringArray::from(vec!["foo", "bar", "baz"]);
+        let run_ends: Int32Array = [Some(1), Some(2), Some(3)].into_iter().collect();
+        let ree = RunArray::<Int32Type>::try_new(&run_ends, &values).unwrap();
+
+        let new_values = Int64Array::from(vec![10, 20, 30]);
+        let result = ree.with_values(Arc::new(new_values));
+
+        match result.data_type() {
+            DataType::RunEndEncoded(_, v) => {
+                assert_eq!(v.data_type(), &DataType::Int64);
+            }
+            other => panic!("expected RunEndEncoded, got {other:?}"),
+        }
+
+        assert_eq!(result.values().data_type(), &DataType::Int64);
+        assert_eq!(result.values().len(), 3);
+    }
 
     #[test]
     fn test_run_array_run_ends_with_null() {
@@ -1121,7 +1290,7 @@ mod tests {
             } else {
                 let physical_ix = run_array.get_physical_index(i);
                 assert!(typed.values().is_null(physical_ix));
-            };
+            }
         }
     }
 
@@ -1134,7 +1303,7 @@ mod tests {
 
             // create run array using input_array
             let mut builder = PrimitiveRunBuilder::<Int32Type, Int32Type>::new();
-            builder.extend(input_array.clone().into_iter());
+            builder.extend(input_array.clone());
 
             let run_array = builder.finish();
             let physical_values_array = run_array.values().as_primitive::<Int32Type>();
@@ -1469,5 +1638,41 @@ mod tests {
         let created_from_parts =
             unsafe { RunArray::<Int32Type>::new_unchecked(dt, buffer, values) };
         assert_eq!(array, created_from_parts);
+    }
+
+    #[test]
+    fn test_from_array_data_offset() {
+        let dt = DataType::RunEndEncoded(
+            Arc::new(Field::new(
+                Field::REE_RUN_ENDS_FIELD_DEFAULT_NAME,
+                DataType::Int32,
+                false,
+            )),
+            Arc::new(Field::new(
+                Field::REE_VALUES_FIELD_DEFAULT_NAME,
+                DataType::Float32,
+                true,
+            )),
+        );
+
+        let runs = ArrayData::builder(DataType::Int32)
+            .len(2)
+            .offset(2)
+            .add_buffer(vec![-10_i32, -20, 1_i32, 4, 0, 100].into())
+            .build()
+            .unwrap();
+        let values = Float32Array::from(vec![1.5, 2.5]);
+
+        let data = ArrayDataBuilder::new(dt)
+            .len(3)
+            .child_data(vec![runs, values.to_data()])
+            .build()
+            .unwrap();
+        let array = RunArray::<Int32Type>::from(data);
+        let array = array.downcast::<Float32Array>().unwrap();
+
+        assert_eq!(array.value(0), 1.5);
+        assert_eq!(array.value(1), 2.5);
+        assert_eq!(array.value(2), 2.5);
     }
 }

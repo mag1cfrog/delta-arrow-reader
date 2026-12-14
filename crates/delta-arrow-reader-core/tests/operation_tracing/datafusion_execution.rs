@@ -4,6 +4,7 @@ use super::{
     datafusion_provider::{expect_reader_error, scan_options},
     *,
 };
+use ::datafusion::physical_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
 use ::datafusion::{
     common::config::ConfigOptions,
     datasource::TableProvider,
@@ -572,7 +573,10 @@ fn repartitioned_and_cloned_plans_keep_plan_identity_but_start_new_executions() 
             .partition_count(),
         4
     );
-    let cloned = Arc::clone(&repartitioned).with_new_children(vec![])?;
+    let cloned = Arc::clone(&repartitioned).replace_children(
+        vec![],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     let collector = TraceCollector::new(Level::INFO);
     let mut identities = std::collections::HashSet::new();
     for plan in [plan, repartitioned, cloned] {

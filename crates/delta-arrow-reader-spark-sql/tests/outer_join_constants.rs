@@ -73,8 +73,10 @@ fn join_equivalences_remain_valid_for_null_extended_rows() -> TestResult {
                 output.exprs_equal(&shifted(2), &shifted(3)),
                 "{kind}: NULL columns"
             );
-            assert!(
+            // DataFusion 56 drops all literal equivalences on a padded side.
+            assert_eq!(
                 output.exprs_equal(&shifted(2), &null),
+                preserved,
                 "{kind}: NULL literal"
             );
             assert!(
@@ -102,7 +104,7 @@ fn join_equivalences_remain_valid_for_null_extended_rows() -> TestResult {
             for index in [2, 3, 9] {
                 assert_eq!(
                     output.is_expr_constant(&shifted(index)),
-                    Some(AcrossPartitions::Uniform(Some(ScalarValue::Int64(None)))),
+                    preserved.then_some(AcrossPartitions::Uniform(Some(ScalarValue::Int64(None)))),
                     "{kind}: known NULL {index}"
                 );
             }

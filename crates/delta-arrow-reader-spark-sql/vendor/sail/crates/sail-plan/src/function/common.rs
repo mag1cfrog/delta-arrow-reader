@@ -378,6 +378,10 @@ impl SparkResultMetadata {
             .clone()
             .with_name(self.name())
             .with_data_type(self.result_data_type(value.data_type())?);
+        // Spark declares even a guaranteed one-row scalar subquery nullable until inlining.
+        if self.lifetime == ResultMetadataLifetime::UntilScalarInlining {
+            field.set_nullable(true);
+        }
         clear_inherited_field_metadata(&mut field);
         field.metadata_mut().extend(self.metadata.to_hashmap());
         Ok(Arc::new(field))
@@ -1772,10 +1776,14 @@ fn in_list_skips_only_irrelevant_float_normalization() -> datafusion_common::Res
                     for expression in [baseline, candidate] {
                         let expression =
                             simplifier.simplify(simplifier.coerce(expression, &schema)?)?;
-                        let result =
-                            create_physical_expr(&expression, &schema, &ExecutionProps::new())?
-                                .evaluate(&batch)?
-                                .into_array(rows)?;
+                        let result = create_physical_expr(
+                            &expression,
+                            &schema,
+                            &ExecutionProps::new(),
+                            &Default::default(),
+                        )?
+                        .evaluate(&batch)?
+                        .into_array(rows)?;
                         for (i, value) in wide.as_primitive::<Float64Type>().iter().enumerate() {
                             let found = if expected.is_empty() && *name != "dynamic" {
                                 Some(false)
@@ -2651,9 +2659,14 @@ fn comparison_float_simplifies_only_canonical_inputs() -> datafusion_common::Res
                         assert_eq!(original.get_type(&schema)?, simplified.get_type(&schema)?);
                         assert_eq!(original.nullable(&schema)?, simplified.nullable(&schema)?);
                         let evaluate = |e: &expr::Expr| {
-                            create_physical_expr(e, &schema, &ExecutionProps::new())?
-                                .evaluate(&batch)?
-                                .into_array(batch.num_rows())
+                            create_physical_expr(
+                                e,
+                                &schema,
+                                &ExecutionProps::new(),
+                                &Default::default(),
+                            )?
+                            .evaluate(&batch)?
+                            .into_array(batch.num_rows())
                         };
                         let a = evaluate(&original)?;
                         let b = evaluate(&simplified)?;
@@ -2760,9 +2773,14 @@ fn ansi_float_integer_predicates_preserve_the_single_precision_boundary() -> Pla
                         .build(),
                 );
                 let expression = simplifier.coerce(expression, &schema)?;
-                let actual = create_physical_expr(&expression, &schema, &ExecutionProps::new())?
-                    .evaluate(&batch)?
-                    .into_array(batch.num_rows())?;
+                let actual = create_physical_expr(
+                    &expression,
+                    &schema,
+                    &ExecutionProps::new(),
+                    &Default::default(),
+                )?
+                .evaluate(&batch)?
+                .into_array(batch.num_rows())?;
                 assert_eq!(
                     actual.as_boolean().iter().collect::<Vec<_>>(),
                     expected,
@@ -2833,11 +2851,14 @@ fn exact_integer_predicates_match_explicit_double_coercion() -> PlanResult<()> {
                 .build(),
         );
         let expression = simplifier.coerce(expression, &schema)?;
-        Ok(
-            create_physical_expr(&expression, &schema, &ExecutionProps::new())?
-                .evaluate(&batch)?
-                .into_array(batch.num_rows())?,
-        )
+        Ok(create_physical_expr(
+            &expression,
+            &schema,
+            &ExecutionProps::new(),
+            &Default::default(),
+        )?
+        .evaluate(&batch)?
+        .into_array(batch.num_rows())?)
     };
     let mut integers = vec![
         col("tiny"),
@@ -3065,6 +3086,9 @@ fn scalar_metadata_boundary_expires_only_after_inlining() -> datafusion_common::
         .build()?;
     let scalar = datafusion_expr::expr_fn::scalar_subquery(Arc::new(subquery));
     let boundary = drop_scalar_subquery_metadata(scalar.clone(), &field);
+    assert!(!scalar.nullable(schema.as_ref())?);
+    assert!(boundary.nullable(schema.as_ref())?);
+    assert!(boundary.to_field(schema.as_ref())?.1.is_nullable());
     assert_eq!(
         boundary.to_field(schema.as_ref())?.1.metadata(),
         &extensions
@@ -3323,28 +3347,32 @@ fn metadata_annotations_keep_null_propagation_and_fields() -> datafusion_common:
         ("source".into(), "provider".into()),
     ]);
     let null = expr::Expr::Literal(ScalarValue::Utf8(None), Some(source_metadata.into()));
-    let annotated = set_result_metadata(
-        drop_inherited_column_metadata(cast(null, DataType::Utf8)),
-        vec![
+    // A type-only cast to plain Utf8 strips the source extension in DataFusion 56.
+    // Without a cast the extension remains part of the literal's type.
+    for (argument, keep_extension) in [(null.clone(), true), (cast(null, DataType::Utf8), false)] {
+        let annotated = set_result_metadata(
+            drop_inherited_column_metadata(argument),
+            vec![
+                ("__autoGeneratedAlias".into(), "true".into()),
+                (String::new(), "empty-key".into()),
+            ],
+        );
+        let prepared = materialize_metadata_literals(annotated)?.data;
+        let simplified = ExprSimplifier::new(info.clone()).simplify(prepared)?;
+        let expr::Expr::Literal(value, Some(metadata)) = simplified else {
+            return datafusion_common::internal_err!("expected annotated NULL literal");
+        };
+        assert_eq!(value, ScalarValue::Utf8(None));
+        let mut expected = HashMap::from([
             ("__autoGeneratedAlias".into(), "true".into()),
             (String::new(), "empty-key".into()),
-        ],
-    );
-    let prepared = materialize_metadata_literals(annotated)?.data;
-    let simplified = ExprSimplifier::new(info.clone()).simplify(prepared)?;
-    let expr::Expr::Literal(value, Some(metadata)) = simplified else {
-        return datafusion_common::internal_err!("expected annotated NULL literal");
-    };
-    assert_eq!(value, ScalarValue::Utf8(None));
-    assert_eq!(
-        metadata.to_hashmap(),
-        HashMap::from([
-            (EXTENSION_TYPE_NAME_KEY.into(), "arrow.json".into()),
-            (EXTENSION_TYPE_METADATA_KEY.into(), String::new()),
-            ("__autoGeneratedAlias".into(), "true".into()),
-            (String::new(), "empty-key".into()),
-        ])
-    );
+        ]);
+        if keep_extension {
+            expected.insert(EXTENSION_TYPE_NAME_KEY.into(), "arrow.json".into());
+            expected.insert(EXTENSION_TYPE_METADATA_KEY.into(), String::new());
+        }
+        assert_eq!(metadata.to_hashmap(), expected);
+    }
 
     let typed_null = drop_inherited_column_metadata(cast(lit(ScalarValue::Null), DataType::Int32));
     assert!(matches!(

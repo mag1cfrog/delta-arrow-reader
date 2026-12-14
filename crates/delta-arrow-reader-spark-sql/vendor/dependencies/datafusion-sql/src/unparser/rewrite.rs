@@ -1,26 +1,12 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::{collections::HashSet, sync::Arc};
 
-use arrow::datatypes::Schema;
 use datafusion_common::tree_node::TreeNodeContainer;
 use datafusion_common::{
-    Column, HashMap, Result, TableReference,
+    Column, DFSchema, HashMap, Result, TableReference,
     tree_node::{Transformed, TransformedResult, TreeNode, TreeNodeRewriter},
 };
 use datafusion_expr::expr::{Alias, UNNEST_COLUMN_PREFIX};
@@ -195,7 +181,7 @@ pub(super) fn rewrite_plan_for_sort_on_non_projected_fields(
         return None;
     };
 
-    let mut map = HashMap::new();
+    let mut map = HashMap::with_capacity(inner_p.expr.len());
     let inner_exprs = inner_p
         .expr
         .iter()
@@ -378,7 +364,7 @@ pub(super) fn subquery_alias_inner_query_and_columns(
 
         if outer_alias.expr.to_string() != inner_expr_string {
             return (plan, vec![]);
-        };
+        }
 
         columns.push(outer_alias.name.as_str().into());
     }
@@ -502,20 +488,24 @@ fn find_projection(logical_plan: &LogicalPlan) -> Option<&Projection> {
 }
 
 /// A `TreeNodeRewriter` implementation that rewrites `Expr::Column` expressions by
-/// replacing the column's name with an alias if the column exists in the provided schema.
+/// replacing the column's qualifier with an alias if the column resolves to a
+/// qualified field in the provided schema.
 ///
 /// This is typically used to apply table aliases in query plans, ensuring that
 /// the column references in the expressions use the correct table alias.
 ///
 /// # Fields
 ///
-/// * `table_schema`: The schema (`SchemaRef`) representing the table structure
-///   from which the columns are referenced. This is used to look up columns by their names.
+/// * `table_schema`: The schema representing the table structure from which the
+///   columns are referenced. This is used to look up columns by their names and qualifiers.
 /// * `alias_name`: The alias (`TableReference`) that will replace the table name
 ///   in the column references when applicable.
+/// * `rewrite_unqualified`: Whether columns that resolve to unqualified fields
+///   in `table_schema` should also be rewritten to `alias_name`.
 pub struct TableAliasRewriter<'a> {
-    pub table_schema: &'a Schema,
+    pub table_schema: &'a DFSchema,
     pub alias_name: TableReference,
+    pub rewrite_unqualified: bool,
 }
 
 impl TreeNodeRewriter for TableAliasRewriter<'_> {
@@ -524,12 +514,23 @@ impl TreeNodeRewriter for TableAliasRewriter<'_> {
     fn f_down(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
         match expr {
             Expr::Column(column) => {
-                if let Ok(field) = self.table_schema.field_with_name(&column.name) {
-                    let new_column =
-                        Column::new(Some(self.alias_name.clone()), field.name().clone());
-                    Ok(Transformed::yes(Expr::Column(new_column)))
-                } else {
-                    Ok(Transformed::no(Expr::Column(column)))
+                match self
+                    .table_schema
+                    .qualified_field_from_column(&column)
+                    .or_else(|_| {
+                        self.table_schema
+                            .qualified_field_with_unqualified_name(&column.name)
+                    }) {
+                    Ok((qualifier, field))
+                        if qualifier.is_some() || self.rewrite_unqualified =>
+                    {
+                        let new_column = Column::new(
+                            Some(self.alias_name.clone()),
+                            field.name().clone(),
+                        );
+                        Ok(Transformed::yes(Expr::Column(new_column)))
+                    }
+                    Ok(_) | Err(_) => Ok(Transformed::no(Expr::Column(column))),
                 }
             }
             _ => Ok(Transformed::no(expr)),
@@ -540,7 +541,7 @@ impl TreeNodeRewriter for TableAliasRewriter<'_> {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use arrow::datatypes::{DataType, Field};
+    use arrow::datatypes::{DataType, Field, Schema};
     use datafusion_expr::{LogicalPlanBuilder, col, table_scan};
 
     // this is a regression test: when the outer projection has fewer expressions than

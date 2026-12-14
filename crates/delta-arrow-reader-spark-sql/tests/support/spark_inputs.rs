@@ -79,7 +79,11 @@ fn decode_recorded_data_type(value: &Value) -> TestResult<DataType> {
                         decode_recorded_data_type(&field["type"])?,
                         field["nullable"].as_bool().ok_or("missing nullability")?,
                     )
-                    .with_metadata(serde_json::from_value(field["metadata"].clone())?))
+                    .with_metadata(serde_json::from_value::<
+                        std::collections::HashMap<String, String>,
+                    >(
+                        field["metadata"].clone()
+                    )?))
                 })
                 .collect::<TestResult<Vec<_>>>()?
                 .into(),

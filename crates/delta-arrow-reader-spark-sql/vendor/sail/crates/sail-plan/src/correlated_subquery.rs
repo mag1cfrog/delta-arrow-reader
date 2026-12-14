@@ -13,7 +13,8 @@ use datafusion_common::{Column, Result, ScalarValue};
 use datafusion_expr::expr_rewriter::{NamePreserver, replace_col, strip_outer_reference};
 use datafusion_expr::logical_plan::{Extension, JoinType, Projection, Subquery};
 use datafusion_expr::{
-    Expr, ExprFunctionExt, LogicalPlan, LogicalPlanBuilder, ScalarUDF, cast, lit, when,
+    Expr, ExprFunctionExt, ExprSchemable, LogicalPlan, LogicalPlanBuilder, ScalarUDF, cast, lit,
+    when,
 };
 use sail_function::scalar::misc::raise_error::RaiseError;
 use sail_function::scalar::spark_known_not_null::SparkKnownNotNull;
@@ -97,22 +98,34 @@ fn lower_correlated_scalar_subqueries(
             match node {
                 // Bind ancestor rows before lowering scalars that depend on those rows.
                 LogicalPlan::Projection(mut projection)
-                    if projection.expr.iter().any(Expr::contains_scalar_subquery)
-                        && projection.input.all_out_ref_exprs().is_empty() =>
+                    if projection.input.all_out_ref_exprs().is_empty() =>
                 {
                     let mut changed = false;
                     for expr in &mut projection.expr {
-                        if expr.contains_scalar_subquery() {
-                            let name = names.save(expr);
-                            let lowered = lower_expression(
-                                expr.clone(),
-                                &mut projection.input,
-                                aliases,
-                                match_marker,
-                            )?;
-                            changed |= lowered.transformed;
-                            *expr = name.restore(lowered.data);
+                        if !contains_subquery(expr)? {
+                            continue;
                         }
+                        let name = names.save(expr);
+                        // The mark join covers nullable IN as well as EXISTS.
+                        // Preserve the guarantee at the predicate itself, even
+                        // inside casts, metadata wrappers and larger expressions.
+                        let guarded = expr.clone().transform_up(|value| {
+                            if matches!(&value, Expr::Exists(_) | Expr::InSubquery(_))
+                                && !value.nullable(projection.input.schema())?
+                            {
+                                let required = ScalarUDF::from(SparkKnownNotNull::new());
+                                return Ok(Transformed::yes(required.call(vec![value])));
+                            }
+                            Ok(Transformed::no(value))
+                        })?;
+                        let lowered = lower_expression(
+                            guarded.data,
+                            &mut projection.input,
+                            aliases,
+                            match_marker,
+                        )?;
+                        changed |= guarded.transformed || lowered.transformed;
+                        *expr = name.restore(lowered.data);
                     }
                     Ok(Transformed::new_transformed(
                         LogicalPlan::Projection(projection),

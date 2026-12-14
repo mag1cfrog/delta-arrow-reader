@@ -124,8 +124,8 @@ impl ScalarUDFImpl for SparkVariantToJsonUdf {
 
 #[cfg(test)]
 mod tests {
-    use arrow_schema::{Field, Fields};
-    use parquet_variant_compute::{VariantArrayBuilder, VariantType};
+    use arrow_schema::Field;
+    use parquet_variant_compute::VariantArrayBuilder;
     use serde_json::Value;
 
     use super::*;
@@ -144,14 +144,11 @@ mod tests {
         let expected_json = serde_json::json!("norm");
         let input = build_variant_array_from_json(&expected_json)?;
 
+        let arg_field = Arc::new(input.field("input"));
         let variant_input = ScalarValue::Struct(Arc::new(input.into()));
 
         let udf = SparkVariantToJsonUdf::default();
         let return_field = Arc::new(Field::new("result", DataType::Utf8View, true));
-        let arg_field = Arc::new(
-            Field::new("input", DataType::Struct(Fields::empty()), true)
-                .with_extension_type(VariantType),
-        );
 
         let args = ScalarFunctionArgs {
             args: vec![ColumnarValue::Scalar(variant_input)],
@@ -181,15 +178,12 @@ mod tests {
 
         let input = build_variant_array_from_json(&expected_json)?;
 
+        let arg_field = Arc::new(input.field("input"));
         let variant_input = ScalarValue::Struct(Arc::new(input.into()));
 
         let udf = SparkVariantToJsonUdf::default();
 
         let return_field = Arc::new(Field::new("result", DataType::Utf8View, true));
-        let arg_field = Arc::new(
-            Field::new("input", DataType::Struct(Fields::empty()), true)
-                .with_extension_type(VariantType),
-        );
 
         let args = ScalarFunctionArgs {
             args: vec![ColumnarValue::Scalar(variant_input)],
@@ -213,12 +207,11 @@ mod tests {
 
     #[test]
     fn test_scalar_null_returns_null() -> Result<()> {
+        let mut builder = VariantArrayBuilder::new(1);
+        builder.append_null();
+        let arg_field = Arc::new(builder.build().field("input"));
         let udf = SparkVariantToJsonUdf::default();
         let return_field = Arc::new(Field::new("result", DataType::Utf8View, true));
-        let arg_field = Arc::new(
-            Field::new("input", DataType::Struct(Fields::empty()), true)
-                .with_extension_type(VariantType),
-        );
 
         let args = ScalarFunctionArgs {
             args: vec![ColumnarValue::Scalar(ScalarValue::Null)],
@@ -244,14 +237,12 @@ mod tests {
         builder.append_json(r#"{"a":1}"#)?;
         builder.append_null();
         builder.append_json(r#""hello""#)?;
-        let arr: StructArray = builder.build().into();
+        let input = builder.build();
+        let arg_field = Arc::new(input.field("input"));
+        let arr: StructArray = input.into();
 
         let udf = SparkVariantToJsonUdf::default();
         let return_field = Arc::new(Field::new("result", DataType::Utf8View, true));
-        let arg_field = Arc::new(
-            Field::new("input", DataType::Struct(Fields::empty()), true)
-                .with_extension_type(VariantType),
-        );
 
         let args = ScalarFunctionArgs {
             args: vec![ColumnarValue::Array(Arc::new(arr) as ArrayRef)],

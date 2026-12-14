@@ -1,36 +1,49 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{ArrayRef, LargeStringArray, StringArray};
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, FieldRef};
 use datafusion_common::cast::{
     as_binary_array, as_binary_view_array, as_large_binary_array,
 };
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `make_valid_utf8` expression
+/// Spark's `MakeValidUTF8` is null-intolerant and always nullable.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `make_valid_utf8` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#make_valid_utf8>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns the input as a valid UTF-8 string, replacing each invalid byte sequence with the \
+        replacement character U+FFFD. DataFusion has no built-in `make_valid_utf8`. String input is \
+        already valid and is returned unchanged. Binary input is decoded as UTF-8; overlong encodings and \
+        encoded surrogates count as invalid. Returns NULL if the input is NULL.",
+    syntax_example = "make_valid_utf8(str)",
+    sql_example = r#"```sql
+> SELECT make_valid_utf8('Spark');
+Spark
+> SELECT make_valid_utf8(X'C3A9');
+é
+> SELECT make_valid_utf8(X'61C262');
+a�b
+```"#,
+    argument(
+        name = "str",
+        description = "String or binary expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkMakeValidUtf8 {
     signature: Signature,
@@ -84,11 +97,13 @@ impl ScalarUDFImpl for SparkMakeValidUtf8 {
             DataType::LargeBinary => Ok(DataType::LargeUtf8),
             data_type => internal_err!("make_valid_utf8 does not support: {data_type}"),
         }?;
-        Ok(Arc::new(Field::new(
-            self.name(),
-            return_type,
-            make_valid_utf8.is_nullable(),
-        )))
+        Ok(NULLABILITY.return_field(self.name(), return_type, args.arg_fields))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {

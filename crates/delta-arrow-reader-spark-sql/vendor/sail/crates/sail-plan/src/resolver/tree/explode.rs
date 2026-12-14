@@ -237,8 +237,8 @@ impl TreeNodeRewriter for ExplodeRewriter<'_> {
             LogicalPlan::Projection(Projection::try_new(projections, Arc::new(plan))?),
             columns_to_unnest,
             UnnestOptions {
-                preserve_nulls,
                 recursions,
+                ..UnnestOptions::default().with_preserve_nulls(preserve_nulls)
             },
         )?;
 

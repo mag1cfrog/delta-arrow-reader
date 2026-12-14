@@ -1563,8 +1563,12 @@ mod range_frame_tests {
             require_error_message(LiteralEvaluator::new().evaluate(&non_null_key))?
                 .contains("[ARITHMETIC_OVERFLOW]")
         );
-        let physical =
-            create_physical_expr(&desc_key(col("day")), &schema, &ExecutionProps::new())?;
+        let physical = create_physical_expr(
+            &desc_key(col("day")),
+            &schema,
+            &ExecutionProps::new(),
+            &Default::default(),
+        )?;
         let empty = RecordBatch::new_empty(schema.inner().clone());
         assert_eq!(physical.evaluate(&empty)?.into_array(0)?.len(), 0);
         Ok(())

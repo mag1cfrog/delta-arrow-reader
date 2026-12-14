@@ -187,7 +187,7 @@ mod tests {
             let right = right.slice(1, right.len() - 2);
             // The final NULL lies outside the compared rows and forces the row-slice path.
             let (field, offsets, children, nulls) = right.clone().into_parts();
-            let last = offsets.last().unwrap().as_usize();
+            let last = offsets.last().as_usize();
             let prefix = Float32Array::from(vec![0.0]);
             let shifted = datafusion::arrow::compute::concat(&[&prefix, children.as_ref()])?;
             let direct = GenericListArray::try_new(field, offsets, shifted.slice(1, last), nulls)?;

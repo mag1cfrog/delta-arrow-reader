@@ -1,20 +1,7 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Implementation of `InList` expressions: [`InListExpr`]
 
@@ -23,6 +10,7 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use crate::PhysicalExpr;
+use crate::expressions::Literal;
 use crate::physical_expr::physical_exprs_bag_equal;
 
 use arrow::array::*;
@@ -32,18 +20,24 @@ use arrow::compute::kernels::boolean::{not, or_kleene};
 use arrow::compute::kernels::cmp::eq as arrow_eq;
 use arrow::datatypes::*;
 
+use datafusion_common::float_semantics::normalize_floats;
+use datafusion_common::tree_node::TreeNode;
 use datafusion_common::{
     DFSchema, Result, ScalarValue, assert_or_internal_err, exec_err,
 };
 use datafusion_expr::{ColumnarValue, expr_vec_fmt};
-use datafusion_physical_expr_common::physical_expr::is_volatile;
 
 mod array_static_filter;
+mod branchless_filter;
+mod byte_view_filter;
+mod dictionary_filter;
+mod fixed_size_binary_filter;
 mod primitive_filter;
+mod result;
 mod static_filter;
 mod strategy;
 
-use static_filter::StaticFilter;
+use static_filter::StaticFilterRef;
 use strategy::instantiate_static_filter;
 
 /// InList
@@ -51,7 +45,7 @@ pub struct InListExpr {
     expr: Arc<dyn PhysicalExpr>,
     list: Vec<Arc<dyn PhysicalExpr>>,
     negated: bool,
-    static_filter: Option<Arc<dyn StaticFilter + Send + Sync>>,
+    static_filter: Option<StaticFilterRef>,
 }
 
 impl Debug for InListExpr {
@@ -79,6 +73,13 @@ fn supports_arrow_eq(dt: &DataType) -> bool {
     }
 }
 
+fn normalize_in_list_value(value: ColumnarValue) -> ColumnarValue {
+    match value {
+        ColumnarValue::Array(array) => ColumnarValue::Array(normalize_floats(&array)),
+        ColumnarValue::Scalar(scalar) => ColumnarValue::Scalar(scalar.normalize()),
+    }
+}
+
 /// Evaluates the list of expressions into an array, flattening any dictionaries
 fn evaluate_list(
     list: &[Arc<dyn PhysicalExpr>],
@@ -101,17 +102,37 @@ fn evaluate_list(
     ScalarValue::iter_to_array(scalars)
 }
 
-/// Build constant membership values without invoking volatile expressions.
-/// Failed constant evaluation is deferred to runtime, where short-circuiting may avoid it.
+/// Try to evaluate a list of expressions as constants.
+///
+/// Returns:
+/// - `Ok(Some(ArrayRef))` if all expressions are constants (built only from literals)
+/// - `Ok(None)` if the list contains non-constant expressions
+/// - `Err(...)` only for actual errors (not for non-constant expressions)
+///
+/// This is used to detect when a list contains only literals, casts of literals,
+/// or other constant expressions.
 fn try_evaluate_constant_list(
     list: &[Arc<dyn PhysicalExpr>],
     schema: &Schema,
-) -> Option<ArrayRef> {
-    if list.iter().any(is_volatile) {
-        return None;
+) -> Result<Option<ArrayRef>> {
+    // An item can read a column yet return a scalar on an empty batch (a CASE whose
+    // WHEN matches all zero rows returns its THEN), so require literal leaves.
+    for expr in list {
+        if expr.exists(|e| {
+            Ok(e.is_volatile_node() || (e.children().is_empty() && !e.is::<Literal>()))
+        })? {
+            return Ok(None);
+        }
     }
     let batch = RecordBatch::new_empty(Arc::new(schema.clone()));
-    evaluate_list(list, &batch).ok()
+    match evaluate_list(list, &batch) {
+        Ok(array) => Ok(Some(array)),
+        Err(_) => {
+            // Non-constant expressions can't be evaluated on an empty batch
+            // This is not an error, just means we can't use a static filter
+            Ok(None)
+        }
+    }
 }
 
 /// Asserts that the InList expression's data type matches a list element's
@@ -137,7 +158,7 @@ impl InListExpr {
         expr: Arc<dyn PhysicalExpr>,
         list: Vec<Arc<dyn PhysicalExpr>>,
         negated: bool,
-        static_filter: Option<Arc<dyn StaticFilter + Send + Sync>>,
+        static_filter: Option<StaticFilterRef>,
     ) -> Self {
         Self {
             expr,
@@ -204,15 +225,15 @@ impl InListExpr {
             expr,
             list,
             negated,
-            Some(instantiate_static_filter(array)?),
+            Some(instantiate_static_filter(array, &expr_data_type)?),
         ))
     }
 
     /// Create a new InList expression, using a static filter when possible.
     ///
     /// This validates data types and attempts to create a static filter for constant
-    /// list expressions. Uses specialized StaticFilter implementations for better
-    /// performance (e.g., Int32StaticFilter for Int32).
+    /// list expressions. Uses specialized branchless, bitmap, or hash-set filters
+    /// when the list's physical representation supports them.
     ///
     /// Returns an error if data types don't match. If the list contains non-constant
     /// expressions, falls back to dynamic evaluation at runtime.
@@ -230,12 +251,43 @@ impl InListExpr {
         }
 
         // Try to create a static filter if all list expressions are constants
-        let static_filter = match try_evaluate_constant_list(&list, schema) {
-            Some(in_array) => Some(instantiate_static_filter(in_array)?),
+        let static_filter = match try_evaluate_constant_list(&list, schema)? {
+            Some(in_array) => Some(instantiate_static_filter(in_array, &expr_data_type)?),
             None => None, // Non-constant expressions, fall back to dynamic evaluation
         };
 
         Ok(Self::new(expr, list, negated, static_filter))
+    }
+
+    #[cfg(feature = "proto")]
+    pub fn try_from_proto(
+        node: &datafusion_proto_models::protobuf::PhysicalExprNode,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx<'_>,
+    ) -> Result<Arc<dyn PhysicalExpr>> {
+        use datafusion_physical_expr_common::expect_expr_variant;
+        use datafusion_proto_models::protobuf;
+
+        let node = expect_expr_variant!(
+            node,
+            protobuf::physical_expr_node::ExprType::InList,
+            "InList",
+        );
+        let protobuf::PhysicalInListNode {
+            expr,
+            list,
+            negated,
+        } = &**node;
+
+        let expr =
+            ctx.decode_required_expression(expr.as_deref(), "InListExpr", "expr")?;
+        let list = ctx.decode_children_expressions(list)?;
+
+        Ok(Arc::new(InListExpr::try_new(
+            expr,
+            list,
+            *negated,
+            ctx.schema(),
+        )?))
     }
 }
 impl std::fmt::Display for InListExpr {
@@ -284,18 +336,8 @@ impl PhysicalExpr for InListExpr {
             return Ok(ColumnarValue::Array(new_empty_array(&DataType::Boolean)));
         }
         let value = self.expr.evaluate(batch)?;
-        // ponytail: keep smaller batches on hashing; lower the cutoff only
-        // after measuring their vectorized-comparison setup cost.
-        let short_float_list = matches!(&value, ColumnarValue::Array(array)
-            if array.len() >= 8192
-                && matches!(array.data_type(), DataType::Float32 | DataType::Float64))
-            && (1..=3).contains(&self.list.len())
-            && self
-                .list
-                .iter()
-                .all(|expr| expr.is::<crate::expressions::Literal>());
         let r = match &self.static_filter {
-            Some(filter) if !short_float_list => {
+            Some(filter) => {
                 match value {
                     ColumnarValue::Array(array) => {
                         filter.contains(&array, self.negated)?
@@ -333,12 +375,14 @@ impl PhysicalExpr for InListExpr {
                     }
                 }
             }
-            _ => {
+            None => {
                 // Compare once per list item and OR the results.
                 // Use Arrow's vectorized eq kernel for types it supports (primitive,
                 // boolean, string, binary, dictionary), falling back to row-by-row
                 // comparator for unsupported types (nested, RunEndEncoded, etc.).
-                let value = value.into_array(num_rows)?;
+                // Normalize the left side once for the whole list. Doing this
+                // outside `compare_one` avoids rescanning it for every item.
+                let value = normalize_in_list_value(value).into_array(num_rows)?;
                 let lhs_supports_arrow_eq = supports_arrow_eq(value.data_type());
                 let lookup_nulls = value.logical_nulls();
                 let mut remaining = BooleanArray::new(
@@ -350,7 +394,7 @@ impl PhysicalExpr for InListExpr {
                 );
 
                 let compare_one = |item: ColumnarValue| -> Result<BooleanArray> {
-                    match item {
+                    match normalize_in_list_value(item) {
                         ColumnarValue::Array(array) => {
                             if array.data_type() == &DataType::Null {
                                 return Ok(BooleanArray::new_null(num_rows));
@@ -424,8 +468,8 @@ impl PhysicalExpr for InListExpr {
                     if !remaining.has_true() {
                         break;
                     }
-                    // Literals need no filtered batch, including the short-float path.
-                    let item = if expr.is::<crate::expressions::Literal>() {
+                    // Literals need no filtered batch, even on partially matched batches.
+                    let item = if expr.is::<Literal>() {
                         expr.evaluate(batch)?
                     } else {
                         expr.evaluate_selection(batch, &remaining)?
@@ -445,7 +489,8 @@ impl PhysicalExpr for InListExpr {
     }
 
     fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
-        let mut children = vec![&self.expr];
+        let mut children = Vec::with_capacity(self.list.len() + 1);
+        children.push(&self.expr);
         children.extend(&self.list);
         children
     }
@@ -477,6 +522,33 @@ impl PhysicalExpr for InListExpr {
             expr.fmt_sql(f)?;
         }
         write!(f, ")")
+    }
+
+    #[cfg(feature = "proto")]
+    fn try_to_proto(
+        &self,
+        ctx: &datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx<'_>,
+    ) -> Result<Option<datafusion_proto_models::protobuf::PhysicalExprNode>> {
+        use datafusion_proto_models::protobuf;
+
+        let Self {
+            expr,
+            list,
+            negated,
+            // Lookup set rebuilt from `list` by `try_new` on decode.
+            static_filter: _,
+        } = self;
+
+        Ok(Some(protobuf::PhysicalExprNode {
+            expr_id: None,
+            expr_type: Some(protobuf::physical_expr_node::ExprType::InList(Box::new(
+                protobuf::PhysicalInListNode {
+                    expr: Some(Box::new(ctx.encode_child(expr)?)),
+                    list: ctx.encode_children_expressions(list)?,
+                    negated: *negated,
+                },
+            ))),
+        }))
     }
 }
 
@@ -512,9 +584,10 @@ pub fn in_list(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::expressions::{col, lit, try_cast};
+    use crate::expressions::{binary, case, col, lit, try_cast};
     use arrow::datatypes::{IntervalDayTime, IntervalMonthDayNano, i256};
     use datafusion_common::plan_err;
+    use datafusion_expr::Operator;
     use datafusion_expr::type_coercion::binary::comparison_coercion;
     use datafusion_physical_expr_common::physical_expr::fmt_sql;
     use insta::assert_snapshot;
@@ -748,205 +821,6 @@ mod tests {
                 );
             }
         }
-        Ok(())
-    }
-
-    #[test]
-    fn short_float_literal_in_matches_bit_oracle() -> Result<()> {
-        use std::sync::atomic::{AtomicUsize, Ordering};
-
-        struct CountedFilter {
-            inner: Arc<dyn StaticFilter + Send + Sync>,
-            calls: AtomicUsize,
-        }
-        impl StaticFilter for CountedFilter {
-            fn null_count(&self) -> usize {
-                self.inner.null_count()
-            }
-            fn contains(&self, v: &dyn Array, negated: bool) -> Result<BooleanArray> {
-                self.calls.fetch_add(1, Ordering::Relaxed);
-                self.inner.contains(v, negated)
-            }
-        }
-        fn bits(value: ScalarValue) -> Option<u64> {
-            match value {
-                ScalarValue::Float32(v) => v.map(|x| u64::from(x.to_bits())),
-                ScalarValue::Float64(v) => v.map(f64::to_bits),
-                ScalarValue::Dictionary(_, v) => bits(*v),
-                _ => unreachable!(),
-            }
-        }
-        // Distinct NaN signs/payloads, both zeros, infinities, subnormals,
-        // ordinary values, and NULL. Native IN uses bit equality.
-        let f32_bits = [
-            0, 0x80000000, 0x7fc00000, 0xffc00000, 0x7fc00001, 0xffc00001, 0x7f800001,
-            0x7f800000, 0xff800000, 1, 0x80000001, 0x3f800000, 0xbf800000,
-        ];
-        let f64_bits = [
-            0,
-            0x8000000000000000,
-            0x7ff8000000000000,
-            0xfff8000000000000,
-            0x7ff8000000000001,
-            0xfff8000000000001,
-            0x7ff0000000000001,
-            0x7ff0000000000000,
-            0xfff0000000000000,
-            1,
-            0x8000000000000001,
-            0x3ff0000000000000,
-            0xbff0000000000000,
-        ];
-        let arrays: [ArrayRef; 2] = [
-            Arc::new(Float32Array::from_iter(
-                f32_bits
-                    .into_iter()
-                    .map(|x| Some(f32::from_bits(x)))
-                    .chain([None]),
-            )),
-            Arc::new(Float64Array::from_iter(
-                f64_bits
-                    .into_iter()
-                    .map(|x| Some(f64::from_bits(x)))
-                    .chain([None]),
-            )),
-        ];
-        let mut checks = 0;
-        for values in arrays {
-            let keys =
-                Int32Array::from_iter((0..values.len() as i32).map(Some).chain([None]));
-            let dictionary =
-                Arc::new(DictionaryArray::try_new(keys, Arc::clone(&values))?)
-                    as ArrayRef;
-            let indices = UInt32Array::from_iter_values(
-                (0..8193).map(|i| (i % values.len()) as u32),
-            );
-            let large = arrow::compute::take(&values, &indices, None)?;
-            for length in 1..=4 {
-                for start in 0..values.len() {
-                    let indices = UInt32Array::from_iter_values(
-                        (0..length).map(|i| ((start + i) % values.len()) as u32),
-                    );
-                    let haystack = arrow::compute::take(&values, &indices, None)?;
-                    let literals = (0..length)
-                        .map(|i| ScalarValue::try_from_array(&haystack, i).map(lit))
-                        .collect::<Result<Vec<_>>>()?;
-                    let haystack_bits = (0..length)
-                        .map(|i| ScalarValue::try_from_array(&haystack, i).map(bits))
-                        .collect::<Result<Vec<_>>>()?;
-                    for negated in [false, true] {
-                        for (kind, needle) in [
-                            ("array", Arc::clone(&values)),
-                            ("below_cutoff", large.slice(1, 8191)),
-                            ("at_cutoff", large.slice(1, 8192)),
-                            ("slice", values.slice(1, values.len() - 1)),
-                            ("empty", values.slice(1, 0)),
-                            ("dictionary", Arc::clone(&dictionary)),
-                            ("scalar", Arc::clone(&values)),
-                        ] {
-                            let schema = Arc::new(Schema::new(vec![Field::new(
-                                "a",
-                                needle.data_type().clone(),
-                                true,
-                            )]));
-                            let batch = RecordBatch::try_new(
-                                Arc::clone(&schema),
-                                vec![Arc::clone(&needle)],
-                            )?;
-                            let input = if kind == "scalar" {
-                                lit(ScalarValue::try_from_array(&values, start)?)
-                            } else {
-                                col("a", &schema)?
-                            };
-                            let expected =
-                                BooleanArray::from_iter((0..needle.len()).map(|i| {
-                                    let i = if kind == "scalar" { start } else { i };
-                                    bits(ScalarValue::try_from_array(&needle, i).unwrap())
-                                        .and_then(|v| {
-                                            if haystack_bits.contains(&Some(v)) {
-                                                Some(!negated)
-                                            } else if haystack_bits.contains(&None) {
-                                                None
-                                            } else {
-                                                Some(negated)
-                                            }
-                                        })
-                                }));
-                            for factory in ["literals", "array", "constant_casts"] {
-                                let mut expr = if factory == "array" {
-                                    InListExpr::try_new_from_array(
-                                        Arc::clone(&input),
-                                        Arc::clone(&haystack),
-                                        negated,
-                                        &schema,
-                                    )?
-                                } else {
-                                    let list = if factory == "constant_casts" {
-                                        literals
-                                            .iter()
-                                            .map(|e| {
-                                                Arc::new(
-                                                    crate::expressions::CastExpr::new(
-                                                        Arc::clone(e),
-                                                        values.data_type().clone(),
-                                                        None,
-                                                    ),
-                                                )
-                                                    as Arc<dyn PhysicalExpr>
-                                            })
-                                            .collect()
-                                    } else {
-                                        literals.clone()
-                                    };
-                                    InListExpr::try_new(
-                                        Arc::clone(&input),
-                                        list,
-                                        negated,
-                                        &schema,
-                                    )?
-                                };
-                                let filter = Arc::new(CountedFilter {
-                                    inner: expr.static_filter.take().unwrap(),
-                                    calls: AtomicUsize::new(0),
-                                });
-                                expr.static_filter = Some(filter.clone());
-                                let expr: Arc<dyn PhysicalExpr> = Arc::new(expr);
-                                let rewritten = Arc::clone(&expr).with_new_children(
-                                    expr.children().into_iter().cloned().collect(),
-                                )?;
-                                for e in [expr, rewritten] {
-                                    let actual = e
-                                        .evaluate(&batch)?
-                                        .into_array(batch.num_rows())?;
-                                    assert_eq!(
-                                        as_boolean_array(&actual),
-                                        &expected,
-                                        "{kind} {factory} length={length} start={start} negated={negated}"
-                                    );
-                                    checks += 1;
-                                }
-                                let vectorized = length <= 3
-                                    && factory != "constant_casts"
-                                    && kind == "at_cutoff";
-                                // The scalar-NULL shortcut also bypasses contains().
-                                let scalar_null =
-                                    kind == "scalar" && values.is_null(start);
-                                assert_eq!(
-                                    filter.calls.load(Ordering::Relaxed),
-                                    if batch.num_rows() == 0 || vectorized || scalar_null
-                                    {
-                                        0
-                                    } else {
-                                        2
-                                    }
-                                );
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        assert_eq!(checks, 9408);
         Ok(())
     }
 
@@ -1300,7 +1174,7 @@ mod tests {
 
     /// Test IN LIST for all string types (Utf8, LargeUtf8, Utf8View).
     ///
-    /// Test data: "a" (in list), "d" (not in list), ["b", "c"] (other list values)
+    /// Test data: "a" (in list), "d" (not in list), `["b", "c"]` (other list values)
     #[test]
     fn in_list_string_types() -> Result<()> {
         let string_data = PrimitiveTestCaseData {
@@ -1679,6 +1553,39 @@ mod tests {
             expr,
             &schema
         );
+
+        Ok(())
+    }
+
+    #[test]
+    fn in_list_nested_dictionary_scalar() -> Result<()> {
+        let schema = Schema::new(vec![Field::new("a", DataType::Int32, false)]);
+        let batch = RecordBatch::try_new(
+            Arc::new(schema.clone()),
+            vec![Arc::new(Int32Array::from(vec![0, 0, 0]))],
+        )?;
+        for (value, list) in [
+            (ScalarValue::Int32(Some(2)), vec![lit(1_i32), lit(2_i32)]),
+            (
+                ScalarValue::Float64(Some(-0.0)),
+                vec![lit(0.0_f64), lit(1.0_f64)],
+            ),
+        ] {
+            let needle = lit(ScalarValue::Dictionary(
+                Box::new(DataType::Int16),
+                Box::new(ScalarValue::Dictionary(
+                    Box::new(DataType::Int8),
+                    Box::new(value),
+                )),
+            ));
+
+            let expr = in_list(needle, list, &false, &schema)?;
+            let result = expr.evaluate(&batch)?.into_array(batch.num_rows())?;
+            assert_eq!(
+                as_boolean_array(&result),
+                &BooleanArray::from(vec![true, true, true])
+            );
+        }
 
         Ok(())
     }
@@ -3011,7 +2918,7 @@ mod tests {
         // Create IN list with Int32 literals: (100, 200, 300)
         let list = vec![lit(100i32), lit(200i32), lit(300i32)];
 
-        // Create InListExpr via in_list() - this uses Int32StaticFilter for Int32 lists
+        // Create InListExpr via in_list(), which selects a primitive static filter.
         let expr = in_list(col_a, list, &false, &schema)?;
 
         // Create dictionary-encoded batch with values [100, 200, 500]
@@ -3320,10 +3227,9 @@ mod tests {
 
     #[test]
     fn test_in_list_esoteric_types() -> Result<()> {
-        // Test esoteric/less common types to validate the transform and mapping flow.
-        // These types are reinterpreted to base primitive types (e.g., Timestamp -> UInt64,
-        // Interval -> Decimal128, Float16 -> UInt16). We just need to verify basic
-        // functionality works - no need for comprehensive null handling tests.
+        // Test less common types covered by IN-list evaluation. Some of these
+        // use specialized filters, and others fall back to the generic path;
+        // this keeps the end-to-end behavior covered either way.
 
         // Helper: simple IN test that expects [Some(true), Some(false)]
         let test_type = |data_type: DataType,
@@ -3346,7 +3252,7 @@ mod tests {
             Ok(())
         };
 
-        // Timestamp types (all units map to Int64 -> UInt64)
+        // Timestamp types
         test_type(
             DataType::Timestamp(TimeUnit::Second, None),
             Arc::new(TimestampSecondArray::from(vec![Some(1000), Some(2000)])),
@@ -3380,7 +3286,7 @@ mod tests {
             ],
         )?;
 
-        // Time32 and Time64 (map to Int32 -> UInt32 and Int64 -> UInt64 respectively)
+        // Time32 and Time64
         test_type(
             DataType::Time32(TimeUnit::Second),
             Arc::new(Time32SecondArray::from(vec![Some(3600), Some(7200)])),
@@ -3426,7 +3332,7 @@ mod tests {
             ],
         )?;
 
-        // Duration types (map to Int64 -> UInt64)
+        // Duration types
         test_type(
             DataType::Duration(TimeUnit::Second),
             Arc::new(DurationSecondArray::from(vec![Some(86400), Some(172800)])),
@@ -3472,7 +3378,7 @@ mod tests {
             ],
         )?;
 
-        // Interval types (map to 16-byte Decimal128Type)
+        // Interval types
         test_type(
             DataType::Interval(IntervalUnit::YearMonth),
             Arc::new(IntervalYearMonthArray::from(vec![Some(12), Some(24)])),
@@ -3534,8 +3440,7 @@ mod tests {
             ],
         )?;
 
-        // Decimal256 (maps to Decimal128Type for 16-byte width)
-        // Need to use with_precision_and_scale() to set the metadata
+        // Decimal256. Need to use with_precision_and_scale() to set the metadata.
         let precision = 38;
         let scale = 10;
         test_type(
@@ -3553,6 +3458,33 @@ mod tests {
             ],
         )?;
 
+        Ok(())
+    }
+
+    #[test]
+    fn test_in_list_case_item_reading_a_column() -> Result<()> {
+        // n IN (2, CASE WHEN d > 5 THEN 1 ELSE d END)
+        let schema = Schema::new(vec![
+            Field::new("n", DataType::Int32, false),
+            Field::new("d", DataType::Int32, false),
+        ]);
+        let d = col("d", &schema)?;
+        let when = binary(Arc::clone(&d), Operator::Gt, lit(5i32), &schema)?;
+        let item = case(None, vec![(when, lit(1i32))], Some(d))?;
+        let expr = in_list(col("n", &schema)?, vec![lit(2i32), item], &false, &schema)?;
+        let batch = RecordBatch::try_new(
+            Arc::new(schema),
+            vec![
+                Arc::new(Int32Array::from(vec![2, 4, 1])),
+                Arc::new(Int32Array::from(vec![0, 4, 3])),
+            ],
+        )?;
+
+        let result = expr.evaluate(&batch)?.into_array(batch.num_rows())?;
+        assert_eq!(
+            as_boolean_array(&result),
+            &BooleanArray::from(vec![true, true, false])
+        );
         Ok(())
     }
 
@@ -3744,6 +3676,44 @@ mod tests {
         Ok(())
     }
 
+    #[test]
+    fn test_in_list_with_columns_float_signed_zero() -> Result<()> {
+        use arrow::compute::cast;
+
+        for (data_type, dictionary) in [
+            (DataType::Float32, false),
+            (DataType::Float64, false),
+            (DataType::Float64, true),
+        ] {
+            let mut left = cast(&Float64Array::from(vec![0.0, -0.0, 1.0]), &data_type)?;
+            let mut right = cast(&Float64Array::from(vec![-0.0, 0.0, 2.0]), &data_type)?;
+            if dictionary {
+                left = wrap_in_dict(left);
+                right = wrap_in_dict(right);
+            }
+            let scalar = lit(ScalarValue::try_from_array(left.as_ref(), 1)?);
+            let batch = RecordBatch::try_from_iter([("a", left), ("b", right)])?;
+            let schema = batch.schema();
+
+            // Exercise array and scalar values on both sides, including scalar
+            // normalization before the left-hand side is broadcast.
+            for (left, right) in [
+                (col("a", &schema)?, col("b", &schema)?),
+                (col("a", &schema)?, Arc::clone(&scalar)),
+                (scalar, col("a", &schema)?),
+            ] {
+                let expr = make_in_list_with_columns(left, vec![right], false);
+                let result = expr.evaluate(&batch)?.into_array(batch.num_rows())?;
+                assert_eq!(
+                    as_boolean_array(&result),
+                    &BooleanArray::from(vec![true, true, false]),
+                    "{data_type:?}, dictionary={dictionary}: {expr}"
+                );
+            }
+        }
+        Ok(())
+    }
+
     /// Tests that short-circuit evaluation produces correct results.
     /// When all rows match after the first list item, remaining items
     /// should be skipped without affecting correctness.
@@ -3775,7 +3745,8 @@ mod tests {
         Ok(())
     }
 
-    /// NULL lookup rows stay NULL when all other rows have already matched.
+    /// Short-circuit must NOT skip when nulls are present (three-valued logic).
+    /// Even if all non-null values are true, null rows keep the result as null.
     #[test]
     fn test_in_list_with_columns_short_circuit_with_nulls() -> Result<()> {
         // a IN (b, c) where a has nulls
@@ -3944,6 +3915,7 @@ mod tests {
             DataType::UInt16,
             DataType::UInt32,
             DataType::UInt64,
+            DataType::Float16,
             DataType::Float32,
             DataType::Float64,
         ];
@@ -3966,6 +3938,38 @@ mod tests {
                 "dict-needle failed for {dt:?}"
             );
         }
+
+        // FixedSizeBinary in_array, FixedSizeBinary and Dictionary needles
+        let fsb_in = Arc::new(FixedSizeBinaryArray::try_from_iter(
+            [
+                [1, 2, 3, 4].as_slice(),
+                [5, 6, 7, 8].as_slice(),
+                [9, 10, 11, 12].as_slice(),
+            ]
+            .into_iter(),
+        )?) as ArrayRef;
+        let fsb_needle = Arc::new(FixedSizeBinaryArray::try_from_iter(
+            [
+                [1, 2, 3, 4].as_slice(),
+                [13, 14, 15, 16].as_slice(),
+                [5, 6, 7, 8].as_slice(),
+            ]
+            .into_iter(),
+        )?) as ArrayRef;
+        assert_eq!(
+            expected,
+            eval_in_list_from_array(Arc::clone(&fsb_needle), Arc::clone(&fsb_in))?
+        );
+        // The dictionary does not reference its second value, so that value
+        // must not become a member of the flattened list.
+        let dict_fsb_in = Arc::new(DictionaryArray::new(
+            Int32Array::from(vec![0, 2]),
+            Arc::clone(&fsb_in),
+        ));
+        assert_eq!(
+            BooleanArray::from(vec![Some(true), Some(false), Some(false)]),
+            eval_in_list_from_array(wrap_in_dict(fsb_needle), dict_fsb_in)?
+        );
 
         // Utf8 (falls through to ArrayStaticFilter)
         let utf8_in = Arc::new(StringArray::from(vec!["a", "b", "c"])) as ArrayRef;
@@ -3993,6 +3997,23 @@ mod tests {
                 wrap_in_dict(Arc::clone(&utf8_needle)),
                 wrap_in_dict(Arc::clone(&utf8_in)),
             )?
+        );
+
+        // Utf8View in_array, Utf8View and Dict(Utf8View) needles
+        let utf8view_in =
+            Arc::new(StringViewArray::from(vec!["a", "b", "c", "d", "e"])) as ArrayRef;
+        let utf8view_needle =
+            Arc::new(StringViewArray::from(vec!["a", "missing", "b"])) as ArrayRef;
+        assert_eq!(
+            expected,
+            eval_in_list_from_array(
+                Arc::clone(&utf8view_needle),
+                Arc::clone(&utf8view_in),
+            )?
+        );
+        assert_eq!(
+            expected,
+            eval_in_list_from_array(wrap_in_dict(utf8view_needle), utf8view_in)?
         );
 
         // Struct in_array, Struct needle: multi-column join
@@ -4219,6 +4240,23 @@ mod tests {
     }
 
     #[test]
+    fn test_try_new_from_array_dict_haystack_float64_signed_zero() -> Result<()> {
+        // One value beyond the branchless limit selects the hash-set strategy.
+        let list_len =
+            <Float64Type as branchless_filter::BranchlessFilterType>::MAX_LIST_LEN + 1;
+        let haystack = make_f64_dict_array(vec![Some(-0.0); list_len]);
+        let needles: ArrayRef = Arc::new(Float64Array::from(vec![0.0]));
+        for needles in [Arc::clone(&needles), wrap_in_dict(needles)] {
+            assert_eq!(
+                eval_in_list_from_array(needles, Arc::clone(&haystack))?,
+                BooleanArray::from(vec![true])
+            );
+        }
+
+        Ok(())
+    }
+
+    #[test]
     fn test_try_new_from_array_type_mismatch_rejects() -> Result<()> {
         let schema = Schema::new(vec![Field::new("a", DataType::Int32, false)]);
         let col_a = col("a", &schema)?;
@@ -4284,5 +4322,174 @@ mod tests {
         );
 
         Ok(())
+    }
+}
+
+#[cfg(all(test, feature = "proto"))]
+mod proto_tests {
+    use super::*;
+    use crate::expressions::{Column, col, lit};
+    use crate::proto_test_util::{
+        StubDecoder, StubEncoder, UnreachableDecoder, column_node,
+    };
+    use arrow::datatypes::Field;
+    use datafusion_common::DataFusionError;
+    use datafusion_physical_expr_common::physical_expr::proto_decode::PhysicalExprDecodeCtx;
+    use datafusion_physical_expr_common::physical_expr::proto_encode::PhysicalExprEncodeCtx;
+    use datafusion_proto_models::protobuf::{
+        PhysicalExprNode, PhysicalInListNode, physical_expr_node,
+    };
+
+    /// Build an `InListExpr` proto node with the given children.
+    fn in_list_node(
+        expr: Option<Box<PhysicalExprNode>>,
+        list: Vec<PhysicalExprNode>,
+        negated: bool,
+    ) -> PhysicalExprNode {
+        PhysicalExprNode {
+            expr_id: None,
+            expr_type: Some(physical_expr_node::ExprType::InList(Box::new(
+                PhysicalInListNode {
+                    expr,
+                    list,
+                    negated,
+                },
+            ))),
+        }
+    }
+
+    /// An `InListExpr` over a column with one literal value.
+    fn in_list_fixture(negated: bool) -> InListExpr {
+        let schema = Schema::new(vec![Field::new("a", DataType::Int32, true)]);
+        InListExpr::try_new(col("a", &schema).unwrap(), vec![lit(1)], negated, &schema)
+            .unwrap()
+    }
+
+    #[test]
+    fn try_to_proto_encodes_in_list() {
+        let in_list = in_list_fixture(false);
+        let encoder = StubEncoder::ok();
+        let ctx = PhysicalExprEncodeCtx::new(&encoder);
+
+        let node = in_list
+            .try_to_proto(&ctx)
+            .unwrap()
+            .expect("InListExpr should encode to Some(node)");
+
+        // Built-in exprs never set expr_id; only dynamic filters do.
+        assert!(node.expr_id.is_none());
+        let in_list_node = match node.expr_type {
+            Some(physical_expr_node::ExprType::InList(boxed)) => *boxed,
+            other => panic!("expected an InList node, got {other:?}"),
+        };
+        assert!(!in_list_node.negated);
+        assert!(in_list_node.expr.is_some());
+        assert_eq!(in_list_node.list.len(), 1);
+
+        assert!(matches!(
+            in_list_fixture(true)
+                .try_to_proto(&ctx)
+                .unwrap()
+                .unwrap()
+                .expr_type,
+            Some(physical_expr_node::ExprType::InList(node)) if node.negated
+        ));
+    }
+
+    #[test]
+    fn try_to_proto_propagates_expr_encode_error() {
+        let in_list = in_list_fixture(false);
+        let encoder = StubEncoder::failing_on(1);
+        let ctx = PhysicalExprEncodeCtx::new(&encoder);
+        let err = in_list.try_to_proto(&ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 1")));
+    }
+
+    #[test]
+    fn try_to_proto_propagates_list_encode_error() {
+        let in_list = in_list_fixture(false);
+        // Call 1 is for `expr`, Call 2 is for the first element of `list`
+        let encoder = StubEncoder::failing_on(2);
+        let ctx = PhysicalExprEncodeCtx::new(&encoder);
+        let err = in_list.try_to_proto(&ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 2")));
+    }
+
+    #[test]
+    fn try_from_proto_decodes_in_list() {
+        let node = in_list_node(
+            Some(Box::new(column_node("a"))),
+            vec![column_node("b")],
+            true,
+        );
+        let schema = Schema::new(vec![Field::new("decoded", DataType::Int32, true)]);
+        let decoder = StubDecoder::ok();
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let decoded = InListExpr::try_from_proto(&node, &ctx).unwrap();
+        let in_list = decoded
+            .downcast_ref::<InListExpr>()
+            .expect("decoded expr should be an InListExpr");
+
+        assert!(in_list.negated());
+        assert!(in_list.expr().downcast_ref::<Column>().is_some());
+        assert_eq!(in_list.list().len(), 1);
+    }
+
+    #[test]
+    fn try_from_proto_rejects_non_in_list_node() {
+        let node = column_node("a");
+        let schema = Schema::empty();
+        let decoder = UnreachableDecoder;
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = InListExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(matches!(
+            err,
+            DataFusionError::Internal(msg) if msg.contains("PhysicalExprNode is not a InList")
+        ));
+    }
+
+    #[test]
+    fn try_from_proto_rejects_missing_expr() {
+        let node = in_list_node(None, vec![column_node("b")], false);
+        let schema = Schema::empty();
+        let decoder = UnreachableDecoder;
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+
+        let err = InListExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(matches!(
+            err,
+            DataFusionError::Internal(msg) if msg.contains("InListExpr is missing required field 'expr'")
+        ));
+    }
+
+    #[test]
+    fn try_from_proto_propagates_expr_decode_error() {
+        let node = in_list_node(
+            Some(Box::new(column_node("a"))),
+            vec![column_node("b")],
+            false,
+        );
+        let schema = Schema::empty();
+        let decoder = StubDecoder::failing_on(1);
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+        let err = InListExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 1")));
+    }
+
+    #[test]
+    fn try_from_proto_propagates_list_decode_error() {
+        let node = in_list_node(
+            Some(Box::new(column_node("a"))),
+            vec![column_node("b")],
+            false,
+        );
+        let schema = Schema::empty();
+        // Call 1 is `expr`, Call 2 is the first element of `list`
+        let decoder = StubDecoder::failing_on(2);
+        let ctx = PhysicalExprDecodeCtx::new(&schema, &decoder);
+        let err = InListExpr::try_from_proto(&node, &ctx).unwrap_err();
+        assert!(matches!(err, DataFusionError::Internal(msg) if msg.contains("call 2")));
     }
 }

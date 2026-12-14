@@ -436,12 +436,9 @@ mod tests {
                         let expected_values = expected.evaluate_all(&values, 4)?;
                         if zero_offset {
                             assert_eq!(actual_values.as_ref(), values[0].as_ref());
-                            if ignore_nulls {
-                                assert_ne!(actual_values.as_ref(), expected_values.as_ref());
-                            }
-                        } else {
-                            assert_eq!(actual_values.as_ref(), expected_values.as_ref());
                         }
+                        // Batch evaluation handles zero correctly. The row path above still needs the guard.
+                        assert_eq!(actual_values.as_ref(), expected_values.as_ref());
                     }
                 }
             }

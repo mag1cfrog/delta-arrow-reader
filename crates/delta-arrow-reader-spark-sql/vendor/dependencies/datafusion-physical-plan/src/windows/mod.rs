@@ -1,24 +1,13 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Physical expressions for window functions
 
 mod bounded_window_agg_exec;
+#[cfg(feature = "proto")]
+mod proto;
 mod utils;
 mod window_agg_exec;
 
@@ -32,7 +21,7 @@ use crate::{
 
 use arrow::datatypes::{Schema, SchemaRef};
 use arrow_schema::{FieldRef, SortOptions};
-use datafusion_common::{Result, exec_err, plan_err};
+use datafusion_common::{Result, assert_or_internal_err, exec_err, plan_err};
 use datafusion_expr::window_state::date32_range_can_wrap;
 use datafusion_expr::{
     LimitEffect, PartitionEvaluator, ReversedUDWF, SetMonotonicity, WindowFrame,
@@ -43,7 +32,9 @@ use datafusion_functions_window_common::field::WindowUDFFieldArgs;
 use datafusion_functions_window_common::partition::PartitionEvaluatorArgs;
 use datafusion_physical_expr::aggregate::{AggregateExprBuilder, AggregateFunctionExpr};
 use datafusion_physical_expr::expressions::Column;
-use datafusion_physical_expr::window::{SlidingAggregateWindowExpr, StandardWindowFunctionExpr};
+use datafusion_physical_expr::window::{
+    SlidingAggregateWindowExpr, StandardWindowFunctionExpr,
+};
 use datafusion_physical_expr::{ConstExpr, EquivalenceProperties};
 use datafusion_physical_expr_common::sort_expr::{
     LexOrdering, LexRequirement, OrderingRequirements, PhysicalSortRequirement,
@@ -52,7 +43,7 @@ use datafusion_physical_expr_common::sort_expr::{
 use itertools::Itertools;
 
 // Public interface:
-pub use bounded_window_agg_exec::BoundedWindowAggExec;
+pub use bounded_window_agg_exec::{BoundedWindowAggExec, WindowStateObserver};
 pub use datafusion_physical_expr::window::{
     PlainAggregateWindowExpr, StandardWindowExpr, WindowExpr,
 };
@@ -76,15 +67,13 @@ pub fn schema_add_window_field(
         .map(|f| f.as_ref().clone())
         .collect_vec();
     // Skip extending schema for UDAF
-    if let WindowFunctionDefinition::AggregateUDF(_) = window_fn {
-        Ok(Arc::new(Schema::new(window_fields)))
-    } else {
+    if !matches!(window_fn, WindowFunctionDefinition::AggregateUDF(_)) {
         window_fields.extend_from_slice(&[window_expr_return_field
             .as_ref()
             .clone()
             .with_name(fn_name)]);
-        Ok(Arc::new(Schema::new(window_fields)))
     }
+    Ok(Arc::new(Schema::new(window_fields)))
 }
 
 /// Create a physical expression for window function
@@ -108,11 +97,17 @@ pub fn create_window_expr(
         if order_by.len() != 1 {
             return plan_err!("RANGE requires exactly one ORDER BY column");
         }
-        if matches!(&window_frame.start_bound, WindowFrameBound::Following(value) if value.is_null()) {
-            return plan_err!("Invalid window frame: start bound cannot be UNBOUNDED FOLLOWING");
+        if matches!(&window_frame.start_bound, WindowFrameBound::Following(value) if value.is_null())
+        {
+            return plan_err!(
+                "Invalid window frame: start bound cannot be UNBOUNDED FOLLOWING"
+            );
         }
-        if matches!(&window_frame.end_bound, WindowFrameBound::Preceding(value) if value.is_null()) {
-            return plan_err!("Invalid window frame: end bound cannot be UNBOUNDED PRECEDING");
+        if matches!(&window_frame.end_bound, WindowFrameBound::Preceding(value) if value.is_null())
+        {
+            return plan_err!(
+                "Invalid window frame: end bound cannot be UNBOUNDED PRECEDING"
+            );
         }
     }
     Ok(match fun {
@@ -133,7 +128,13 @@ pub fn create_window_expr(
                     .build()
                     .map(Arc::new)?
             };
-            window_expr_from_aggregate_expr(partition_by, order_by, window_frame, aggregate, filter)
+            window_expr_from_aggregate_expr(
+                partition_by,
+                order_by,
+                window_frame,
+                aggregate,
+                filter,
+            )
         }
         WindowFunctionDefinition::WindowUDF(fun) => Arc::new(StandardWindowExpr::new(
             create_udwf_window_expr(fun, args, &input_schema, name, ignore_nulls)?,
@@ -303,17 +304,29 @@ impl StandardWindowFunctionExpr for WindowUDFExpr {
     }
 
     fn limit_effect(&self) -> LimitEffect {
-        self.fun.inner().limit_effect(self.args.as_slice())
+        match self.fun.inner().limit_effect(self.args.as_slice()) {
+            // The function's offset counts non-null values, so it cannot bound
+            // the number of input rows needed when NULLs are skipped.
+            LimitEffect::Relative(_) | LimitEffect::Absolute(_) if self.ignore_nulls => {
+                LimitEffect::Unknown
+            }
+            effect => effect,
+        }
     }
 }
 
-pub(crate) fn calc_requirements<T: Borrow<Arc<dyn PhysicalExpr>>, S: Borrow<PhysicalSortExpr>>(
+pub(crate) fn calc_requirements<
+    T: Borrow<Arc<dyn PhysicalExpr>>,
+    S: Borrow<PhysicalSortExpr>,
+>(
     partition_by_exprs: impl IntoIterator<Item = T>,
     orderby_sort_exprs: impl IntoIterator<Item = S>,
 ) -> Option<OrderingRequirements> {
     let mut sort_reqs_with_partition = partition_by_exprs
         .into_iter()
-        .map(|partition_by| PhysicalSortRequirement::new(Arc::clone(partition_by.borrow()), None))
+        .map(|partition_by| {
+            PhysicalSortRequirement::new(Arc::clone(partition_by.borrow()), None)
+        })
         .collect::<Vec<_>>();
     let mut sort_reqs = vec![];
     for element in orderby_sort_exprs.into_iter() {
@@ -401,7 +414,7 @@ pub(crate) fn window_equivalence_properties(
         // Find "one" valid ordering for partition columns to avoid exponential complexity.
         // see https://github.com/apache/datafusion/issues/17401
         let mut all_satisfied_lexs = vec![];
-        let mut candidate_ordering = vec![];
+        let mut candidate_ordering = Vec::with_capacity(partitioning_exprs.len());
 
         for partition_expr in partitioning_exprs.iter() {
             let sort_options =
@@ -459,8 +472,10 @@ pub(crate) fn window_equivalence_properties(
                     // Window function results in a partial constant value in
                     // some ordering. Adjust the ordering equivalences accordingly:
                     let new_lexs = all_satisfied_lexs.into_iter().flat_map(|lex| {
-                        let new_partial_consts =
-                            sort_options_resolving_constant(Arc::clone(&window_col), false);
+                        let new_partial_consts = sort_options_resolving_constant(
+                            Arc::clone(&window_col),
+                            false,
+                        );
 
                         new_partial_consts.into_iter().map(move |partial| {
                             let mut existing = lex.clone();
@@ -473,8 +488,10 @@ pub(crate) fn window_equivalence_properties(
             } else {
                 // The window frame is ever expanding, so set monotonicity comes
                 // into play.
-                plain_expr
-                    .add_equal_orderings(&mut window_eq_properties, window_expr_indices[i])?;
+                plain_expr.add_equal_orderings(
+                    &mut window_eq_properties,
+                    window_expr_indices[i],
+                )?;
             }
         } else if let Some(sliding_expr) =
             expr.as_any().downcast_ref::<SlidingAggregateWindowExpr>()
@@ -487,14 +504,6 @@ pub(crate) fn window_equivalence_properties(
                 // If the window frame is ever-receding, and we have set
                 // monotonicity, we can utilize it to introduce new orderings.
                 let frame = sliding_expr.get_window_frame();
-                let date32_wrapping_end = match expr.order_by().first() {
-                    Some(order_by) => date32_range_can_wrap(
-                        &order_by.expr.data_type(input.schema().as_ref())?,
-                        frame.units,
-                        &frame.end_bound,
-                    ),
-                    None => false,
-                };
                 if frame.end_bound.is_unbounded() {
                     let increasing = set_monotonicity.eq(&SetMonotonicity::Increasing);
                     let window_col = Column::new(expr.name(), i + input_schema_len);
@@ -521,11 +530,11 @@ pub(crate) fn window_equivalence_properties(
                 // we also need to check if the frame is causal. If not, we cannot
                 // utilize set-monotonicity since the set shrinks as the frame
                 // boundary starts "touching" the end of the table.
-                else if frame.is_causal() && !date32_wrapping_end {
+                else if frame.is_causal() {
                     // Find one valid ordering for aggregate arguments instead of
                     // checking all combinations
                     let aggregate_exprs = sliding_expr.get_aggregate_expr().expressions();
-                    let mut candidate_order = vec![];
+                    let mut candidate_order = Vec::with_capacity(aggregate_exprs.len());
                     let mut asc = false;
 
                     for (idx, expr) in aggregate_exprs.iter().enumerate() {
@@ -582,7 +591,7 @@ pub(crate) fn window_equivalence_properties(
                                 Arc::new(window_col),
                                 SortOptions::new(true, false),
                             )]);
-                        };
+                        }
                     }
                 }
             }
@@ -608,25 +617,28 @@ pub fn get_best_fitting_window(
     // They are either the same with `window_expr`'s PARTITION BY columns,
     // or it is empty if partitioning is not desirable for this windowing operator.
     physical_partition_keys: &[Arc<dyn PhysicalExpr>],
+    // A [`WindowStateObserver`] installed on the source
+    // [`BoundedWindowAggExec`] (via [`BoundedWindowAggExec::with_state_observer`])
+    // that must survive the rebuild. Ignored when the rebuilt exec is a
+    // [`WindowAggExec`], which does not carry an observer. `None` when the
+    // source is a [`WindowAggExec`] or has no observer installed.
+    state_observer: Option<Arc<dyn WindowStateObserver>>,
 ) -> Result<Option<Arc<dyn ExecutionPlan>>> {
     // Contains at least one window expr and all of the partition by and order by sections
     // of the window_exprs are same.
     let partitionby_exprs = window_exprs[0].partition_by();
     let orderby_keys = window_exprs[0].order_by();
-    let (should_reverse, input_order_mode) =
-        if let Some((should_reverse, input_order_mode)) =
-            get_window_mode(partitionby_exprs, orderby_keys, input)?
-        {
-            (should_reverse, input_order_mode)
-        } else {
-            return Ok(None);
-        };
+    let Some((should_reverse, input_order_mode)) =
+        get_window_mode(partitionby_exprs, orderby_keys, input)?
+    else {
+        return Ok(None);
+    };
     let is_unbounded = input.boundedness().is_unbounded();
     if !is_unbounded && input_order_mode != InputOrderMode::Sorted {
         // Executor has bounded input and `input_order_mode` is not `InputOrderMode::Sorted`
         // in this case removing the sort is not helpful, return:
         return Ok(None);
-    };
+    }
 
     let window_expr = if should_reverse {
         if window_exprs.iter().any(|expr| {
@@ -654,6 +666,20 @@ pub fn get_best_fitting_window(
             .map(|e| e.get_reverse_expr())
             .collect::<Option<Vec<_>>>()
         {
+            // The rebuilt exec derives its schema from `WindowExpr::field()`, so a
+            // reversal that renames the output field would silently change this
+            // node's schema while parent nodes still reference the old column
+            // names. Catch that here, where the culprit is identifiable.
+            for (reversed, original) in reversed_window_expr.iter().zip(window_exprs) {
+                let (reversed_field, original_field) =
+                    (reversed.field()?, original.field()?);
+                assert_or_internal_err!(
+                    reversed_field.name() == original_field.name(),
+                    "Reversing window expression changed its output field name from {} to {}",
+                    original_field.name(),
+                    reversed_field.name()
+                );
+            }
             reversed_window_expr
         } else {
             // Cannot take reverse of any of the window expr
@@ -667,12 +693,15 @@ pub fn get_best_fitting_window(
     // If all window expressions can run with bounded memory, choose the
     // bounded window variant:
     if window_expr.iter().all(|e| e.uses_bounded_memory()) {
-        Ok(Some(Arc::new(BoundedWindowAggExec::try_new(
-            window_expr,
-            Arc::clone(input),
-            input_order_mode,
-            !physical_partition_keys.is_empty(),
-        )?) as _))
+        Ok(Some(Arc::new(
+            BoundedWindowAggExec::try_new(
+                window_expr,
+                Arc::clone(input),
+                input_order_mode,
+                !physical_partition_keys.is_empty(),
+            )?
+            .with_state_observer(state_observer)?,
+        ) as _))
     } else if input_order_mode != InputOrderMode::Sorted {
         // For `WindowAggExec` to work correctly PARTITION BY columns should be sorted.
         // Hence, if `input_order_mode` is not `Sorted` we should convert
@@ -917,8 +946,9 @@ mod tests {
             for expected_param in expected_params.clone() {
                 let mut requirements = vec![];
                 for (col_name, reqs) in expected_param {
-                    let options = reqs
-                        .map(|(descending, nulls_first)| SortOptions::new(descending, nulls_first));
+                    let options = reqs.map(|(descending, nulls_first)| {
+                        SortOptions::new(descending, nulls_first)
+                    });
                     let expr = col(col_name, &schema)?;
                     requirements.push(PhysicalSortRequirement::new(expr, options));
                 }
@@ -971,6 +1001,79 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn get_best_fitting_window_preserves_state_observer() -> Result<()> {
+        // `EnforceSorting`/`EnforceDistribution` call `get_best_fitting_window`
+        // on a source `BoundedWindowAggExec` and replace it with the returned
+        // exec. Without observer propagation, a `WindowStateObserver`
+        // installed on the source is silently dropped by the rebuild.
+        use datafusion_common::ScalarValue;
+        use datafusion_expr::{WindowFrameBound, WindowFrameUnits};
+
+        struct NoopObserver;
+        impl WindowStateObserver for NoopObserver {
+            fn finalize_window_aggregate(
+                &self,
+                _partition_idx: usize,
+                _window_expr: &Arc<dyn WindowExpr>,
+                _partition_key: &datafusion_physical_expr::window::PartitionKey,
+                _state: Vec<ScalarValue>,
+            ) -> Result<()> {
+                Ok(())
+            }
+        }
+
+        let schema = create_test_schema()?;
+        let sort = sort_expr("nullable_col", &schema);
+        let ordering: LexOrdering = [sort.clone()].into();
+        let source = streaming_table_exec(&schema, ordering, false)?;
+
+        let expr = create_window_expr(
+            &WindowFunctionDefinition::AggregateUDF(count_udaf()),
+            "cnt".to_string(),
+            &[col("nullable_col", &schema)?],
+            &[],
+            &[sort],
+            Arc::new(WindowFrame::new_bounds(
+                WindowFrameUnits::Rows,
+                WindowFrameBound::Preceding(ScalarValue::UInt64(None)),
+                WindowFrameBound::CurrentRow,
+            )),
+            source.schema(),
+            false,
+            false,
+            None,
+        )?;
+
+        let observer: Arc<dyn WindowStateObserver> = Arc::new(NoopObserver);
+        let bounded = BoundedWindowAggExec::try_new(
+            vec![expr],
+            Arc::clone(&source),
+            Sorted,
+            false,
+        )?
+        .with_state_observer(Some(Arc::clone(&observer)))?;
+
+        let rebuilt = get_best_fitting_window(
+            bounded.window_expr(),
+            bounded.input(),
+            &bounded.partition_keys(),
+            bounded.state_observer().cloned(),
+        )?
+        .expect("rebuild should produce a plan");
+        let bwag = rebuilt
+            .downcast_ref::<BoundedWindowAggExec>()
+            .expect("rebuild yielded BoundedWindowAggExec");
+        let installed = bwag
+            .state_observer()
+            .expect("observer preserved through rebuild");
+        assert!(
+            Arc::ptr_eq(installed, &observer),
+            "observer identity preserved through rebuild",
+        );
+        Ok(())
+    }
+
+    #[tokio::test]
     async fn test_satisfy_nullable() -> Result<()> {
         let schema = create_test_schema()?;
         let params = vec![
@@ -982,7 +1085,11 @@ mod tests {
             ((true, false), (true, true), false),
             ((true, false), (true, false), true),
         ];
-        for ((physical_desc, physical_nulls_first), (req_desc, req_nulls_first), expected) in params
+        for (
+            (physical_desc, physical_nulls_first),
+            (req_desc, req_nulls_first),
+            expected,
+        ) in params
         {
             let physical_ordering = PhysicalSortExpr {
                 expr: col("nullable_col", &schema)?,
@@ -1018,7 +1125,11 @@ mod tests {
             ((true, false), (true, true), true),
             ((true, false), (true, false), true),
         ];
-        for ((physical_desc, physical_nulls_first), (req_desc, req_nulls_first), expected) in params
+        for (
+            (physical_desc, physical_nulls_first),
+            (req_desc, req_nulls_first),
+            expected,
+        ) in params
         {
             let physical_ordering = PhysicalSortExpr {
                 expr: col("non_nullable_col", &schema)?,

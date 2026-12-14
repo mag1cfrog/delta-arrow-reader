@@ -1,20 +1,7 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Kernels for operating on [`PrimitiveArray`]s
 
@@ -70,7 +57,7 @@ where
     array.try_unary_mut(op)
 }
 
-/// Allies a binary infallable function to two [`PrimitiveArray`]s,
+/// Applies a binary infallible function to two [`PrimitiveArray`]s,
 /// producing a new [`PrimitiveArray`]
 ///
 /// # Details
@@ -248,10 +235,10 @@ where
 ///
 /// Like [`try_unary`] the function is only evaluated for non-null indices
 ///
-/// # Error
+/// # Errors
 ///
-/// Return an error if the arrays have different lengths or
-/// the operation is under erroneous
+/// Returns an error if the arrays have different lengths,
+/// or if the operation returns one.
 pub fn try_binary<A: ArrayAccessor, B: ArrayAccessor, F, O>(
     a: A,
     b: B,
@@ -271,11 +258,17 @@ where
     }
     let len = a.len();
 
-    if a.null_count() == 0 && b.null_count() == 0 {
+    // Physical nulls are not the whole story: a `RunArray` or `DictionaryArray` can have
+    // logical nulls in its values while its own null buffer is absent. `is_nullable` covers
+    // those, but is allowed to be conservative, so the union of the logical nulls can still
+    // be empty.
+    if !a.is_nullable() && !b.is_nullable() {
         try_binary_no_nulls(len, a, b, op)
     } else {
-        let nulls =
-            NullBuffer::union(a.logical_nulls().as_ref(), b.logical_nulls().as_ref()).unwrap();
+        let Some(nulls) = NullBuffer::union(a.logical_nulls().as_ref(), b.logical_nulls().as_ref())
+        else {
+            return try_binary_no_nulls(len, a, b, op);
+        };
 
         let mut buffer = BufferBuilder::<O::Native>::new(len);
         buffer.append_n_zeroed(len);
@@ -325,12 +318,17 @@ where
         ))));
     }
 
-    if a.null_count() == 0 && b.null_count() == 0 {
+    // Physical and logical nulls coincide for a `PrimitiveArray`, but gate on `is_nullable` to
+    // match `try_binary`. That check is allowed to be conservative, so fall back to the no-nulls
+    // path when the union of the logical nulls turns out to be empty, instead of unwrapping it.
+    if !a.is_nullable() && !b.is_nullable() {
         try_binary_no_nulls_mut(len, a, b, op)
     } else {
-        let nulls =
+        let Some(nulls) =
             create_union_null_buffer(a.logical_nulls().as_ref(), b.logical_nulls().as_ref())
-                .unwrap();
+        else {
+            return try_binary_no_nulls_mut(len, a, b, op);
+        };
 
         let mut builder = a.into_builder()?;
 
@@ -380,19 +378,24 @@ where
     O: ArrowPrimitiveType,
     F: Fn(A::Item, B::Item) -> Result<O::Native, ArrowError>,
 {
-    let byte_len = len * O::Native::get_byte_width();
-    let mut buffer = MutableBuffer::new(byte_len);
+    let capacity = len
+        .checked_mul(O::Native::get_byte_width())
+        .ok_or_else(|| ArrowError::MemoryError("binary output size overflow".to_string()))?;
+    let mut buffer = MutableBuffer::try_with_capacity(capacity)
+        .map_err(|e| ArrowError::MemoryError(e.to_string()))?;
     let values = buffer.as_mut_ptr().cast::<O::Native>();
     for idx in 0..len {
         // SAFETY: the caller checked the input lengths. The buffer has capacity
         // for all output values and the same alignment used by push_unchecked.
         unsafe {
-            values.add(idx).write(op(a.value_unchecked(idx), b.value_unchecked(idx))?);
+            values
+                .add(idx)
+                .write(op(a.value_unchecked(idx), b.value_unchecked(idx))?);
         }
     }
     // SAFETY: all values were initialized. On error or panic, the zero-length
     // buffer frees its allocation without reading the partially written values.
-    unsafe { buffer.set_len(byte_len) };
+    unsafe { buffer.set_len(capacity) };
     Ok(PrimitiveArray::new(buffer.into(), None))
 }
 
@@ -416,7 +419,7 @@ where
             match op(*slice.get_unchecked(idx), b.value_unchecked(idx)) {
                 Ok(value) => *slice.get_unchecked_mut(idx) = value,
                 Err(err) => return Ok(Err(err)),
-            };
+            }
         };
     }
     Ok(Ok(builder.finish()))
@@ -429,7 +432,6 @@ mod tests {
     use std::sync::Arc;
 
     #[test]
-    #[allow(deprecated)]
     fn test_unary_f64_slice() {
         let input = Float64Array::from(vec![Some(5.1f64), None, Some(6.8), None, Some(7.2)]);
         let input_slice = input.slice(1, 4);
@@ -438,6 +440,22 @@ mod tests {
             result,
             Float64Array::from(vec![None, Some(7.0), None, Some(7.0)])
         );
+    }
+
+    #[test]
+    fn test_try_binary_run_array_logical_nulls() {
+        // A `RunArray` has no null buffer of its own, so its logical nulls live in the values.
+        let run_ends = Int32Array::from(vec![1, 2, 3]);
+        let values = Int32Array::from(vec![Some(10), None, Some(30)]);
+        let run = RunArray::<Int32Type>::try_new(&run_ends, &values).expect("valid run array");
+        assert_eq!(run.null_count(), 0);
+        assert_eq!(run.logical_null_count(), 1);
+
+        let typed = run.downcast::<Int32Array>().expect("Int32 values");
+        let other = Int32Array::from(vec![1, 1, 1]);
+        let result =
+            try_binary::<_, _, _, Int32Type>(typed, &other, |a, b| Ok(a + b)).expect("no overflow");
+        assert_eq!(result, Int32Array::from(vec![Some(11), None, Some(31)]));
     }
 
     #[test]
@@ -516,6 +534,18 @@ mod tests {
         // unwrap here means that no copying occurred
         let r2 = try_binary_mut(a, &b, |a, b| Ok(a + b)).unwrap();
         assert_eq!(r1.unwrap(), r2.unwrap());
+    }
+
+    #[test]
+    fn test_try_binary_mut_all_valid_null_buffers() {
+        // Both arrays carry a null buffer with no nulls in it: the no-nulls path must still run.
+        let a = Int32Array::new(vec![1, 2].into(), Some(vec![true, true].into()));
+        let b = Int32Array::new(vec![10, 20].into(), Some(vec![true, true].into()));
+        let c = try_binary_mut(a, &b, |a, b| Ok(a + b))
+            .expect("not shared")
+            .expect("no overflow");
+        assert_eq!(c, Int32Array::from(vec![11, 22]));
+        assert_eq!(c.logical_null_count(), 0);
     }
 
     #[test]

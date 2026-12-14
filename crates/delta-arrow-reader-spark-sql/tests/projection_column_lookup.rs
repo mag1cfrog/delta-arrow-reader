@@ -68,7 +68,7 @@ fn resolution_schemas(width: usize) -> Result<Vec<(&'static str, DFSchema)>> {
             .collect(),
         HashMap::new(),
     )?;
-    // Arrow-to-DFSchema conversion admits duplicate fields used by aggregate states.
+    // DataFusion 56 rejects unqualified duplicates before the merge can run.
     let unqualified_duplicates = DFSchema::try_from(Schema::new(
         (0..width)
             .map(|index| {
@@ -83,11 +83,16 @@ fn resolution_schemas(width: usize) -> Result<Vec<(&'static str, DFSchema)>> {
                 )
             })
             .collect::<Vec<_>>(),
-    ))?;
+    ));
+    assert!(matches!(
+        unqualified_duplicates,
+        Err(datafusion::common::DataFusionError::SchemaError(
+            error, _
+        )) if matches!(*error, datafusion::common::SchemaError::DuplicateUnqualifiedField { ref name } if name == "shared")
+    ));
     Ok(vec![
         ("mixed qualifiers", mixed),
         ("qualified duplicates", qualified_duplicates),
-        ("unqualified duplicates", unqualified_duplicates),
     ])
 }
 

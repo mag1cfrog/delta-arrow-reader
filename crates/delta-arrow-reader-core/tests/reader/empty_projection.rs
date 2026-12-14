@@ -252,7 +252,7 @@ mod datafusion {
                     },
                 )?);
                 let plan = provider
-                    .scan(&context.state(), Some(&vec![]), &[], None)
+                    .scan(&context.state(), Some(&[]), &[], None)
                     .await?;
                 assert!(plan.schema().fields().is_empty());
                 assert_empty_batches(&collect(plan, context.task_ctx()).await?, expected_rows);

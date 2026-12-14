@@ -1,6 +1,9 @@
 //! Physical-plan callbacks report only the operation they own.
 
 use super::{datafusion_execution::build_test_scan_plan, *};
+use ::datafusion::physical_plan::{
+    ChildrenPropertiesMode, ReplaceChildrenOptions, StatisticsArgs, StatisticsContext,
+};
 use ::datafusion::{
     common::{DataFusionError, config::ConfigOptions},
     physical_plan::collect,
@@ -24,7 +27,10 @@ fn rejected_children_preserve_native_errors_and_the_original_plan() -> TestResul
         for level in [Level::WARN, Level::ERROR, Level::DEBUG] {
             let collector = TraceCollector::new(level);
             let error = with_default(collector.clone(), || {
-                Arc::clone(&plan).with_new_children(vec![Arc::clone(&plan)])
+                Arc::clone(&plan).replace_children(
+                    vec![Arc::clone(&plan)],
+                    ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+                )
             })
             .unwrap_err();
             assert!(matches!(error, DataFusionError::Internal(ref message)
@@ -107,7 +113,12 @@ fn callback_milestones_keep_plan_identity_and_capability_results() -> TestResult
                 .output_partitioning()
                 .partition_count();
             let updated = with_default(collector.clone(), || match callback {
-                "replace_children" => Arc::clone(original).with_new_children(vec![]).map(Some),
+                "replace_children" => Arc::clone(original)
+                    .replace_children(
+                        vec![],
+                        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+                    )
+                    .map(Some),
                 "reset_state" => Arc::clone(original).reset_state().map(Some),
                 _ => original.repartitioned(4, &config),
             })?;
@@ -174,10 +185,24 @@ fn inherited_statistics_failures_remain_owned_by_datafusion() -> TestResult {
     ))?;
     let collector = TraceCollector::new(Level::DEBUG);
     with_default(collector.clone(), || -> TestResult {
-        assert!(plan.partition_statistics(None).is_ok());
-        assert!(plan.partition_statistics(Some(0)).is_ok());
+        assert!(
+            StatisticsContext::new()
+                .compute(plan.as_ref(), &StatisticsArgs::new())
+                .is_ok()
+        );
+        assert!(
+            StatisticsContext::new()
+                .compute(
+                    plan.as_ref(),
+                    &StatisticsArgs::new().with_partition(Some(0))
+                )
+                .is_ok()
+        );
         assert!(matches!(
-            plan.partition_statistics(Some(1)),
+            StatisticsContext::new().compute(
+                plan.as_ref(),
+                &StatisticsArgs::new().with_partition(Some(1))
+            ),
             Err(DataFusionError::Internal(_))
         ));
         assert!(collector.records().is_empty());

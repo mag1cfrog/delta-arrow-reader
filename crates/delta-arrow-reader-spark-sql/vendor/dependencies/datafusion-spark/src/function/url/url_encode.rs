@@ -1,34 +1,49 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
-use arrow::array::{ArrayRef, LargeStringArray, StringArray, StringViewArray};
+use arrow::array::{
+    Array, ArrayRef, LargeStringBuilder, StringBuilder, StringViewBuilder,
+};
 use arrow::datatypes::DataType;
 use datafusion_common::cast::{
     as_large_string_array, as_string_array, as_string_view_array,
 };
+use datafusion_common::utils::offset_span_len;
 use datafusion_common::{Result, exec_err, plan_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use url::form_urlencoded::byte_serialize;
 
+/// Spark-compatible `url_encode` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#url_encode>
+#[user_doc(
+    doc_section(label = "URL Functions"),
+    description = "Encodes a string in `application/x-www-form-urlencoded` format, like Java's `URLEncoder` \
+        with UTF-8, which Spark uses. DataFusion has no built-in `url_encode`. Letters, digits and `.`, `-`, \
+        `*` and `_` are kept, a space becomes `+`, and every other byte of the UTF-8 encoding becomes `%XX` \
+        with uppercase hex digits. Returns NULL if the input is NULL.",
+    syntax_example = "url_encode(str)",
+    sql_example = r#"```sql
+> SELECT url_encode('https://spark.apache.org');
+https%3A%2F%2Fspark.apache.org
+> SELECT url_encode('Spark SQL');
+Spark+SQL
+> SELECT url_encode('你好');
+%E4%BD%A0%E5%A5%BD
+```"#,
+    argument(
+        name = "str",
+        description = "String expression to encode. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct UrlEncode {
     signature: Signature,
@@ -45,20 +60,6 @@ impl UrlEncode {
         Self {
             signature: Signature::string(1, Volatility::Immutable),
         }
-    }
-
-    /// Encode a string to application/x-www-form-urlencoded format.
-    ///
-    /// # Arguments
-    ///
-    /// * `value` - The string to encode
-    ///
-    /// # Returns
-    ///
-    /// * `Ok(String)` - The encoded string
-    ///
-    fn encode(value: &str) -> Result<String> {
-        Ok(byte_serialize(value.as_bytes()).collect::<String>())
     }
 }
 
@@ -83,6 +84,10 @@ impl ScalarUDFImpl for UrlEncode {
         Ok(arg_types[0].clone())
     }
 
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs { args, .. } = args;
         make_scalar_function(spark_url_encode, vec![])(&args)
@@ -105,22 +110,104 @@ fn spark_url_encode(args: &[ArrayRef]) -> Result<ArrayRef> {
         return exec_err!("`url_encode` expects 1 argument");
     }
 
+    // The percent-encoded form of each value is assembled in a single scratch buffer
+    // reused across rows, rather than allocating a `String` per row.
+    macro_rules! encode_all {
+        ($array:expr, $builder:expr) => {{
+            let array = $array;
+            let mut builder = $builder;
+            let mut encoded = String::new();
+            for value in array.iter() {
+                match value {
+                    Some(value) => {
+                        encoded.clear();
+                        encoded.extend(byte_serialize(value.as_bytes()));
+                        builder.append_value(&encoded);
+                    }
+                    None => builder.append_null(),
+                }
+            }
+            Ok(Arc::new(builder.finish()) as ArrayRef)
+        }};
+    }
+
     match &args[0].data_type() {
-        DataType::Utf8 => as_string_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlEncode::encode).transpose())
-            .collect::<Result<StringArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
-        DataType::LargeUtf8 => as_large_string_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlEncode::encode).transpose())
-            .collect::<Result<LargeStringArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
-        DataType::Utf8View => as_string_view_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlEncode::encode).transpose())
-            .collect::<Result<StringViewArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
+        DataType::Utf8 => {
+            let array = as_string_array(&args[0])?;
+            let builder = StringBuilder::with_capacity(
+                array.len(),
+                offset_span_len(array.offsets()),
+            );
+            encode_all!(array, builder)
+        }
+        DataType::LargeUtf8 => {
+            let array = as_large_string_array(&args[0])?;
+            let builder = LargeStringBuilder::with_capacity(
+                array.len(),
+                offset_span_len(array.offsets()),
+            );
+            encode_all!(array, builder)
+        }
+        DataType::Utf8View => {
+            let array = as_string_view_array(&args[0])?;
+            let builder = StringViewBuilder::with_capacity(array.len());
+            encode_all!(array, builder)
+        }
         other => exec_err!("`url_encode`: Expr must be STRING, got {other:?}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::function::utils::test::check_sliced_string_capacity;
+    use arrow::array::{LargeStringArray, StringArray, StringViewArray};
+
+    const INPUT: [Option<&str>; 5] = [
+        Some("https://spark.apache.org"),
+        Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
+        Some("你好"),
+        Some(""),
+        None,
+    ];
+
+    const EXPECTED: [Option<&str>; 5] = [
+        Some("https%3A%2F%2Fspark.apache.org"),
+        Some("inva+lid%3A%2F%2Fuser%3Apass%40host%2Ffile%5C%3Bparam%3Fquery%5C%3Bp2"),
+        Some("%E4%BD%A0%E5%A5%BD"),
+        Some(""),
+        None,
+    ];
+
+    #[test]
+    fn test_encode_utf8() -> Result<()> {
+        let input = Arc::new(StringArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_encode(&[input])?;
+        let result = as_string_array(&result)?;
+        assert_eq!(&StringArray::from(EXPECTED.to_vec()), result);
+        Ok(())
+    }
+
+    #[test]
+    fn test_encode_large_utf8() -> Result<()> {
+        let input = Arc::new(LargeStringArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_encode(&[input])?;
+        let result = as_large_string_array(&result)?;
+        assert_eq!(&LargeStringArray::from(EXPECTED.to_vec()), result);
+        Ok(())
+    }
+
+    #[test]
+    fn test_encode_utf8_view() -> Result<()> {
+        let input = Arc::new(StringViewArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_encode(&[input])?;
+        let result = as_string_view_array(&result)?;
+        assert_eq!(&StringViewArray::from(EXPECTED.to_vec()), result);
+        Ok(())
+    }
+
+    #[test]
+    fn test_sliced_capacity() -> Result<()> {
+        check_sliced_string_capacity("ab", |input| spark_url_encode(&[input]))
     }
 }

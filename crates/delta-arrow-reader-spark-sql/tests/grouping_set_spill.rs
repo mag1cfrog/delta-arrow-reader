@@ -12,11 +12,11 @@ use datafusion::functions_aggregate::count::count_udaf;
 use datafusion::physical_expr::aggregate::AggregateExprBuilder;
 use datafusion::physical_expr::expressions::{Column, lit};
 use datafusion::physical_expr::{LexOrdering, PhysicalSortExpr};
-use datafusion::physical_plan::aggregates::{AggregateExec, AggregateMode, PhysicalGroupBy};
-use datafusion::physical_plan::test::TestMemoryExec;
-use datafusion::physical_plan::{
-    ExecutionPlan, InputOrderMode, PhysicalExpr, collect, displayable,
+use datafusion::physical_plan::aggregates::{
+    AggregateExec, AggregateMode, GroupClusteringMode, PhysicalGroupBy,
 };
+use datafusion::physical_plan::test::TestMemoryExec;
+use datafusion::physical_plan::{ExecutionPlan, PhysicalExpr, collect, displayable};
 use datafusion::prelude::SessionConfig;
 use serde_json::{Value, json};
 
@@ -101,7 +101,10 @@ async fn raw_multiple_grouping_sets_preserve_full_ids_and_counts_when_spilling()
             input.clone(),
             schema.clone(),
         )?);
-        assert_eq!(aggregate.input_order_mode(), &InputOrderMode::Linear);
+        assert_eq!(
+            aggregate.group_clustering_mode(),
+            &GroupClusteringMode::None
+        );
         eprintln!(
             "GROUPING_SET_SPILL_START {}",
             json!({

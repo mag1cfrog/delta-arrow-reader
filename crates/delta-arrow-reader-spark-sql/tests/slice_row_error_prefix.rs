@@ -19,6 +19,7 @@ use datafusion::logical_expr::{
 };
 use datafusion::physical_expr::expressions::Column;
 use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
+use datafusion::physical_expr_common::physical_expr::evaluate_selected_rows_until_error;
 use datafusion::prelude::SessionContext;
 use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
 use sail_function::scalar::spark_cast_string_to_integer::{
@@ -556,6 +557,18 @@ fn default_physical_prefix_method_moves_its_opaque_error_once() -> Result<()> {
         &selected.expect_err("custom selected error"),
         &source
     ));
+    // Opting into the shared mapper must skip the callback if no rows survive.
+    for mask in [
+        BooleanArray::from(Vec::<bool>::new()),
+        BooleanArray::from(vec![Some(false), None]),
+    ] {
+        let empty =
+            evaluate_selected_rows_until_error(&expression, &batch.slice(0, mask.len()), &mask)?;
+        empty.validate(mask.len())?;
+        let values = empty.into_result()?.into_array(mask.len())?;
+        assert_eq!(values.data_type(), &DataType::Int32);
+        assert_eq!(values.null_count(), mask.len());
+    }
     assert_eq!(PHYSICAL_SELECTED_CALLS.load(Ordering::SeqCst), 1);
     assert_eq!(PHYSICAL_CALLS.load(Ordering::SeqCst), 1);
     Ok(())

@@ -95,8 +95,7 @@ async fn check_refinement_cases(optimizer_control: bool) -> TestResult {
 
 #[test]
 fn physical_refinement_keeps_names_types_nested_declarations_and_metadata_exact() -> TestResult {
-    let source = Field::new("#0", DataType::Int32, true)
-        .with_metadata([("source".into(), "retained".into())].into());
+    let source = Field::new("#0", DataType::Int32, true).with_metadata([("source", "retained")]);
     let physical = source.clone().with_name("r").with_nullable(false);
     let resolved: Fields = vec![source.clone()].into();
     let names = vec!["r".into()];
@@ -104,7 +103,9 @@ fn physical_refinement_keeps_names_types_nested_declarations_and_metadata_exact(
     for faulty in [
         physical.clone().with_name("wrong"),
         physical.clone().with_data_type(DataType::Int64),
-        physical.clone().with_metadata(Default::default()),
+        physical
+            .clone()
+            .with_metadata(arrow::datatypes::Metadata::default()),
     ] {
         assert!(validate_physical_schema(&resolved, &names, &vec![faulty].into()).is_err());
     }
@@ -119,12 +120,11 @@ fn physical_refinement_keeps_names_types_nested_declarations_and_metadata_exact(
         .is_err()
     );
 
-    let child = Field::new("id", DataType::Int32, false)
-        .with_metadata([("source".into(), "child".into())].into());
+    let child = Field::new("id", DataType::Int32, false).with_metadata([("source", "child")]);
     let nested = Field::new("#0", DataType::Struct(vec![child.clone()].into()), true);
     for faulty in [
         child.clone().with_nullable(true),
-        child.with_metadata(Default::default()),
+        child.with_metadata(arrow::datatypes::Metadata::default()),
     ] {
         let physical = Field::new("r", DataType::Struct(vec![faulty].into()), false);
         assert!(

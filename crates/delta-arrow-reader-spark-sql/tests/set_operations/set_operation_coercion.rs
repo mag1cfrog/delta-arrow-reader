@@ -205,9 +205,7 @@ async fn set_coercion_preserves_output_names_and_field_metadata() -> TestResult 
     let session = SessionContext::new_with_state(
         configure_spark_sql(SessionStateBuilder::new().with_default_features()).build(),
     );
-    let metadata = [("description".to_string(), "synthetic count".to_string())]
-        .into_iter()
-        .collect();
+    let metadata = [("description", "synthetic count")];
     let field = Field::new("value", DataType::Int32, true).with_metadata(metadata);
     let batch = RecordBatch::try_new(
         Arc::new(Schema::new(vec![field.clone()])),

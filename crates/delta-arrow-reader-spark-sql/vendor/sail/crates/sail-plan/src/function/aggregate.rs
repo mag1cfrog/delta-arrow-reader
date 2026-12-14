@@ -839,8 +839,13 @@ fn count_if(input: AggFunctionInput) -> PlanResult<expr::Expr> {
         (lit(1_i64), Some(Box::new(predicate)))
     } else if counts_no_rows {
         (lit(ScalarValue::Boolean(None)), None)
+    } else if !matches!(predicate, expr::Expr::Column(_))
+        && let Some(filter) = input.filter
+    {
+        // DataFusion applies an aggregate FILTER before evaluating the argument.
+        // Spark evaluates a computed COUNT_IF predicate even on filtered rows.
+        (lit(1_i64), Some(Box::new(predicate.and(*filter))))
     } else {
-        // Match Spark's NULLIF shape so native CSE evaluates complex predicates before FILTER.
         (
             when(!predicate.clone(), lit(ScalarValue::Boolean(None))).otherwise(predicate)?,
             input.filter,

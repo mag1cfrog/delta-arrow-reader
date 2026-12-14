@@ -1,20 +1,8 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::types::*;
 use arrow::array::*;
 use arrow::datatypes::{DataType, IntervalDayTime, IntervalMonthDayNano, IntervalUnit};
@@ -22,24 +10,39 @@ use bigdecimal::num_traits::WrappingNeg;
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, ScalarValue, exec_err, not_impl_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
-    Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    TypeSignature, Volatility,
 };
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `negative` expression
+/// Spark's `UnaryMinus` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `negative` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#negative>
-///
-/// Returns the negation of input (equivalent to unary minus)
-/// Returns NULL if input is NULL, returns NaN if input is NaN.
-///
-/// ANSI mode support:
-///  - When ANSI mode is disabled (`spark.sql.ansi.enabled=false`), negating the minimal
-///    value of a signed integer wraps around. For example: negative(i32::MIN) returns
-///    i32::MIN (wraps instead of error).
-///  - When ANSI mode is enabled (`spark.sql.ansi.enabled=true`), overflow conditions
-///    throw an ARITHMETIC_OVERFLOW error instead of wrapping.
-///
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the negation of `expr` (the same as unary minus), with the same type as the input. \
+        DataFusion has no built-in `negative`. Accepts integer, floating-point, decimal and interval values. \
+        Negating the minimum value of a signed integer type (for example `-2147483648` for INT) depends on \
+        ANSI mode: with `datafusion.execution.enable_ansi_mode` off it wraps around and returns the same value, \
+        and with it on the function fails with an overflow error. Returns NULL if the input is NULL and NaN if it is NaN.",
+    syntax_example = "negative(expr)",
+    sql_example = r#"```sql
+> SELECT negative(1);
+-1
+> SELECT negative(-99.99::DECIMAL(10, 2));
+99.99
+> SELECT negative((-2147483648)::INT);
+-2147483648
+```"#,
+    argument(
+        name = "expr",
+        description = "Numeric or interval expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkNegative {
     signature: Signature,
@@ -88,6 +91,12 @@ impl ScalarUDFImpl for SparkNegative {
         Ok(arg_types[0].clone())
     }
 
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         spark_negative(&args.args, args.config_options.execution.enable_ansi_mode)
     }
@@ -126,18 +135,17 @@ macro_rules! impl_decimal_array_negative {
     ($array:expr, $type:ty, $type_name:expr, $enable_ansi_mode:expr) => {{
         let array = $array.as_primitive::<$type>();
         let result: PrimitiveArray<$type> = if $enable_ansi_mode {
-            array
-                .try_unary(|x| {
-                    x.checked_neg().ok_or_else(|| {
-                        (exec_err!("{} overflow on negative({x})", $type_name)
-                            as Result<(), _>)
-                            .unwrap_err()
-                    })
-                })?
-                .with_data_type(array.data_type().clone())
+            array.try_unary(|x| {
+                x.checked_neg().ok_or_else(|| {
+                    (exec_err!("{} overflow on negative({x})", $type_name)
+                        as Result<(), _>)
+                        .unwrap_err()
+                })
+            })?
         } else {
             array.unary(|x| x.wrapping_neg())
-        };
+        }
+        .with_data_type(array.data_type().clone());
         Ok(ColumnarValue::Array(Arc::new(result)))
     }};
 }

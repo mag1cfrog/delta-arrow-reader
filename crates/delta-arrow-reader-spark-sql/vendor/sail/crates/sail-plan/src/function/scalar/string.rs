@@ -1859,7 +1859,9 @@ fn regexp_extract_known_null_pruning_keeps_local_order_and_type_validation() -> 
         assert!(local.transformed);
         let error = ExprSimplifier::new(info.clone())
             .simplify(local.data)
-            .and_then(|expr| create_physical_expr(&expr, &schema, &ExecutionProps::new()))
+            .and_then(|expr| {
+                create_physical_expr(&expr, &schema, &ExecutionProps::new(), &Default::default())
+            })
             .and_then(|expr| expr.evaluate(&batch))
             .unwrap_err()
             .to_string();
@@ -1912,7 +1914,7 @@ fn substring_preserves_coerced_null_length_without_invoking_operands() -> PlanRe
     let actual_field = |field: &Field| {
         serde_json::json!({
         "name":field.name(),"type":format!("{:?}",field.data_type()),
-        "nullable":field.is_nullable(),"metadata":field.metadata(),"raw_field":format!("{field:?}")})
+        "nullable":field.is_nullable(),"metadata":field.metadata().iter().collect::<std::collections::BTreeMap<_,_>>(),"raw_field":format!("{field:?}")})
     };
     let session = SessionContext::new();
     let schema = Arc::new(DFSchema::try_from(Schema::new(vec![
@@ -2008,7 +2010,12 @@ fn substring_preserves_coerced_null_length_without_invoking_operands() -> PlanRe
                 assert!(declared.metadata().is_empty());
                 let simplified = ExprSimplifier::new(info.clone()).simplify(expression)?;
                 let after_simplify = serde_json::json!({"position_calls":calls.load(Ordering::SeqCst),"async":async_counts.snapshot()});
-                let physical = create_physical_expr(&simplified, &schema, &ExecutionProps::new())?;
+                let physical = create_physical_expr(
+                    &simplified,
+                    &schema,
+                    &ExecutionProps::new(),
+                    &Default::default(),
+                )?;
                 let field = physical.return_field(schema.inner())?;
                 assert_eq!(field.data_type(), declared.data_type());
                 assert_eq!(field.is_nullable(), declared.is_nullable());
@@ -2316,7 +2323,7 @@ fn substring_logical_visibility_and_runtime_lowering_do_not_invoke_operands()
             let actual_field = |field: &Field| {
                 serde_json::json!({
                 "name":field.name(),"type":format!("{:?}",field.data_type()),
-                "nullable":field.is_nullable(),"metadata":field.metadata(),"raw_field":format!("{field:?}")})
+                "nullable":field.is_nullable(),"metadata":field.metadata().iter().collect::<std::collections::BTreeMap<_,_>>(),"raw_field":format!("{field:?}")})
             };
             eprintln!(
                 "c06 receipt structural: {}",
@@ -2358,7 +2365,6 @@ fn nested_case_simplification_preserves_cast_fields_and_arrow_types()
     use arrow::datatypes::{Field, Schema};
     use arrow::record_batch::RecordBatch;
     use datafusion::physical_expr::create_physical_expr;
-    use datafusion_common::DataFusionError;
     use datafusion_expr::{Expr, col, execution_props::ExecutionProps};
 
     for data_type in [DataType::Utf8, DataType::LargeUtf8, DataType::Utf8View] {
@@ -2443,38 +2449,27 @@ fn nested_case_simplification_preserves_cast_fields_and_arrow_types()
                         assert_eq!(source.as_ref(), &col("s"));
                         assert_eq!(original.get_type(&schema)?, DataType::Utf8);
                         assert_eq!(simplified.get_type(&schema)?, DataType::Utf8);
-                        let before =
-                            create_physical_expr(&original, &schema, &ExecutionProps::new());
-                        let after =
-                            create_physical_expr(&simplified, &schema, &ExecutionProps::new());
-                        if metadata && (inner_try || outer_try) {
-                            // Native TRY_CAST rejects target metadata before evaluating either form.
-                            let expected = if outer_try {
-                                format!(
-                                    "TryCast from {inner_type} to Utf8<{{\"cast\": \"outer\"}}> is not supported"
-                                )
-                            } else {
-                                format!(
-                                    "TryCast from {data_type} to {inner_type}<{{\"cast\": \"inner\"}}> is not supported"
-                                )
-                            };
-                            for actual in [before, after] {
-                                let Err(DataFusionError::Plan(message)) = actual else {
-                                    panic!("native target-metadata rejection changed: {actual:?}");
-                                };
-                                assert_eq!(message, expected);
-                            }
-                        } else {
-                            for (physical, expected) in [(before, "strasse"), (after, "straße")] {
-                                let physical = physical?;
-                                assert_eq!(physical.data_type(schema.inner())?, DataType::Utf8);
-                                let actual = physical.evaluate(&batch)?.into_array(2)?;
-                                assert_eq!(actual.data_type(), &DataType::Utf8);
-                                assert_eq!(
-                                    actual.as_ref(),
-                                    &StringArray::from(vec![Some(expected), None])
-                                );
-                            }
+                        let before = create_physical_expr(
+                            &original,
+                            &schema,
+                            &ExecutionProps::new(),
+                            &Default::default(),
+                        );
+                        let after = create_physical_expr(
+                            &simplified,
+                            &schema,
+                            &ExecutionProps::new(),
+                            &Default::default(),
+                        );
+                        for (physical, expected) in [(before, "strasse"), (after, "straße")] {
+                            let physical = physical?;
+                            assert_eq!(physical.data_type(schema.inner())?, DataType::Utf8);
+                            let actual = physical.evaluate(&batch)?.into_array(2)?;
+                            assert_eq!(actual.data_type(), &DataType::Utf8);
+                            assert_eq!(
+                                actual.as_ref(),
+                                &StringArray::from(vec![Some(expected), None])
+                            );
                         }
                     }
                 }

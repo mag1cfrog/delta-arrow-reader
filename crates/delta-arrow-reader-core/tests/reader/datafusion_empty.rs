@@ -1,6 +1,7 @@
 //! Empty input must remain a valid source for every DataFusion consumer.
 
 use super::*;
+use ::datafusion::physical_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
 use datafusion::{common::config::ConfigOptions, logical_expr::Expr};
 use delta_arrow_reader::datafusion::ScanMetrics;
 
@@ -104,7 +105,7 @@ async fn empty_scan_execution_preserves_schema_bounds_and_metrics() -> TestResul
                         Some(vec![]),
                     ] {
                         let result = provider
-                            .scan(&context.state(), projection.as_ref(), &filters, None)
+                            .scan(&context.state(), projection.as_deref(), &filters, None)
                             .await;
                         // Kernel data filters are inexact. DataFusion must keep
                         // their columns in the provider projection for residual
@@ -320,7 +321,10 @@ async fn empty_scan_plan_rewrites_keep_one_partition() -> TestResult {
                 },
             )?;
             let original = provider.scan(&context.state(), None, &[], None).await?;
-            let mut plan = Arc::clone(&original).with_new_children(vec![])?;
+            let mut plan = Arc::clone(&original).replace_children(
+                vec![],
+                ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+            )?;
             let mut config = ConfigOptions::default();
             config.optimizer.repartition_file_min_size = 0;
             for target in [1, 4, 16] {

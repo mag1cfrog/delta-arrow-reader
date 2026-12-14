@@ -141,8 +141,8 @@ fn assert_schema_error(error: &DeltaReaderError, field: &str) {
     let mut source = error.source();
     let mut found_arrow = false;
     while let Some(error) = source {
-        if let Some(delta_kernel::Error::Arrow(ArrowError::InvalidArgumentError(message))) =
-            error.downcast_ref::<delta_kernel::Error>()
+        if let Some(delta_kernel::KernelError::Arrow(ArrowError::InvalidArgumentError(message))) =
+            error.downcast_ref::<delta_kernel::KernelError>()
         {
             assert!(message.contains("unmasked nulls"), "{message}");
             assert!(message.contains(&format!("\"{field}\"")), "{message}");

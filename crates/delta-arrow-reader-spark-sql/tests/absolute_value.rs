@@ -160,7 +160,7 @@ async fn abs_admitted_numeric_providers_keep_declared_fields() -> TestResult {
             .enumerate()
             .map(|(i, data_type)| {
                 Field::new(format!("v{i}"), data_type.clone(), nullable)
-                    .with_metadata([("source".into(), "discard".into())].into())
+                    .with_metadata([("source", "discard")])
             })
             .collect::<Vec<_>>();
         let columns = data_types

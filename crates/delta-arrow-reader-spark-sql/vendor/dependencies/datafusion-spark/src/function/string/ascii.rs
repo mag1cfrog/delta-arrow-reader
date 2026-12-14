@@ -1,38 +1,47 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
-use std::sync::Arc;
-
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, FieldRef};
 use datafusion_common::types::{NativeType, logical_string};
 use datafusion_common::{Result, internal_err};
 use datafusion_expr::{
-    Coercion, ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
-    Signature, TypeSignatureClass, Volatility,
+    Coercion, ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs,
+    ScalarUDFImpl, Signature, TypeSignatureClass, Volatility,
 };
 use datafusion_functions::string::ascii::ascii;
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
-/// Spark compatible version of the [ascii] function. Differs from the [default ascii function]
-/// in that it is more permissive of input types, for example casting numeric input to string
-/// before executing the function (default version doesn't allow numeric input).
+use crate::function::nullability::{SparkNullability, spark_nullability};
+
+/// Spark's `Ascii` is a null-intolerant `UnaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `ascii` expression.
 ///
-/// [ascii]: https://spark.apache.org/docs/latest/api/sql/index.html#ascii
-/// [default ascii function]: datafusion_functions::string::ascii::AsciiFunc
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#ascii>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns the numeric code point of the first character of `str`. \
+        Despite the name, this is the full Unicode code point, not just ASCII (`ascii('😀')` is 128512). \
+        An empty string returns 0, and NULL returns NULL. \
+        Unlike DataFusion's `ascii`, numeric input is accepted and cast to a string first, \
+        so `ascii(2)` is the code point of `'2'`.",
+    syntax_example = "ascii(str)",
+    sql_example = r#"```sql
+> SELECT ascii('Spark');
+83
+> SELECT ascii('');
+0
+> SELECT ascii(2);
+50
+```"#,
+    argument(
+        name = "str",
+        description = "String expression. Numeric values are cast to a string. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkAscii {
     signature: Signature,
@@ -75,10 +84,13 @@ impl ScalarUDFImpl for SparkAscii {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        // ascii returns an Int32 value
-        // The result is nullable only if any of the input arguments is nullable
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
-        Ok(Arc::new(Field::new("ascii", DataType::Int32, nullable)))
+        Ok(NULLABILITY.return_field(self.name(), DataType::Int32, args.arg_fields))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -89,6 +101,8 @@ impl ScalarUDFImpl for SparkAscii {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use arrow::datatypes::Field;
+    use std::sync::Arc;
 
     #[test]
     fn test_return_field_nullable_input() {

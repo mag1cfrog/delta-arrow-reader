@@ -1,34 +1,23 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! [`ScalarUDFImpl`] definitions for array_normalize function.
 
-use crate::utils::make_scalar_function;
+use crate::utils::{make_scalar_function, needs_norm_scale, norm_scale};
 use arrow::array::{
-    Array, ArrayRef, Float64Array, GenericListArray, NullBufferBuilder,
-    OffsetBufferBuilder, OffsetSizeTrait,
+    Array, ArrayRef, Float64Array, GenericListArray, NullBufferBuilder, OffsetSizeTrait,
 };
+use arrow::buffer::OffsetBuffer;
 use arrow::datatypes::{
     DataType,
     DataType::{FixedSizeList, LargeList, List, Null},
     Field,
 };
 use datafusion_common::cast::{as_float64_array, as_generic_list_array};
-use datafusion_common::utils::{ListCoercion, coerced_type_with_base_type_only};
+use datafusion_common::utils::{
+    ListCoercion, coerced_type_with_base_type_only, offset_span_len,
+};
 use datafusion_common::{Result, internal_err, plan_err, utils::take_function_args};
 use datafusion_expr::{
     ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
@@ -51,11 +40,11 @@ make_udf_expr_and_func!(
     syntax_example = "array_normalize(array)",
     sql_example = r#"```sql
 > select array_normalize([3.0, 4.0]);
-+-----------------------------+
++----------------------------------+
 | array_normalize(List([3.0,4.0])) |
-+-----------------------------+
-| [0.6, 0.8]                  |
-+-----------------------------+
++----------------------------------+
+| [0.6, 0.8]                       |
++----------------------------------+
 ```"#,
     argument(
         name = "array",
@@ -141,16 +130,17 @@ fn array_normalize_inner(args: &[ArrayRef]) -> Result<ArrayRef> {
 fn general_array_normalize<O: OffsetSizeTrait>(arrays: &[ArrayRef]) -> Result<ArrayRef> {
     let list_array = as_generic_list_array::<O>(&arrays[0])?;
     let values = as_float64_array(list_array.values())?;
-    let offsets = list_array.value_offsets();
+    let offsets = list_array.offsets();
 
-    let mut new_values: Vec<f64> = Vec::with_capacity(values.len());
-    let mut new_offsets = OffsetBufferBuilder::<O>::new(list_array.len());
+    let mut new_values: Vec<f64> = Vec::with_capacity(offset_span_len(offsets));
+    let mut new_offsets = Vec::<O>::with_capacity(list_array.len() + 1);
+    new_offsets.push(O::zero());
     let mut nulls = NullBufferBuilder::new(list_array.len());
 
     for row in 0..list_array.len() {
         if list_array.is_null(row) {
             nulls.append_null();
-            new_offsets.push_length(0);
+            new_offsets.push(new_offsets[row]);
             continue;
         }
 
@@ -161,7 +151,7 @@ fn general_array_normalize<O: OffsetSizeTrait>(arrays: &[ArrayRef]) -> Result<Ar
         let slice = values.slice(start, len);
         if slice.null_count() != 0 {
             nulls.append_null();
-            new_offsets.push_length(0);
+            new_offsets.push(new_offsets[row]);
             continue;
         }
 
@@ -170,7 +160,7 @@ fn general_array_normalize<O: OffsetSizeTrait>(arrays: &[ArrayRef]) -> Result<Ar
         // Empty array: return empty array (no normalization needed, no division by zero risk)
         if len == 0 {
             nulls.append_non_null();
-            new_offsets.push_length(0);
+            new_offsets.push(new_offsets[row]);
             continue;
         }
 
@@ -180,19 +170,36 @@ fn general_array_normalize<O: OffsetSizeTrait>(arrays: &[ArrayRef]) -> Result<Ar
             sq_sum += vals[i] * vals[i];
         }
 
+        // If a square may have overflowed or underflowed, recompute with scaled
+        // values. Dividing the scaled values by the scaled magnitude gives the
+        // same unit vector.
+        let scale = if needs_norm_scale(sq_sum, len) {
+            norm_scale(vals.iter().copied())
+        } else {
+            None
+        };
+        if let Some(scale) = scale {
+            sq_sum = 0.0;
+            for i in 0..len {
+                let scaled = vals[i] * scale;
+                sq_sum += scaled * scaled;
+            }
+        }
+
         // Zero magnitude: undefined normalization. Emit NULL row.
         if sq_sum == 0.0 {
             nulls.append_null();
-            new_offsets.push_length(0);
+            new_offsets.push(new_offsets[row]);
             continue;
         }
 
         let mag = sq_sum.sqrt();
-        for i in 0..len {
-            new_values.push(vals[i] / mag);
+        match scale {
+            Some(scale) => new_values.extend(vals.iter().map(|v| v * scale / mag)),
+            None => new_values.extend(vals.iter().map(|v| v / mag)),
         }
         nulls.append_non_null();
-        new_offsets.push_length(len);
+        new_offsets.push(new_offsets[row] + O::usize_as(len));
     }
 
     let values_array = Arc::new(Float64Array::from(new_values));
@@ -200,8 +207,20 @@ fn general_array_normalize<O: OffsetSizeTrait>(arrays: &[ArrayRef]) -> Result<Ar
 
     Ok(Arc::new(GenericListArray::<O>::try_new(
         field,
-        new_offsets.finish(),
+        OffsetBuffer::new(new_offsets.into()),
         values_array,
         nulls.finish(),
     )?))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn test_sliced_capacity() -> Result<()> {
+        crate::utils::tests::check_sliced_list_behavior(|input| {
+            array_normalize_inner(std::slice::from_ref(input))
+        })
+    }
 }

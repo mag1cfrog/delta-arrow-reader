@@ -586,6 +586,11 @@ impl PlanResolver<'_> {
                 .call(vec![expr])
             }
             (from, to, is_try) => {
+                // A cast to the same storage type retains the Arrow extension.
+                // A type-only cast in DataFusion 56 removes that information.
+                if from == to && expr_field.metadata().contains_key("ARROW:extension:name") {
+                    return Ok(expr);
+                }
                 delegated_cast_types = Some((from, to.clone(), is_try));
                 if is_try {
                     try_cast(expr, to)

@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! A generic stream over file format readers that can be used by
 //! any file format that read its files from start to end.
@@ -85,7 +72,7 @@ impl FileStream {
             FileStreamState::Error | FileStreamState::Done => {
                 // no effect as there are no more files to process
             }
-        };
+        }
         self
     }
 
@@ -95,7 +82,7 @@ impl FileStream {
                 FileStreamState::Scan { scan_state: queue } => {
                     let action = queue.poll_scan(cx);
                     match action {
-                        ScanAndReturn::Continue => continue,
+                        ScanAndReturn::Continue => {}
                         ScanAndReturn::Done(result) => {
                             self.state = FileStreamState::Done;
                             return Poll::Ready(result);
@@ -316,7 +303,7 @@ mod tests {
 
             let on_error = self.on_error;
 
-            let table_schema = TableSchema::new(file_schema, vec![]);
+            let table_schema = TableSchema::from(file_schema);
             let config = FileScanConfigBuilder::new(
                 ObjectStoreUrl::parse("test:///").unwrap(),
                 Arc::new(MockSource::new(table_schema)),
@@ -353,7 +340,7 @@ mod tests {
 
     /// Create the smallest valid file scan config for builder validation tests.
     fn builder_test_config() -> FileScanConfig {
-        let table_schema = TableSchema::new(Arc::new(Schema::empty()), vec![]);
+        let table_schema = TableSchema::from(Arc::new(Schema::empty()));
         FileScanConfigBuilder::new(
             ObjectStoreUrl::parse("test:///").unwrap(),
             Arc::new(MockSource::new(table_schema)),
@@ -1107,13 +1094,13 @@ mod tests {
         Ok(())
     }
 
-    /// Verifies that `partitioned_by_file_group` disables shared work stealing.
+    /// Verifies that declared output partitioning disables shared work stealing.
     #[tokio::test]
-    async fn morsel_partitioned_by_file_group_keeps_files_local() -> Result<()> {
+    async fn morsel_declared_output_partitioning_keeps_files_local() -> Result<()> {
         // same fixture as `morsel_shared_files_can_be_stolen` but marked as
         // preserve-partitioned
         let test = two_partition_morsel_test()
-            .with_partitioned_by_file_group(true)
+            .with_declared_output_partitioning(true)
             .with_file_stream_events(false);
 
         insta::assert_snapshot!(test.run().await.unwrap(), @r"
@@ -1366,7 +1353,7 @@ mod tests {
         morselizer: MockMorselizer,
         partition_files: BTreeMap<PartitionId, Vec<String>>,
         preserve_order: bool,
-        partitioned_by_file_group: bool,
+        declared_output_partitioning: bool,
         enable_file_stream_work_stealing: bool,
         file_stream_events: bool,
         build_streams_on_first_read: bool,
@@ -1381,7 +1368,7 @@ mod tests {
                 morselizer: MockMorselizer::new(),
                 partition_files: BTreeMap::new(),
                 preserve_order: false,
-                partitioned_by_file_group: false,
+                declared_output_partitioning: false,
                 enable_file_stream_work_stealing: true,
                 file_stream_events: true,
                 build_streams_on_first_read: false,
@@ -1418,13 +1405,13 @@ mod tests {
             self
         }
 
-        /// Marks the test scan as pre-partitioned by file group, which should
-        /// force each stream to keep its own files local.
-        fn with_partitioned_by_file_group(
+        /// Declares the test scan's output partitioning, which should force
+        /// each stream to keep its own files local.
+        fn with_declared_output_partitioning(
             mut self,
-            partitioned_by_file_group: bool,
+            declared_output_partitioning: bool,
         ) -> Self {
-            self.partitioned_by_file_group = partitioned_by_file_group;
+            self.declared_output_partitioning = declared_output_partitioning;
             self
         }
 
@@ -1624,10 +1611,22 @@ mod tests {
                 })
                 .collect::<Vec<_>>();
 
-            let table_schema = TableSchema::new(
-                Arc::new(Schema::new(vec![Field::new("i", DataType::Int32, false)])),
-                vec![],
-            );
+            let table_schema =
+                TableSchema::from(Arc::new(Schema::new(vec![Field::new(
+                    "i",
+                    DataType::Int32,
+                    false,
+                )])));
+            // Declaring an output partitioning marks the scan as pre-grouped, which
+            // keeps each stream's files local (disables shared work stealing).
+            let output_partitioning = self.declared_output_partitioning.then(|| {
+                datafusion_physical_expr::Partitioning::Hash(
+                    vec![Arc::new(
+                        datafusion_physical_expr::expressions::Column::new("i", 0),
+                    )],
+                    file_groups.len(),
+                )
+            });
             FileScanConfigBuilder::new(
                 ObjectStoreUrl::parse("test:///").unwrap(),
                 Arc::new(MockSource::new(table_schema)),
@@ -1635,7 +1634,7 @@ mod tests {
             .with_file_groups(file_groups)
             .with_limit(self.limit)
             .with_preserve_order(self.preserve_order)
-            .with_partitioned_by_file_group(self.partitioned_by_file_group)
+            .with_output_partitioning(output_partitioning)
             .build()
         }
     }

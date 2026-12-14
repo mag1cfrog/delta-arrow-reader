@@ -72,11 +72,11 @@ impl ScalarUDFImpl for GetFieldWithParentNulls {
                     let mut masked = MutableArrayData::new(vec![&data], true, child.len());
                     let mut filled = 0;
                     for (start, end) in parent_nulls.inner().set_slices() {
-                        masked.extend_nulls(start - filled);
-                        masked.extend(0, start, end);
+                        masked.try_extend_nulls(start - filled)?;
+                        masked.try_extend(0, start, end)?;
                         filled = end;
                     }
-                    masked.extend_nulls(child.len() - filled);
+                    masked.try_extend_nulls(child.len() - filled)?;
                     return Ok(ColumnarValue::Array(make_array(masked.freeze())));
                 }
                 let nulls = NullBuffer::union(Some(&parent_nulls), child.nulls());

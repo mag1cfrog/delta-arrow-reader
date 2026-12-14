@@ -342,7 +342,11 @@ fn make_ym_interval(input: ScalarFunctionInput) -> PlanResult<Expr> {
 
 fn integer_part(expr: Expr, part: &str) -> Expr {
     cast(
-        expr_fn::date_part(lit(part.to_uppercase()), expr),
+        if part == "SECOND" {
+            expr_fn::date_part(lit(part), expr)
+        } else {
+            ScalarUDF::from(SparkDatePart::new()).call(vec![lit(part.to_uppercase()), expr])
+        },
         DataType::Int32,
     )
 }
@@ -2290,7 +2294,17 @@ pub(super) fn list_built_in_datetime_functions() -> Vec<(&'static str, ScalarFun
             F::custom(current_localtimestamp_microseconds),
         ),
         ("make_date", F::ternary(make_date)),
-        ("make_dt_interval", F::udf(SparkMakeDtInterval::new())),
+        (
+            "make_dt_interval",
+            F::custom(|input| {
+                let schema = input.function_context.schema;
+                let nullable = input.arguments.iter().try_fold(false, |nullable, arg| {
+                    arg.nullable(schema).map(|value| nullable || value)
+                })?;
+                let value = ScalarUDF::from(SparkMakeDtInterval::new()).call(input.arguments);
+                declare_spark_nullability(value, nullable, None, schema)
+            }),
+        ),
         ("make_interval", F::custom(make_interval)),
         ("make_time", F::udf(SparkMakeTime::new())),
         (

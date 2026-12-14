@@ -1,34 +1,52 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
-use std::sync::Arc;
-
-use arrow::datatypes::{DataType, Field, FieldRef};
+use crate::function::nullability::SparkNullability;
+use arrow::datatypes::{DataType, FieldRef};
 use datafusion_common::types::{NativeType, logical_date, logical_string};
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, internal_err};
 use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
 use datafusion_expr::{
-    Coercion, ColumnarValue, Expr, ExprSchemable, Operator, ReturnFieldArgs,
-    ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignatureClass, Volatility,
-    binary_expr,
+    Coercion, ColumnarValue, Documentation, Expr, ExprSchemable, Operator,
+    ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignatureClass,
+    Volatility, binary_expr,
 };
+use datafusion_macros::user_doc;
 
+/// Spark's `DateDiff` is a null-intolerant `BinaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `date_diff` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#date_diff>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the number of days from `start_date` to `end_date`, as an INT. \
+        The result is negative when `end_date` is before `start_date`. \
+        DataFusion has no built-in `date_diff`. \
+        Strings and timestamps are cast to DATE first, so the time of day is ignored. \
+        Returns NULL if either input is NULL.",
+    syntax_example = "date_diff(end_date, start_date)",
+    alternative_syntax = "datediff(end_date, start_date)",
+    sql_example = r#"```sql
+> SELECT date_diff(DATE '2009-07-31', DATE '2009-07-30');
+1
+> SELECT date_diff('2009-07-30', '2009-07-31');
+-1
+> SELECT date_diff(TIMESTAMP '2009-07-31 23:45:01', TIMESTAMP '2009-07-30 12:34:56');
+1
+```"#,
+    argument(
+        name = "end_date",
+        description = "DATE, TIMESTAMP or string expression. NULL returns NULL."
+    ),
+    argument(
+        name = "start_date",
+        description = "DATE, TIMESTAMP or string expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkDateDiff {
     signature: Signature,
@@ -88,8 +106,11 @@ impl ScalarUDFImpl for SparkDateDiff {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
-        Ok(Arc::new(Field::new(self.name(), DataType::Int32, nullable)))
+        Ok(NULLABILITY.return_field(self.name(), DataType::Int32, args.arg_fields))
+    }
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, _args: ScalarFunctionArgs) -> Result<ColumnarValue> {

@@ -101,20 +101,24 @@ impl GroupsAccumulator for PresenceGroups {
         Ok(())
     }
 
-    fn merge_batch(
-        &mut self,
-        values: &[ArrayRef],
-        groups: &[usize],
-        filter: Option<&BooleanArray>,
-        total: usize,
-    ) -> Result<()> {
+    fn merge_batch(&mut self, values: &[ArrayRef], groups: &[usize], total: usize) -> Result<()> {
         let partial = values[0].as_primitive::<Int64Type>();
         self.mark(groups, total, |i| {
-            partial.is_valid(i)
-                && partial.value(i) > 0
-                && filter.is_none_or(|f| f.is_valid(i) && f.value(i))
+            partial.is_valid(i) && partial.value(i) > 0
         });
         Ok(())
+    }
+
+    fn convert_to_state(
+        &self,
+        values: &[ArrayRef],
+        filter: Option<&BooleanArray>,
+    ) -> Result<Vec<ArrayRef>> {
+        let values = &values[0];
+        let flags = Int64Array::from_iter_values((0..values.len()).map(|i| {
+            i64::from(values.is_valid(i) && filter.is_none_or(|f| f.is_valid(i) && f.value(i)))
+        }));
+        Ok(vec![Arc::new(flags)])
     }
 
     fn evaluate(&mut self, emit: EmitTo) -> Result<ArrayRef> {
@@ -176,10 +180,10 @@ mod tests {
         }
         let first = groups.state(EmitTo::First(2))?;
         let mut merged = PresenceGroups::default();
-        merged.merge_batch(&first, &[1, 2], None, 3)?;
+        merged.merge_batch(&first, &[1, 2], 3)?;
         let second = groups.state(EmitTo::All)?;
-        merged.merge_batch(&second, &[2, 3], None, 4)?;
-        merged.merge_batch(&[Arc::new(Int64Array::from(vec![0, 0]))], &[0, 2], None, 4)?;
+        merged.merge_batch(&second, &[2, 3], 4)?;
+        merged.merge_batch(&[Arc::new(Int64Array::from(vec![0, 0]))], &[0, 2], 4)?;
         let absent = merged.evaluate(EmitTo::First(1))?;
         assert_eq!(absent.as_primitive::<Int64Type>().values().as_ref(), &[0]);
         let remaining = merged.evaluate(EmitTo::All)?;
@@ -197,11 +201,19 @@ mod tests {
         ]));
         let filter =
             BooleanArray::from(vec![Some(true), Some(true), None, Some(false), Some(true)]);
-        merged.merge_batch(&[partial], &[0, 0, 1, 2, 3], Some(&filter), 4)?;
+        // Partial zero is absent. A raw zero is present unless the filter removes it.
+        merged.merge_batch(&[Arc::clone(&partial)], &[0, 0, 1, 2, 3], 4)?;
         let flags = merged.evaluate(EmitTo::All)?;
         assert_eq!(
             flags.as_primitive::<Int64Type>().values().as_ref(),
-            &[0, 0, 0, 1]
+            &[0, 1, 1, 1]
+        );
+        let skipped = merged.convert_to_state(&[partial], Some(&filter))?;
+        merged.merge_batch(&skipped, &[0, 0, 1, 2, 3], 4)?;
+        let flags = merged.evaluate(EmitTo::All)?;
+        assert_eq!(
+            flags.as_primitive::<Int64Type>().values().as_ref(),
+            &[1, 0, 0, 1]
         );
         Ok(())
     }

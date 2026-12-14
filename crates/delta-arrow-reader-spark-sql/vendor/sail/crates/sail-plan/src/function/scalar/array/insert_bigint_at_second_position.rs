@@ -126,14 +126,14 @@ impl ScalarUDFImpl for InsertBigIntAtSecondPosition {
             let start = bounds[0] as usize;
             let end = bounds[1] as usize;
             let prefix_end = if start == end {
-                values.extend_nulls(1);
+                values.try_extend_nulls(1)?;
                 start
             } else {
-                values.extend(0, start, start + 1);
+                values.try_extend(0, start, start + 1)?;
                 start + 1
             };
-            values.extend(1, row, row + 1);
-            values.extend(0, prefix_end, end);
+            values.try_extend(1, row, row + 1)?;
+            values.try_extend(0, prefix_end, end)?;
         }
 
         let result = Arc::new(ListArray::try_new(
@@ -166,8 +166,7 @@ mod tests {
             Some(vec![Some(91)]),
         ]);
         let field = Arc::new(
-            Field::new("member", DataType::Int64, true)
-                .with_metadata([("unit".to_owned(), "items".to_owned())].into()),
+            Field::new("member", DataType::Int64, true).with_metadata([("unit", "items")]),
         );
         let lists = ListArray::try_new(
             Arc::clone(&field),

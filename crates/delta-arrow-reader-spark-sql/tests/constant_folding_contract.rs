@@ -163,6 +163,7 @@ fn immutable_folding_opt_out_and_aliases_preserve_simplifiable_children() -> Res
         Arc::new(|args| Ok(args[0].clone())),
     );
     assert!(default.inner().supports_constant_folding());
+    assert!(default.should_evaluate_const(&[&ScalarValue::Int32(Some(3))]));
     assert!(!retained.call(vec![lit(3_i32)]).is_volatile());
     assert!(volatile.call(vec![lit(3_i32)]).is_volatile());
     for spark in [false, true] {
@@ -175,6 +176,7 @@ fn immutable_folding_opt_out_and_aliases_preserve_simplifiable_children() -> Res
             retained.clone().with_aliases(["retained_alias"]),
         ] {
             assert!(!function.inner().supports_constant_folding());
+            assert!(!function.should_evaluate_const(&[&ScalarValue::Int32(Some(3))]));
             let expr = function.call(vec![lit(1_i32) + lit(2_i32)]);
             let expected = function.call(vec![lit(3_i32)]);
             assert_eq!(simplify(expr.clone(), spark)?, expected);

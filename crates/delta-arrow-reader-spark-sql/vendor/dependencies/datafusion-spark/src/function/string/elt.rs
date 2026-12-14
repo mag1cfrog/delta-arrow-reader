@@ -1,20 +1,8 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
 use arrow::array::{
@@ -24,12 +12,41 @@ use arrow::compute::{can_cast_types, cast};
 use arrow::datatypes::DataType::{Int64, Utf8};
 use arrow::datatypes::{DataType, Int64Type};
 use datafusion_common::cast::as_string_array;
-use datafusion_common::{DataFusionError, Result, plan_datafusion_err};
+use datafusion_common::{DataFusionError, Result, exec_err, plan_datafusion_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
 
+/// Spark-compatible `elt` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#elt>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns the `n`-th of the following arguments as a string (1-based). \
+        DataFusion has no built-in `elt`. \
+        A NULL `n` returns NULL, as does picking a NULL argument. \
+        If `n` is less than 1 or greater than the number of arguments, the result is NULL, \
+        or an error when `datafusion.execution.enable_ansi_mode` is true.",
+    syntax_example = "elt(n, expr1[, ..., exprN])",
+    sql_example = r#"```sql
+> SELECT elt(1, 'scala', 'java');
+scala
+> SELECT elt(2, 'a', 1);
+1
+> SELECT elt(3, 'scala', 'java');
+NULL
+```"#,
+    argument(
+        name = "n",
+        description = "Integer index, 1-based, cast to BIGINT. NULL returns NULL."
+    ),
+    argument(
+        name = "expr",
+        description = "At least one value to choose from. Each is cast to a string."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkElt {
     signature: Signature,
@@ -50,6 +67,10 @@ impl SparkElt {
 }
 
 impl ScalarUDFImpl for SparkElt {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "elt"
     }
@@ -63,15 +84,19 @@ impl ScalarUDFImpl for SparkElt {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        make_scalar_function(elt, vec![])(&args.args)
+        let enable_ansi_mode = args.config_options.execution.enable_ansi_mode;
+        make_scalar_function(
+            move |arrays: &[ArrayRef]| elt(arrays, enable_ansi_mode),
+            vec![],
+        )(&args.args)
     }
 
     fn coerce_types(&self, arg_types: &[DataType]) -> Result<Vec<DataType>> {
         let length = arg_types.len();
         if length < 2 {
-            plan_datafusion_err!(
+            return Err(plan_datafusion_err!(
                 "ELT function expects at least 2 arguments: index, value1"
-            );
+            ));
         }
 
         let idx_dt: &DataType = &arg_types[0];
@@ -80,18 +105,13 @@ impl ScalarUDFImpl for SparkElt {
                 "ELT index must be Int64 (or castable to Int64), got {idx_dt:?}"
             )));
         }
-        let mut coerced = Vec::with_capacity(arg_types.len());
-        coerced.push(Int64);
-
-        for _ in 1..length {
-            coerced.push(Utf8);
-        }
-
+        let mut coerced = vec![Utf8; length];
+        coerced[0] = Int64;
         Ok(coerced)
     }
 }
 
-fn elt(args: &[ArrayRef]) -> Result<ArrayRef, DataFusionError> {
+fn elt(args: &[ArrayRef], enable_ansi_mode: bool) -> Result<ArrayRef> {
     let n_rows = args[0].len();
 
     let idx: &PrimitiveArray<Int64Type> =
@@ -103,11 +123,10 @@ fn elt(args: &[ArrayRef]) -> Result<ArrayRef, DataFusionError> {
         })?;
 
     let num_values = args.len() - 1;
-    let mut cols: Vec<Arc<StringArray>> = Vec::with_capacity(num_values);
+    let mut cols: Vec<StringArray> = Vec::with_capacity(num_values);
     for a in args.iter().skip(1) {
         let casted = cast(a, &Utf8)?;
-        let sa = as_string_array(&casted)?;
-        cols.push(Arc::new(sa.clone()));
+        cols.push(as_string_array(&casted)?.clone());
     }
 
     let mut builder = StringBuilder::new();
@@ -120,10 +139,12 @@ fn elt(args: &[ArrayRef]) -> Result<ArrayRef, DataFusionError> {
 
         let index = idx.value(i);
 
-        // TODO: if spark.sql.ansi.enabled is true,
-        //  throw ArrayIndexOutOfBoundsException for invalid indices;
-        //  if false, return NULL instead (current behavior).
         if index < 1 || (index as usize) > num_values {
+            if enable_ansi_mode {
+                return exec_err!(
+                    "The index {index} is out of bounds. The array has {num_values} elements."
+                );
+            }
             builder.append_null();
             continue;
         }
@@ -146,13 +167,13 @@ mod tests {
     use super::*;
     use arrow::array::Int64Array;
 
-    fn run_elt_arrays(arrs: Vec<ArrayRef>) -> Result<Arc<StringArray>> {
-        let arr = elt(&arrs)?;
-        let string_array = arr
-            .as_any()
-            .downcast_ref::<StringArray>()
-            .ok_or_else(|| DataFusionError::Internal("expected Utf8".into()))?;
-        Ok(Arc::new(string_array.clone()))
+    fn run_elt_arrays(arrs: Vec<ArrayRef>) -> Result<StringArray> {
+        run_elt_arrays_with(arrs, false)
+    }
+
+    fn run_elt_arrays_with(arrs: Vec<ArrayRef>, ansi: bool) -> Result<StringArray> {
+        let arr = elt(&arrs, ansi)?;
+        Ok(as_string_array(&arr)?.clone())
     }
 
     #[test]

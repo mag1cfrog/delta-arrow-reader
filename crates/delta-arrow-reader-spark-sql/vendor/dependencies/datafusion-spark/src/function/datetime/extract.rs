@@ -1,30 +1,19 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::ArrayRef;
 use arrow::compute::{DatePart, date_part};
 use arrow::datatypes::DataType;
 use datafusion_common::Result;
 use datafusion_common::utils::take_function_args;
 use datafusion_expr::{
-    Coercion, ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Coercion, ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
     TypeSignatureClass, Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
 /// Creates a signature for datetime extraction functions that accept timestamp types.
 fn extract_signature() -> Signature {
@@ -38,6 +27,29 @@ fn extract_signature() -> Signature {
 // SparkHour
 // -----------------------------------------------------------------------------
 
+/// Spark's `Hour`, `Minute` and `Second` are null-intolerant `UnaryExpression`s.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `hour` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#hour>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the hour of the day (0 to 23) of a timestamp, as an INT. \
+        DataFusion has no built-in `hour`. \
+        Returns NULL if the input is NULL. The input must be a TIMESTAMP; strings are not implicitly cast as they are in Spark ([#41](https://github.com/apache/datafusion-spark/issues/41)).",
+    syntax_example = "hour(timestamp)",
+    sql_example = r#"```sql
+> SELECT hour(TIMESTAMP '2009-07-30 12:58:59');
+12
+> SELECT hour(NULL::TIMESTAMP);
+NULL
+```"#,
+    argument(
+        name = "timestamp",
+        description = "TIMESTAMP expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkHour {
     signature: Signature,
@@ -70,6 +82,12 @@ impl ScalarUDFImpl for SparkHour {
         Ok(DataType::Int32)
     }
 
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         make_scalar_function(spark_hour, vec![])(&args.args)
     }
@@ -85,6 +103,26 @@ fn spark_hour(args: &[ArrayRef]) -> Result<ArrayRef> {
 // SparkMinute
 // -----------------------------------------------------------------------------
 
+/// Spark-compatible `minute` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#minute>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the minute of the hour (0 to 59) of a timestamp, as an INT. \
+        DataFusion has no built-in `minute`. \
+        Returns NULL if the input is NULL. The input must be a TIMESTAMP; strings are not implicitly cast as they are in Spark ([#41](https://github.com/apache/datafusion-spark/issues/41)).",
+    syntax_example = "minute(timestamp)",
+    sql_example = r#"```sql
+> SELECT minute(TIMESTAMP '2009-07-30 12:58:59');
+58
+> SELECT minute(NULL::TIMESTAMP);
+NULL
+```"#,
+    argument(
+        name = "timestamp",
+        description = "TIMESTAMP expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkMinute {
     signature: Signature,
@@ -117,6 +155,12 @@ impl ScalarUDFImpl for SparkMinute {
         Ok(DataType::Int32)
     }
 
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         make_scalar_function(spark_minute, vec![])(&args.args)
     }
@@ -132,6 +176,27 @@ fn spark_minute(args: &[ArrayRef]) -> Result<ArrayRef> {
 // SparkSecond
 // -----------------------------------------------------------------------------
 
+/// Spark-compatible `second` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#second>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns the second of the minute (0 to 59) of a timestamp, as an INT. \
+        Fractions of a second are dropped. \
+        DataFusion has no built-in `second`. \
+        Returns NULL if the input is NULL. The input must be a TIMESTAMP; strings are not implicitly cast as they are in Spark ([#41](https://github.com/apache/datafusion-spark/issues/41)).",
+    syntax_example = "second(timestamp)",
+    sql_example = r#"```sql
+> SELECT second(TIMESTAMP '2009-07-30 12:58:59');
+59
+> SELECT second(NULL::TIMESTAMP);
+NULL
+```"#,
+    argument(
+        name = "timestamp",
+        description = "TIMESTAMP expression. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkSecond {
     signature: Signature,
@@ -162,6 +227,12 @@ impl ScalarUDFImpl for SparkSecond {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(DataType::Int32)
+    }
+
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {

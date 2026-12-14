@@ -770,36 +770,57 @@ async fn floating_membership_matches_both_zero_signs() -> TestResult {
             Arc::new(arrow::array::Float64Array::from(vec![
                 Some(0.0),
                 Some(-0.0),
+                Some(42.0),
                 None,
             ])) as ArrayRef,
         )])?,
     )?;
+    let nullable_list = "SELECT ARRAY_CONTAINS(ARRAY(CAST('0.0' AS DOUBLE), CAST(NULL AS DOUBLE)), v) AS r FROM zeros";
+    let required_list = "SELECT ARRAY_CONTAINS(ARRAY(0D, 1D, 2D, 3D, 4D, 5D, 6D, 7D, 8D, 9D, 10D), v) AS r FROM zeros";
     for sql in [
         "SELECT ARRAY_CONTAINS(ARRAY(CAST('0.0' AS DOUBLE), CAST(NULL AS DOUBLE)), CAST('-0.0' AS DOUBLE)) AS r",
         "SELECT ARRAY_CONTAINS(ARRAY(CAST('-0.0' AS DOUBLE)), CAST('0.0' AS DOUBLE)) AS r",
         "SELECT ARRAY_CONTAINS(ARRAY(CAST('0.0' AS FLOAT)), CAST('-0.0' AS FLOAT)) AS r",
-        "SELECT ARRAY_CONTAINS(ARRAY(CAST('0.0' AS DOUBLE), CAST(NULL AS DOUBLE)), v) AS r FROM zeros",
+        nullable_list,
+        required_list,
     ] {
         if sql.ends_with("FROM zeros") {
             let query = plan_query(&session, sql, &SparkSqlOptions::default()).await?;
             use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
             use datafusion::logical_expr::Expr;
             let optimized = session.state().optimize(&query.logical_plan)?;
-            let mut membership_rewrites = 0;
+            // DataFusion 56 keeps array_has when an element is NULL. Check both
+            // the Spark fallback and the IN rewrite for a list without NULLs.
+            let mut calls = 0;
+            let mut in_lists = 0;
             optimized.apply(|plan| {
                 plan.apply_expressions(|expression| {
                     expression.apply(|expression| {
-                        membership_rewrites += usize::from(matches!(expression, Expr::InList(_)));
+                        match expression {
+                            Expr::InList(_) => in_lists += 1,
+                            Expr::ScalarFunction(call) if call.func.name() == "array_contains" => {
+                                calls += 1
+                            }
+                            _ => {}
+                        }
                         Ok(TreeNodeRecursion::Continue)
                     })
                 })?;
                 Ok(TreeNodeRecursion::Continue)
             })?;
-            assert_eq!(membership_rewrites, 1);
+            let expected = if sql == nullable_list { (1, 0) } else { (0, 1) };
+            assert_eq!(
+                (calls, in_lists),
+                expected,
+                "{}",
+                optimized.display_indent()
+            );
         }
         let actual = capture_query_outcome(&session, &json!({"sql":sql,"ansi":true})).await?;
-        let expected = if sql.ends_with("FROM zeros") {
-            json!([["true"], ["true"], [null]])
+        let expected = if sql == nullable_list {
+            json!([["true"], ["true"], [null], [null]])
+        } else if sql == required_list {
+            json!([["true"], ["true"], ["false"], [null]])
         } else {
             json!([["true"]])
         };

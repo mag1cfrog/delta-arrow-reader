@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 // DAR modification: reuse fixed Float64 bucket bounds and count for the batch.
 
@@ -36,16 +23,62 @@ use datafusion_common::types::{
 use datafusion_common::{Result, ScalarValue, exec_err, internal_err};
 use datafusion_expr::sort_properties::{ExprProperties, SortProperties};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
-    TypeSignatureClass,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    TypeSignature, TypeSignatureClass,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{Int64Array, Int64Builder};
 use arrow::datatypes::TimeUnit::Microsecond;
 use datafusion_expr::Coercion;
 use datafusion_expr::Volatility::Immutable;
 
+/// Spark's `WidthBucket` is null-intolerant and always nullable, because invalid bounds or
+/// bucket counts return NULL.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `width_bucket` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#width_bucket>
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the number of the bucket that `expr` falls into, when the range from `min` to `max` \
+        is split into `num_buckets` buckets of equal width. DataFusion has no built-in `width_bucket`. \
+        Buckets are numbered from 1. A value before the range returns 0, and a value at or beyond the end of the \
+        range returns `num_buckets + 1`. `min` may be greater than `max`, in which case buckets count down from `min`. \
+        Works on numbers (cast to DOUBLE), durations and intervals. Returns NULL if any input is NULL, if \
+        `num_buckets` is 0 or less, if `min` equals `max`, if a number is NaN or infinite, or if an interval mixes \
+        months with days or smaller units.",
+    syntax_example = "width_bucket(expr, min, max, num_buckets)",
+    sql_example = r#"```sql
+> SELECT width_bucket(5.3, 0.2, 10.6, 5);
+3
+> SELECT width_bucket(-0.9, 5.2, 0.5, 2);
+3
+> SELECT width_bucket(8.1, 0.0, 5.7, 4);
+5
+> SELECT width_bucket(INTERVAL '1' DAY, INTERVAL '0' DAY, INTERVAL '10' DAY, 10);
+2
+```"#,
+    argument(
+        name = "expr",
+        description = "Numeric, duration or interval value to place in a bucket. NULL returns NULL."
+    ),
+    argument(
+        name = "min",
+        description = "Start of the range, of the same kind as `expr`. NULL returns NULL."
+    ),
+    argument(
+        name = "max",
+        description = "End of the range, of the same kind as `expr`. NULL returns NULL."
+    ),
+    argument(
+        name = "num_buckets",
+        description = "Integer number of buckets. 0 or less, or NULL, returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkWidthBucket {
     signature: Signature,
@@ -127,6 +160,12 @@ impl ScalarUDFImpl for SparkWidthBucket {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(Int64)
+    }
+
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -271,12 +310,9 @@ macro_rules! width_bucket_kernel_impl {
                     }
                 }
 
-                let ord = match l.partial_cmp(&h) {
-                    Some(o) => o,
-                    None => {
-                        b.append_null();
-                        continue;
-                    }
+                let Some(ord) = l.partial_cmp(&h) else {
+                    b.append_null();
+                    continue;
                 };
                 if ord == std::cmp::Ordering::Equal {
                     b.append_null();
@@ -365,7 +401,6 @@ pub(crate) fn width_bucket_interval_mdn_exact(
             b.append_null();
             continue;
         }
-        let next_bucket = buckets + 1;
 
         let x = v.value(i);
         let l = lo.value(i);
@@ -385,40 +420,10 @@ pub(crate) fn width_bucket_interval_mdn_exact(
             let l_m = l.months as f64;
             let h_m = h.months as f64;
 
-            if asc {
-                if x_m < l_m {
-                    b.append_value(0);
-                    continue;
-                }
-                if x_m >= h_m {
-                    b.append_value(next_bucket);
-                    continue;
-                }
-            } else {
-                if x_m > l_m {
-                    b.append_value(0);
-                    continue;
-                }
-                if x_m <= h_m {
-                    b.append_value(next_bucket);
-                    continue;
-                }
+            match bucket_from_f64(x_m, l_m, h_m, buckets, asc) {
+                Some(bucket) => b.append_value(bucket),
+                None => b.append_null(),
             }
-
-            let width = (h_m - l_m) / (buckets as f64);
-            if width == 0.0 || !width.is_finite() {
-                b.append_null();
-                continue;
-            }
-
-            let mut bucket = ((x_m - l_m) / width).floor() as i64 + 1;
-            if bucket < 1 {
-                bucket = 1;
-            }
-            if bucket > next_bucket {
-                bucket = next_bucket;
-            }
-            b.append_value(bucket);
             continue;
         }
 
@@ -436,40 +441,10 @@ pub(crate) fn width_bucket_interval_mdn_exact(
             let l_f = 0.0;
             let h_f = hf as f64;
 
-            if asc {
-                if x_f < l_f {
-                    b.append_value(0);
-                    continue;
-                }
-                if x_f >= h_f {
-                    b.append_value(next_bucket);
-                    continue;
-                }
-            } else {
-                if x_f > l_f {
-                    b.append_value(0);
-                    continue;
-                }
-                if x_f <= h_f {
-                    b.append_value(next_bucket);
-                    continue;
-                }
+            match bucket_from_f64(x_f, l_f, h_f, buckets, asc) {
+                Some(bucket) => b.append_value(bucket),
+                None => b.append_null(),
             }
-
-            let width = (h_f - l_f) / (buckets as f64);
-            if width == 0.0 || !width.is_finite() {
-                b.append_null();
-                continue;
-            }
-
-            let mut bucket = ((x_f - l_f) / width).floor() as i64 + 1;
-            if bucket < 1 {
-                bucket = 1;
-            }
-            if bucket > next_bucket {
-                bucket = next_bucket;
-            }
-            b.append_value(bucket);
             continue;
         }
 
@@ -477,6 +452,52 @@ pub(crate) fn width_bucket_interval_mdn_exact(
     }
 
     b.finish()
+}
+
+/// Computes the bucket number for a value `x` projected onto `f64`,
+/// given the range endpoints `l` and `h` split into `num_buckets` buckets.
+///
+/// Returns `Some(0)` when `x` falls below the range and
+/// `Some(num_buckets + 1)` when it falls above it. Returns `None` when the
+/// bucket width is zero or non-finite, in which case the result is null.
+fn bucket_from_f64(
+    x: f64,
+    l: f64,
+    h: f64,
+    num_buckets: i64,
+    ascending: bool,
+) -> Option<i64> {
+    let next_bucket = num_buckets + 1;
+
+    if ascending {
+        if x < l {
+            return Some(0);
+        }
+        if x >= h {
+            return Some(next_bucket);
+        }
+    } else {
+        if x > l {
+            return Some(0);
+        }
+        if x <= h {
+            return Some(next_bucket);
+        }
+    }
+
+    let width = (h - l) / (num_buckets as f64);
+    if width == 0.0 || !width.is_finite() {
+        return None;
+    }
+
+    let mut bucket = ((x - l) / width).floor() as i64 + 1;
+    if bucket < 1 {
+        bucket = 1;
+    }
+    if bucket > next_bucket {
+        bucket = next_bucket;
+    }
+    Some(bucket)
 }
 
 #[cfg(test)]

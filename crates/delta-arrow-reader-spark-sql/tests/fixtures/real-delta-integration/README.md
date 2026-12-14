@@ -60,9 +60,11 @@ pruning for a retained OR expression.
 
 ## Read-only analytics on registered Delta tables
 
-The test loads the [Spark 4.2.0 queries and answers][queries] from the
-`spark-sql-conformance` dev dependency. DAR registers the Delta tables and
-runs each read-only statement in UTC with ANSI off and on.
+The test runs against every Spark release bundled with the
+`spark-sql-conformance` dev dependency. Each release has its own queries
+and answers ([Spark 4.2.0][queries42], [Spark 4.3.0][queries43]). DAR
+runs each statement against the same Delta snapshots in UTC with ANSI
+off and on.
 
 | Query | Form exercised |
 | --- | --- |
@@ -82,11 +84,12 @@ runs each read-only statement in UTC with ANSI off and on.
 The [capture script][capture] creates temporary Spark views with the logical
 rows of the two fixtures. The partitioned customer table has nine rows. The
 lookup table has three after a deletion vector removes ID 2. To rebuild the
-reference, run `uv run --script fixtures/capture_registered_queries.py` in
-the conformance repository at tag `v0.1.0`.
+reference, run `python3 fixtures/reference.py capture 4.3.0` from the
+conformance repository at tag `v0.2.0`. Substitute `4.2.0` for the older release.
 
-[queries]: https://github.com/mag1cfrog/spark-sql-conformance/blob/v0.1.0/fixtures/registered-queries.json
-[capture]: https://github.com/mag1cfrog/spark-sql-conformance/blob/v0.1.0/fixtures/capture_registered_queries.py
+[queries42]: https://github.com/mag1cfrog/spark-sql-conformance/blob/v0.2.0/fixtures/references/4.2.0/registered-queries.json
+[queries43]: https://github.com/mag1cfrog/spark-sql-conformance/blob/v0.2.0/fixtures/references/4.3.0/registered-queries.json
+[capture]: https://github.com/mag1cfrog/spark-sql-conformance/blob/v0.2.0/fixtures/reference.py
 
 DAR reads the actual Delta snapshots through the Spark SQL frontend. The two
 input queries check the rows visible on each side. All queries check the

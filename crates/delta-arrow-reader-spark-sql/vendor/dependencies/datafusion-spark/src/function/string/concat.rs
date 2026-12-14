@@ -1,43 +1,45 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::datatypes::{DataType, Field};
 use datafusion_common::arrow::datatypes::FieldRef;
 use datafusion_common::{Result, ScalarValue};
 use datafusion_expr::ReturnFieldArgs;
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::string::concat::ConcatFunc;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
 use crate::function::null_utils::{
     NullMaskResolution, apply_null_mask, compute_null_mask,
 };
 
-/// Spark-compatible `concat` expression
+/// Spark-compatible `concat` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#concat>
-///
-/// Concatenates multiple input strings into a single string.
-/// Returns NULL if any input is NULL.
-///
-/// Differences with DataFusion concat:
-/// - Support 0 arguments
-/// - Return NULL if any input is NULL
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Concatenates the arguments into a single string, or binary if all arguments are binary. \
+        Returns NULL if any argument is NULL, whereas DataFusion's `concat` skips NULL arguments. \
+        Unlike DataFusion's `concat`, it also accepts zero arguments and then returns an empty string.",
+    syntax_example = "concat([expr1[, ..., exprN]])",
+    sql_example = r#"```sql
+> SELECT concat('Spark', 'SQL');
+SparkSQL
+> SELECT concat('Spark', 'SQL', NULL);
+NULL
+> SELECT concat();
+-- empty string
+```"#,
+    argument(
+        name = "expr",
+        description = "String or binary expressions to concatenate. Any NULL makes the result NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkConcat {
     signature: Signature,
@@ -58,6 +60,10 @@ impl SparkConcat {
 }
 
 impl ScalarUDFImpl for SparkConcat {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "concat"
     }
@@ -71,8 +77,13 @@ impl ScalarUDFImpl for SparkConcat {
     }
 
     fn coerce_types(&self, arg_types: &[DataType]) -> Result<Vec<DataType>> {
-        // Accept any string types, including zero arguments
-        Ok(arg_types.to_vec())
+        if arg_types.is_empty() {
+            // Spark semantics: allow concat with zero arguments
+            Ok(vec![])
+        } else {
+            // Use concat coercion rules
+            ConcatFunc::new().coerce_types(arg_types)
+        }
     }
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         datafusion_common::internal_err!(
@@ -80,19 +91,15 @@ impl ScalarUDFImpl for SparkConcat {
         )
     }
     fn return_field_from_args(&self, args: ReturnFieldArgs<'_>) -> Result<FieldRef> {
-        use DataType::*;
-
         // Spark semantics: concat returns NULL if ANY input is NULL
         let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
 
-        // Determine return type: Utf8View > LargeUtf8 > Utf8
-        let mut dt = &Utf8;
-        for field in args.arg_fields {
-            let data_type = field.data_type();
-            if data_type == &Utf8View || (data_type == &LargeUtf8 && dt != &Utf8View) {
-                dt = data_type;
-            }
-        }
+        let arg_types: Vec<DataType> = args
+            .arg_fields
+            .iter()
+            .map(|f| f.data_type().clone())
+            .collect();
+        let dt = ConcatFunc::new().return_type(&arg_types)?;
 
         Ok(Arc::new(Field::new("concat", dt.clone(), nullable)))
     }
@@ -113,17 +120,9 @@ fn spark_concat(args: ScalarFunctionArgs) -> Result<ColumnarValue> {
     // Handle zero-argument case: return empty string
     if arg_values.is_empty() {
         let return_type = return_field.data_type();
-        return match return_type {
-            DataType::Utf8View => Ok(ColumnarValue::Scalar(ScalarValue::Utf8View(Some(
-                String::new(),
-            )))),
-            DataType::LargeUtf8 => Ok(ColumnarValue::Scalar(ScalarValue::LargeUtf8(
-                Some(String::new()),
-            ))),
-            _ => Ok(ColumnarValue::Scalar(ScalarValue::Utf8(
-                Some(String::new()),
-            ))),
-        };
+        return Ok(ColumnarValue::Scalar(ScalarValue::new_default(
+            return_type,
+        )?));
     }
 
     // Step 1: Check for NULL mask in incoming args
@@ -132,13 +131,9 @@ fn spark_concat(args: ScalarFunctionArgs) -> Result<ColumnarValue> {
     // If all scalars and any is NULL, return NULL immediately
     if matches!(null_mask, NullMaskResolution::ReturnNull) {
         let return_type = return_field.data_type();
-        return match return_type {
-            DataType::Utf8View => Ok(ColumnarValue::Scalar(ScalarValue::Utf8View(None))),
-            DataType::LargeUtf8 => {
-                Ok(ColumnarValue::Scalar(ScalarValue::LargeUtf8(None)))
-            }
-            _ => Ok(ColumnarValue::Scalar(ScalarValue::Utf8(None))),
-        };
+        return Ok(ColumnarValue::Scalar(ScalarValue::try_new_null(
+            return_type,
+        )?));
     }
 
     // Step 2: Delegate to DataFusion's concat

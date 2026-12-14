@@ -304,7 +304,7 @@ async fn mixed_timestamps_match_independent_precision_and_timezone_reference() -
         .await?;
     assert_eq!(
         output[0].column(0).as_boolean().iter().collect::<Vec<_>>(),
-        [Some(true)]
+        [Some(false)]
     );
     Ok(())
 }

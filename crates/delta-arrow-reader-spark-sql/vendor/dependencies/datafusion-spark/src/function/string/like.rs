@@ -1,33 +1,52 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::ArrayRef;
 use arrow::compute::like;
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, FieldRef};
 use datafusion_common::{Result, exec_err, internal_err};
 use datafusion_expr::ColumnarValue;
 use datafusion_expr::{
-    ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// LIKE function for case-sensitive pattern matching
+/// Spark's `Like` is a null-intolerant `BinaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `like` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#like>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns true if `str` matches `pattern`, case-sensitively. \
+        In the pattern, `_` matches any one character and `%` matches any sequence of characters. \
+        Returns NULL if either argument is NULL. \
+        This is the function form of the `LIKE` operator, which DataFusion supports only as an operator. \
+        Spark's optional third `escape` argument is not supported.",
+    syntax_example = "like(str, pattern)",
+    sql_example = r#"```sql
+> SELECT like('Spark', '_park');
+true
+> SELECT like('Spark', 'SP%');
+false
+> SELECT like(NULL, '_park');
+NULL
+```"#,
+    argument(
+        name = "str",
+        description = "String expression to match. NULL returns NULL."
+    ),
+    argument(
+        name = "pattern",
+        description = "String pattern, using `_` and `%` as wildcards. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkLike {
     signature: Signature,
@@ -48,6 +67,10 @@ impl SparkLike {
 }
 
 impl ScalarUDFImpl for SparkLike {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "like"
     }
@@ -61,13 +84,10 @@ impl ScalarUDFImpl for SparkLike {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
-        Ok(Arc::new(Field::new(
-            self.name(),
-            DataType::Boolean,
-            nullable,
-        )))
+        Ok(NULLABILITY.return_field(self.name(), DataType::Boolean, args.arg_fields))
     }
+
+    spark_nullability!(NULLABILITY);
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         make_scalar_function(spark_like, vec![])(&args.args)
@@ -90,6 +110,7 @@ mod tests {
     use crate::function::utils::test::test_scalar_function;
     use arrow::array::{Array, BooleanArray};
     use arrow::datatypes::DataType::Boolean;
+    use arrow::datatypes::Field;
     use datafusion_common::ScalarValue;
 
     macro_rules! test_like_string_invoke {

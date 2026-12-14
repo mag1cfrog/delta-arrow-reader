@@ -589,7 +589,7 @@ mod tests {
                 for nullable in [false, true] {
                     let input = Arc::new(
                         Field::new("input", data_type.clone(), nullable)
-                            .with_metadata([("source".into(), "discard".into())].into()),
+                            .with_metadata([("source", "discard")]),
                     );
                     let actual = udf.return_field_from_args(ReturnFieldArgs {
                         arg_fields: &[input],

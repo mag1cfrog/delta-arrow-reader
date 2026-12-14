@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow::array::{Array, ArrayRef, Int64Builder};
 use arrow::datatypes::{DataType, Field, FieldRef};
@@ -23,15 +10,49 @@ use datafusion_common::{
     Result, ScalarValue, exec_err, internal_err, utils::take_function_args,
 };
 use datafusion_expr::{
-    ArrayFunctionArgument, ArrayFunctionSignature, ColumnarValue, ReturnFieldArgs,
-    ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature, Volatility,
+    ArrayFunctionArgument, ArrayFunctionSignature, ColumnarValue, Documentation,
+    ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
+    Volatility,
 };
 use datafusion_functions_nested::extract::array_slice_udf;
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark slice function implementation
-/// Main difference from DataFusion's array_slice is that the third argument is the length of the slice and not the end index.
+use crate::function::nullability::{SparkNullability, spark_nullability};
+
+/// Spark's `Slice` is a null-intolerant `TernaryExpression`.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant();
+
+/// Spark-compatible `slice` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#slice>
+#[user_doc(
+    doc_section(label = "Array Functions"),
+    description = "Returns the part of array `x` that starts at `start` and is at most `length` elements long. \
+        Unlike DataFusion's `array_slice`, the third argument is a length, not an end index. \
+        Positions are 1-based, and a negative `start` counts from the end of the array (-1 is the last element). \
+        A `start` past the end, or one that counts back past the first element, returns an empty array, \
+        and a `length` that runs past the end is clamped. \
+        A `start` of 0 or a negative `length` is an error. Returns NULL if any argument is NULL.",
+    syntax_example = "slice(x, start, length)",
+    sql_example = r#"```sql
+> SELECT slice(array(1, 2, 3, 4), 2, 2);
+[2, 3]
+> SELECT slice(array(1, 2, 3, 4), -2, 2);
+[3, 4]
+> SELECT slice(array(1, 2, 3, 4), 100, 2);
+[]
+```"#,
+    argument(name = "x", description = "Array to slice. NULL returns NULL."),
+    argument(
+        name = "start",
+        description = "Integer start position, 1-based. A negative value counts from the end of the array. 0 is an error."
+    ),
+    argument(
+        name = "length",
+        description = "Integer maximum number of elements to return. A negative value is an error."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkSlice {
     signature: Signature,
@@ -78,8 +99,6 @@ impl ScalarUDFImpl for SparkSlice {
     }
 
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
-
         let data_type = match args.arg_fields[0].data_type() {
             DataType::Null => {
                 DataType::List(Arc::new(Field::new_list_field(DataType::Null, true)))
@@ -87,7 +106,13 @@ impl ScalarUDFImpl for SparkSlice {
             dt => dt.clone(),
         };
 
-        Ok(Arc::new(Field::new("slice", data_type, nullable)))
+        Ok(NULLABILITY.return_field("slice", data_type, args.arg_fields))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(

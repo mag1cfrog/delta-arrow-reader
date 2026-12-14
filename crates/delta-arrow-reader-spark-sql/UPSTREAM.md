@@ -25,8 +25,8 @@ cases](tests/fixtures/real-delta-integration/release/1914.sql.json)
 keep the original unquoted VALUES query and cover aliases on registered
 Delta tables, joins, derived tables and sampling clauses.
 
-The local DataFusion 54.1.0 expression fork preserves output positions
-when mapping functional dependencies through a projection (#1916).
+DataFusion 56 preserves output positions when it maps functional
+dependencies through a projection (#1916). DAR uses that implementation.
 The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/1916.sql.json)
 include the [Mosha grouping suite](https://github.com/apache/spark/blob/v4.2.0/sql/core/src/test/resources/sql-tests/inputs/group-by-all-mosha.sql)
 case 4, with its original rows supplied by a CTE.
@@ -367,32 +367,35 @@ failures and avoiding false missing-column reports.
 
 ## Dependency forks
 
-Eighteen dependencies have local source overrides in this crate's Cargo.toml.
+The Spark workspace overrides 17 dependencies in [Cargo.toml](Cargo.toml).
+The reader and CLI use their own workspace and lockfile. DataFusion 56
+handles sliding MIN/MAX on empty frames, so the Spark workspace also uses
+the registry build of `datafusion-functions-aggregate`.
 
 | Source | Version | Retained changes |
 | --- | --- | --- |
-| DataFusion common | 54.1.0 | Preserve complete list element Fields during scalar conversion and scalar casts |
-| DataFusion expression and execution crates | 54.1.0 | Spark coercion and nullability, subquery preparation, filtering and sorting, and accepted arithmetic execution changes |
-| DataFusion aggregate functions | 54.1.0 | Clear cached sliding MIN/MAX values when no contributing value remains; expose shallow MovingMin queue buffer accounting |
-| DataFusion nested functions | 54.1.0 | Match native MAP_ENTRIES physical entry fields to the declared list type |
-| DataFusion Spark | 54.1.0 | Reuse fixed Float64 WIDTH_BUCKET bounds and count |
-| DataFusion datasource | 54.1.0 | Supply the owned complete table schema width when unprojecting filters, including custom file sources |
-| DataFusion SQL | 54.1.0 | Unparse explicit NULL RANGE bounds as typed expressions and preserve native UNBOUNDED sentinels |
-| Arrow array, arithmetic and cast crates | 58.4.0 | Accepted cast, checked arithmetic, buffer handling and logical List child validation changes |
+| DataFusion common | 56.0.0 | Preserve list element fields and check for decimal overflow before rewriting casts |
+| DataFusion expression and execution crates | 56.0.0 | Keep Spark-specific coercion, row error order, subquery bindings, hidden sort columns and window frames |
+| DataFusion nested functions | 56.0.0 | Preserve MAP_ENTRIES fields and support mixed offsets in MAP |
+| DataFusion Spark | 56.1.0 | Reuse fixed WIDTH_BUCKET bounds and literal JSON_TUPLE keys within a batch |
+| DataFusion datasource | 56.0.0 | Use the full table width when mapping filters through projections on custom file sources |
+| DataFusion SQL | 56.0.0 | Distinguish explicit NULL RANGE bounds from UNBOUNDED when generating SQL |
+| Arrow array, arithmetic and cast crates | 60.2.0 | Handle checked arithmetic, binary slices and strict string parsing up to the first error |
 | lexical-parse-float | 1.0.6 | Hexadecimal floating-point parsing used by Spark string casts |
 | xot | 0.31.2 | Standard iterators for level order, namespace lookup and serialization |
 
-The JSON inventory lists each package and its original crates.io archive checksum.
-Unmodified files came from those archives, rather than mutable Cargo source caches.
-Modified dependency files carry a DAR notice. The source is checked in directly;
-the historical patch files are evidence, not build-time dependencies.
+The [source inventory](source-provenance.json) lists each package and the
+checksum of its crates.io archive. Modified dependency files carry a DAR
+notice. Cargo builds the checked-in source directly. Historical patch
+files record earlier changes.
 
 The release NOTICE records the upstream release commits for the local forks.
 
 | Source | Upstream commit |
 | --- | --- |
-| Arrow Rust 58.4.0 | `0ff81c1215cc026a1de93ce3d2078df1ecba6f09` |
-| DataFusion 54.1.0 | `0d1f2ebe2cc97c91b736bc0a160b5b73cf40437a` |
+| Arrow Rust 60.2.0 | `5d46410e46b2f5c09fc5dbdef856efcc28541c85` |
+| DataFusion 56.0.0 | `7e7ae72a820e2bf87da1205b96639fba334ed2f7` |
+| DataFusion Spark 56.1.0 | `a803521da618c2bed74be4eae5a4c7330f15b5c7` |
 | rust-lexical, lexical-parse-float 1.0.6 | `ddfc0f6bfcc0085ff982f567f41f24a5541a14ea` |
 
 Sail's `jiter` dependency uses the upstream 0.16.0 release for the linked
@@ -405,22 +408,28 @@ are off.
 The xot fork starts at upstream commit `4a44505f23844d6101a8da7397e434562b1ac513`.
 Its three generator sites now use standard iterators, removing genawaiter and
 both of its macro packages. The upstream crate's traversal and serialization
-tests are retained. The xot change brought the linked root to sixteen patches.
+tests are retained.
 [Upstream xot source](https://github.com/faassen/xot/tree/4a44505f23844d6101a8da7397e434562b1ac513)
 
-The DataFusion nested-functions fork adds the seventeenth patch. Native
-MAP_ENTRIES keeps the declared `key` and `value` fields. When the input uses
-other entry names, it reuses the child arrays under the declared fields.
+In the DataFusion nested-functions fork, MAP_ENTRIES keeps the declared
+`key` and `value` fields. When the input uses other entry names, it reuses
+the child arrays under the declared fields.
 The list keeps the original offsets and NULL bitmap. Invalid layouts return
 an Arrow error through the checked constructors.
 
-The DataFusion optimizer backports [upstream PR #23704](https://github.com/apache/datafusion/pull/23704)
-from commit `c111f0a9ff9e56da416c162257a31d3355461f56`. It applies the existing
-regex coercion to `SimilarTo`, which Sail uses for REGEXP/RLIKE operators and
-`regexp`, `regexp_like` and `rlike` function aliases. Physical regex dispatch
-returns a checked error for mismatched arrays constructed without the analyzer.
+DataFusion 56 treats SIMILAR TO as a whole-string SQL pattern. Spark
+REGEXP and RLIKE search for a match anywhere in the string. The Sail
+resolver uses DataFusion's regex operator for these searches, including
+patterns supplied by a column. A short literal word can use LIKE with
+a wildcard on each side.
 The [operand tests](tests/regex_operand_coercion.rs) cover string representations,
 NULLs, dictionary behavior, flags, required errors and native SQL admission.
+
+Before simplifying a comparison with a decimal cast, both optimizers check
+that the target can hold the integral part of every input. Otherwise a
+rewrite could hide a CAST overflow or change a TRY_CAST NULL into a boolean.
+LPAD and RPAD also skip negative and out-of-range lengths when reserving
+output space. Each row still goes through the length check.
 
 Typed List and LargeList literals retain their complete element fields when
 converted from Arrow rows or cast to a declared list type. For example, an
@@ -452,7 +461,7 @@ strict error or become NULL in safe casts. The
 [binary slice tests](tests/binary_slice_casts.rs) cover these storage boundaries
 and a guarded CASE cast.
 
-Required List and LargeList elements use an exact logical NULL check when child
+Arrow 60 checks required List and LargeList elements for logical NULLs when child
 storage reports conservative nullability. Unused dictionary NULL values,
 inactive Union children and NULL runs outside a sliced child's logical range
 therefore retain their original child arrays, buffers and declarations. Logical
@@ -460,7 +469,7 @@ NULLs in the child array still fail construction, including under NULL parents
 or empty parent offsets. The existing offset, type and validity-length checks
 remain in place.
 
-Single-field dense Union NULL gathering uses the field's actual type ID. This
+Arrow also uses the actual type ID when gathering NULLs from a single-field dense Union. This
 keeps a selected NULL visible when the field ID is nonzero, so the List check
 cannot accept it as a required element. The
 [constructor tests](tests/array_functions/list_constructor_logical_nulls.rs) cover both list
@@ -491,13 +500,11 @@ constructs the scan and projection through the original code. The
 [wide attribution](benches/reports/planning-1390-round3-wide-attribution.md)
 identified the repeated lookups in this rule.
 
-DataFusion's `projection_schema` skips remapping column positions when
-the input schema has no functional dependencies and the projection has
-no wildcard. Field resolution and validation still run. For constrained inputs, `datafusion-expr/src/logical_plan/plan.rs` now
-reserves a position even when a projected expression has no matching input
-field. Wildcards use their expanded output width. This keeps later grouped
-columns in their original output slots when pruning ORDER BY (#1916).
-The original fast path addresses the dependency lookup attributed in the
+DataFusion 56 handles projection dependencies and ORDER BY pruning in
+`projection_schema`. An expression with no matching input column still
+occupies an output position. This keeps later grouped columns in their
+original slots (#1916).
+The original dependency lookup appears in the
 [wide planning report](benches/reports/planning-1390-round2-wide-metadata.md).
 The [schema tests](tests/projection_columns/dependencies.rs) check both routes.
 
@@ -558,9 +565,9 @@ its existing type and storage rules. Native DataFusion SQL
 continues to use its own ordering. The [ordering and frame references](tests/fixtures/README.md#nested-ordering-and-window-frames)
 cover the separate query and window consumers.
 
-Spark FLOAT/DOUBLE MIN/MAX use a private Sail planning adapter with typed
-scalar/group state and a retractable typed payload wrapper over DataFusion's
-existing MovingMin queue. Shared comparison normalization operates on copies;
+Spark FLOAT/DOUBLE MIN/MAX use a Sail adapter with typed scalar and
+group state. Sliding windows keep candidate values and arrival numbers in
+a deque. Expired candidates leave the front. The comparison uses a copy so
 the selected input bits remain intact. Equal keys retain the left value during
 updates and merges, and ordered windows retain the earliest eligible value in
 the current frame. Spark can remove upstream aggregate sorts, so unordered
@@ -574,10 +581,9 @@ proven empty/all-NULL results and a single non-NULL, nonzero, non-NaN maximum.
 Ordinary bounds do not establish NaN absence or an observed zero sign; the
 DataFusion column-statistics contract has no NaN count. Other cases retain the
 typed scan/aggregate path. These restrictions prevent incorrect shortcut
-answers without changing native optimization rules. The added MovingMin
-`buffer_bytes` accessor counts both retained queue buffer capacities, excluding
-inline state and allocations owned by a generic element; the Spark element
-stores only inline values. The [extrema references](tests/fixtures/README.md#floating-minmax)
+answers without changing native optimization rules. The accumulator counts
+the deque's allocated capacity and its own inline state.
+The [extrema references](tests/fixtures/README.md#floating-minmax)
 cover returned bits, schemas, filters, DISTINCT and native controls.
 
 ### Interval expression names
@@ -1738,8 +1744,8 @@ constant zero-count cases, and the existing STRING-to-BOOLEAN function supplies
 ANSI input conversion. The [COUNT_IF references](tests/fixtures/README.md#count_if-aggregate-filters)
 cover results, schema and error boundaries.
 
-Sliding MIN/MAX reset their cached result to a typed NULL when their moving
-collection becomes empty. MIN/MAX value comparison and retraction retain their
+DataFusion 56 returns a typed NULL when a sliding MIN/MAX frame has no
+contributing values. MIN/MAX value comparison and retraction retain their
 native Arrow and DataFusion implementations. The [window extrema references](tests/fixtures/README.md#sliding-window-extrema)
 check values leaving and reentering frames through native DataFusion SQL and
 the Spark frontend.
@@ -1908,19 +1914,11 @@ SUBSTR and SUBSTRING reuse DataFusion Spark's Unicode substring kernel. Binary
 ranges retain Spark's Java INT arithmetic and zero padding through a small
 native adapter, preserving Binary, LargeBinary and BinaryView results. An omitted
 length is INT_MAX for both strings and binary values.
-The #1388 row-cost adaptation delegates only Utf8View inputs with non-NULL scalar
-Int64 position 1 and nonnegative scalar Int64 length to the installed
-`datafusion_functions::unicode::substr()` singleton. This removes the registry
-`datafusion-spark` 54.1.0 kernel's unconditional positional-length calculation,
-including the full character count on the measured short-prefix path, and reuses
-DataFusion's Unicode slicing and view builder. The
-registry package retains Cargo.lock checksum
-`a1ccd16a6949503e56c084df1b90c8889db826ec9347d2f0f51a7837d6fa011e`;
-this adaptation does not create a dependency fork. The Utf8View guard preserves
-the old result storage. Position 1 also keeps the delegated view's byte offset
-unchanged: other positive positions can overflow the native builder's u32 offset
-addition for valid views into buffers larger than 4 GiB. Every other storage,
-bound form and position retains the existing implementation. The private
+For Utf8 arrays with a positive scalar position and nonnegative scalar length,
+DAR calls DataFusion's Unicode SUBSTR kernel. For Utf8View, the fast path
+requires position 1 so the original byte offset stays valid even in a buffer
+larger than 4 GiB. Short ASCII prefixes can fit inline. Other prefixes use
+the same Unicode kernel. The private
 closed-lambda and async evaluation paths remain unchanged. The
 [focused corpus](vendor/sail/crates/sail-function/tests/fixtures/substring-row-cost-1388-inputs.json)
 compares scalar/column calls directly with the old kernel; the
@@ -2552,8 +2550,9 @@ Canonicalizing the operator here gives projections, nested expressions and
 outer-query binding the same RLIKE name. The predicate registry already maps
 both spellings to one implementation, and the formatter uses the canonical
 function name. Explicit aliases and function calls keep their existing paths.
-The [operator references](tests/fixtures/README.md#regexp-operator-names) cover
-these consumers and retain the separate #1079 constant-pattern timing gap.
+The [operator references](tests/fixtures/README.md#regexp-operator-names) also
+check when invalid patterns fail. Constant patterns fail during optimization
+and patterns read from a column fail during execution (#1079).
 
 ### REGEXP_REPLACE position INT coercion
 
@@ -3760,7 +3759,7 @@ form go through the original adapter.
 
 The macOS profile measured argument preparation at about 8% of the
 WIDTH_BUCKET adapter. The Spark workspace selects a local copy of
-datafusion-spark 54.1.0 from its published archive. With a Float64
+datafusion-spark 56.1.0 from its published archive. With a Float64
 array and suitable literal bounds and count, the kernel computes the
 bucket width, direction and upper bucket number once per batch. The
 original array adapter handles other types, degenerate widths and counts
@@ -3770,7 +3769,7 @@ outside the guarded range.
 
 The JSON_TUPLE implementation in
 `vendor/dependencies/datafusion-spark/src/function/json/json_tuple.rs`
-comes from the published datafusion-spark 54.1.0 crate. For a JSON column
+comes from the published datafusion-spark 56.1.0 crate. For a JSON column
 with literal field names it now keeps one string per field for the batch.
 The existing conversion still validates the lengths of array arguments.
 Parsing, result field names, nullability and string conversion use the
@@ -3812,11 +3811,10 @@ offsets, validity, child types and field nullability are preserved.
 
 ### Native MAP list broadcast (#1693)
 
-The local `datafusion-functions-nested` 54.1.0 fork changes
+The local `datafusion-functions-nested` 56.0.0 fork changes
 `src/map.rs::make_map_batch`. The published crate archive has SHA-256
-`75f0bdfeef16d96417b9632ef855645376b242e9006a126dfd0bedfc54a93f5f`.
-Before this correction the local map.rs was byte-identical to the published
-source. Mixed scalar and array calls now broadcast the complete scalar list,
+`4d9d0f96a05df677b91a49eb41c29605bae6e63e56889b07deab2b7aba77032e`.
+Mixed scalar and array calls now broadcast the complete scalar list,
 including its validity. A constant NULL key list produces a typed NULL map.
 The existing batch code still validates keys and constructs entries.
 

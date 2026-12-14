@@ -1,20 +1,8 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use datafusion_macros::user_doc;
 use std::fmt::Write;
 use std::sync::Arc;
 
@@ -33,12 +21,44 @@ use datafusion_common::{
     DataFusionError, Result, ScalarValue, exec_datafusion_err, exec_err, plan_err,
 };
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    TypeSignature, Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, TypeSignature, Volatility,
 };
 
-/// Spark-compatible `format_string` expression
+/// Spark-compatible `format_string` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#format_string>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns a string formatted from a printf-style format string, following Java's `java.util.Formatter` \
+        as Spark does. DataFusion has no built-in equivalent. \
+        Supports the `%s`, `%b`, `%c`, `%d`, `%o`, `%x`, `%e`, `%f`, `%g`, `%a` and `%t` (date/time) conversions \
+        and their uppercase forms, the `-`, `+`, ` `, `0`, `#`, `,` and `(` flags, width and precision, \
+        and positional (`%2$s`) and relative (`%<s`) argument references. \
+        A NULL format string returns NULL, while a NULL argument is formatted as `null`. \
+        It is an error if there are too few arguments or an argument does not fit its conversion. \
+        `%h` and `%H` (hash code) are not supported and return an error.",
+    syntax_example = "format_string(format[, arg1[, ..., argN]])",
+    alternative_syntax = "printf(format[, arg1[, ..., argN]])",
+    sql_example = r#"```sql
+> SELECT format_string('Hello World %d %s', 100, 'days');
+Hello World 100 days
+> SELECT format_string('%2$s %1$d', 42, 'test');
+test 42
+> SELECT format_string('Precision: %.2f', 3.14159);
+Precision: 3.14
+> SELECT format_string('Value: %s', NULL);
+Value: null
+```"#,
+    argument(
+        name = "format",
+        description = "String format specification. NULL returns NULL."
+    ),
+    argument(
+        name = "arg",
+        description = "Values to format. Each must suit the conversion that refers to it. A NULL value is formatted as `null`."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct FormatStringFunc {
     signature: Signature,
@@ -61,6 +81,10 @@ impl FormatStringFunc {
 }
 
 impl ScalarUDFImpl for FormatStringFunc {
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn name(&self) -> &str {
         "format_string"
     }
@@ -124,11 +148,12 @@ impl ScalarUDFImpl for FormatStringFunc {
             | ColumnarValue::Scalar(ScalarValue::Utf8View(Some(fmt))) => {
                 let formatter = Formatter::parse(fmt, &data_types)?;
                 let mut result = Vec::with_capacity(len.unwrap_or(1));
+                let mut scalars = Vec::with_capacity(data_types.len());
                 for i in 0..len.unwrap_or(1) {
-                    let scalars = args.args[1..]
-                        .iter()
-                        .map(|arg| try_to_scalar(arg.clone(), i))
-                        .collect::<Result<Vec<_>>>()?;
+                    scalars.clear();
+                    for arg in &args.args[1..] {
+                        scalars.push(try_to_scalar(arg.clone(), i)?);
+                    }
                     let formatted = formatter.format(&scalars)?;
                     result.push(formatted);
                 }
@@ -158,15 +183,16 @@ impl ScalarUDFImpl for FormatStringFunc {
             }
             ColumnarValue::Array(fmts) => {
                 let mut result = Vec::with_capacity(len.unwrap());
+                let mut scalars = Vec::with_capacity(data_types.len());
                 for i in 0..len.unwrap() {
                     let fmt = ScalarValue::try_from_array(fmts, i)?;
                     match fmt.try_as_str() {
                         Some(Some(fmt)) => {
                             let formatter = Formatter::parse(fmt, &data_types)?;
-                            let scalars = args.args[1..]
-                                .iter()
-                                .map(|arg| try_to_scalar(arg.clone(), i))
-                                .collect::<Result<Vec<_>>>()?;
+                            scalars.clear();
+                            for arg in &args.args[1..] {
+                                scalars.push(try_to_scalar(arg.clone(), i)?);
+                            }
                             let formatted = formatter.format(&scalars)?;
                             result.push(Some(formatted));
                         }
@@ -891,22 +917,84 @@ fn unsigned_to_char(value: u64) -> Result<char> {
     codepoint_to_char(codepoint)
 }
 
-/// Convert a non-null integer scalar to a [`char`] for the `%c` conversion.
-fn integer_scalar_to_char(scalar: &ScalarValue) -> Result<char> {
-    match scalar {
-        ScalarValue::Int8(Some(value)) => signed_to_char(*value as i64),
-        ScalarValue::Int16(Some(value)) => signed_to_char(*value as i64),
-        ScalarValue::Int32(Some(value)) => signed_to_char(*value as i64),
-        ScalarValue::Int64(Some(value)) => signed_to_char(*value),
-        ScalarValue::UInt8(Some(value)) => unsigned_to_char(*value as u64),
-        ScalarValue::UInt16(Some(value)) => unsigned_to_char(*value as u64),
-        ScalarValue::UInt32(Some(value)) => unsigned_to_char(*value as u64),
-        ScalarValue::UInt64(Some(value)) => unsigned_to_char(*value),
-        _ => datafusion_common::internal_err!(
-            "integer_scalar_to_char expects a non-null integer scalar, got {scalar:?}"
-        ),
-    }
+/// Formatting operations that differ between signed and unsigned integer
+/// primitives. Signed values format as decimal for `%d` / `%s` / `%c`, but use
+/// their original bit width for `%x` / `%o` via `unsigned_bits`.
+trait IntegerFormatValue {
+    fn unsigned_bits(self) -> u64;
+
+    fn to_char(self) -> Result<char>;
+
+    fn format_decimal(
+        self,
+        spec: &ConversionSpecifier,
+        writer: &mut String,
+    ) -> Result<()>;
+
+    fn decimal_string(self) -> String;
 }
+
+macro_rules! signed_integer_value {
+    ($source:ty, $unsigned:ty) => {
+        impl IntegerFormatValue for $source {
+            fn unsigned_bits(self) -> u64 {
+                (self as $unsigned) as u64
+            }
+
+            fn to_char(self) -> Result<char> {
+                signed_to_char(self as i64)
+            }
+
+            fn format_decimal(
+                self,
+                spec: &ConversionSpecifier,
+                writer: &mut String,
+            ) -> Result<()> {
+                spec.format_signed(writer, self as i64)
+            }
+
+            fn decimal_string(self) -> String {
+                self.to_string()
+            }
+        }
+    };
+}
+
+signed_integer_value!(i8, u8);
+signed_integer_value!(i16, u16);
+signed_integer_value!(i32, u32);
+signed_integer_value!(i64, u64);
+
+macro_rules! unsigned_integer_value {
+    ($source:ty) => {
+        impl IntegerFormatValue for $source {
+            fn unsigned_bits(self) -> u64 {
+                self as u64
+            }
+
+            fn to_char(self) -> Result<char> {
+                unsigned_to_char(self as u64)
+            }
+
+            fn format_decimal(
+                self,
+                spec: &ConversionSpecifier,
+                writer: &mut String,
+            ) -> Result<()> {
+                spec.format_unsigned(writer, self as u64)
+            }
+
+            fn decimal_string(self) -> String {
+                self.to_string()
+            }
+        }
+    };
+}
+
+unsigned_integer_value!(u8);
+unsigned_integer_value!(u16);
+unsigned_integer_value!(u32);
+unsigned_integer_value!(u64);
 
 impl ConversionSpecifier {
     /// Validates that the grouping separator flag is not used with scientific
@@ -938,191 +1026,32 @@ impl ConversionSpecifier {
                     self.format_string(string, &value.unwrap_or(false).to_string())
                 }
 
-                _ => self.format_boolean(string, value),
+                _ => self.format_boolean(string, value.as_ref()),
             },
-            ScalarValue::Int8(Some(_))
-            | ScalarValue::Int16(Some(_))
-            | ScalarValue::Int32(Some(_))
-            | ScalarValue::Int64(Some(_))
-            | ScalarValue::UInt8(Some(_))
-            | ScalarValue::UInt16(Some(_))
-            | ScalarValue::UInt32(Some(_))
-            | ScalarValue::UInt64(Some(_))
-                if matches!(
-                    self.conversion_type,
-                    ConversionType::CharLower | ConversionType::CharUpper
-                ) =>
-            {
-                self.format_char(string, integer_scalar_to_char(value)?)
+            ScalarValue::Int8(value) => {
+                self.format_integer(string, value.as_ref(), "Int8")
             }
-            ScalarValue::Int8(value) => match (self.conversion_type, value) {
-                (ConversionType::DecInt, Some(value)) => {
-                    self.format_signed(string, *value as i64)
-                }
-                (
-                    ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, (*value as u8) as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for Int8",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::Int16(value) => match (self.conversion_type, value) {
-                (ConversionType::DecInt, Some(value)) => {
-                    self.format_signed(string, *value as i64)
-                }
-                (
-                    ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, (*value as u16) as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for Int16",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::Int32(value) => match (self.conversion_type, value) {
-                (ConversionType::DecInt, Some(value)) => {
-                    self.format_signed(string, *value as i64)
-                }
-                (
-                    ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, (*value as u32) as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for Int32",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::Int64(value) => match (self.conversion_type, value) {
-                (ConversionType::DecInt, Some(value)) => {
-                    self.format_signed(string, *value)
-                }
-                (
-                    ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, *value as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for Int64",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::UInt8(value) => match (self.conversion_type, value) {
-                (
-                    ConversionType::DecInt
-                    | ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, *value as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for UInt8",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::UInt16(value) => match (self.conversion_type, value) {
-                (
-                    ConversionType::DecInt
-                    | ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, *value as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for UInt16",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::UInt32(value) => match (self.conversion_type, value) {
-                (
-                    ConversionType::DecInt
-                    | ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, *value as u64),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for UInt32",
-                        self.conversion_type
-                    )
-                }
-            },
-            ScalarValue::UInt64(value) => match (self.conversion_type, value) {
-                (
-                    ConversionType::DecInt
-                    | ConversionType::HexIntLower
-                    | ConversionType::HexIntUpper
-                    | ConversionType::OctInt,
-                    Some(value),
-                ) => self.format_unsigned(string, *value),
-                (
-                    ConversionType::StringLower | ConversionType::StringUpper,
-                    Some(value),
-                ) => self.format_string(string, &value.to_string()),
-                (t, None) if t.supports_integer() => self.format_string(string, "null"),
-                _ => {
-                    exec_err!(
-                        "Invalid conversion type: {:?} for UInt64",
-                        self.conversion_type
-                    )
-                }
-            },
+            ScalarValue::Int16(value) => {
+                self.format_integer(string, value.as_ref(), "Int16")
+            }
+            ScalarValue::Int32(value) => {
+                self.format_integer(string, value.as_ref(), "Int32")
+            }
+            ScalarValue::Int64(value) => {
+                self.format_integer(string, value.as_ref(), "Int64")
+            }
+            ScalarValue::UInt8(value) => {
+                self.format_integer(string, value.as_ref(), "UInt8")
+            }
+            ScalarValue::UInt16(value) => {
+                self.format_integer(string, value.as_ref(), "UInt16")
+            }
+            ScalarValue::UInt32(value) => {
+                self.format_integer(string, value.as_ref(), "UInt32")
+            }
+            ScalarValue::UInt64(value) => {
+                self.format_integer(string, value.as_ref(), "UInt64")
+            }
             ScalarValue::Float16(value) => match (self.conversion_type, value) {
                 (
                     ConversionType::DecFloatLower
@@ -1296,7 +1225,7 @@ impl ConversionSpecifier {
                 (
                     ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                     Some(value),
-                ) => self.format_time(string, *value as i64 * 1000000000, &None),
+                ) => self.format_time(string, *value as i64 * 1000000000, None),
                 (
                     ConversionType::StringLower | ConversionType::StringUpper,
                     Some(value),
@@ -1314,7 +1243,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, *value as i64 * 1000000, &None),
+                    ) => self.format_time(string, *value as i64 * 1000000, None),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1333,7 +1262,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, *value * 1000, &None),
+                    ) => self.format_time(string, *value * 1000, None),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1351,7 +1280,7 @@ impl ConversionSpecifier {
                 (
                     ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                     Some(value),
-                ) => self.format_time(string, *value, &None),
+                ) => self.format_time(string, *value, None),
                 (
                     ConversionType::StringLower | ConversionType::StringUpper,
                     Some(value),
@@ -1369,7 +1298,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, value * 1000000000, zone),
+                    ) => self.format_time(string, value * 1000000000, zone.as_ref()),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1388,7 +1317,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, *value * 1000000, zone),
+                    ) => self.format_time(string, *value * 1000000, zone.as_ref()),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1408,7 +1337,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, value * 1000, zone),
+                    ) => self.format_time(string, value * 1000, zone.as_ref()),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1428,7 +1357,7 @@ impl ConversionSpecifier {
                     (
                         ConversionType::TimeLower(_) | ConversionType::TimeUpper(_),
                         Some(value),
-                    ) => self.format_time(string, *value, zone),
+                    ) => self.format_time(string, *value, zone.as_ref()),
                     (
                         ConversionType::StringLower | ConversionType::StringUpper,
                         Some(value),
@@ -1482,6 +1411,48 @@ impl ConversionSpecifier {
             }
             _ => exec_err!("Invalid scalar value: {value}"),
         }
+    }
+
+    fn format_integer<T>(
+        &self,
+        writer: &mut String,
+        value: Option<&T>,
+        type_name: &str,
+    ) -> Result<()>
+    where
+        T: Copy + IntegerFormatValue,
+    {
+        let Some(value) = value.copied() else {
+            return if self.conversion_type.supports_integer() {
+                self.format_string(writer, "null")
+            } else {
+                self.invalid_integer_conversion(type_name)
+            };
+        };
+
+        match self.conversion_type {
+            ConversionType::DecInt => value.format_decimal(self, writer),
+            ConversionType::HexIntLower
+            | ConversionType::HexIntUpper
+            | ConversionType::OctInt => {
+                self.format_unsigned(writer, value.unsigned_bits())
+            }
+            ConversionType::CharLower | ConversionType::CharUpper => {
+                self.format_char(writer, value.to_char()?)
+            }
+            ConversionType::StringLower | ConversionType::StringUpper => {
+                self.format_string(writer, &value.decimal_string())
+            }
+            _ => self.invalid_integer_conversion(type_name),
+        }
+    }
+
+    fn invalid_integer_conversion<T>(&self, type_name: &str) -> Result<T> {
+        exec_err!(
+            "Invalid conversion type: {:?} for {}",
+            self.conversion_type,
+            type_name
+        )
     }
 
     fn format_hex_float(&self, writer: &mut String, value: f64) -> Result<()> {
@@ -1636,7 +1607,7 @@ impl ConversionSpecifier {
                     temp = format!("{prefix}p{iexp}");
                 }
             }
-        };
+        }
 
         if self.conversion_type.is_upper() {
             temp = temp.to_ascii_uppercase();
@@ -1665,11 +1636,11 @@ impl ConversionSpecifier {
             }
             writer.push_str(suffix);
         } else {
-            while temp.len() < width as usize {
-                temp = " ".to_owned() + &temp;
+            for _ in temp.len()..width as usize {
+                writer.push(' ');
             }
             writer.push_str(&temp);
-        };
+        }
         Ok(())
     }
 
@@ -1715,8 +1686,8 @@ impl ConversionSpecifier {
         }
     }
 
-    fn format_boolean(&self, writer: &mut String, value: &Option<bool>) -> Result<()> {
-        let value = value.unwrap_or(false);
+    fn format_boolean(&self, writer: &mut String, value: Option<&bool>) -> Result<()> {
+        let value = value.copied().unwrap_or(false);
 
         let formatted = match self.conversion_type {
             ConversionType::BooleanUpper => {
@@ -1767,7 +1738,6 @@ impl ConversionSpecifier {
 
         if value.is_finite() {
             let mut use_scientific = false;
-            let mut strip_trailing_0s = false;
             let mut abs = value.abs();
             let mut exponent = abs.log10().floor() as i32;
             let mut precision = match self.precision {
@@ -1785,7 +1755,6 @@ impl ConversionSpecifier {
                     use_scientific = true;
                 }
                 ConversionType::CompactFloatLower | ConversionType::CompactFloatUpper => {
-                    strip_trailing_0s = true;
                     if precision == 0 {
                         precision = 1;
                     }
@@ -1817,15 +1786,9 @@ impl ConversionSpecifier {
                 let mantissa = abs / 10.0_f64.powf(exponent as f64);
                 let exp_char = if upper { 'E' } else { 'e' };
                 number = format!("{mantissa:.prec$}", prec = precision as usize);
-                if strip_trailing_0s {
-                    number = trim_trailing_0s(&number).to_owned();
-                }
                 number = format!("{number}{exp_char}{exponent:+03}");
             } else {
                 number = format!("{abs:.prec$}", prec = precision as usize);
-                if strip_trailing_0s {
-                    number = trim_trailing_0s(&number).to_owned();
-                }
                 if self.grouping_separator {
                     number = insert_thousands_separator(&number);
                 }
@@ -1860,42 +1823,16 @@ impl ConversionSpecifier {
                 }
             }
         }
-        // Take care of padding
-        let NumericParam::Literal(width) = self.width else {
-            writer.push_str(&prefix);
-            writer.push_str(&number);
-            writer.push_str(&suffix);
-            return Ok(());
-        };
-        if self.left_adj {
-            let mut full_num = prefix + &number + &suffix;
-            while full_num.len() < width as usize {
-                full_num.push(' ');
-            }
-            writer.push_str(&full_num);
-        } else if self.zero_pad && value.is_finite() {
-            while prefix.len() + number.len() + suffix.len() < width as usize {
-                prefix.push('0');
-            }
-            writer.push_str(&prefix);
-            writer.push_str(&number);
-            writer.push_str(&suffix);
-        } else {
-            let mut full_num = prefix + &number + &suffix;
-            while full_num.len() < width as usize {
-                full_num = " ".to_owned() + &full_num;
-            }
-            writer.push_str(&full_num);
-        };
 
+        self.write_numeric_parts(writer, prefix, &number, &suffix, value.is_finite());
         Ok(())
     }
 
     fn format_signed(&self, writer: &mut String, value: i64) -> Result<()> {
         let negative = value < 0;
-        let abs_val = value.abs();
+        let abs_val = value.unsigned_abs();
 
-        let (sign_prefix, sign_suffix) = if negative && self.negative_in_parentheses {
+        let (prefix, suffix) = if negative && self.negative_in_parentheses {
             ("(".to_owned(), ")".to_owned())
         } else if negative {
             ("-".to_owned(), "".to_owned())
@@ -1907,60 +1844,31 @@ impl ConversionSpecifier {
             ("".to_owned(), "".to_owned())
         };
 
-        let mut mod_spec = *self;
-        mod_spec.width = match self.width {
-            NumericParam::Literal(w) => NumericParam::Literal(
-                w - sign_prefix.len() as i32 - sign_suffix.len() as i32,
-            ),
-            _ => NumericParam::FromArgument,
-        };
-        let mut formatted = String::new();
-        mod_spec.format_unsigned(&mut formatted, abs_val as u64)?;
-        // put the sign a after any leading spaces
-        let mut actual_number = &formatted[0..];
-        let mut leading_spaces = &formatted[0..0];
-        if let Some(first_non_space) = formatted.find(|c| c != ' ') {
-            actual_number = &formatted[first_non_space..];
-            leading_spaces = &formatted[0..first_non_space];
-        }
-        write!(
-            writer,
-            "{}{}{}{}",
-            leading_spaces.to_owned(),
-            sign_prefix,
-            actual_number,
-            sign_suffix
-        )
-        .map_err(|e| exec_datafusion_err!("Write error: {}", e))?;
+        self.format_decimal_integer(writer, abs_val, prefix, &suffix);
         Ok(())
     }
 
     fn format_unsigned(&self, writer: &mut String, value: u64) -> Result<()> {
         let mut s = String::new();
-        let mut alt_prefix = "";
-        match self.conversion_type {
+        let alt_prefix = match self.conversion_type {
             ConversionType::DecInt => {
-                let num_str = format!("{value}");
-                s = if self.grouping_separator {
-                    insert_thousands_separator(&num_str)
-                } else {
-                    num_str
-                };
+                self.format_decimal_integer(writer, value, String::new(), "");
+                return Ok(());
             }
             ConversionType::HexIntLower => {
-                alt_prefix = "0x";
                 write!(&mut s, "{value:x}")
                     .map_err(|e| exec_datafusion_err!("Write error: {}", e))?;
+                "0x"
             }
             ConversionType::HexIntUpper => {
-                alt_prefix = "0X";
                 write!(&mut s, "{value:X}")
                     .map_err(|e| exec_datafusion_err!("Write error: {}", e))?;
+                "0X"
             }
             ConversionType::OctInt => {
-                alt_prefix = "0";
                 write!(&mut s, "{value:o}")
                     .map_err(|e| exec_datafusion_err!("Write error: {}", e))?;
+                "0"
             }
             _ => {
                 return exec_err!(
@@ -1968,7 +1876,7 @@ impl ConversionSpecifier {
                     self.conversion_type
                 );
             }
-        }
+        };
         let mut prefix = if self.alt_form {
             alt_prefix.to_owned()
         } else {
@@ -1988,11 +1896,11 @@ impl ConversionSpecifier {
                 }
                 prefix + &s
             } else {
-                let mut num_str = prefix + &s;
-                while num_str.len() < width as usize {
-                    num_str = " ".to_owned() + &num_str;
+                let mut num_str = String::new();
+                while num_str.len() + prefix.len() + s.len() < width as usize {
+                    num_str.push(' ');
                 }
-                num_str
+                num_str + &prefix + &s
             }
         } else {
             prefix + &s
@@ -2000,6 +1908,22 @@ impl ConversionSpecifier {
         write!(writer, "{formatted}")
             .map_err(|e| exec_datafusion_err!("Write error: {}", e))?;
         Ok(())
+    }
+
+    fn format_decimal_integer(
+        &self,
+        writer: &mut String,
+        value: u64,
+        prefix: String,
+        suffix: &str,
+    ) {
+        let number = value.to_string();
+        let number = if self.grouping_separator {
+            insert_thousands_separator(&number)
+        } else {
+            number
+        };
+        self.write_numeric_parts(writer, prefix, &number, suffix, true);
     }
 
     fn format_str(&self, writer: &mut String, value: &str) -> Result<()> {
@@ -2053,6 +1977,7 @@ impl ConversionSpecifier {
         self.validate_grouping_separator()?;
 
         let mut prefix = String::new();
+        let mut suffix = String::new();
         let upper = self.conversion_type.is_upper();
 
         // Parse as BigDecimal
@@ -2062,15 +1987,16 @@ impl ConversionSpecifier {
         let decimal = BigDecimal::from_bigint(decimal, scale);
 
         // Handle sign
-        // TODO: `negative_in_parentheses` (the `(` flag) is not implemented here.
-        // Java/Spark wrap negative values in parentheses when this flag is set
-        // (e.g. `%(,.2f` with -1234.5 → "(1,234.50)"), but this path always
-        // uses a minus sign. See `format_float` for the correct implementation.
         let is_negative = decimal.sign() == Sign::Minus;
         let abs_decimal = decimal.abs();
 
         if is_negative {
-            prefix.push('-');
+            if self.negative_in_parentheses {
+                prefix.push('(');
+                suffix.push(')');
+            } else {
+                prefix.push('-');
+            }
         } else if self.space_sign {
             prefix.push(' ');
         } else if self.force_sign {
@@ -2078,7 +2004,6 @@ impl ConversionSpecifier {
         }
 
         let exp_symb = if upper { 'E' } else { 'e' };
-        let mut strip_trailing_0s = false;
 
         // Get precision setting
         let mut precision = match self.precision {
@@ -2089,47 +2014,30 @@ impl ConversionSpecifier {
         let number = match self.conversion_type {
             ConversionType::DecFloatLower => {
                 // Format as fixed-point decimal
-                let mut n = self.format_decimal_fixed(
-                    &abs_decimal,
-                    precision,
-                    strip_trailing_0s,
-                )?;
+                let mut n = self.format_decimal_fixed(&abs_decimal, precision)?;
                 if self.grouping_separator {
                     n = insert_thousands_separator(&n);
                 }
                 n
             }
-            ConversionType::SciFloatLower => self.format_decimal_scientific(
-                &abs_decimal,
-                precision,
-                'e',
-                strip_trailing_0s,
-            )?,
-            ConversionType::SciFloatUpper => self.format_decimal_scientific(
-                &abs_decimal,
-                precision,
-                'E',
-                strip_trailing_0s,
-            )?,
+            ConversionType::SciFloatLower => {
+                self.format_decimal_scientific(&abs_decimal, precision, 'e')?
+            }
+            ConversionType::SciFloatUpper => {
+                self.format_decimal_scientific(&abs_decimal, precision, 'E')?
+            }
             ConversionType::CompactFloatLower | ConversionType::CompactFloatUpper => {
-                strip_trailing_0s = true;
                 if precision == 0 {
                     precision = 1;
                 }
                 // Determine if we should use scientific notation
                 let log10_val = abs_decimal.to_f64().map(|f| f.log10()).unwrap_or(0.0);
                 if log10_val < -4.0 || log10_val >= precision as f64 {
-                    self.format_decimal_scientific(
-                        &abs_decimal,
-                        precision - 1,
-                        exp_symb,
-                        strip_trailing_0s,
-                    )?
+                    self.format_decimal_scientific(&abs_decimal, precision - 1, exp_symb)?
                 } else {
                     let mut n = self.format_decimal_fixed(
                         &abs_decimal,
                         precision - 1 - log10_val.floor() as i32,
-                        strip_trailing_0s,
                     )?;
                     if self.grouping_separator {
                         n = insert_thousands_separator(&n);
@@ -2145,33 +2053,7 @@ impl ConversionSpecifier {
             }
         };
 
-        // Handle padding
-        let NumericParam::Literal(width) = self.width else {
-            writer.push_str(&prefix);
-            writer.push_str(&number);
-            return Ok(());
-        };
-
-        if self.left_adj {
-            let mut full_num = prefix + &number;
-            while full_num.len() < width as usize {
-                full_num.push(' ');
-            }
-            writer.push_str(&full_num);
-        } else if self.zero_pad {
-            while prefix.len() + number.len() < width as usize {
-                prefix.push('0');
-            }
-            writer.push_str(&prefix);
-            writer.push_str(&number);
-        } else {
-            let mut full_num = prefix + &number;
-            while full_num.len() < width as usize {
-                full_num = " ".to_owned() + &full_num;
-            }
-            writer.push_str(&full_num);
-        }
-
+        self.write_numeric_parts(writer, prefix, &number, &suffix, true);
         Ok(())
     }
 
@@ -2179,18 +2061,13 @@ impl ConversionSpecifier {
         &self,
         decimal: &BigDecimal,
         precision: i32,
-        strip_trailing_0s: bool,
     ) -> Result<String> {
         if precision <= 0 {
             Ok(decimal.round(0).to_string())
         } else {
             // Use BigDecimal's with_scale method for precise decimal formatting
             let scaled = decimal.round(precision as i64);
-            let mut number = scaled.to_string();
-            if strip_trailing_0s {
-                number = trim_trailing_0s(&number).to_owned();
-            }
-            Ok(number)
+            Ok(scaled.to_string())
         }
     }
 
@@ -2199,7 +2076,6 @@ impl ConversionSpecifier {
         decimal: &BigDecimal,
         precision: i32,
         exp_char: char,
-        strip_trailing_0s: bool,
     ) -> Result<String> {
         // Convert to f64 for scientific notation (may lose precision for very large numbers)
         let float_val = decimal.to_f64().unwrap_or(0.0);
@@ -2211,15 +2087,11 @@ impl ConversionSpecifier {
         let exponent = abs_val.log10().floor() as i32;
         let mantissa = abs_val / 10.0_f64.powf(exponent as f64);
 
-        let mut number = if precision <= 0 {
+        let number = if precision <= 0 {
             format!("{mantissa:.0}")
         } else {
             format!("{mantissa:.prec$}", prec = precision as usize)
         };
-
-        if strip_trailing_0s {
-            number = trim_trailing_0s(&number).to_owned();
-        }
 
         Ok(format!("{number}{exp_char}{exponent:+03}"))
     }
@@ -2228,7 +2100,7 @@ impl ConversionSpecifier {
         &self,
         writer: &mut String,
         timestamp_nanos: i64,
-        timezone: &Option<Arc<str>>,
+        timezone: Option<&Arc<str>>,
     ) -> Result<()> {
         let upper = self.conversion_type.is_upper();
         match &self.conversion_type {
@@ -2255,14 +2127,14 @@ impl ConversionSpecifier {
     fn format_date(&self, writer: &mut String, date_days: i64) -> Result<()> {
         // Convert days since epoch to timestamp in nanoseconds
         let timestamp_nanos = date_days * 24 * 60 * 60 * 1_000_000_000;
-        self.format_time(writer, timestamp_nanos, &None)
+        self.format_time(writer, timestamp_nanos, None)
     }
 
     fn format_time_component(
         &self,
         timestamp_nanos: i64,
         time_format: TimeFormat,
-        _timezone: &Option<Arc<str>>,
+        _timezone: Option<&Arc<str>>,
     ) -> Result<String> {
         // Convert nanoseconds to seconds and nanoseconds remainder
         let secs = timestamp_nanos / 1_000_000_000;
@@ -2333,6 +2205,44 @@ impl ConversionSpecifier {
             TimeFormat::DUpper => Ok(dt.format("%m/%d/%y").to_string()),
             TimeFormat::FUpper => Ok(dt.format("%Y-%m-%d").to_string()),
             TimeFormat::CLower => Ok(dt.format("%a %b %d %H:%M:%S UTC %Y").to_string()),
+        }
+    }
+
+    fn write_numeric_parts(
+        &self,
+        writer: &mut String,
+        mut prefix: String,
+        number: &str,
+        suffix: &str,
+        zero_pad_allowed: bool,
+    ) {
+        // Handle padding
+        let NumericParam::Literal(width) = self.width else {
+            writer.push_str(&prefix);
+            writer.push_str(number);
+            writer.push_str(suffix);
+            return;
+        };
+
+        if self.left_adj {
+            let mut full_num = prefix + number + suffix;
+            while full_num.len() < width as usize {
+                full_num.push(' ');
+            }
+            writer.push_str(&full_num);
+        } else if self.zero_pad && zero_pad_allowed {
+            while prefix.len() + number.len() + suffix.len() < width as usize {
+                prefix.push('0');
+            }
+            writer.push_str(&prefix);
+            writer.push_str(number);
+            writer.push_str(suffix);
+        } else {
+            let full_num = prefix + number + suffix;
+            for _ in full_num.len()..width as usize {
+                writer.push(' ');
+            }
+            writer.push_str(&full_num);
         }
     }
 }
@@ -2418,17 +2328,6 @@ fn insert_thousands_separator(number: &str) -> String {
     result
 }
 
-fn trim_trailing_0s(number: &str) -> &str {
-    if number.contains('.') {
-        for (i, c) in number.chars().rev().enumerate() {
-            if c != '0' {
-                return &number[..number.len() - i];
-            }
-        }
-    }
-    number
-}
-
 fn trim_trailing_0s_hex(number: &str) -> &str {
     for (i, c) in number.chars().rev().enumerate() {
         if c != '0' {
@@ -2443,7 +2342,7 @@ mod tests {
     use super::*;
     use crate::function::utils::test::test_scalar_function;
     use arrow::array::StringArray;
-    use arrow::datatypes::DataType::Utf8;
+    use arrow::datatypes::{DataType::Utf8, i256};
 
     #[test]
     fn test_format_string_nullability() -> Result<()> {
@@ -2586,6 +2485,148 @@ mod tests {
             Utf8,
             StringArray
         );
+    }
+
+    #[test]
+    fn test_integer_formatting_across_widths() -> Result<()> {
+        let cases = [
+            (
+                ScalarValue::Int8(Some(-1)),
+                "%d|%x|%o|%s",
+                4,
+                "-1|ff|377|-1",
+            ),
+            (
+                ScalarValue::Int16(Some(-1)),
+                "%d|%x|%o|%s",
+                4,
+                "-1|ffff|177777|-1",
+            ),
+            (
+                ScalarValue::Int32(Some(-1)),
+                "%d|%x|%o|%s",
+                4,
+                "-1|ffffffff|37777777777|-1",
+            ),
+            (
+                ScalarValue::Int64(Some(-1)),
+                "%d|%x|%o|%s",
+                4,
+                "-1|ffffffffffffffff|1777777777777777777777|-1",
+            ),
+            (
+                ScalarValue::UInt8(Some(255)),
+                "%d|%x|%o|%s|%c",
+                5,
+                "255|ff|377|255|ÿ",
+            ),
+            (
+                ScalarValue::UInt16(Some(65535)),
+                "%d|%x|%o|%s",
+                4,
+                "65535|ffff|177777|65535",
+            ),
+            (
+                ScalarValue::UInt32(Some(u32::MAX)),
+                "%d|%x|%o|%s",
+                4,
+                "4294967295|ffffffff|37777777777|4294967295",
+            ),
+            (
+                ScalarValue::UInt64(Some(u64::MAX)),
+                "%d|%x|%o|%s",
+                4,
+                "18446744073709551615|ffffffffffffffff|1777777777777777777777|18446744073709551615",
+            ),
+            (
+                ScalarValue::Int32(None),
+                "%d|%x|%o|%s|%c",
+                5,
+                "null|null|null|null|null",
+            ),
+        ];
+
+        for (value, fmt, arg_count, expected) in cases {
+            let data_types = vec![value.data_type(); arg_count];
+            let formatter = Formatter::parse(fmt, &data_types)?;
+            let args = vec![value; arg_count];
+            assert_eq!(formatter.format(&args)?, expected, "{fmt}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_numeric_final_assembly() -> Result<()> {
+        let cases = [
+            ("%(08d", ScalarValue::Int64(Some(-12)), "(000012)"),
+            ("%+08d", ScalarValue::Int64(Some(12)), "+0000012"),
+            ("%+08d", ScalarValue::Int64(Some(-12)), "-0000012"),
+            ("% 08d", ScalarValue::Int64(Some(12)), " 0000012"),
+            (
+                "%+,12d",
+                ScalarValue::Int64(Some(1_234_567)),
+                "  +1,234,567",
+            ),
+            (
+                "%+,12d",
+                ScalarValue::Int64(Some(-1_234_567)),
+                "  -1,234,567",
+            ),
+            (
+                "%(012.2f",
+                ScalarValue::Decimal128(Some(-123450), 10, 2),
+                "(0001234.50)",
+            ),
+            (
+                "%(012.2f",
+                ScalarValue::Decimal256(Some(i256::from(-123450)), 10, 2),
+                "(0001234.50)",
+            ),
+            (
+                "%010.2f",
+                ScalarValue::Float64(Some(f64::NAN)),
+                "       NaN",
+            ),
+            (
+                "%010.2f",
+                ScalarValue::Float64(Some(f64::INFINITY)),
+                "  Infinity",
+            ),
+            (
+                "%010.2f",
+                ScalarValue::Float64(Some(f64::NEG_INFINITY)),
+                " -Infinity",
+            ),
+            ("%-(8d", ScalarValue::Int64(Some(-12)), "(12)    "),
+        ];
+
+        for (format, value, expected) in cases {
+            let formatter = Formatter::parse(format, &[value.data_type()])?;
+            assert_eq!(formatter.format(&[value])?, expected, "{format}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn test_unsigned_decimal_final_assembly_policy() -> Result<()> {
+        let cases = [
+            ("%0,12d", 1_234_567, "0001,234,567"),
+            ("%-,12d", 1_234_567, "1,234,567   "),
+            ("%12d", 1_234_567, "     1234567"),
+            ("%+08d", 42, "00000042"),
+            ("% 08d", 42, "00000042"),
+            ("%(08d", 42, "00000042"),
+        ];
+
+        for (format, value, expected) in cases {
+            let formatter = Formatter::parse(format, &[DataType::UInt64])?;
+            assert_eq!(
+                formatter.format(&[ScalarValue::UInt64(Some(value))])?,
+                expected,
+                "{format}"
+            );
+        }
+        Ok(())
     }
 
     #[test]
@@ -2899,17 +2940,90 @@ mod tests {
 
     #[test]
     fn test_grouping_separator_parentheses_decimal() -> Result<()> {
-        // %(,15.2f on negative decimal — format_decimal ignores negative_in_parentheses,
-        // always uses '-'. Check TODO in fn format_decimal
+        test_scalar_function!(
+            FormatStringFunc::new(),
+            vec![
+                ColumnarValue::Scalar(ScalarValue::Utf8(Some("%(,.2f".to_string()))),
+                ColumnarValue::Scalar(ScalarValue::Decimal128(Some(-123450), 10, 2)),
+            ],
+            Ok(Some("(1,234.50)")),
+            &str,
+            Utf8,
+            StringArray
+        );
+
+        test_scalar_function!(
+            FormatStringFunc::new(),
+            vec![
+                ColumnarValue::Scalar(ScalarValue::Utf8(Some("%(,.2f".to_string()))),
+                ColumnarValue::Scalar(ScalarValue::Decimal256(
+                    Some(i256::from(-123450)),
+                    10,
+                    2,
+                )),
+            ],
+            Ok(Some("(1,234.50)")),
+            &str,
+            Utf8,
+            StringArray
+        );
+
         // Java: String.format("%(,15.2f", -1234.5) → "     (1,234.50)"
-        // Ours: "      -1,234.50" (minus sign, no parens)
         test_scalar_function!(
             FormatStringFunc::new(),
             vec![
                 ColumnarValue::Scalar(ScalarValue::Utf8(Some("%(,15.2f".to_string()))),
                 ColumnarValue::Scalar(ScalarValue::Decimal128(Some(-123450), 10, 2)),
             ],
-            Ok(Some("      -1,234.50")),
+            Ok(Some("     (1,234.50)")),
+            &str,
+            Utf8,
+            StringArray
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_grouping_separator_ignore_zero_padding_for_float_nan() -> Result<()> {
+        test_scalar_function!(
+            FormatStringFunc::new(),
+            vec![
+                ColumnarValue::Scalar(ScalarValue::Utf8(Some("%010.2f".to_string()))),
+                ColumnarValue::Scalar(ScalarValue::Float64(Some(f64::NAN))),
+            ],
+            Ok(Some("       NaN")),
+            &str,
+            Utf8,
+            StringArray
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_grouping_separator_ignore_zero_padding_for_float_inf() -> Result<()> {
+        test_scalar_function!(
+            FormatStringFunc::new(),
+            vec![
+                ColumnarValue::Scalar(ScalarValue::Utf8(Some("%010.2f".to_string()))),
+                ColumnarValue::Scalar(ScalarValue::Float64(Some(f64::INFINITY))),
+            ],
+            Ok(Some("  Infinity")),
+            &str,
+            Utf8,
+            StringArray
+        );
+        Ok(())
+    }
+
+    #[test]
+    fn test_grouping_separator_parentheses_zero_padding_decimal() -> Result<()> {
+        test_scalar_function!(
+            FormatStringFunc::new(),
+            vec![
+                ColumnarValue::Scalar(ScalarValue::Utf8(Some("%(0,15.2f".to_string()))),
+                ColumnarValue::Scalar(ScalarValue::Decimal128(Some(-123450), 2, 2)),
+            ],
+            Ok(Some("(000001,234.50)")),
             &str,
             Utf8,
             StringArray

@@ -116,7 +116,7 @@ mod tests {
                         let fields = [
                             Arc::new(
                                 Field::new("array", storage, array_nullable)
-                                    .with_metadata([("origin".into(), "input".into())].into()),
+                                    .with_metadata([("origin", "input")]),
                             ),
                             Arc::new(Field::new("lookup", DataType::Int32, lookup_nullable)),
                         ];

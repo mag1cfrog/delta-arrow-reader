@@ -320,7 +320,7 @@ mod tests {
             let declared = Field::new("out", nested.clone(), false).with_metadata(metadata);
             let output = DFSchema::from_unqualified_fields(
                 vec![declared.clone()].into(),
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?;
             let projected = rename_union_columns(input, &output)?;
             assert_eq!(projected.schema().field(0).as_ref(), &declared);

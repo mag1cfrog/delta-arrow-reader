@@ -1,35 +1,53 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{Array, ArrayRef, BinaryBuilder};
 use arrow::datatypes::DataType;
 use datafusion_common::cast::{
     as_large_string_array, as_string_array, as_string_view_array,
 };
 use datafusion_common::types::logical_string;
-use datafusion_common::utils::take_function_args;
-use datafusion_common::{DataFusionError, Result, ScalarValue, exec_err};
+use datafusion_common::utils::{offset_span_len, take_function_args};
+use datafusion_common::{
+    DataFusionError, Result, ScalarValue, exec_datafusion_err, exec_err,
+};
 use datafusion_expr::{
-    Coercion, ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Coercion, ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
     TypeSignatureClass, Volatility,
 };
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
+/// Spark's `Unhex` is null-intolerant and always nullable, because an invalid hex string
+/// returns NULL.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `unhex` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#unhex>
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Converts a string of hexadecimal digits to BINARY: each pair of digits becomes one byte. \
+        This is the inverse of `hex`. DataFusion has no built-in `unhex`. Digits may be upper or lower case. \
+        A string with an odd number of digits is treated as if it had a leading `0`. Returns NULL if the \
+        input is NULL or contains anything other than hex digits (including spaces), \
+        and an empty BINARY value for an empty string.",
+    syntax_example = "unhex(str)",
+    sql_example = r#"```sql
+> SELECT arrow_cast(unhex('537061726B2053514C'), 'Utf8');
+Spark SQL
+> SELECT unhex('ABC');
+0abc
+> SELECT unhex('GGHH');
+NULL
+```"#,
+    argument(
+        name = "str",
+        description = "String expression of hexadecimal digits. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkUnhex {
     signature: Signature,
@@ -62,6 +80,12 @@ impl ScalarUDFImpl for SparkUnhex {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(DataType::Binary)
+    }
+
+    spark_nullability!(NULLABILITY, return_type);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -125,7 +149,12 @@ where
     for v in iter {
         if let Some(s) = v {
             buffer.clear();
-            buffer.reserve(s.as_ref().len().div_ceil(2));
+            let additional = s.as_ref().len().div_ceil(2);
+            buffer.try_reserve(additional).map_err(|e| {
+                exec_datafusion_err!(
+                    "failed to reserve {additional} bytes for unhex output: {e}"
+                )
+            })?;
             if unhex_common(s.as_ref().as_bytes(), &mut buffer) {
                 builder.append_value(&buffer);
             } else {
@@ -140,7 +169,7 @@ where
 }
 
 /// Convert a single hex string to binary
-fn unhex_scalar(s: &str) -> Option<Vec<u8>> {
+pub(crate) fn unhex_scalar(s: &str) -> Option<Vec<u8>> {
     let mut buffer = Vec::with_capacity(s.len().div_ceil(2));
     if unhex_common(s.as_bytes(), &mut buffer) {
         Some(buffer)
@@ -156,7 +185,7 @@ fn spark_unhex(args: &[ColumnarValue]) -> Result<ColumnarValue, DataFusionError>
         ColumnarValue::Array(array) => match array.data_type() {
             DataType::Utf8 => {
                 let array = as_string_array(array)?;
-                let capacity = array.values().len().div_ceil(2);
+                let capacity = offset_span_len(array.offsets()).div_ceil(2);
                 Ok(ColumnarValue::Array(unhex_array(
                     array.iter(),
                     array.len(),
@@ -175,7 +204,7 @@ fn spark_unhex(args: &[ColumnarValue]) -> Result<ColumnarValue, DataFusionError>
             }
             DataType::LargeUtf8 => {
                 let array = as_large_string_array(array)?;
-                let capacity = array.values().len().div_ceil(2);
+                let capacity = offset_span_len(array.offsets()).div_ceil(2);
                 Ok(ColumnarValue::Array(unhex_array(
                     array.iter(),
                     array.len(),
@@ -205,5 +234,19 @@ fn spark_unhex(args: &[ColumnarValue]) -> Result<ColumnarValue, DataFusionError>
                 )
             }
         },
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::function::utils::test::check_sliced_string_capacity;
+
+    #[test]
+    fn test_sliced_capacity() -> Result<()> {
+        check_sliced_string_capacity("ab", |input| {
+            let len = input.len();
+            spark_unhex(&[ColumnarValue::Array(input)])?.into_array(len)
+        })
     }
 }

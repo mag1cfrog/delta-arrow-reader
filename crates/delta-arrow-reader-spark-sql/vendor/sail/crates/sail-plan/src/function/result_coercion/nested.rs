@@ -789,7 +789,7 @@ impl ResultCast {
         }
         let schema = DFSchema::from_unqualified_fields(
             vec![Field::new("value", source.clone(), true)].into(),
-            Default::default(),
+            datafusion::arrow::datatypes::Metadata::default(),
         )?;
         let expression = if policy == CastPolicy::OffsetWindow
             && let Some(cast) =
@@ -1011,7 +1011,7 @@ mod tests {
                 Field::new("fallback", target.clone(), false),
             ]
             .into(),
-            Default::default(),
+            datafusion::arrow::datatypes::Metadata::default(),
         )?);
         let context = FunctionContextInput {
             argument_display_names: &[],
@@ -1047,7 +1047,7 @@ mod tests {
                 Field::new("fallback", target.clone(), false),
             ]
             .into(),
-            Default::default(),
+            datafusion::arrow::datatypes::Metadata::default(),
         )?);
         let context = FunctionContextInput {
             argument_display_names: &[],
@@ -1104,11 +1104,11 @@ mod tests {
             let schema = Arc::new(DFSchema::from_unqualified_fields(
                 vec![
                     Field::new("first", first_type.clone(), first_nullable)
-                        .with_metadata([("source".into(), "stored-parent".into())].into()),
+                        .with_metadata([("source", "stored-parent")]),
                     Field::new("fallback", fallback_type.clone(), false),
                 ]
                 .into(),
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             let context = FunctionContextInput {
                 argument_display_names: &[],
@@ -1195,7 +1195,7 @@ mod tests {
         )?);
         let target_list = DataType::List(Arc::new(
             Field::new_list_field(DataType::Float64, true)
-                .with_metadata([("origin".into(), "planned-item".into())].into()),
+                .with_metadata([("origin", "planned-item")]),
         ));
         let structure: ArrayRef = Arc::new(StructArray::try_new(
             vec![Field::new("x", values.data_type().clone(), true)].into(),
@@ -1205,7 +1205,7 @@ mod tests {
         let target_struct = DataType::Struct(
             vec![
                 Field::new("x", target_list.clone(), true)
-                    .with_metadata([("origin".into(), "planned-struct".into())].into()),
+                    .with_metadata([("origin", "planned-struct")]),
             ]
             .into(),
         );
@@ -1317,7 +1317,7 @@ mod tests {
                     Field::new("right", right.data_type().clone(), false),
                 ]
                 .into(),
-                Default::default(),
+                datafusion::arrow::datatypes::Metadata::default(),
             )?);
             let context = FunctionContextInput {
                 argument_display_names: &[],
@@ -1382,10 +1382,8 @@ mod tests {
             Some("3"),
             Some("outside"),
         ]));
-        let field = Arc::new(
-            Field::new("x", DataType::Utf8, true)
-                .with_metadata([("source".into(), "child".into())].into()),
-        );
+        let field =
+            Arc::new(Field::new("x", DataType::Utf8, true).with_metadata([("source", "child")]));
         let nulls = Some(NullBuffer::from(vec![true, true, false, true, true, true]));
         let mut inputs: Vec<ArrayRef> = vec![
             Arc::new(StructArray::try_new(

@@ -3,7 +3,7 @@
 use std::sync::LazyLock;
 
 use delta_kernel::{
-    DeltaResult, Error,
+    KernelError as Error, KernelResult,
     actions::deletion_vector::{DeletionVectorDescriptor, DeletionVectorStorageType},
     engine_data::{FilteredRowVisitor, GetData, RowIndexIterator, TypedGetData},
     expressions::ColumnName,
@@ -26,7 +26,7 @@ impl KernelDeletionVectorHandle {
     pub(super) fn descriptor_for_store(
         &self,
         table_url: &Url,
-    ) -> DeltaResult<DeletionVectorDescriptor> {
+    ) -> KernelResult<DeletionVectorDescriptor> {
         let Some(public_dv_url) = self.0.absolute_path(table_url)? else {
             // Inline DVs carry their payload in the descriptor and need no URL conversion.
             return Ok(self.0.clone());
@@ -49,13 +49,13 @@ impl KernelDeletionVectorHandle {
     }
 }
 
-// Kernel 0.25's DvInfo hides its descriptor and compact bitmap accessor. Retain
+// Kernel's DvInfo hides its descriptor and compact bitmap accessor. Retain
 // the public descriptor from scan metadata, then delegate decoding to read().
 // Use Kernel's filtered visitor so row selection and null-parent handling match
 // visit_scan_files, including skipped non-Add rows and short selection vectors.
 pub(super) fn scan_deletion_vectors(
     metadata: &ScanMetadata,
-) -> DeltaResult<Vec<Option<KernelDeletionVectorHandle>>> {
+) -> KernelResult<Vec<Option<KernelDeletionVectorHandle>>> {
     let mut visitor = DeletionVectors(Vec::new());
     visitor.visit_rows_of(&metadata.scan_files)?;
     Ok(visitor.0)
@@ -90,7 +90,7 @@ impl FilteredRowVisitor for DeletionVectors {
         &mut self,
         getters: &[&'a dyn GetData<'a>],
         rows: RowIndexIterator<'_>,
-    ) -> DeltaResult<()> {
+    ) -> KernelResult<()> {
         let [path, storage, payload, offset, size, cardinality] = getters else {
             return Err(Error::internal_error(
                 "unexpected deletion-vector getter count",
@@ -102,7 +102,7 @@ impl FilteredRowVisitor for DeletionVectors {
             }
             let descriptor = storage
                 .get_str(row, "deletionVector.storageType")?
-                .map(|storage| -> DeltaResult<_> {
+                .map(|storage| -> KernelResult<_> {
                     Ok(KernelDeletionVectorHandle(DeletionVectorDescriptor {
                         storage_type: storage.parse()?,
                         path_or_inline_dv: payload.get(row, "deletionVector.pathOrInlineDv")?,
@@ -123,10 +123,8 @@ mod tests {
     use std::{io::Cursor, sync::Arc};
 
     use arrow::json::ReaderBuilder;
-    use delta_kernel::{
-        engine::{arrow_conversion::TryIntoArrow, arrow_data::ArrowEngineData},
-        engine_data::FilteredEngineData,
-    };
+    use delta_kernel::engine::{arrow_conversion::TryIntoArrow, arrow_data::ArrowEngineData};
+    use delta_kernel::engine_data::FilteredEngineData;
     use serde_json::{Value, json};
 
     use super::*;
@@ -147,13 +145,28 @@ mod tests {
             .build(Cursor::new(json))?
             .next()
             .ok_or("missing metadata batch")??;
-        Ok(ScanMetadata {
-            scan_files: FilteredEngineData::try_new(
-                Box::new(ArrowEngineData::new(batch)),
-                selection,
-            )?,
-            scan_file_transforms: Vec::new(),
-        })
+        // Kernel owns the private replay state. Use a real unpartitioned scan
+        // and replace its rows to exercise malformed DVs and short selections.
+        let root = std::fs::canonicalize(
+            "tests/reader/fixtures/external_writer/corpus/deletion_vectors/table",
+        )?;
+        let engine = super::super::DeltaKernelEngineContext::try_new(
+            Url::from_directory_path(root).map_err(|_| "invalid fixture path")?,
+            &Default::default(),
+            None,
+        )?;
+        let scan = engine
+            .load_snapshot(None, None)?
+            .build_scan(None, None, true)?;
+        let mut metadata = scan
+            .scan
+            .scan_metadata(engine.engine().as_ref())?
+            .next()
+            .ok_or("missing scan metadata")??;
+        metadata.scan_files =
+            FilteredEngineData::try_new(Box::new(ArrowEngineData::new(batch)), selection)?;
+        metadata.scan_file_transforms.clear();
+        Ok(metadata)
     }
 
     fn file(path: Option<&str>, dv: Value) -> Value {

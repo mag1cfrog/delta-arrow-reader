@@ -110,6 +110,8 @@ enum Task {
     PruneCiCaches,
     /// Prepare release-plz configuration for the current shared release baseline.
     PrepareReleasePrConfig { destination: PathBuf },
+    /// Sync the local reader version in the benchmark runner on a release-plz PR.
+    SyncReleaseRunnerLock,
     /// Validate a Python release event against the checked-out commit.
     CheckPythonReleaseRequest,
     /// Build and stage the native executable for Python wheel packaging.
@@ -252,6 +254,7 @@ fn run_task(task: Task) -> Result<()> {
         Task::ReportCacheReads => report_cache_reads(),
         Task::PruneCiCaches => prune_ci_caches(),
         Task::PrepareReleasePrConfig { destination } => release_plz::prepare_config(&destination),
+        Task::SyncReleaseRunnerLock => release_plz::sync_runner_lock(),
         Task::CheckPythonReleaseRequest => python_release::validate_release_request(),
         Task::StagePythonCli(args) => args.run().map_err(Into::into),
         Task::BuildPythonWheel(args) => args.run().map_err(Into::into),

@@ -56,7 +56,7 @@ fn read_type(kind: u8) -> thrift::Result<TType> {
         8 => TType::String,
         9 => TType::List,
         12 => TType::Struct,
-        // parquet-rs 58 does not accept set/map fields either.
+        // Set and map fields are outside the supported footer schema.
         _ => return Err(invalid_metadata()),
     })
 }
@@ -125,9 +125,8 @@ fn read_list(cursor: &mut &[u8]) -> thrift::Result<(TType, usize)> {
     if size > cursor.len() {
         return Err(invalid_metadata());
     }
-    // parquet-rs 58 skips boolean collections without consuming their values.
-    // They are not used by the footer schema. Reject this extension so the two
-    // readers cannot associate counts using different interpretations of a footer.
+    // The footer schema has no boolean collections. Older decoders skipped
+    // their contents incorrectly, so reject them when validating counts.
     if kind == TType::Bool && size != 0 {
         return Err(invalid_metadata());
     }

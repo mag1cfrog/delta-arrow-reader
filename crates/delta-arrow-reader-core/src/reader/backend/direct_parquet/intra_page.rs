@@ -33,13 +33,9 @@ use arrow::{
 };
 use bytes::Bytes;
 use futures_util::future::BoxFuture;
-use object_store::path::Path;
+use object_store::{ObjectStore, ObjectStoreExt, path::Path};
 use parquet::{
-    arrow::{
-        ProjectionMask,
-        arrow_reader::ArrowReaderOptions,
-        async_reader::{AsyncFileReader, ParquetObjectReader},
-    },
+    arrow::{ProjectionMask, arrow_reader::ArrowReaderOptions, async_reader::AsyncFileReader},
     basic::Type,
     errors::{ParquetError, Result},
     file::metadata::ParquetMetaData,
@@ -115,7 +111,8 @@ impl SelectedRows {
 }
 
 pub(super) struct IntraPageReader {
-    inner: ParquetObjectReader,
+    // Buffered small files use an in-memory store for ordinary reads.
+    data_store: Arc<dyn ObjectStore>,
     metadata: Arc<ParquetMetaData>,
     selection: Option<SharedSelection>,
     file_size: u64,
@@ -125,7 +122,7 @@ pub(super) struct IntraPageReader {
 
 impl IntraPageReader {
     pub(super) fn new(
-        inner: ParquetObjectReader,
+        data_store: Arc<dyn ObjectStore>,
         metadata: Arc<ParquetMetaData>,
         selection: Option<SharedSelection>,
         file_size: u64,
@@ -154,7 +151,7 @@ impl IntraPageReader {
             }
         }
         Ok(Self {
-            inner,
+            data_store,
             metadata,
             selection,
             file_size,
@@ -183,7 +180,7 @@ impl IntraPageReader {
         let result = self.try_partial_read(&ranges).await?;
         match result {
             Some(bytes) => Ok(bytes),
-            None => self.inner.get_byte_ranges(ranges).await,
+            None => Ok(self.data_store.get_ranges(&self.path, &ranges).await?),
         }
     }
 
@@ -316,16 +313,16 @@ impl IntraPageReader {
 
 impl AsyncFileReader for IntraPageReader {
     fn get_bytes(&mut self, range: Range<u64>) -> BoxFuture<'_, Result<Bytes>> {
-        self.inner.get_bytes(range)
+        Box::pin(async move { Ok(self.data_store.get_range(&self.path, range).await?) })
     }
     fn get_byte_ranges(&mut self, ranges: Vec<Range<u64>>) -> BoxFuture<'_, Result<Vec<Bytes>>> {
         Box::pin(self.read_ranges(ranges))
     }
     fn get_metadata<'a>(
         &'a mut self,
-        options: Option<&'a ArrowReaderOptions>,
+        _options: Option<&'a ArrowReaderOptions>,
     ) -> BoxFuture<'a, Result<Arc<ParquetMetaData>>> {
-        self.inner.get_metadata(options)
+        Box::pin(std::future::ready(Ok(Arc::clone(&self.metadata))))
     }
 }
 
@@ -365,7 +362,6 @@ mod tests {
         )
     }
 
-    #[allow(deprecated)]
     pub(super) fn encode_page_with_encoding(
         body: &[u8],
         decoded_size: usize,
@@ -373,30 +369,37 @@ mod tests {
         crc: Option<i32>,
         encoding: parquet::basic::Encoding,
     ) -> TestResult<Bytes> {
-        use parquet::{
-            format::{DataPageHeader, Encoding as WireEncoding, PageHeader, PageType},
-            thrift::TSerializable,
+        use thrift::protocol::{
+            TCompactOutputProtocol, TFieldIdentifier, TOutputProtocol, TStructIdentifier, TType,
         };
-        let header = PageHeader {
-            type_: PageType::DATA_PAGE,
-            uncompressed_page_size: decoded_size.try_into()?,
-            compressed_page_size: body.len().try_into()?,
-            crc,
-            data_page_header: Some(DataPageHeader::new(
-                rows.try_into()?,
-                WireEncoding(encoding as i32),
-                WireEncoding::RLE,
-                WireEncoding::RLE,
-                None,
-            )),
-            index_page_header: None,
-            dictionary_page_header: None,
-            data_page_header_v2: None,
-        };
+
+        fn integer(out: &mut dyn TOutputProtocol, id: i16, value: i32) -> thrift::Result<()> {
+            out.write_field_begin(&TFieldIdentifier::new("", TType::I32, id))?;
+            out.write_i32(value)?;
+            out.write_field_end()
+        }
+
+        // Write a V1 data page directly so tests can also supply corrupt sizes and CRCs.
         let mut bytes = Vec::new();
-        header.write_to_out_protocol(&mut thrift::protocol::TCompactOutputProtocol::new(
-            &mut bytes,
-        ))?;
+        let mut out = TCompactOutputProtocol::new(&mut bytes);
+        out.write_struct_begin(&TStructIdentifier::new("PageHeader"))?;
+        integer(&mut out, 1, parquet::basic::PageType::DATA_PAGE as i32)?;
+        integer(&mut out, 2, decoded_size.try_into()?)?;
+        integer(&mut out, 3, body.len().try_into()?)?;
+        if let Some(crc) = crc {
+            integer(&mut out, 4, crc)?;
+        }
+        out.write_field_begin(&TFieldIdentifier::new("data_page_header", TType::Struct, 5))?;
+        out.write_struct_begin(&TStructIdentifier::new("DataPageHeader"))?;
+        integer(&mut out, 1, rows.try_into()?)?;
+        integer(&mut out, 2, encoding as i32)?;
+        integer(&mut out, 3, parquet::basic::Encoding::RLE as i32)?;
+        integer(&mut out, 4, parquet::basic::Encoding::RLE as i32)?;
+        out.write_field_stop()?;
+        out.write_struct_end()?;
+        out.write_field_end()?;
+        out.write_field_stop()?;
+        out.write_struct_end()?;
         bytes.extend_from_slice(body);
         Ok(bytes.into())
     }
@@ -473,7 +476,7 @@ mod tests {
         ));
         let path = Path::from("invalid.parquet");
         let error = IntraPageReader::new(
-            ParquetObjectReader::new(store.clone(), path.clone()),
+            store.clone(),
             metadata,
             Some(Arc::new(Mutex::new(SelectedRows::default()))),
             0,
@@ -733,7 +736,7 @@ mod tests {
             ParquetMetaDataReader::new().parse_and_finish(&Bytes::from(parquet_bytes()?))?,
         );
         let mut reader = IntraPageReader::new(
-            ParquetObjectReader::new(store.clone(), path.clone()).with_file_size(full.len() as u64),
+            store.clone(),
             metadata,
             None,
             full.len() as u64,
@@ -1073,7 +1076,8 @@ mod tests {
                         .with_offset_index_policy(PageIndexPolicy::Required)
                         .parse_and_finish(&bytes)?,
                 );
-                let locations = &metadata.offset_index().unwrap()[0][0].page_locations;
+                let indexes = metadata.page_index_for_row_group(0);
+                let locations = &indexes.offset_index(0).unwrap().page_locations;
                 assert_eq!(locations.len(), 1);
                 let page = &locations[0];
                 let range =
@@ -1094,7 +1098,7 @@ mod tests {
                     ..Default::default()
                 }));
                 let reader = IntraPageReader::new(
-                    ParquetObjectReader::new(store.clone(), path.clone()),
+                    store.clone(),
                     metadata,
                     Some(selection),
                     bytes.len() as u64,
@@ -1164,7 +1168,8 @@ mod tests {
                             .with_offset_index_policy(PageIndexPolicy::Required)
                             .parse_and_finish(&bytes)?,
                     );
-                    let locations = &metadata.offset_index().unwrap()[0][0].page_locations;
+                    let indexes = metadata.page_index_for_row_group(0);
+                    let locations = &indexes.offset_index(0).unwrap().page_locations;
                     assert_eq!(locations.len(), page_count);
                     let location = locations.last().unwrap();
                     let range = location.offset as u64
@@ -1193,10 +1198,8 @@ mod tests {
                         )),
                         ..Default::default()
                     }));
-                    let inner = ParquetObjectReader::new(store.clone(), path.clone())
-                        .with_file_size(bytes.len() as u64);
                     let mut reader = IntraPageReader::new(
-                        inner,
+                        store.clone(),
                         metadata,
                         Some(selection),
                         bytes.len() as u64,
@@ -1275,9 +1278,10 @@ mod tests {
                 .with_offset_index_policy(PageIndexPolicy::Required)
                 .parse_and_finish(&bytes)?,
         );
-        let ranges: Vec<_> = metadata.offset_index().unwrap()[0]
-            .iter()
-            .map(|index| {
+        let indexes = metadata.page_index_for_row_group(0);
+        let ranges: Vec<_> = (0..metadata.row_group(0).num_columns())
+            .map(|column| {
+                let index = indexes.offset_index(column).unwrap();
                 assert_eq!(index.page_locations.len(), 1);
                 let page = &index.page_locations[0];
                 page.offset as u64..(page.offset + i64::from(page.compressed_page_size)) as u64
@@ -1321,7 +1325,7 @@ mod tests {
                 ..Default::default()
             }));
             let mut reader = IntraPageReader::new(
-                ParquetObjectReader::new(store.clone(), path.clone()),
+                store.clone(),
                 metadata.clone(),
                 Some(selection),
                 bytes.len() as u64,
@@ -1499,8 +1503,6 @@ mod tests {
                         }
                         store.seed_request_overhead(Duration::ZERO);
                         store.seed_transport_estimate(economical);
-                        let mut inner = ParquetObjectReader::new(store.clone(), path.clone())
-                            .with_file_size(bytes.len() as u64);
                         let options = arrow_reader_options(true, true)?;
                         let options = if views {
                             options.with_schema(Arc::new(Schema::new(vec![
@@ -1512,7 +1514,16 @@ mod tests {
                         } else {
                             options
                         };
-                        let metadata = ArrowReaderMetadata::load_async(&mut inner, options).await?;
+                        let metadata = ArrowReaderMetadata::try_new(
+                            Arc::new(
+                                parquet::file::metadata::ParquetMetaDataReader::new()
+                                    .with_page_index_policy(
+                                        parquet::file::metadata::PageIndexPolicy::Optional,
+                                    )
+                                    .parse_and_finish(&bytes)?,
+                            ),
+                            options,
+                        )?;
                         let projection = ProjectionMask::roots(
                             metadata.metadata().file_metadata().schema_descr(),
                             [0],
@@ -1524,7 +1535,7 @@ mod tests {
                             }))
                         });
                         let reader = IntraPageReader::new(
-                            inner,
+                            store.clone(),
                             metadata.metadata().clone(),
                             selection.clone(),
                             bytes.len() as u64,
@@ -1822,13 +1833,16 @@ mod tests {
                         if let Some(overhead) = overhead {
                             store.seed_request_overhead(overhead);
                         }
-                        let mut inner = ParquetObjectReader::new(store.clone(), path.clone())
-                            .with_file_size(bytes.len() as u64);
-                        let metadata = ArrowReaderMetadata::load_async(
-                            &mut inner,
+                        let metadata = ArrowReaderMetadata::try_new(
+                            Arc::new(
+                                parquet::file::metadata::ParquetMetaDataReader::new()
+                                    .with_page_index_policy(
+                                        parquet::file::metadata::PageIndexPolicy::Optional,
+                                    )
+                                    .parse_and_finish(&bytes)?,
+                            ),
                             arrow_reader_options(true, true)?,
-                        )
-                        .await?;
+                        )?;
                         let projection = ProjectionMask::roots(
                             metadata.metadata().file_metadata().schema_descr(),
                             [0],
@@ -1840,7 +1854,7 @@ mod tests {
                             }))
                         });
                         let reader = IntraPageReader::new(
-                            inner,
+                            store.clone(),
                             metadata.metadata().clone(),
                             selection.clone(),
                             bytes.len() as u64,
@@ -1924,9 +1938,7 @@ mod tests {
             tests::{GateRequest, GatedObjectStore, metrics, parquet_bytes},
         };
         use object_store::{ObjectStoreExt, memory::InMemory, path::Path};
-        use parquet::{
-            arrow::async_reader::ParquetObjectReader, file::metadata::ParquetMetaDataReader,
-        };
+        use parquet::file::metadata::ParquetMetaDataReader;
         use std::time::Duration;
         let bytes = Bytes::from(parquet_bytes()?);
         let metadata = Arc::new(ParquetMetaDataReader::new().parse_and_finish(&bytes)?);
@@ -1940,9 +1952,8 @@ mod tests {
             metrics(),
             MultiRangeReadStrategy::ChooseAutomatically,
         ));
-        let inner = ParquetObjectReader::new(metered.clone(), path.clone()).with_file_size(size);
         let reader = Arc::new(super::IntraPageReader::new(
-            inner,
+            metered.clone(),
             Arc::clone(&metadata),
             None,
             size,
@@ -2001,8 +2012,8 @@ mod tests {
             metrics(),
             MultiRangeReadStrategy::ChooseAutomatically,
         ));
-        let inner = ParquetObjectReader::new(metered.clone(), path.clone()).with_file_size(size);
-        let reader = super::IntraPageReader::new(inner, metadata, None, size, metered, path)?;
+        let reader =
+            super::IntraPageReader::new(metered.clone(), metadata, None, size, metered, path)?;
         let error = tokio::time::timeout(
             Duration::from_secs(5),
             reader.fetch_ranges(

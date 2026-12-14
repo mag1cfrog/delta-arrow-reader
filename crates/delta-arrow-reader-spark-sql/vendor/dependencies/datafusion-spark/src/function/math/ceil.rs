@@ -1,43 +1,49 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{ArrowNativeTypeOp, AsArray, Decimal128Array};
 use arrow::datatypes::{DataType, Decimal128Type, Float32Type, Float64Type, Int64Type};
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, ScalarValue, exec_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
+use datafusion_macros::user_doc;
 
-/// Spark-compatible `ceil` expression
+/// Spark's `Ceil` is a null-intolerant `UnaryMathExpression`, which is always nullable.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `ceil` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#ceil>
-///
-/// Differences with DataFusion ceil:
-///  - Spark's ceil returns Int64 for float inputs; DataFusion preserves
-///    the input type (Float32→Float32, Float64→Float64)
-///  - Spark's ceil on Decimal128(p, s) returns Decimal128(p−s+1, 0), reducing scale
-///    to 0; DataFusion preserves the original precision and scale
-///  - Spark only supports Decimal128; DataFusion also supports Decimal32/64/256
-///  - Spark does not check for decimal overflow; DataFusion errors on overflow
-///
-/// 2-argument ceil(value, scale) is not yet implemented
-/// <https://github.com/apache/datafusion/issues/21560>
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the smallest whole number not less than `expr`. \
+        Unlike DataFusion's `ceil`, which keeps the input type, integer and floating-point inputs return \
+        BIGINT, and `DECIMAL(p, s)` with `s > 0` returns `DECIMAL(p - s + 1, 0)`. Decimals with a scale of 0 \
+        are returned unchanged. Returns NULL if the input is NULL. \
+        Decimal32, Decimal64 and Decimal256 inputs are not supported, and the two-argument form \
+        `ceil(expr, scale)` is not implemented yet (<https://github.com/apache/datafusion/issues/21560>).",
+    syntax_example = "ceil(expr)",
+    alternative_syntax = "ceiling(expr)",
+    sql_example = r#"```sql
+> SELECT ceil(-1.1);
+-1
+> SELECT ceil(1.50::DECIMAL(10, 2));
+2
+> SELECT ceil(5::INT);
+5
+```"#,
+    argument(
+        name = "expr",
+        description = "Numeric expression: integer, floating-point or decimal. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkCeil {
     signature: Signature,
@@ -88,8 +94,14 @@ impl ScalarUDFImpl for SparkCeil {
         }
     }
 
+    spark_nullability!(NULLABILITY, return_type);
+
     fn aliases(&self) -> &[String] {
         &self.aliases
+    }
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -187,9 +199,8 @@ mod tests {
         ]);
         let args = vec![ColumnarValue::Array(Arc::new(input))];
         let result = spark_ceil(&args).unwrap();
-        let result = match result {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected array"),
+        let ColumnarValue::Array(result) = result else {
+            panic!("Expected array")
         };
         let result = result.as_primitive::<Int64Type>();
         assert_eq!(
@@ -219,9 +230,8 @@ mod tests {
         ]);
         let args = vec![ColumnarValue::Array(Arc::new(input))];
         let result = spark_ceil(&args).unwrap();
-        let result = match result {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected array"),
+        let ColumnarValue::Array(result) = result else {
+            panic!("Expected array")
         };
         let result = result.as_primitive::<Int64Type>();
         assert_eq!(
@@ -243,9 +253,8 @@ mod tests {
         let input = Int64Array::from(vec![Some(1), Some(-1), None]);
         let args = vec![ColumnarValue::Array(Arc::new(input))];
         let result = spark_ceil(&args).unwrap();
-        let result = match result {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected array"),
+        let ColumnarValue::Array(result) = result else {
+            panic!("Expected array")
         };
         let result = result.as_primitive::<Int64Type>();
         assert_eq!(result, &Int64Array::from(vec![Some(1), Some(-1), None]));
@@ -259,9 +268,8 @@ mod tests {
             .with_data_type(DataType::Decimal128(10, 2));
         let args = vec![ColumnarValue::Array(Arc::new(input))];
         let result = spark_ceil(&args).unwrap();
-        let result = match result {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected array"),
+        let ColumnarValue::Array(result) = result else {
+            panic!("Expected array")
         };
         let result = result.as_primitive::<Decimal128Type>();
         let expected = Decimal128Array::from(vec![Some(2), Some(-1), Some(1), None])
@@ -273,9 +281,8 @@ mod tests {
     fn test_ceil_float64_scalar() {
         let input = ScalarValue::Float64(Some(-1.1));
         let args = vec![ColumnarValue::Scalar(input)];
-        let result = match spark_ceil(&args).unwrap() {
-            ColumnarValue::Scalar(v) => v,
-            _ => panic!("Expected scalar"),
+        let ColumnarValue::Scalar(result) = spark_ceil(&args).unwrap() else {
+            panic!("Expected scalar")
         };
         assert_eq!(result, ScalarValue::Int64(Some(-1)));
     }
@@ -284,9 +291,8 @@ mod tests {
     fn test_ceil_float32_scalar() {
         let input = ScalarValue::Float32(Some(125.2345f32));
         let args = vec![ColumnarValue::Scalar(input)];
-        let result = match spark_ceil(&args).unwrap() {
-            ColumnarValue::Scalar(v) => v,
-            _ => panic!("Expected scalar"),
+        let ColumnarValue::Scalar(result) = spark_ceil(&args).unwrap() else {
+            panic!("Expected scalar")
         };
         assert_eq!(result, ScalarValue::Int64(Some(126)));
     }
@@ -295,9 +301,8 @@ mod tests {
     fn test_ceil_int64_scalar() {
         let input = ScalarValue::Int64(Some(48));
         let args = vec![ColumnarValue::Scalar(input)];
-        let result = match spark_ceil(&args).unwrap() {
-            ColumnarValue::Scalar(v) => v,
-            _ => panic!("Expected scalar"),
+        let ColumnarValue::Scalar(result) = spark_ceil(&args).unwrap() else {
+            panic!("Expected scalar")
         };
         assert_eq!(result, ScalarValue::Int64(Some(48)));
     }

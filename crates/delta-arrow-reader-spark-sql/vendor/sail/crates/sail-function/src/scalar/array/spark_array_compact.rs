@@ -179,7 +179,7 @@ mod tests {
     ) -> Result<(ColumnarValue, FieldRef)> {
         let field = Arc::new(
             Field::new("input", value.data_type(), parent_nullable)
-                .with_metadata([("origin".into(), "input".into())].into()),
+                .with_metadata([("origin", "input")]),
         );
         let udf = SparkArrayCompact::new();
         let return_field = udf.return_field_from_args(ReturnFieldArgs {
@@ -199,8 +199,7 @@ mod tests {
     #[test]
     fn array_compact_keeps_visible_sliced_values_and_fields() -> Result<()> {
         let field = Arc::new(
-            Field::new("entry", DataType::Int32, true)
-                .with_metadata([("origin".into(), "compact-slice".into())].into()),
+            Field::new("entry", DataType::Int32, true).with_metadata([("origin", "compact-slice")]),
         );
         let nulls = Some(NullBuffer::from(vec![
             true, true, false, true, true, true, true,
@@ -297,7 +296,7 @@ mod tests {
                     "nested",
                     DataType::List(Arc::new(
                         Field::new("number", DataType::Int32, true)
-                            .with_metadata([("unit".into(), "count".into())].into()),
+                            .with_metadata([("unit", "count")]),
                     )),
                     true,
                 ),
@@ -308,7 +307,7 @@ mod tests {
         for elements_nullable in [false, true] {
             let element = Arc::new(
                 Field::new("entry", nested.clone(), elements_nullable)
-                    .with_metadata([("origin".into(), "element".into())].into()),
+                    .with_metadata([("origin", "element")]),
             );
             let required = Arc::new(element.as_ref().clone().with_nullable(false));
             for (input_type, expected) in [
@@ -324,7 +323,7 @@ mod tests {
                 for nullable in [false, true] {
                     let field = Arc::new(
                         Field::new("source", input_type.clone(), nullable)
-                            .with_metadata([("origin".into(), "source".into())].into()),
+                            .with_metadata([("origin", "source")]),
                     );
                     let actual = udf.return_field_from_args(ReturnFieldArgs {
                         arg_fields: &[field],
@@ -357,13 +356,12 @@ mod tests {
     #[test]
     fn array_compact_nested_arrays_and_scalars_keep_deeper_nulls() -> Result<()> {
         let nested_field = Arc::new(
-            Field::new("number", DataType::Int32, true)
-                .with_metadata([("unit".into(), "count".into())].into()),
+            Field::new("number", DataType::Int32, true).with_metadata([("unit", "count")]),
         );
         let fields: Fields = vec![
             Field::new("id", DataType::Int32, false),
             Field::new("nested", DataType::List(nested_field.clone()), true)
-                .with_metadata([("origin".into(), "nested".into())].into()),
+                .with_metadata([("origin", "nested")]),
         ]
         .into();
         let nested: ArrayRef = Arc::new(ListArray::try_new(
@@ -390,7 +388,7 @@ mod tests {
         )?);
         let element = Arc::new(
             Field::new("entry", values.data_type().clone(), true)
-                .with_metadata([("origin".into(), "element".into())].into()),
+                .with_metadata([("origin", "element")]),
         );
         let required = Arc::new(element.as_ref().clone().with_nullable(false));
         let input = ListArray::try_new(

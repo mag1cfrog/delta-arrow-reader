@@ -7,10 +7,9 @@ use arrow::array::{
     Array, ArrayRef, BinaryArray, BinaryViewArray, FixedSizeBinaryArray, Int32Array,
 };
 use arrow::compute::cast;
-use arrow::datatypes::{DataType, Field, Schema};
+use arrow::datatypes::{DataType, Field, Metadata, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::datasource::MemTable;
-use datafusion::error::DataFusionError;
 use datafusion::execution::SessionStateBuilder;
 use datafusion::prelude::{SessionConfig, SessionContext};
 use delta_arrow_reader_spark_sql::configure_spark_sql;
@@ -50,7 +49,7 @@ fn records(capture: &str, count: usize) -> TestResult<Vec<Value>> {
     Ok(records)
 }
 
-const INVALID_UTF8_ERROR: &str = "physical: Optimizer rule 'simplify_expressions' failed\ncaused by\nArrow error: Invalid argument error: Encountered non UTF-8 data: invalid utf-8 sequence of 1 bytes from index 0";
+const INVALID_UTF8_ERROR: &str = "physical: Optimizer rule 'simplify_expressions' failed\ncaused by\nFailed to cast field 'lit' from Binary to Utf8\ncaused by\nArrow error: Invalid argument error: Encountered non UTF-8 data: invalid utf-8 sequence of 1 bytes from index 0";
 
 // The regression gate pins this failure; it remains a strict compatibility failure.
 fn known_concat_ws_invalid_utf8_failure(case: &Value, actual: &Value) -> bool {
@@ -423,8 +422,11 @@ fn register_fixed_inputs(
             .as_array()
             .ok_or("missing fields")?;
         let schema = Arc::new(Schema::new(vec![
-            Field::new("k", DataType::Int32, false)
-                .with_metadata(serde_json::from_value(fields[0]["metadata"].clone())?),
+            Field::new("k", DataType::Int32, false).with_metadata(serde_json::from_value::<
+                Metadata,
+            >(
+                fields[0]["metadata"].clone()
+            )?),
             Field::new(
                 "b",
                 DataType::FixedSizeBinary(width),
@@ -432,7 +434,9 @@ fn register_fixed_inputs(
                     .as_bool()
                     .ok_or("missing nullability")?,
             )
-            .with_metadata(serde_json::from_value(fields[1]["metadata"].clone())?),
+            .with_metadata(serde_json::from_value::<Metadata>(
+                fields[1]["metadata"].clone(),
+            )?),
         ]));
         let batch = RecordBatch::try_new(
             schema.clone(),
@@ -468,8 +472,7 @@ async fn binary_concat_preserves_native_datafusion() -> TestResult {
     ] {
         let values = cast(&values, &data_type)?.slice(1, 3);
         let schema = Arc::new(Schema::new(vec![
-            Field::new("b", data_type, true)
-                .with_metadata([("origin".into(), "native".into())].into()),
+            Field::new("b", data_type, true).with_metadata([("origin", "native")]),
         ]));
         let batch = RecordBatch::try_new(schema.clone(), vec![values])?;
         let plain = SessionContext::new_with_config(
@@ -493,11 +496,7 @@ async fn binary_concat_preserves_native_datafusion() -> TestResult {
             .collect()
             .await?;
         let sql = "SELECT concat(b,b) AS pair,concat(b) AS single FROM native_concat";
-        let expected = if matches!(schema.field(0).data_type(), DataType::FixedSizeBinary(_)) {
-            None
-        } else {
-            Some(plain.sql(sql).await?.collect().await?)
-        };
+        let expected = plain.sql(sql).await?.collect().await?;
         for ansi in [None, Some(true), Some(false)] {
             if let Some(ansi) = ansi {
                 capture_result(
@@ -517,22 +516,7 @@ async fn binary_concat_preserves_native_datafusion() -> TestResult {
                     .all(|batch| { batch.column(0).data_type() == schema.field(0).data_type() })
             );
             assert_eq!(projected, expected_projection);
-            if let Some(expected) = &expected {
-                assert_eq!(&session.sql(sql).await?.collect().await?, expected);
-            } else {
-                for target in [&plain, &session] {
-                    let Err(error) = target.sql(sql).await?.collect().await else {
-                        return Err("native FixedSizeBinary CONCAT unexpectedly executed".into());
-                    };
-                    assert!(
-                        matches!(&error, DataFusionError::Context(context, cause)
-                            if context == "type_coercion"
-                            && matches!(cause.as_ref(), DataFusionError::Plan(message)
-                                if message == "Cannot automatically convert FixedSizeBinary(17) to Utf8")),
-                        "{error:?}"
-                    );
-                }
-            }
+            assert_eq!(session.sql(sql).await?.collect().await?, expected);
         }
     }
     Ok(())

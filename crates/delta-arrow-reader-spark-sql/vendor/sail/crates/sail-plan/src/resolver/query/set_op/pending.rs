@@ -179,6 +179,23 @@ pub(super) fn lower_sets<'a>(
         .data;
     let mut executable = replace_inputs(plan_with_subqueries.clone(), executable_inputs)?;
     let mut analyzed = replace_inputs(plan_with_subqueries, analyzed_inputs)?;
+    // A DISTINCT below a set operation would otherwise normalize -0.0
+    // before the set operator can select its original representative.
+    if let LogicalPlan::Distinct(datafusion_expr::Distinct::All(input)) = &executable
+        && input
+            .schema()
+            .fields()
+            .iter()
+            .any(|field| field.data_type().is_floating())
+        && input
+            .schema()
+            .fields()
+            .iter()
+            .zip(constant_output_columns(&analyzed)?)
+            .any(|(field, constant)| constant && field.data_type().is_floating())
+    {
+        executable = super::distinct_set_operation_rows(Arc::unwrap_or_clone(input.clone()))?;
+    }
     if let LogicalPlan::Join(original) = plan
         && let LogicalPlan::Join(join) = &mut analyzed
     {
@@ -192,12 +209,50 @@ pub(super) fn lower_sets<'a>(
         && let LogicalPlan::Aggregate(actual) = &mut executable
     {
         let constants = constant_output_columns(&analysis.input)?;
-        for (actual_key, analyzed_key) in actual.group_expr.iter_mut().zip(&mut analysis.group_expr)
+        let mut representatives = Vec::new();
+        for (index, (actual_key, analyzed_key)) in actual
+            .group_expr
+            .iter_mut()
+            .zip(&mut analysis.group_expr)
+            .enumerate()
         {
             if expression_uses_only_constants(analyzed_key, analysis.input.schema(), &constants)? {
-                *actual_key = retain_constant_group_value(actual_key.clone());
+                let original = retain_constant_group_value(actual_key.clone());
+                if original != *actual_key {
+                    representatives.push((index, original.unalias()));
+                }
                 *analyzed_key = retain_constant_group_value(analyzed_key.clone());
             }
+        }
+        if !representatives.is_empty() {
+            // DataFusion 56 normalizes even a raw floating group key. Return
+            // the original constant, including the sign of zero, from a row
+            // of the group. An empty input must still yield no groups.
+            let schema = Arc::clone(&actual.schema);
+            let mut output: Vec<_> = schema.columns().into_iter().map(Expr::Column).collect();
+            for (index, original) in representatives {
+                let name = state.register_hidden_field_name("__set_constant");
+                let first = datafusion::functions_aggregate::expr_fn::first_value(original, vec![]);
+                actual.aggr_expr.push(first.alias(&name));
+                let (qualifier, field) = schema.qualified_field(index);
+                let mut value = Expr::Column(datafusion_common::Column::from_name(name));
+                if !field.is_nullable() {
+                    value = datafusion_expr::ScalarUDF::from(
+                        sail_function::scalar::spark_known_not_null::SparkKnownNotNull::new(),
+                    )
+                    .call(vec![value]);
+                }
+                output[index] = value.alias_qualified_with_metadata(
+                    qualifier.cloned(),
+                    field.name(),
+                    Some(field.metadata().clone().into()),
+                );
+            }
+            executable =
+                LogicalPlan::Projection(datafusion_expr::logical_plan::Projection::try_new(
+                    output,
+                    Arc::new(executable.recompute_schema()?),
+                )?);
         }
     }
     Ok(SetLoweringResult {

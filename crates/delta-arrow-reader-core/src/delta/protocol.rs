@@ -221,21 +221,34 @@ mod tests {
     }
 
     #[test]
-    fn unsupported_feature_remains_inspectable_until_validation()
-    -> Result<(), Box<dyn std::error::Error>> {
+    fn kernel_rejects_unknown_reader_features_at_load() -> Result<(), Box<dyn std::error::Error>> {
         let table = DeltaLogTable::new(
             "unknown-feature",
             r#"{"protocol":{"minReaderVersion":3,"minWriterVersion":7,"readerFeatures":["madeUpFeature"],"writerFeatures":["madeUpFeature"]}}"#,
         )?;
+        let error = table.load().err().ok_or("unexpected snapshot")?;
+        assert_eq!(error.phase(), DeltaReaderPhase::Snapshot);
+        assert_eq!(error.source_kind(), Some("unsupported"));
+        assert!(!error.to_string().contains("madeUpFeature"));
+        Ok(())
+    }
+
+    #[test]
+    fn unsupported_feature_remains_inspectable_until_validation()
+    -> Result<(), Box<dyn std::error::Error>> {
+        let table = DeltaLogTable::new(
+            "variant-feature",
+            r#"{"protocol":{"minReaderVersion":3,"minWriterVersion":7,"readerFeatures":["variantType"],"writerFeatures":["variantType"]}}"#,
+        )?;
         let loaded = table.load()?;
         let protocol = loaded.protocol();
 
-        assert_eq!(protocol.reader_features(), ["madeUpFeature"]);
+        assert_eq!(protocol.reader_features(), ["variantType"]);
         assert_eq!(
             protocol.first_unsupported_reader_feature(),
-            Some("madeUpFeature")
+            Some("variantType")
         );
-        let error = validate_protocol(protocol).expect_err("unknown feature must fail");
+        let error = validate_protocol(protocol).expect_err("unsupported feature must fail");
         assert!(matches!(
             error,
             DeltaReaderError::UnsupportedProtocol { .. }

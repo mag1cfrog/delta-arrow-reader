@@ -5,7 +5,9 @@ use std::sync::Arc;
 use arrow::array::{ArrayRef, Int32Array};
 use arrow::record_batch::RecordBatch;
 use datafusion::common::{DFSchema, Result};
-use datafusion::logical_expr::{Expr, LogicalPlan, Projection, TableScan, lit};
+use datafusion::logical_expr::{
+    Expr, LogicalPlan, Projection, lit, logical_plan::TableScanBuilder,
+};
 use datafusion::optimizer::optimize_projections::OptimizeProjections;
 use datafusion::optimizer::optimizer::{OptimizerContext, OptimizerRule};
 use datafusion::prelude::SessionContext;
@@ -32,13 +34,13 @@ async fn scan_renames_keep_source_ordinals_and_field_order() -> TestResult {
         return Err("missing source scan".into());
     };
     let original_projection = (1..401).rev().collect::<Vec<_>>();
-    let scan = Arc::new(LogicalPlan::TableScan(TableScan::try_new(
-        source.table_name,
-        source.source,
-        Some(original_projection.clone()),
-        source.filters,
-        source.fetch,
-    )?));
+    let scan = Arc::new(LogicalPlan::TableScan(
+        TableScanBuilder::new(source.table_name, source.source)
+            .with_projection(Some(original_projection.clone()))
+            .with_filters(source.filters)
+            .with_fetch(source.fetch)
+            .build()?,
+    ));
     let columns = scan.schema().columns();
     for (source_indices, selected_indices) in [
         ((0..400).collect::<Vec<_>>(), (0..400).collect::<Vec<_>>()),

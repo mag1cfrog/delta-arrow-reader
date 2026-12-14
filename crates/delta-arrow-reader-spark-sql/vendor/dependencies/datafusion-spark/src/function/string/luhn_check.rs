@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
@@ -23,12 +10,34 @@ use arrow::datatypes::DataType::Boolean;
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{Result, ScalarValue, exec_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
-    Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    TypeSignature, Volatility,
 };
+use datafusion_macros::user_doc;
 
-/// Spark-compatible `luhn_check` expression
+/// Spark-compatible `luhn_check` expression.
+///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#luhn_check>
+#[user_doc(
+    doc_section(label = "String Functions"),
+    description = "Returns true if the string is a number that passes the Luhn checksum, as used for credit \
+        card numbers. DataFusion has no built-in `luhn_check`. The string must contain only the digits 0-9: \
+        spaces, letters or any other character make the result false, and so does an empty string. \
+        Numeric input is cast to a string first. Returns NULL if the input is NULL.",
+    syntax_example = "luhn_check(str)",
+    sql_example = r#"```sql
+> SELECT luhn_check('79927398713');
+true
+> SELECT luhn_check('79927398714');
+false
+> SELECT luhn_check('4111111 111111111');
+false
+```"#,
+    argument(
+        name = "str",
+        description = "String of digits to check. Numeric input is cast to a string. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkLuhnCheck {
     signature: Signature,
@@ -66,6 +75,10 @@ impl ScalarUDFImpl for SparkLuhnCheck {
 
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(Boolean)
+    }
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {

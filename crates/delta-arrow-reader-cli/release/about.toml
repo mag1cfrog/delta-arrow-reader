@@ -8,6 +8,12 @@ accepted = [
 ]
 ignore-dev-dependencies = true
 
+[ar_archive_writer]
+accepted = ["Apache-2.0 WITH LLVM-exception"]
+
+[zstd-sys]
+accepted = ["BSD-2-Clause"]
+
 [target-lexicon]
 accepted = ["Apache-2.0 WITH LLVM-exception"]
 
@@ -85,7 +91,3 @@ license = "Apache-2.0"
 [[sail-sql-parser.clarify.files]]
 path = "../../LICENSE"
 checksum = "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
-
-# The linked graph adds this package's sole declared LLVM exception license.
-[ar_archive_writer]
-accepted = ["Apache-2.0 WITH LLVM-exception"]

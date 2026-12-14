@@ -151,7 +151,6 @@ impl<T: ArrowNumericType + Send> GroupsAccumulator for PercentileDiscGroupsAccum
         &mut self,
         values: &[ArrayRef],
         group_indices: &[usize],
-        _opt_filter: Option<&BooleanArray>,
         total_num_groups: usize,
     ) -> Result<()> {
         let input_group_values = values[0].as_list::<i32>();
@@ -242,10 +241,6 @@ impl<T: ArrowNumericType + Send> GroupsAccumulator for PercentileDiscGroupsAccum
         Ok(vec![Arc::new(converted_list_array)])
     }
 
-    fn supports_convert_to_state(&self) -> bool {
-        true
-    }
-
     fn size(&self) -> usize {
         size_of_val(self)
             + self
@@ -255,4 +250,56 @@ impl<T: ArrowNumericType + Send> GroupsAccumulator for PercentileDiscGroupsAccum
                 .sum::<usize>()
             + self.group_values.capacity() * size_of::<Vec<T::Native>>()
     }
+}
+
+#[test]
+fn filtered_percentiles_survive_both_partial_state_paths() -> Result<()> {
+    use datafusion::arrow::array::{Float64Array, Int32Array};
+    use datafusion::arrow::datatypes::Float64Type;
+
+    let input = Int32Array::from(vec![
+        Some(3),
+        Some(90),
+        Some(7),
+        Some(4),
+        None,
+        Some(9),
+        Some(50),
+        Some(7),
+    ]);
+    let filter = BooleanArray::from(vec![
+        Some(true),
+        Some(false),
+        Some(true),
+        None,
+        Some(true),
+        Some(true),
+        None,
+        Some(false),
+    ]);
+    let groups = [0, 0, 0, 1, 1, 2, 0, 2];
+    let values = [Arc::new(input) as ArrayRef];
+    let expected = Float64Array::from(vec![Some(3.0), None, Some(9.0)]);
+
+    for ansi_mode in [false, true] {
+        let new_accumulator = || {
+            PercentileDiscGroupsAccumulator::<Float64Type>::new(
+                DataType::Float64,
+                0.5,
+                false,
+                ansi_mode,
+            )
+        };
+        let mut partial = new_accumulator();
+        partial.update_batch(&values, &groups, Some(&filter), 3)?;
+        let grouped = partial.state(EmitTo::All)?;
+        let per_row = partial.convert_to_state(&values, Some(&filter))?;
+        for (state, indices) in [(grouped, &[0, 1, 2][..]), (per_row, &groups[..])] {
+            let mut merged = new_accumulator();
+            merged.merge_batch(&state, indices, 3)?;
+            let result = merged.evaluate(EmitTo::All)?;
+            assert_eq!(result.as_primitive::<Float64Type>(), &expected);
+        }
+    }
+    Ok(())
 }

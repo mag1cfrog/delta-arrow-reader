@@ -716,13 +716,16 @@ mod tests {
                     ArrowReaderOptions::new().with_page_index_policy(PageIndexPolicy::Required),
                 )?;
                 let metadata = reader.metadata();
-                let indexes = metadata.offset_index().ok_or("missing offset indexes")?;
                 let mut reconstructed = full.to_vec();
                 let mut bad_utf8_byte = None;
                 let mut first_row = 0;
                 let mut pages = 0;
                 for (group_index, group) in metadata.row_groups().iter().enumerate() {
-                    let locations = &indexes[group_index][0].page_locations;
+                    let indexes = metadata.page_index_for_row_group(group_index);
+                    let locations = &indexes
+                        .offset_index(0)
+                        .ok_or("missing offset index")?
+                        .page_locations;
                     for (i, location) in locations.iter().enumerate() {
                         let next_row = locations
                             .get(i + 1)

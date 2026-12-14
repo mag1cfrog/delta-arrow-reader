@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -56,8 +43,7 @@ fn init() {
 
 #[test]
 fn recursive_cte_with_nested_subquery() -> Result<()> {
-    // Covers bailout path in `plan_contains_other_subqueries`, ensuring nested subqueries
-    // within recursive CTE branches prevent projection pushdown.
+    // projection optimization is applied to recursive CTEs even with nested subqueries
     let sql = r#"
         WITH RECURSIVE numbers(id, level) AS (
             SELECT sub.id, sub.level FROM (
@@ -75,21 +61,20 @@ fn recursive_cte_with_nested_subquery() -> Result<()> {
 
     assert_snapshot!(
         format!("{plan}"),
-        @r"
+        @"
     SubqueryAlias: numbers
-      Projection: sub.id AS id, sub.level AS level
-        RecursiveQuery: is_distinct=false
-          Projection: sub.id, sub.level
-            SubqueryAlias: sub
-              Projection: test.col_int32 AS id, Int64(1) AS level
-                TableScan: test
-          Projection: t.col_int32, numbers.level + Int64(1)
-            Inner Join: CAST(t.col_int32 AS Int64) = CAST(numbers.id AS Int64) + Int64(1)
-              SubqueryAlias: t
-                Filter: CAST(test.col_int32 AS Int64) IS NOT NULL
-                  TableScan: test
-              Filter: CAST(numbers.id AS Int64) + Int64(1) IS NOT NULL
-                TableScan: numbers
+      RecursiveQuery: is_distinct=false
+        Projection: sub.id AS id, sub.level AS level
+          SubqueryAlias: sub
+            Projection: test.col_int32 AS id, Int64(1) AS level
+              TableScan: test projection=[col_int32]
+        Projection: t.col_int32, numbers.level + Int64(1)
+          Inner Join: CAST(t.col_int32 AS Int64) = CAST(numbers.id AS Int64) + Int64(1)
+            SubqueryAlias: t
+              Filter: CAST(test.col_int32 AS Int64) IS NOT NULL
+                TableScan: test projection=[col_int32]
+            Filter: CAST(numbers.id AS Int64) + Int64(1) IS NOT NULL
+              TableScan: numbers projection=[id, level]
     "
     );
 
@@ -277,13 +262,12 @@ fn intersect() -> Result<()> {
     format!("{plan}"),
     @r"
     LeftSemi Join: left.col_int32 = test.col_int32, left.col_utf8 = test.col_utf8
-      Aggregate: groupBy=[[left.col_int32, left.col_utf8]], aggr=[[]]
-        LeftSemi Join: left.col_int32 = right.col_int32, left.col_utf8 = right.col_utf8
-          Aggregate: groupBy=[[left.col_int32, left.col_utf8]], aggr=[[]]
-            SubqueryAlias: left
-              TableScan: test projection=[col_int32, col_utf8]
-          SubqueryAlias: right
+      LeftSemi Join: left.col_int32 = right.col_int32, left.col_utf8 = right.col_utf8
+        Aggregate: groupBy=[[left.col_int32, left.col_utf8]], aggr=[[]]
+          SubqueryAlias: left
             TableScan: test projection=[col_int32, col_utf8]
+        SubqueryAlias: right
+          TableScan: test projection=[col_int32, col_utf8]
       TableScan: test projection=[col_int32, col_utf8]
     "
     );
@@ -527,12 +511,10 @@ fn select_correlated_predicate_subquery_with_uppercase_ident() {
     "
     );
 }
-
 #[test]
-fn recursive_cte_projection_pushdown() -> Result<()> {
-    // Test that projection pushdown works with recursive CTEs by ensuring
-    // only the required columns are projected from the base table, even when
-    // the CTE definition includes unused columns
+fn recursive_cte_outer_projection_pushdown() -> Result<()> {
+    // projection optimization of a recursive CTE based on the outer query's projected columns is
+    // not done as this can lead to bugs (see: https://github.com/apache/datafusion/issues/22249).
     let sql = "WITH RECURSIVE nodes AS (\
         SELECT col_int32 AS id, col_utf8 AS name, col_uint32 AS extra FROM test \
         UNION ALL \
@@ -540,18 +522,19 @@ fn recursive_cte_projection_pushdown() -> Result<()> {
     ) SELECT id FROM nodes";
     let plan = test_sql(sql)?;
 
-    // The optimizer successfully performs projection pushdown by only selecting the needed
-    // columns from the base table and recursive table, eliminating unused columns
+    // col_int32, col_utf8, and col_uint32 and projected from test since they are used in the
+    // recursive CTE, even though the outer query only requires col_int32
     assert_snapshot!(
         format!("{plan}"),
         @r"
     SubqueryAlias: nodes
-      RecursiveQuery: is_distinct=false
-        Projection: test.col_int32 AS id
-          TableScan: test projection=[col_int32]
-        Projection: CAST(CAST(nodes.id AS Int64) + Int64(1) AS Int32)
-          Filter: nodes.id < Int32(3)
-            TableScan: nodes projection=[id]
+      Projection: id
+        RecursiveQuery: is_distinct=false
+          Projection: test.col_int32 AS id, test.col_utf8 AS name, test.col_uint32 AS extra
+            TableScan: test projection=[col_int32, col_uint32, col_utf8]
+          Projection: CAST(CAST(nodes.id AS Int64) + Int64(1) AS Int32), nodes.name, nodes.extra
+            Filter: nodes.id < Int32(3)
+              TableScan: nodes projection=[id, name, extra]
     "
     );
     Ok(())
@@ -570,43 +553,15 @@ fn recursive_cte_with_aliased_self_reference() -> Result<()> {
         format!("{plan}"),
         @r"
     SubqueryAlias: nodes
-      RecursiveQuery: is_distinct=false
-        Projection: test.col_int32 AS id
-          TableScan: test projection=[col_int32]
-        Projection: CAST(CAST(child.id AS Int64) + Int64(1) AS Int32)
-          SubqueryAlias: child
-            Filter: nodes.id < Int32(3)
-              TableScan: nodes projection=[id]
+      Projection: id
+        RecursiveQuery: is_distinct=false
+          Projection: test.col_int32 AS id, test.col_utf8 AS name
+            TableScan: test projection=[col_int32, col_utf8]
+          Projection: CAST(CAST(child.id AS Int64) + Int64(1) AS Int32), child.name
+            SubqueryAlias: child
+              Filter: nodes.id < Int32(3)
+                TableScan: nodes projection=[id, name]
     ",
-    );
-    Ok(())
-}
-
-#[test]
-fn recursive_cte_with_unused_columns() -> Result<()> {
-    // Test projection pushdown with a recursive CTE where the base case
-    // includes columns that are never used in the recursive part or final result
-    let sql = "WITH RECURSIVE series AS (\
-        SELECT 1 AS n, col_utf8, col_uint32, col_date32 FROM test WHERE col_int32 = 1 \
-        UNION ALL \
-        SELECT n + 1, col_utf8, col_uint32, col_date32 FROM series WHERE n < 3\
-    ) SELECT n FROM series";
-    let plan = test_sql(sql)?;
-
-    // The optimizer successfully performs projection pushdown by eliminating unused columns
-    // even when they're defined in the CTE but not actually needed
-    assert_snapshot!(
-        format!("{plan}"),
-        @r"
-    SubqueryAlias: series
-      RecursiveQuery: is_distinct=false
-        Projection: Int64(1) AS n
-          Filter: test.col_int32 = Int32(1)
-            TableScan: test projection=[col_int32]
-        Projection: series.n + Int64(1)
-          Filter: series.n < Int64(3)
-            TableScan: series projection=[n]
-    "
     );
     Ok(())
 }
@@ -700,6 +655,75 @@ fn optimize_plan(plan: LogicalPlan) -> Result<LogicalPlan> {
     let config = OptimizerContext::new().with_skip_failing_rules(false);
     let optimizer = Optimizer::new();
     optimizer.optimize(plan, &config, observe)
+}
+
+#[test]
+fn limit_offset_parameters_keep_type_after_optimization() -> Result<()> {
+    for sql in [
+        "SELECT 20 AS value LIMIT $1",
+        "SELECT 20 AS value OFFSET $1",
+    ] {
+        let optimized = test_sql(sql)?;
+        assert_eq!(
+            optimized.get_parameter_types()?,
+            HashMap::from([("$1".to_string(), Some(DataType::Int64))]),
+            "{sql}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn limit_offset_parameters_leave_cast_inputs_unresolved_after_optimization() -> Result<()>
+{
+    for sql in [
+        "SELECT $1 AS value",
+        "SELECT $1 AS value LIMIT CAST($1 AS INT)",
+        "SELECT $1 AS value LIMIT CAST($1 AS BIGINT)",
+        "SELECT $1 AS value FROM (VALUES (1), (2)) AS t(v) OFFSET CAST($1 AS BIGINT)",
+        "SELECT $1 AS value FROM (SELECT 1 LIMIT CAST($1 AS BIGINT)) AS t",
+    ] {
+        let optimized = test_sql(sql)?;
+        assert_eq!(
+            optimized.get_parameter_types()?,
+            HashMap::from([("$1".to_string(), None)]),
+            "{sql}"
+        );
+    }
+    Ok(())
+}
+
+#[test]
+fn limit_parameter_binding_with_inferred_type() -> Result<()> {
+    let statements = Parser::parse_sql(
+        &GenericDialect {},
+        "SELECT $1 + CAST(1 AS INT) AS value LIMIT $1",
+    )?;
+    let context_provider = MyContextProvider::default();
+    let plan =
+        SqlToRel::new(&context_provider).sql_statement_to_plan(statements[0].clone())?;
+    let analyzed =
+        Analyzer::new().execute_and_check(plan, &ConfigOptions::default(), |_, _| {})?;
+    let bound = analyzed.with_param_values(vec![ScalarValue::Int32(Some(1))])?;
+    let optimized = optimize_plan(bound)?;
+    let limit = match &optimized {
+        LogicalPlan::Limit(limit) => limit,
+        LogicalPlan::Projection(projection) => {
+            let LogicalPlan::Limit(limit) = projection.input.as_ref() else {
+                panic!("expected LIMIT under projection, got {optimized:?}");
+            };
+            limit
+        }
+        _ => panic!("expected LIMIT plan, got {optimized:?}"),
+    };
+    assert!(
+        matches!(
+            limit.get_fetch_type()?,
+            datafusion_expr::FetchType::Literal(Some(1))
+        ),
+        "unexpected optimized LIMIT: {optimized}"
+    );
+    Ok(())
 }
 
 /// Extension node that does NOT implement `necessary_children_exprs`.
@@ -824,10 +848,9 @@ fn extension_node_does_not_block_projection_pruning() -> Result<()> {
     OpaqueRequirementsExtension
       Sort: t.a ASC NULLS FIRST, t.ts ASC NULLS FIRST
         Projection: t.a, CAST(t.ts AS Timestamp(ms, "UTC")) AS ts
-          Projection: t.a, t.ts
-            Filter: __common_expr_3 > TimestampMillisecond(1000, Some("UTC")) AND __common_expr_3 < TimestampMillisecond(2000, Some("UTC"))
-              Projection: CAST(t.ts AS Timestamp(ms, "UTC")) AS __common_expr_3, t.a, t.ts
-                TableScan: t projection=[a, ts], partial_filters=[t.ts > TimestampNanosecond(1000000000, None), t.ts < TimestampNanosecond(2000000000, None), CAST(t.ts AS Timestamp(ms, "UTC")) > TimestampMillisecond(1000, Some("UTC")), CAST(t.ts AS Timestamp(ms, "UTC")) < TimestampMillisecond(2000, Some("UTC"))]
+          Filter: __common_expr_3 > TimestampMillisecond(1000, Some("UTC")) AND __common_expr_3 < TimestampMillisecond(2000, Some("UTC"))
+            Projection: CAST(t.ts AS Timestamp(ms, "UTC")) AS __common_expr_3, t.a, t.ts
+              TableScan: t projection=[a, ts], partial_filters=[CAST(t.ts AS Timestamp(ms, "UTC")) > TimestampMillisecond(1000, Some("UTC")), CAST(t.ts AS Timestamp(ms, "UTC")) < TimestampMillisecond(2000, Some("UTC"))]
     "#,
     );
 

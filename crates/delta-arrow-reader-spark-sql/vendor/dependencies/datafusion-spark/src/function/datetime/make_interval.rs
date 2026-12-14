@@ -1,22 +1,10 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::{Array, ArrayRef, IntervalMonthDayNanoBuilder, PrimitiveArray};
 use arrow::datatypes::DataType::Interval;
 use arrow::datatypes::IntervalUnit::MonthDayNano;
@@ -24,11 +12,65 @@ use arrow::datatypes::{DataType, IntervalMonthDayNano};
 use datafusion_common::types::{NativeType, logical_float64, logical_int32};
 use datafusion_common::{DataFusionError, Result, ScalarValue, plan_datafusion_err};
 use datafusion_expr::{
-    Coercion, ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
-    TypeSignatureClass, Volatility,
+    Coercion, ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    TypeSignature, TypeSignatureClass, Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 
+/// Spark's `MakeInterval` is null-intolerant. It is always nullable when ANSI mode is off,
+/// because an overflow returns NULL, and nullable when an argument is when ANSI mode is on.
+/// ANSI mode is not known in `return_field_from_args`, so the result is always nullable
+/// here.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `make_interval` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#make_interval>
+#[user_doc(
+    doc_section(label = "Time and Date Functions"),
+    description = "Returns an interval built from years, months, weeks, days, hours, minutes and seconds. \
+        DataFusion has no built-in equivalent. All arguments are optional from the right and default to 0, \
+        so `make_interval()` is a zero interval. The result is a month-day-nanosecond interval: years and months \
+        become months, weeks and days become days, and the rest becomes nanoseconds. Returns NULL if any argument is NULL \
+        or `secs` is NaN or infinite. Overflow returns NULL; ANSI mode is not applied. \
+        Unlike Spark, where `secs` is a DECIMAL(18, 6), `secs` is cast to DOUBLE and the fraction is rounded to nanoseconds.",
+    syntax_example = "make_interval([years[, months[, weeks[, days[, hours[, mins[, secs]]]]]]])",
+    sql_example = r#"```sql
+> SELECT make_interval(1, 1, 1, 1, 1, 1, 1.0);
+13 mons 8 days 1 hours 1 mins 1.000000000 secs
+> SELECT make_interval(2147483647, 1, 0, 0, 0, 0, 0.0);
+NULL
+```"#,
+    argument(
+        name = "years",
+        description = "Integer number of years, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "months",
+        description = "Integer number of months, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "weeks",
+        description = "Integer number of weeks, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "days",
+        description = "Integer number of days, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "hours",
+        description = "Integer number of hours, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "mins",
+        description = "Integer number of minutes, cast to INT. NULL returns NULL."
+    ),
+    argument(
+        name = "secs",
+        description = "Numeric number of seconds, which may have a fraction, cast to DOUBLE. NULL, NaN or an infinite value returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkMakeInterval {
     signature: Signature,
@@ -109,6 +151,10 @@ impl ScalarUDFImpl for SparkMakeInterval {
         "make_interval"
     }
 
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn signature(&self) -> &Signature {
         &self.signature
     }
@@ -116,6 +162,8 @@ impl ScalarUDFImpl for SparkMakeInterval {
     fn return_type(&self, _arg_types: &[DataType]) -> Result<DataType> {
         Ok(Interval(MonthDayNano))
     }
+
+    spark_nullability!(NULLABILITY, return_type);
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         if args.args.is_empty() {
@@ -215,10 +263,7 @@ fn make_interval_kernel(args: &[ArrayRef]) -> Result<ArrayRef, DataFusionError> 
 
         match make_interval_month_day_nano(y, mo, w, d, h, mi, s) {
             Some(v) => builder.append_value(v),
-            None => {
-                builder.append_null();
-                continue;
-            }
+            None => builder.append_null(),
         }
     }
 

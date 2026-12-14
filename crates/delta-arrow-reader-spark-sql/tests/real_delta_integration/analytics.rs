@@ -81,7 +81,8 @@ async fn executed_rows(
         }
         return Ok(json!({"schema": [{"name": field.name(), "type":"interval"}], "rows": rows}));
     }
-    let result: Outcome<QueryResult> = Outcome::from_arrow(schema.as_ref(), &batches)?;
+    let result: Outcome<QueryResult> =
+        spark_sql_conformance::arrow_result!(arrow::ipc, schema, &batches)?.into_outcome()?;
     let Outcome::Success { result } = result else {
         return Err("failed to convert the executed result".into());
     };

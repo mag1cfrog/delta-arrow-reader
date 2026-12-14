@@ -1,40 +1,49 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
+use crate::function::nullability::{SparkNullability, spark_nullability};
 use arrow::array::cast::AsArray;
 use arrow::array::types::Decimal128Type;
 use arrow::array::{ArrowNativeTypeOp, Decimal128Array, Int64Array};
 use arrow::compute::kernels::arity::unary;
-use arrow::datatypes::{DataType, Field, FieldRef};
+use arrow::datatypes::{DataType, FieldRef};
 use datafusion_common::{DataFusionError, ScalarValue, exec_err, internal_err};
 use datafusion_expr::{
-    ColumnarValue, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl, Signature,
-    Volatility,
+    ColumnarValue, Documentation, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDFImpl,
+    Signature, Volatility,
 };
+use datafusion_macros::user_doc;
 use std::sync::Arc;
 
-/// Spark-compatible `floor` function.
-///
-/// Differences from DataFusion's floor:
-/// - Returns Int64 for float and integer inputs (while DataFusion preserves input type)
-/// - For Decimal128(p, s), returns Decimal128(p-s+1, 0) with scale 0
-///   (DataFusion preserves original precision and scale)
+/// Spark's `Floor` is a null-intolerant `UnaryMathExpression`, which is always nullable.
+const NULLABILITY: SparkNullability = SparkNullability::null_intolerant_always_nullable();
+
+/// Spark-compatible `floor` expression.
 ///
 /// <https://spark.apache.org/docs/latest/api/sql/index.html#floor>
+#[user_doc(
+    doc_section(label = "Math Functions"),
+    description = "Returns the largest whole number not greater than `expr`. \
+        Unlike DataFusion's `floor`, which keeps the input type, integer and floating-point inputs return \
+        BIGINT, and `DECIMAL(p, s)` with `s > 0` returns `DECIMAL(p - s + 1, 0)`. Decimals with a scale of 0 \
+        are returned unchanged. Floating-point values outside the BIGINT range saturate to its minimum or \
+        maximum (so Infinity returns 9223372036854775807), and NaN returns 0. Returns NULL if the input is NULL. \
+        Decimal32, Decimal64 and Decimal256 inputs are not supported.",
+    syntax_example = "floor(expr)",
+    sql_example = r#"```sql
+> SELECT floor(-1.1);
+-2
+> SELECT floor(-123.45::DECIMAL(5, 2));
+-124
+> SELECT floor('Infinity'::DOUBLE);
+9223372036854775807
+```"#,
+    argument(
+        name = "expr",
+        description = "Numeric expression: integer, floating-point or decimal. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct SparkFloor {
     signature: Signature,
@@ -74,7 +83,6 @@ impl ScalarUDFImpl for SparkFloor {
         &self,
         args: ReturnFieldArgs,
     ) -> datafusion_common::Result<FieldRef> {
-        let nullable = args.arg_fields.iter().any(|f| f.is_nullable());
         let return_type = match args.arg_fields[0].data_type() {
             DataType::Decimal128(p, s) if *s > 0 => {
                 let new_p = (*p - *s as u8 + 1).clamp(1, 38);
@@ -92,7 +100,13 @@ impl ScalarUDFImpl for SparkFloor {
                 args.arg_fields[0].data_type()
             )?,
         };
-        Ok(Arc::new(Field::new(self.name(), return_type, nullable)))
+        Ok(NULLABILITY.return_field(self.name(), return_type, args.arg_fields))
+    }
+
+    spark_nullability!(NULLABILITY);
+
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
     }
 
     fn invoke_with_args(

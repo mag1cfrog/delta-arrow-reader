@@ -1081,7 +1081,7 @@ fn invalid_responses_and_denied_credentials_are_redacted() -> TestResult {
 
 #[test]
 fn uc_admission_preserves_direct_path_inspection_of_unsupported_protocols() -> TestResult {
-    for feature in ["madeUpFeature", "catalogManaged"] {
+    for feature in ["variantType", "madeUpFeature", "catalogManaged"] {
         let directory = tempfile::tempdir()?;
         fs::create_dir(directory.path().join("_delta_log"))?;
         let log = format!(
@@ -1129,12 +1129,12 @@ fn uc_admission_preserves_direct_path_inspection_of_unsupported_protocols() -> T
             output.stdout.is_empty(),
             "UC inspection must not report an unsupported snapshot"
         );
-        if feature == "madeUpFeature" {
+        if feature == "variantType" {
             assert_failure_diagnostic(&output.stderr, "execution", "unsupported_uc_table");
         } else {
             assert_failure_diagnostic(&output.stderr, "snapshot", "snapshot_load");
         }
-        if feature == "madeUpFeature" {
+        if feature == "variantType" {
             let output = run_with_timeout(fixture.command(&["inspect"]).arg(directory.path()))?;
             assert!(
                 output.status.success(),

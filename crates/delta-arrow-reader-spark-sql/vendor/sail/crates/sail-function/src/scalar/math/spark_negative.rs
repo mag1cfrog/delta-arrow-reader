@@ -115,7 +115,7 @@ mod tests {
                 for nullable in [true, false] {
                     let input = Arc::new(
                         Field::new("source_name", data_type.clone(), nullable)
-                            .with_metadata([("source_tag".into(), "kept_on_input".into())].into()),
+                            .with_metadata([("source_tag", "kept_on_input")]),
                     );
                     let args = || ReturnFieldArgs {
                         arg_fields: std::slice::from_ref(&input),

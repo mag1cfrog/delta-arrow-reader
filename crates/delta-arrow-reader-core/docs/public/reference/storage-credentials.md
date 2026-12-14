@@ -8,13 +8,16 @@ Unity Catalog table names. CLI users can instead follow the
 
 ## Supply a provider
 
-The provider types use `object_store` 0.13.2. Add the matching dependency to your
-application:
+Use the same `object_store` version as the reader. Check the version in your
+dependency tree before adding the provider.
 
 ```sh
-cargo add delta-arrow-reader@0.9
-cargo add object_store@0.13.2
+cargo add delta-arrow-reader
+cargo tree -p delta-arrow-reader --depth 1
 ```
+
+For example, if the tree lists `object_store v0.14.3`, run
+`cargo add object_store@0.14.3`.
 
 This function accepts an AWS provider from your application:
 

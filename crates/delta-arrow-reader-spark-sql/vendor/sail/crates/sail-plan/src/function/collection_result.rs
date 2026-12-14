@@ -82,7 +82,7 @@ mod tests {
     ) -> Result<(ColumnarValue, FieldRef)> {
         let field = Arc::new(
             Field::new("collected", value.data_type(), nullable)
-                .with_metadata([("purpose".into(), "test".into())].into()),
+                .with_metadata([("purpose", "test")]),
         );
         let udf = RequireNonNullCollectionElements;
         let result_field = udf.return_field_from_args(ReturnFieldArgs {
@@ -101,10 +101,8 @@ mod tests {
 
     #[test]
     fn collection_elements_keep_nested_nulls_metadata_and_storage() -> Result<()> {
-        let child = Arc::new(
-            Field::new("value", DataType::Int32, true)
-                .with_metadata([("unit".into(), "count".into())].into()),
-        );
+        let child =
+            Arc::new(Field::new("value", DataType::Int32, true).with_metadata([("unit", "count")]));
         let values: ArrayRef = Arc::new(StructArray::try_new(
             vec![child].into(),
             vec![Arc::new(Int32Array::from(vec![Some(1), None, Some(3)]))],
@@ -112,7 +110,7 @@ mod tests {
         )?);
         let element = Arc::new(
             Field::new("element", values.data_type().clone(), true)
-                .with_metadata([("origin".into(), "collection".into())].into()),
+                .with_metadata([("origin", "collection")]),
         );
         let list = ListArray::try_new(
             element.clone(),

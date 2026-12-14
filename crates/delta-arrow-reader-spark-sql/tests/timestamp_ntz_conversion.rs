@@ -353,9 +353,7 @@ fn retained_difference(case: &Value) -> Option<RetainedDifference> {
         "column_convert_timezone_tokyo" | "column_convert_timezone_session" => {
             Some(RetainedDifference::OutOfRangeZoneConversion)
         }
-        "column_hour" | "column_cast_string" | "column_cast_date" => {
-            Some(RetainedDifference::OutOfRangeCalendar)
-        }
+        "column_cast_string" => Some(RetainedDifference::OutOfRangeCalendar),
         _ => None,
     }
 }
@@ -401,10 +399,6 @@ fn current_expectation(
         return Ok(current);
     }
     let failure = match difference {
-        // The first out-of-range row fails the query.
-        RetainedDifference::OutOfRangeCalendar if id == "column_cast_date" => {
-            Some("Cannot convert")
-        }
         RetainedDifference::LocalDateTimeComparison
             if matches!(id, "extreme_min_at_least" | "extreme_max_at_least") =>
         {
@@ -449,11 +443,7 @@ fn current_expectation(
                 *value = Value::Null;
             }
             RetainedDifference::OutOfRangeCalendar if out_of_range(instant)? => {
-                *value = if case["id"] == "column_cast_string" {
-                    json!("ERROR")
-                } else {
-                    Value::Null
-                };
+                *value = json!("ERROR");
             }
             // The extreme instants overflow under TRY_CAST.
             RetainedDifference::LocalDateTimeComparison if id.starts_with("extreme_") => {
@@ -671,7 +661,7 @@ async fn timestamp_ntz_conversions_follow_the_session_zone_like_spark() -> TestR
         BTreeMap::from([
             (RetainedDifference::NestedUtcDateTime, 12),
             (RetainedDifference::OutOfRangeZoneConversion, 16),
-            (RetainedDifference::OutOfRangeCalendar, 18),
+            (RetainedDifference::OutOfRangeCalendar, 6),
             (RetainedDifference::LocalDateTimeComparison, 30),
             (RetainedDifference::LateConvertTimezoneOverflow, 4),
             (RetainedDifference::NullInRequiredTryCast, 4),

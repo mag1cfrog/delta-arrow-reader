@@ -752,7 +752,12 @@ fn string_argument_hof_preserves_reached_array_errors() -> TestResult {
             Err(error) if spark => error,
             Err(error) => return Err(format!("native simplification raised early: {error}").into()),
             Ok(actual) => {
-                let physical = create_physical_expr(&actual, &schema, &ExecutionProps::new())?;
+                let physical = create_physical_expr(
+                    &actual,
+                    &schema,
+                    &ExecutionProps::new(),
+                    &Default::default(),
+                )?;
                 match physical.evaluate(&batch) {
                     Err(error) => error,
                     Ok(value) => {
@@ -782,7 +787,12 @@ fn string_argument_hof_preserves_reached_array_errors() -> TestResult {
                 !spark,
                 "spark={spark}"
             );
-            let physical = create_physical_expr(&actual, &schema, &ExecutionProps::new())?;
+            let physical = create_physical_expr(
+                &actual,
+                &schema,
+                &ExecutionProps::new(),
+                &Default::default(),
+            )?;
             let values = physical.evaluate(&batch)?.into_array(batch.num_rows())?;
             assert_eq!(
                 ScalarValue::try_from_array(values.as_ref(), 0)?,
@@ -1736,18 +1746,7 @@ async fn array_preparation_preserves_callback_boundaries_and_live_errors() -> Te
             );
             let physical = query.create_physical_plan(&session).await?;
             let preparation_calls = CALLS.load(Ordering::SeqCst);
-            if matches!(volatility, Volatility::Volatile)
-                && fold
-                && sql == "SELECT ARRAY(bounds_producer(7))[1] AS r"
-            {
-                // #1007: native physical CASE schema probing measured 2 calls; see 971-native-case-producer-proof-current-v2.log.
-                assert!(
-                    preparation_calls <= 2,
-                    "physical CASE probe callbacks increased: {preparation_calls}"
-                );
-            } else {
-                assert_eq!(preparation_calls, 0, "{sql}, {volatility:?}, fold={fold}");
-            }
+            assert_eq!(preparation_calls, 0, "{sql}, {volatility:?}, fold={fold}");
             let result = collect(physical, session.task_ctx()).await;
             if live {
                 let error = result

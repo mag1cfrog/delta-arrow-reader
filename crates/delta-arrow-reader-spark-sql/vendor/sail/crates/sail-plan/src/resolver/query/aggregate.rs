@@ -418,9 +418,25 @@ impl PlanResolver<'_> {
         } else {
             input
         };
-        let mut plan = LogicalPlanBuilder::from(input)
-            .aggregate(group_exprs, aggregate_exprs.clone())?
-            .build()?;
+        let schema = Arc::clone(input.schema());
+        let mut plan =
+            match LogicalPlanBuilder::from(input).aggregate(group_exprs, aggregate_exprs.clone()) {
+                Ok(builder) => builder.build()?,
+                Err(error) => {
+                    // DataFusion 56 can reject nesting before Spark validates the
+                    // plan. Type errors take precedence, then window arguments.
+                    for expr in &aggregate_exprs {
+                        expr.to_field(&schema)?;
+                    }
+                    Self::validate_aggregate_functions(aggregate_exprs.iter().filter_map(
+                        |expr| match Self::unalias_grouping_expr(expr) {
+                            Expr::AggregateFunction(function) => Some(function),
+                            _ => None,
+                        },
+                    ))?;
+                    return Err(error.into());
+                }
+            };
         if !grouping_order.is_empty() {
             // ORDER BY resolves after aggregate construction. Keep the semantic
             // order on the private ID field, without adding an execution node.
@@ -435,7 +451,7 @@ impl PlanResolver<'_> {
                 .map(|(qualifier, field)| {
                     let field = if field.name() == Aggregate::INTERNAL_GROUPING_ID {
                         let mut metadata = field.metadata().clone();
-                        metadata.insert(GROUPING_KEY_ORDER_METADATA.into(), order.clone());
+                        metadata.insert(GROUPING_KEY_ORDER_METADATA, order.clone());
                         Arc::new(field.as_ref().clone().with_metadata(metadata))
                     } else {
                         Arc::clone(field)

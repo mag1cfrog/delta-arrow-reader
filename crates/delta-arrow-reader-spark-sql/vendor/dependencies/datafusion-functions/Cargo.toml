@@ -11,9 +11,9 @@
 
 [package]
 edition = "2024"
-rust-version = "1.88.0"
+rust-version = "1.95.0"
 name = "datafusion-functions"
-version = "54.1.0"
+version = "56.0.0"
 authors = ["Apache DataFusion <dev@datafusion.apache.org>"]
 build = false
 autolib = false
@@ -67,68 +67,14 @@ name = "datafusion_functions"
 path = "src/lib.rs"
 
 [[bench]]
-name = "ascii"
-path = "benches/ascii.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "atan2"
-path = "benches/atan2.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "character_length"
-path = "benches/character_length.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "chr"
-path = "benches/chr.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "concat"
-path = "benches/concat.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "concat_ws"
-path = "benches/concat_ws.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "contains"
-path = "benches/contains.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "cot"
-path = "benches/cot.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
 name = "crypto"
 path = "benches/crypto.rs"
 harness = false
 required-features = ["crypto_expressions"]
 
 [[bench]]
-name = "date_bin"
-path = "benches/date_bin.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "date_trunc"
-path = "benches/date_trunc.rs"
+name = "datetime_expressions"
+path = "benches/datetime_expressions/main.rs"
 harness = false
 required-features = ["datetime_expressions"]
 
@@ -139,264 +85,60 @@ harness = false
 required-features = ["encoding_expressions"]
 
 [[bench]]
-name = "ends_with"
-path = "benches/ends_with.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "factorial"
-path = "benches/factorial.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "find_in_set"
-path = "benches/find_in_set.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "floor_ceil"
-path = "benches/floor_ceil.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "gcd"
-path = "benches/gcd.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
 name = "helper"
 path = "benches/helper.rs"
 
 [[bench]]
-name = "initcap"
-path = "benches/initcap.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "isnan"
-path = "benches/isnan.rs"
+name = "math_expressions"
+path = "benches/math_expressions/main.rs"
 harness = false
 required-features = ["math_expressions"]
 
 [[bench]]
-name = "iszero"
-path = "benches/iszero.rs"
+name = "misc"
+path = "benches/misc/main.rs"
 harness = false
-required-features = ["math_expressions"]
+required-features = []
 
 [[bench]]
-name = "lcm"
-path = "benches/lcm.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "left_right"
-path = "benches/left_right.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "levenshtein"
-path = "benches/levenshtein.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "lower"
-path = "benches/lower.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "make_date"
-path = "benches/make_date.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "nanvl"
-path = "benches/nanvl.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "nullif"
-path = "benches/nullif.rs"
-harness = false
-
-[[bench]]
-name = "overlay"
-path = "benches/overlay.rs"
-harness = false
-
-[[bench]]
-name = "pad"
-path = "benches/pad.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "random"
-path = "benches/random.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "regexp_count"
-path = "benches/regexp_count.rs"
+name = "regex_expressions"
+path = "benches/regex_expressions/main.rs"
 harness = false
 required-features = ["regex_expressions"]
 
 [[bench]]
-name = "regx"
-path = "benches/regx.rs"
-harness = false
-required-features = ["regex_expressions"]
-
-[[bench]]
-name = "repeat"
-path = "benches/repeat.rs"
+name = "string_expressions"
+path = "benches/string_expressions/main.rs"
 harness = false
 required-features = ["string_expressions"]
 
 [[bench]]
-name = "replace"
-path = "benches/replace.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "reverse"
-path = "benches/reverse.rs"
+name = "unicode_expressions"
+path = "benches/unicode_expressions/main.rs"
 harness = false
 required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "round"
-path = "benches/round.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "signum"
-path = "benches/signum.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "split_part"
-path = "benches/split_part.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "starts_with"
-path = "benches/starts_with.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "strpos"
-path = "benches/strpos.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "substr"
-path = "benches/substr.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "substr_index"
-path = "benches/substr_index.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "to_char"
-path = "benches/to_char.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "to_hex"
-path = "benches/to_hex.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "to_local_time"
-path = "benches/to_local_time.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "to_time"
-path = "benches/to_time.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "to_timestamp"
-path = "benches/to_timestamp.rs"
-harness = false
-required-features = ["datetime_expressions"]
-
-[[bench]]
-name = "translate"
-path = "benches/translate.rs"
-harness = false
-required-features = ["unicode_expressions"]
-
-[[bench]]
-name = "trim"
-path = "benches/trim.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "trunc"
-path = "benches/trunc.rs"
-harness = false
-required-features = ["math_expressions"]
-
-[[bench]]
-name = "upper"
-path = "benches/upper.rs"
-harness = false
-required-features = ["string_expressions"]
-
-[[bench]]
-name = "uuid"
-path = "benches/uuid.rs"
-harness = false
-required-features = ["string_expressions"]
 
 [dependencies.arrow]
-version = "58.3.0"
+version = "60.1.0"
 features = [
     "prettyprint",
     "chrono-tz",
 ]
 
 [dependencies.arrow-buffer]
-version = "58.3.0"
+version = "60.1.0"
+default-features = false
+
+[dependencies.arrow-select]
+version = "60.1.0"
 default-features = false
 
 [dependencies.base64]
-version = "0.22"
+version = "0.23"
 optional = true
 
 [dependencies.blake2]
-version = "^0.10.2"
+version = "^0.11.0"
 optional = true
 
 [dependencies.blake3]
@@ -404,7 +146,7 @@ version = "1.8"
 optional = true
 
 [dependencies.chrono]
-version = "0.4.44"
+version = "0.4.45"
 default-features = false
 
 [dependencies.chrono-tz]
@@ -412,28 +154,28 @@ version = "0.10.4"
 optional = true
 
 [dependencies.datafusion-common]
-version = "54.1.0"
+version = "56.0.0"
 default-features = false
 
 [dependencies.datafusion-doc]
-version = "54.1.0"
+version = "56.0.0"
 
 [dependencies.datafusion-execution]
-version = "54.1.0"
+version = "56.0.0"
 default-features = false
 
 [dependencies.datafusion-expr]
-version = "54.1.0"
+version = "56.0.0"
 default-features = false
 
 [dependencies.datafusion-expr-common]
-version = "54.1.0"
+version = "56.0.0"
 
 [dependencies.datafusion-macros]
-version = "54.1.0"
+version = "56.0.0"
 
 [dependencies.datafusion-physical-expr-common]
-version = "54.1.0"
+version = "56.0.0"
 default-features = false
 
 [dependencies.hex]
@@ -441,7 +183,7 @@ version = "0.4.3"
 optional = true
 
 [dependencies.itertools]
-version = "0.14"
+version = "0.15"
 
 [dependencies.log]
 version = "^0.4"
@@ -451,7 +193,7 @@ version = "^0.11.0"
 optional = true
 
 [dependencies.memchr]
-version = "2.8.0"
+version = "2.8.1"
 
 [dependencies.num-traits]
 version = "0.2"
@@ -473,7 +215,7 @@ features = ["v4"]
 optional = true
 
 [dev-dependencies.arrow]
-version = "58.3.0"
+version = "60.1.0"
 features = [
     "prettyprint",
     "chrono-tz",
@@ -484,7 +226,7 @@ features = [
 version = "0.8"
 
 [dev-dependencies.ctor]
-version = "1.0.5"
+version = "1.0.7"
 
 [dev-dependencies.env_logger]
 version = "0.11"
@@ -505,14 +247,105 @@ features = [
 
 [lints.clippy]
 allow_attributes = "warn"
-assigning_clones = "warn"
-inefficient_to_string = "warn"
-large_futures = "warn"
-needless_pass_by_value = "warn"
+as_ptr_cast_mut = "warn"
+assert_is_empty = "allow"
+branches_sharing_code = "warn"
+cast_lossless = "allow"
+cast_possible_truncation = "allow"
+cast_possible_wrap = "allow"
+cast_precision_loss = "allow"
+cast_sign_loss = "allow"
+clear_with_drain = "warn"
+coerce_container_to_any = "warn"
+debug_assert_with_mut_call = "warn"
+default_trait_access = "allow"
+default_union_representation = "warn"
+doc_include_without_cfg = "warn"
+doc_markdown = "allow"
+empty_enum_variants_with_brackets = "warn"
+enum_glob_use = "allow"
+equatable_if_let = "warn"
+exit = "warn"
+explicit_into_iter_loop = "allow"
+explicit_iter_loop = "allow"
+float_cmp = "allow"
+fn_to_numeric_cast_any = "warn"
+if_not_else = "allow"
+ignored_unit_patterns = "allow"
+implicit_clone = "allow"
+implicit_hasher = "allow"
+imprecise_flops = "warn"
+infinite_loop = "warn"
+inline_always = "allow"
+items_after_statements = "allow"
+iter_on_empty_collections = "warn"
+iter_on_single_items = "warn"
+large_include_file = "warn"
+large_stack_frames = "warn"
+literal_string_with_formatting_args = "warn"
+manual_string_new = "allow"
+many_single_char_names = "allow"
+map_unwrap_or = "allow"
+match_bool = "allow"
+match_same_arms = "allow"
+match_wildcard_for_single_variants = "allow"
+mem_forget = "warn"
+missing_errors_doc = "allow"
+missing_fields_in_debug = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+needless_raw_string_hashes = "allow"
+needless_type_cast = "warn"
+negative_feature_names = "warn"
+non_zero_suggestions = "warn"
+nonstandard_macro_braces = "warn"
 or_fun_call = "warn"
-uninlined_format_args = "warn"
-unnecessary_lazy_evaluations = "warn"
-used_underscore_binding = "warn"
+path_buf_push_overwrite = "warn"
+pathbuf_init_then_push = "warn"
+precedence_bits = "warn"
+pub_without_shorthand = "warn"
+rc_mutex = "warn"
+redundant_closure_for_method_calls = "allow"
+redundant_else = "allow"
+rest_pat_in_fully_bound_structs = "warn"
+return_self_not_must_use = "allow"
+semicolon_if_nothing_returned = "allow"
+set_contains_or_insert = "warn"
+similar_names = "allow"
+single_match_else = "allow"
+single_option_map = "warn"
+string_lit_as_bytes = "warn"
+string_lit_chars_any = "warn"
+struct_excessive_bools = "allow"
+struct_field_names = "allow"
+suspicious_xor_used_as_pow = "warn"
+too_many_lines = "allow"
+trailing_empty_array = "warn"
+trait_duplication_in_bounds = "warn"
+trivially_copy_pass_by_ref = "allow"
+uninhabited_references = "warn"
+unnecessary_literal_bound = "allow"
+unnecessary_safety_doc = "warn"
+unnecessary_self_imports = "warn"
+unnecessary_struct_initialization = "warn"
+unnecessary_wraps = "allow"
+unnested_or_patterns = "allow"
+unreadable_literal = "allow"
+unused_peekable = "warn"
+unused_rounding = "warn"
+unused_self = "allow"
+used_underscore_items = "allow"
+verbose_file_reads = "warn"
+wildcard_dependencies = "warn"
+wildcard_imports = "allow"
+
+[lints.clippy.all]
+level = "warn"
+priority = -1
+
+[lints.clippy.pedantic]
+level = "warn"
+priority = -1
 
 [lints.rust]
 unused_qualifications = "deny"
@@ -522,6 +355,7 @@ level = "warn"
 priority = 0
 check-cfg = [
     'cfg(datafusion_coop, values("tokio", "tokio_fallback", "per_stream"))',
-    "cfg(tarpaulin)",
-    "cfg(tarpaulin_include)",
+    "cfg(coverage)",
+    "cfg(coverage_nightly)",
+    "cfg(datafusion_loom)",
 ]

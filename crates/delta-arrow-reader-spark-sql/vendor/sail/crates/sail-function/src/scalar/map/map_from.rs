@@ -265,8 +265,7 @@ mod tests {
     fn constructed_map_refines_only_outer_nullability() -> Result<()> {
         let value_type = DataType::Struct(
             vec![
-                Field::new("item", DataType::Int32, true)
-                    .with_metadata([("source".into(), "nullable".into())].into()),
+                Field::new("item", DataType::Int32, true).with_metadata([("source", "nullable")]),
                 Field::new("item", DataType::Int64, false),
             ]
             .into(),

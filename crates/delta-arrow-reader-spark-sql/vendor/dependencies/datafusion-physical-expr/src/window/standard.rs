@@ -1,29 +1,17 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Physical exec for standard window function expressions.
 
 use std::any::Any;
-use std::ops::Range;
 use std::sync::Arc;
 
 use super::{StandardWindowFunctionExpr, WindowExpr};
-use crate::window::window_expr::{WindowFn, get_orderby_values, is_end_bound_safe};
+use crate::window::window_expr::{
+    WindowEvalContext, WindowFn, get_orderby_values, is_end_bound_safe,
+};
 use crate::window::{PartitionBatches, PartitionWindowAggStates, WindowState};
 use crate::{EquivalenceProperties, PhysicalExpr};
 
@@ -33,7 +21,9 @@ use arrow::record_batch::RecordBatch;
 use datafusion_common::utils::evaluate_partition_ranges;
 use datafusion_common::{Result, ScalarValue};
 use datafusion_expr::WindowFrame;
-use datafusion_expr::window_state::{WindowAggState, WindowFrameContext, date32_range_can_wrap};
+use datafusion_expr::window_state::{
+    WindowAggState, WindowFrameContext, date32_range_can_wrap,
+};
 use datafusion_physical_expr_common::sort_expr::PhysicalSortExpr;
 
 /// A window expr that takes the form of a [`StandardWindowFunctionExpr`].
@@ -71,7 +61,10 @@ impl StandardWindowExpr {
     /// If `self.expr` doesn't have an ordering, ordering equivalence properties
     /// are not updated. Otherwise, ordering equivalence properties are updated
     /// by the ordering of `self.expr`.
-    pub fn add_equal_orderings(&self, eq_properties: &mut EquivalenceProperties) -> Result<()> {
+    pub fn add_equal_orderings(
+        &self,
+        eq_properties: &mut EquivalenceProperties,
+    ) -> Result<()> {
         let schema = eq_properties.schema();
         if let Some(fn_res_ordering) = self.expr.get_result_ordering(schema) {
             add_new_ordering_expr_with_partition_by(
@@ -115,7 +108,7 @@ impl WindowExpr for StandardWindowExpr {
         let num_rows = batch.num_rows();
         if evaluator.uses_window_frame() {
             let sort_options = self.order_by.iter().map(|o| o.options).collect();
-            let mut row_wise_results = vec![];
+            let mut ranges = Vec::with_capacity(num_rows);
 
             let mut values = self.evaluate_args(batch)?;
             let order_bys = get_orderby_values(self.order_by_columns(batch)?);
@@ -125,16 +118,17 @@ impl WindowExpr for StandardWindowExpr {
 
             let mut window_frame_ctx =
                 WindowFrameContext::new(Arc::clone(&self.window_frame), sort_options);
-            let mut last_range = Range { start: 0, end: 0 };
-            // We iterate on each row to calculate window frame range and and window function result
+            // We iterate on each row to calculate its window frame range
             for idx in 0..num_rows {
-                let range =
-                    window_frame_ctx.calculate_range(order_bys_ref, &last_range, num_rows, idx)?;
-                let value = evaluator.evaluate(&values, &range)?;
-                row_wise_results.push(value);
-                last_range = range;
+                let range = window_frame_ctx.calculate_range(
+                    order_bys_ref,
+                    ranges.last().unwrap_or(&(0..0)),
+                    num_rows,
+                    idx,
+                )?;
+                ranges.push(range);
             }
-            ScalarValue::iter_to_array(row_wise_results)
+            evaluator.evaluate_ranges(&values, &ranges)
         } else if evaluator.include_rank() {
             let columns = self.order_by_columns(batch)?;
             let sort_partition_points = evaluate_partition_ranges(num_rows, &columns)?;
@@ -151,6 +145,7 @@ impl WindowExpr for StandardWindowExpr {
         &self,
         partition_batches: &PartitionBatches,
         window_agg_state: &mut PartitionWindowAggStates,
+        eval_ctx: &WindowEvalContext<'_>,
     ) -> Result<()> {
         let field = self.expr.field()?;
         let out_type = field.data_type();
@@ -169,11 +164,20 @@ impl WindowExpr for StandardWindowExpr {
                         .or_insert(WindowState {
                             state: new_state.clone(),
                             window_fn: WindowFn::Builtin(evaluator),
+                            published: false,
                         })
                 };
-            let evaluator = match &mut window_state.window_fn {
-                WindowFn::Builtin(evaluator) => evaluator,
-                _ => unreachable!(),
+            // Skip partitions whose input is unchanged since the last
+            // evaluation pass.
+            if partition_batch_state.output_end_index.is_none()
+                && !self.window_frame.has_null_offset()
+                && !self.window_frame.has_nonzero_spark_integer_range_offset()
+                && window_state.state.is_input_unchanged(partition_batch_state)
+            {
+                continue;
+            }
+            let WindowFn::Builtin(evaluator) = &mut window_state.window_fn else {
+                unreachable!()
             };
             let state = &mut window_state.state;
             if partition_batch_state
@@ -186,7 +190,8 @@ impl WindowExpr for StandardWindowExpr {
 
             let batch_ref = &partition_batch_state.record_batch;
             let mut values = self.evaluate_args(batch_ref)?;
-            let order_bys = if evaluator.uses_window_frame() || evaluator.include_rank() {
+            let uses_window_frame = evaluator.uses_window_frame();
+            let order_bys = if uses_window_frame || evaluator.include_rank() {
                 get_orderby_values(self.order_by_columns(batch_ref)?)
             } else {
                 vec![]
@@ -199,9 +204,8 @@ impl WindowExpr for StandardWindowExpr {
                 && (self.window_frame.has_null_offset()
                     || self.window_frame.has_nonzero_spark_integer_range_offset())
             {
-                partition_batch_state
+                eval_ctx
                     .most_recent_row
-                    .as_ref()
                     .map(|batch| self.order_by_columns(batch))
                     .transpose()?
                     .map(get_orderby_values)
@@ -212,8 +216,16 @@ impl WindowExpr for StandardWindowExpr {
             // We iterate on each row to perform a running calculation.
             let record_batch = &partition_batch_state.record_batch;
             let num_rows = record_batch.num_rows();
-            let mut row_wise_results: Vec<ScalarValue> = vec![];
-            let is_causal = if evaluator.uses_window_frame() {
+            let n_new_rows = num_rows.saturating_sub(state.last_calculated_index);
+            // Functions that use the window frame are evaluated on all frames after
+            // the loop. Other functions are evaluated row by row, because their
+            // `get_range` can depend on state that `evaluate` updates.
+            let (mut frame_ranges, mut row_wise_results) = if uses_window_frame {
+                (Vec::with_capacity(n_new_rows), Vec::new())
+            } else {
+                (Vec::new(), Vec::with_capacity(n_new_rows))
+            };
+            let is_causal = if uses_window_frame {
                 self.window_frame.is_causal()
                     && !order_bys_ref.first().is_some_and(|column| {
                         date32_range_can_wrap(
@@ -230,7 +242,7 @@ impl WindowExpr for StandardWindowExpr {
                 .unwrap_or(num_rows)
                 .min(num_rows);
             for idx in state.last_calculated_index..output_end_index {
-                let frame_range = if evaluator.uses_window_frame() {
+                let frame_range = if uses_window_frame {
                     state
                         .window_frame_ctx
                         .get_or_insert_with(|| {
@@ -251,7 +263,10 @@ impl WindowExpr for StandardWindowExpr {
                 }?;
 
                 // Exit if the range is non-causal and extends all the way:
-                if frame_range.end == num_rows && !is_causal && !partition_batch_state.is_end {
+                if frame_range.end == num_rows
+                    && !is_causal
+                    && !partition_batch_state.is_end
+                {
                     let safe = if self.window_frame.has_null_offset()
                         || self.window_frame.has_nonzero_spark_integer_range_offset()
                     {
@@ -262,6 +277,7 @@ impl WindowExpr for StandardWindowExpr {
                                 most_recent_order_bys.as_deref(),
                                 &self.order_by,
                                 idx,
+                                &mut None,
                             )?,
                             None => false,
                         }
@@ -274,10 +290,16 @@ impl WindowExpr for StandardWindowExpr {
                 }
                 // Update last range
                 state.window_frame_range = frame_range;
-                row_wise_results
-                    .push(evaluator.evaluate(&values, &state.window_frame_range)?);
+                if uses_window_frame {
+                    frame_ranges.push(state.window_frame_range.clone());
+                } else {
+                    row_wise_results
+                        .push(evaluator.evaluate(&values, &state.window_frame_range)?);
+                }
             }
-            let out_col = if row_wise_results.is_empty() {
+            let out_col = if !frame_ranges.is_empty() {
+                evaluator.evaluate_ranges(&values, &frame_ranges)?
+            } else if row_wise_results.is_empty() {
                 new_empty_array(out_type)
             } else if row_wise_results.len() == 1 {
                 // fast path when the result only has a single row

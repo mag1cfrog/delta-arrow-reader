@@ -1,37 +1,26 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::sync::Arc;
 
 use arrow::array::{
-    Array, ArrayRef, GenericStringBuilder, LargeStringArray, StringArray,
-    StringArrayType, StringViewArray,
+    Array, ArrayRef, AsArray, LargeStringArray, StringArray, StringArrayType,
+    StringViewArray, new_null_array,
 };
 use arrow::datatypes::DataType;
 use datafusion_common::cast::{
     as_large_string_array, as_string_array, as_string_view_array,
 };
-use datafusion_common::{Result, exec_datafusion_err, exec_err};
+use datafusion_common::{DataFusionError, Result, exec_datafusion_err, exec_err};
 use datafusion_expr::{
     ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, TypeSignature,
     Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
 use url::{ParseError, Url};
+
+use crate::EvalMode;
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct ParseUrl {
@@ -81,7 +70,7 @@ impl ParseUrl {
     /// * `Err(DataFusionError)` - If the URL is malformed and cannot be parsed
     fn parse(value: &str, part: &str, key: Option<&str>) -> Result<Option<String>> {
         let url: std::result::Result<Url, ParseError> = Url::parse(value);
-        if let Err(ParseError::RelativeUrlWithoutBase) = url {
+        if url == Err(ParseError::RelativeUrlWithoutBase) {
             return if !value.contains("://") {
                 // Schemeless URLs are treated as relative URIs (like java.net.URI).
                 // Manually parse path, query, and fragment components.
@@ -108,12 +97,10 @@ impl ParseUrl {
                     _ => None,
                 })
             } else {
-                Err(exec_datafusion_err!(
-                    "The url is invalid: {value}. Use `try_parse_url` to tolerate invalid URL and return NULL instead. SQLSTATE: 22P02"
-                ))
+                Err(Self::invalid_url_err(value))
             };
-        };
-        url.map_err(|e| exec_datafusion_err!("{e:?}"))
+        }
+        url.map_err(|_| Self::invalid_url_err(value))
             .map(|url| match part {
                 "HOST" => url.host_str().map(String::from),
                 "PATH" => {
@@ -146,6 +133,13 @@ impl ParseUrl {
                 }
                 _ => None,
             })
+    }
+
+    /// The same error for every URL that can't be parsed
+    fn invalid_url_err(value: &str) -> DataFusionError {
+        exec_datafusion_err!(
+            "The url is invalid: {value}. Use `try_parse_url` to tolerate invalid URL and return NULL instead. SQLSTATE: 22P02"
+        )
     }
 
     fn path<'a>(value: &str, url: &'a Url) -> &'a str {
@@ -193,8 +187,11 @@ impl ScalarUDFImpl for ParseUrl {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        let ScalarFunctionArgs { args, .. } = args;
-        make_scalar_function(spark_parse_url, vec![])(&args)
+        let eval_mode = EvalMode::from_config(&args.config_options);
+        make_scalar_function(
+            move |arrays: &[ArrayRef]| spark_parse_url(arrays, eval_mode),
+            vec![],
+        )(&args.args)
     }
 }
 
@@ -213,8 +210,16 @@ impl ScalarUDFImpl for ParseUrl {
 /// - A string array with extracted URL components
 /// - `None` values where extraction failed or component doesn't exist
 /// - The output array type (StringArray or LargeStringArray) is determined by input types
-fn spark_parse_url(args: &[ArrayRef]) -> Result<ArrayRef> {
-    spark_handled_parse_url(args, |x| x)
+///
+/// A URL that cannot be parsed produces `NULL` in [`EvalMode::Legacy`] (Spark's
+/// `parse_url` with ANSI mode off) and [`EvalMode::Try`] (`try_parse_url`), and
+/// an error in [`EvalMode::Ansi`]. An invalid number of arguments or a
+/// non-string argument is an error in every mode.
+pub fn spark_parse_url(args: &[ArrayRef], eval_mode: EvalMode) -> Result<ArrayRef> {
+    spark_handled_parse_url(args, |x| match x {
+        Err(_) if eval_mode != EvalMode::Ansi => Ok(None),
+        result => result,
+    })
 }
 
 pub fn spark_handled_parse_url(
@@ -272,20 +277,18 @@ pub fn spark_handled_parse_url(
             ),
         }
     } else {
-        // The 'key' argument is omitted, assume all values are null
-        // Create 'null' string array for 'key' argument
-        let mut builder: GenericStringBuilder<i32> = GenericStringBuilder::new();
-        for _ in 0..args[0].len() {
-            builder.append_null();
-        }
-        let key = builder.finish();
+        // The 'key' argument is omitted, assume all values are null.
+        // `new_null_array` allocates the null array outright, rather than
+        // appending one null per row through a builder.
+        let key_array = new_null_array(&DataType::Utf8, args[0].len());
+        let key = key_array.as_string::<i32>();
 
         match (url.data_type(), part.data_type()) {
             (DataType::Utf8, DataType::Utf8) => {
                 process_parse_url::<_, _, _, StringArray>(
                     as_string_array(url)?,
                     as_string_array(part)?,
-                    &key,
+                    key,
                     handler_err,
                     false,
                 )
@@ -294,7 +297,7 @@ pub fn spark_handled_parse_url(
                 process_parse_url::<_, _, _, StringViewArray>(
                     as_string_view_array(url)?,
                     as_string_view_array(part)?,
-                    &key,
+                    key,
                     handler_err,
                     false,
                 )
@@ -303,7 +306,7 @@ pub fn spark_handled_parse_url(
                 process_parse_url::<_, _, _, LargeStringArray>(
                     as_large_string_array(url)?,
                     as_large_string_array(part)?,
-                    &key,
+                    key,
                     handler_err,
                     false,
                 )
@@ -636,5 +639,34 @@ mod tests {
         let err = spark_handled_parse_url(&[urls, bad_part], |x| x).unwrap_err();
         let msg = format!("{err}");
         assert!(msg.contains("expects STRING arguments"));
+    }
+
+    #[test]
+    fn test_malformed_url_null_unless_ansi() -> Result<()> {
+        let urls = sa(&[
+            Some("https://example.com/a"),
+            Some("inva lid://example.com"),
+        ]);
+        let parts = sa(&[Some("HOST"), Some("HOST")]);
+
+        for eval_mode in [EvalMode::Legacy, EvalMode::Try] {
+            let out =
+                spark_parse_url(&[Arc::clone(&urls), Arc::clone(&parts)], eval_mode)?;
+            let out_sa = out.as_any().downcast_ref::<StringArray>().unwrap();
+            assert_eq!(out_sa.value(0), "example.com");
+            assert!(out_sa.is_null(1));
+        }
+
+        let err =
+            spark_parse_url(&[Arc::clone(&urls), Arc::clone(&parts)], EvalMode::Ansi)
+                .unwrap_err();
+        assert!(format!("{err}").contains("The url is invalid"));
+
+        // Argument errors are not turned into NULL in any mode
+        for eval_mode in [EvalMode::Legacy, EvalMode::Ansi, EvalMode::Try] {
+            let err = spark_parse_url(from_ref(&urls), eval_mode).unwrap_err();
+            assert!(format!("{err}").contains("expects 2 or 3 arguments"));
+        }
+        Ok(())
     }
 }

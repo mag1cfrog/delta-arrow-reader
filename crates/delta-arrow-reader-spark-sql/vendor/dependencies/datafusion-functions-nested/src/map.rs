@@ -1,19 +1,7 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::collections::VecDeque;
 use std::hash::Hash;
@@ -63,85 +51,67 @@ fn can_evaluate_to_const(args: &[ColumnarValue]) -> bool {
         .all(|arg| matches!(arg, ColumnarValue::Scalar(_)))
 }
 
-fn make_map_batch(args: &[ColumnarValue]) -> Result<ColumnarValue> {
+fn into_array_and_type(
+    arg: ColumnarValue,
+    rows: usize,
+    expand_scalar: bool,
+) -> Result<(ArrayRef, DataType)> {
+    let data_type = arg.data_type();
+    let array = if expand_scalar {
+        arg.into_array(rows)?
+    } else {
+        get_first_array_ref(&arg)?
+    };
+
+    Ok((array, data_type))
+}
+
+fn make_map_batch(args: Vec<ColumnarValue>, number_rows: usize) -> Result<ColumnarValue> {
+    let can_evaluate_to_const = can_evaluate_to_const(&args);
     let [keys_arg, values_arg] = take_function_args("make_map", args)?;
+    if can_evaluate_to_const
+        && matches!(&keys_arg, ColumnarValue::Scalar(key) if key.is_null())
+    {
+        let ty =
+            map_udf().return_type(&[keys_arg.data_type(), values_arg.data_type()])?;
+        return Ok(ColumnarValue::Scalar(ScalarValue::try_from(&ty)?));
+    }
+    let expand_scalar = !can_evaluate_to_const;
 
-    // A scalar list represents one entire list per row, including its
-    // validity. Unwrapping its child array is only correct on the all-scalar
-    // path below.
-    match (keys_arg, values_arg) {
-        (ColumnarValue::Scalar(key), ColumnarValue::Scalar(_)) if key.is_null() => {
-            let ty = map_udf().return_type(&[keys_arg.data_type(), values_arg.data_type()])?;
-            return Ok(ColumnarValue::Scalar(ScalarValue::try_from(&ty)?));
-        }
-        (ColumnarValue::Scalar(_), ColumnarValue::Array(rows))
-        | (ColumnarValue::Array(rows), ColumnarValue::Scalar(_)) => {
-            let mut arrays = [
-                keys_arg.to_array(rows.len())?,
-                values_arg.to_array(rows.len())?,
-            ];
-            // The existing batch kernel selects one offset representation
-            // for both lists. Preserve their element types when these differ.
-            if std::mem::discriminant(arrays[0].data_type())
-                != std::mem::discriminant(arrays[1].data_type())
-            {
-                for array in &mut arrays {
-                    let field = match array.data_type() {
-                        DataType::List(field)
-                        | DataType::LargeList(field)
-                        | DataType::FixedSizeList(field, _) => Arc::clone(field),
-                        ty => {
-                            return exec_err!(
-                                "Expected list, large_list or fixed_size_list, got {ty:?}"
-                            );
-                        }
-                    };
-                    *array = arrow::compute::cast(array, &DataType::LargeList(field))?;
+    let (keys, keys_data_type) =
+        into_array_and_type(keys_arg, number_rows, expand_scalar)?;
+    let (values, _) = into_array_and_type(values_arg, number_rows, expand_scalar)?;
+
+    // The array kernel uses one offset type for both inputs. Keep the
+    // native scalar expansion and widen only mismatched list layouts.
+    let (keys, values, keys_data_type) = if expand_scalar
+        && std::mem::discriminant(keys.data_type())
+            != std::mem::discriminant(values.data_type())
+    {
+        let widen = |array: ArrayRef| -> Result<ArrayRef> {
+            let field = match array.data_type() {
+                DataType::List(field) | DataType::FixedSizeList(field, _) => field,
+                DataType::LargeList(_) => return Ok(array),
+                other => {
+                    return exec_err!(
+                        "Expected list, large_list or fixed_size_list, got {other:?}"
+                    );
                 }
-            }
-            return make_map_batch(&arrays.map(ColumnarValue::Array));
-        }
-        _ => {}
-    }
+            };
+            Ok(arrow::compute::cast(
+                &array,
+                &DataType::LargeList(Arc::clone(field)),
+            )?)
+        };
+        let keys = widen(keys)?;
+        let ty = keys.data_type().clone();
+        (keys, widen(values)?, ty)
+    } else {
+        (keys, values, keys_data_type)
+    };
+    validate_map_keys_for_data_type(&keys, &keys_data_type, can_evaluate_to_const)?;
 
-    let can_evaluate_to_const = can_evaluate_to_const(args);
-
-    let keys = get_first_array_ref(keys_arg)?;
-    let key_array = keys.as_ref();
-
-    match keys_arg {
-        ColumnarValue::Array(_) => match key_array.data_type() {
-            DataType::List(_) => keys
-                .as_list::<i32>()
-                .iter()
-                .flatten()
-                .try_for_each(|row| validate_map_keys(row.as_ref()))?,
-            DataType::LargeList(_) => keys
-                .as_list::<i64>()
-                .iter()
-                .flatten()
-                .try_for_each(|row| validate_map_keys(row.as_ref()))?,
-            DataType::FixedSizeList(_, _) => {
-                keys.as_fixed_size_list()
-                    .iter()
-                    .flatten()
-                    .try_for_each(|row| validate_map_keys(row.as_ref()))?
-            }
-            data_type => {
-                return exec_err!(
-                    "Expected list, large_list or fixed_size_list, got {:?}",
-                    data_type
-                );
-            }
-        },
-        ColumnarValue::Scalar(_) => {
-            validate_map_keys(key_array)?;
-        }
-    }
-
-    let values = get_first_array_ref(values_arg)?;
-
-    make_map_batch_internal(&keys, &values, can_evaluate_to_const, &keys_arg.data_type())
+    make_map_batch_internal(&keys, &values, can_evaluate_to_const, &keys_data_type)
 }
 
 fn validate_unique_primitive_keys<T: ArrowPrimitiveType>(array: &dyn Array) -> Result<()>
@@ -265,6 +235,38 @@ fn validate_map_keys(array: &dyn Array) -> Result<()> {
     }
 }
 
+fn validate_map_keys_for_data_type(
+    keys: &ArrayRef,
+    keys_data_type: &DataType,
+    can_evaluate_to_const: bool,
+) -> Result<()> {
+    if can_evaluate_to_const {
+        return validate_map_keys(keys.as_ref());
+    }
+
+    match keys_data_type {
+        DataType::List(_) => keys
+            .as_list::<i32>()
+            .iter()
+            .flatten()
+            .try_for_each(|row| validate_map_keys(row.as_ref())),
+        DataType::LargeList(_) => keys
+            .as_list::<i64>()
+            .iter()
+            .flatten()
+            .try_for_each(|row| validate_map_keys(row.as_ref())),
+        DataType::FixedSizeList(_, _) => keys
+            .as_fixed_size_list()
+            .iter()
+            .flatten()
+            .try_for_each(|row| validate_map_keys(row.as_ref())),
+        data_type => exec_err!(
+            "Expected list, large_list or fixed_size_list, got {:?}",
+            data_type
+        ),
+    }
+}
+
 fn get_first_array_ref(columnar_value: &ColumnarValue) -> Result<ArrayRef> {
     match columnar_value {
         ColumnarValue::Scalar(value) => match value {
@@ -348,7 +350,7 @@ fn make_map_batch_internal(
     doc_section(label = "Map Functions"),
     description = "Returns an Arrow map with the specified key-value pairs.\n\n\
     The `make_map` function creates a map from two lists: one for keys and one for values. Each key must be unique and non-null.",
-    syntax_example = "map(key, value)\nmap(key: value)\nmake_map(['key1', 'key2'], ['value1', 'value2'])",
+    syntax_example = "map(key, value)\nmap {key: value}\nmake_map(['key1', 'key2'], ['value1', 'value2'])",
     sql_example = r#"
 ```sql
 -- Using map function
@@ -437,7 +439,7 @@ impl ScalarUDFImpl for MapFunc {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
-        make_map_batch(&args.args)
+        make_map_batch(args.args, args.number_rows)
     }
 
     fn documentation(&self) -> Option<&Documentation> {
@@ -614,8 +616,8 @@ fn build_map_array(
         return exec_err!("map requires key and value lists to have the same length");
     }
 
-    let mut key_array_vec = vec![];
-    let mut value_array_vec = vec![];
+    let mut key_array_vec = Vec::with_capacity(keys.len());
+    let mut value_array_vec = Vec::with_capacity(values.len());
     for (k, v) in keys.iter().zip(values.iter()) {
         key_array_vec.push(k.as_ref());
         value_array_vec.push(v.as_ref());
@@ -626,7 +628,8 @@ fn build_map_array(
     // If it's not NULL, the offset advances by the number of entries in that map
     // NOTE: MapArray always requires i32 offsets, regardless of input list type
     let mut running_offset = 0i32;
-    let mut offset_buffer = vec![running_offset];
+    let mut offset_buffer = Vec::with_capacity(original_len + 1);
+    offset_buffer.push(running_offset);
     let mut non_null_idx = 0;
     for i in 0..original_len {
         let is_null = nulls_bitmap.as_ref().is_some_and(|nulls| nulls.is_null(i));
@@ -754,17 +757,19 @@ mod tests {
         let values_array = Arc::new(value_builder.finish());
 
         // Call make_map_batch - should succeed
-        let result = make_map_batch(&[
-            ColumnarValue::Array(keys_array),
-            ColumnarValue::Array(values_array),
-        ]);
+        let result = make_map_batch(
+            vec![
+                ColumnarValue::Array(keys_array),
+                ColumnarValue::Array(values_array),
+            ],
+            3,
+        );
 
         assert!(result.is_ok(), "Should handle NULL maps correctly");
 
         // Verify the result
-        let map_array = match result.unwrap() {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected Array result"),
+        let ColumnarValue::Array(map_array) = result.unwrap() else {
+            panic!("Expected Array result")
         };
 
         assert_eq!(map_array.len(), 3, "Should have 3 maps");
@@ -802,10 +807,13 @@ mod tests {
         let values_array = Arc::new(value_builder.finish());
 
         // Call make_map_batch - should fail
-        let result = make_map_batch(&[
-            ColumnarValue::Array(keys_array),
-            ColumnarValue::Array(values_array),
-        ]);
+        let result = make_map_batch(
+            vec![
+                ColumnarValue::Array(keys_array),
+                ColumnarValue::Array(values_array),
+            ],
+            1,
+        );
 
         assert!(result.is_err(), "Should reject null keys within maps");
 
@@ -850,10 +858,13 @@ mod tests {
         let values_array = Arc::new(value_builder.finish());
 
         // Call make_map_batch - should succeed
-        let result = make_map_batch(&[
-            ColumnarValue::Array(keys_array),
-            ColumnarValue::Array(values_array),
-        ]);
+        let result = make_map_batch(
+            vec![
+                ColumnarValue::Array(keys_array),
+                ColumnarValue::Array(values_array),
+            ],
+            2,
+        );
 
         assert!(
             result.is_ok(),
@@ -862,9 +873,8 @@ mod tests {
         );
 
         // Verify the result
-        let map_array = match result.unwrap() {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected Array result"),
+        let ColumnarValue::Array(map_array) = result.unwrap() else {
+            panic!("Expected Array result")
         };
 
         assert_eq!(map_array.len(), 2, "Should have 2 maps");
@@ -920,10 +930,13 @@ mod tests {
         let values_array = Arc::new(value_builder.finish());
 
         // Call make_map_batch - should succeed
-        let result = make_map_batch(&[
-            ColumnarValue::Array(keys_array),
-            ColumnarValue::Array(values_array),
-        ]);
+        let result = make_map_batch(
+            vec![
+                ColumnarValue::Array(keys_array),
+                ColumnarValue::Array(values_array),
+            ],
+            3,
+        );
 
         assert!(
             result.is_ok(),
@@ -932,9 +945,8 @@ mod tests {
         );
 
         // Verify the result
-        let map_array = match result.unwrap() {
-            ColumnarValue::Array(arr) => arr,
-            _ => panic!("Expected Array result"),
+        let ColumnarValue::Array(map_array) = result.unwrap() else {
+            panic!("Expected Array result")
         };
 
         assert_eq!(map_array.len(), 3, "Should have 3 maps");

@@ -6,14 +6,14 @@ For event fields and observable behavior, see the
 
 ## Delta Kernel upgrades
 
-Kernel 0.29 adds `EmptyLog` and a version-carrying `MissingVersion(version)` through
-[upstream #3195](https://github.com/delta-io/delta-kernel-rs/pull/3195).
-The dependency remains pinned because newer releases treat empty String/Binary
-partition values as non-null, tracked by
-[upstream #3260](https://github.com/delta-io/delta-kernel-rs/pull/3260).
-Once a release passes the partition regression tests, update the source mappings,
-the adapter's `MissingVersion` construction, and the snapshot diagnostic tests
-together.
+Check that empty logs and missing versions still produce `empty_log` and
+`missing_version`. Kernel can wrap the original error when loading a snapshot.
+Check the typed source chain for both direct loads and refreshes.
+
+Before removing the empty-partition workaround, verify that a released Kernel
+includes [PR #3260](https://github.com/delta-io/delta-kernel-rs/pull/3260)
+or an equivalent fix. Run the partition predicate tests without the adapter
+against both JSON commits and typed checkpoints.
 
 ## Diagnostic coverage
 

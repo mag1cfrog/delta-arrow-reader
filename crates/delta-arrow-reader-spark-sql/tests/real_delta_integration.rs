@@ -30,7 +30,7 @@ use parquet::{
     file::properties::{EnabledStatistics, WriterProperties, WriterVersion},
 };
 use serde_json::{Value, json};
-use spark_sql_conformance::{Outcome, QueryResult, registered_queries};
+use spark_sql_conformance::{Outcome, QueryResult, SparkVersion};
 
 #[allow(dead_code)]
 #[path = "support/delta_reads.rs"]
@@ -1108,9 +1108,6 @@ async fn real_delta_in_and_or_keep_known_core_pruning_limits_explicit() -> TestR
 async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> TestResult {
     // The Spark capture uses VALUES views. The two input queries check that
     // the registered Delta snapshots expose exactly those rows and types.
-    let suite = registered_queries()?;
-    assert_eq!(suite.spark_version, "4.2.0");
-    assert_eq!(suite.timezone, "UTC");
     let customers = RealParquetDeltaTable::new_with_partition_truth_table("sql-customers")?;
     let active = RealParquetDeltaTable::new_with_two_files_and_deletion_vector("sql-active", &[1])?;
     let tables = [
@@ -1125,6 +1122,19 @@ async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> Test
             snapshot: DeltaSnapshotSelection::Latest,
         },
     ];
+    for &version in SparkVersion::ALL {
+        check_registered_queries(version, &tables).await?;
+    }
+    Ok(())
+}
+
+async fn check_registered_queries(
+    version: SparkVersion,
+    tables: &[DeltaBinding<'_>],
+) -> TestResult {
+    let suite = version.registered_queries()?;
+    assert_eq!(suite.spark_version, version.as_str());
+    assert_eq!(suite.timezone, "UTC");
     let mut seen = BTreeSet::new();
     let report = suite
         .run_async(async |query| -> TestResult<Outcome<QueryResult>> {
@@ -1134,11 +1144,16 @@ async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> Test
             let evidence = execute_with(
                 QueryPath::Spark { ansi_mode },
                 query.sql,
-                &tables,
-                |schema, batches| Ok(Outcome::from_arrow(schema, batches)?),
+                tables,
+                |schema, batches| {
+                    Ok(
+                        spark_sql_conformance::arrow_result!(arrow::ipc, schema, batches)?
+                            .into_outcome()?,
+                    )
+                },
             )
             .await?;
-            let label = format!("{id} ANSI={ansi_mode}");
+            let label = format!("Spark {version} {id} ANSI={ansi_mode}");
             let scans = match id {
                 "partition_input" | "running_totals" | "empty_rollup" | "regional_totals"
                 | "monthly_totals" | "ranked_customers" | "cleaned_names" => {
@@ -1158,8 +1173,12 @@ async fn registered_delta_queries_match_spark_on_the_same_logical_rows() -> Test
             Ok(evidence.result)
         })
         .await?;
-    assert_eq!(report.total(), 24);
-    assert!(report.is_success(), "{:?}", report.failures());
+    assert_eq!(report.total(), 24, "Spark {version}");
+    assert!(
+        report.is_success(),
+        "Spark {version}: {:?}",
+        report.failures()
+    );
     assert!(
         seen.iter()
             .all(|(id, ansi)| seen.contains(&(id.clone(), !ansi)))

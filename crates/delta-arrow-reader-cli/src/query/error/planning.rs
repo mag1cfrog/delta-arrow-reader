@@ -122,7 +122,7 @@ impl<'a> PlanningCause<'a> {
                 };
             }
             DataFusionError::Plan(message) => {
-                // DataFusion 54 has no typed unknown-function error. Match only its
+                // DataFusion has no typed unknown-function error. Match only its
                 // diagnostic template, corroborated by the associated plan error.
                 if let Some(diagnostic) = diagnostic
                     && let Some(name) = diagnostic

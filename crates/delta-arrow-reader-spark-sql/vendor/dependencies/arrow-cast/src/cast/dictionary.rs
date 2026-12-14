@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use crate::cast::*;
 
@@ -28,25 +15,98 @@ pub(crate) fn dictionary_cast<K: ArrowDictionaryKeyType>(
 ) -> Result<ArrayRef, ArrowError> {
     use DataType::*;
 
+    /// Whether the dictionary is sparse; gates short of the measured 0.6x crossover for margin.
+    #[inline]
+    fn is_sparse<K: ArrowDictionaryKeyType>(array: &DictionaryArray<K>) -> bool {
+        array.keys().len() < array.values().len() / 2
+    }
+
+    #[inline]
+    fn values_buffer_fits_in_view<T: ByteArrayType>(values: &GenericByteArray<T>) -> bool {
+        values.values().len() < i32::MAX as usize
+    }
+
     let array = array.as_dictionary::<K>();
     let from_child_type = array.values().data_type();
     match (from_child_type, to_type) {
         (_, Dictionary(to_index_type, to_value_type)) => {
             dictionary_to_dictionary_cast(array, to_index_type, to_value_type, cast_options)
         }
-        // `unpack_dictionary` can handle Utf8View/BinaryView types, but incurs unnecessary data
-        // copy of the value buffer. Fast path which avoids copying underlying values buffer.
-        // TODO: handle LargeUtf8/LargeBinary -> View (need to check offsets can fit)
-        // TODO: handle cross types (String -> BinaryView, Binary -> StringView)
-        //       (need to validate utf8?)
-        (Utf8, Utf8View) => view_from_dict_values::<K, Utf8Type, StringViewType>(
-            array.keys(),
-            array.values().as_string::<i32>(),
-        ),
-        (Binary, BinaryView) => view_from_dict_values::<K, BinaryType, BinaryViewType>(
+        // `unpack_dictionary` operates per dictionary value before using take kernel to form
+        // final view. `view_from_dict_values` builds output view directly per row (key index).
+        // Based on benchmarking, `view_from_dict_values` is more efficient for sparse dictionaries
+        // (more dictionary values than there are rows/keys), whilst `unpack_dictionary` is
+        // more efficient for dense dictionaries, where a sparse dictionary is when rows reach
+        // roughly 0.6x the dictionary size.
+        //
+        // Therefore delegate to the faster method based on the density of the input dictionary.
+        (Utf8, Utf8View) if is_sparse(array) => {
+            view_from_dict_values::<K, Utf8Type, StringViewType>(
+                array.keys(),
+                array.values().as_string::<i32>(),
+            )
+        }
+        (Binary, BinaryView) if is_sparse(array) => {
+            view_from_dict_values::<K, BinaryType, BinaryViewType>(
+                array.keys(),
+                array.values().as_binary::<i32>(),
+            )
+        }
+        // `view_from_dict_values` directly appends the values buffer as a block using
+        // `GenericByteViewBuilder::append_block` which asserts length of the buffer; we must
+        // ensure this assertion holds to use it for large variants which may exceed the max allowable length.
+        // If we exceed the length we can simply fallback to `unpack_dictionary` which still builds it
+        // correctly.
+        (LargeUtf8, Utf8View)
+            if is_sparse(array)
+                && values_buffer_fits_in_view(array.values().as_string::<i64>()) =>
+        {
+            view_from_dict_values::<K, LargeUtf8Type, StringViewType>(
+                array.keys(),
+                array.values().as_string::<i64>(),
+            )
+        }
+        (LargeBinary, BinaryView)
+            if is_sparse(array)
+                && values_buffer_fits_in_view(array.values().as_binary::<i64>()) =>
+        {
+            view_from_dict_values::<K, LargeBinaryType, BinaryViewType>(
+                array.keys(),
+                array.values().as_binary::<i64>(),
+            )
+        }
+        // Cross casts to a binary view need no validation: valid UTF-8 is valid binary.
+        (Utf8, BinaryView) if is_sparse(array) => {
+            view_from_dict_values::<K, Utf8Type, BinaryViewType>(
+                array.keys(),
+                array.values().as_string::<i32>(),
+            )
+        }
+        (LargeUtf8, BinaryView)
+            if is_sparse(array)
+                && values_buffer_fits_in_view(array.values().as_string::<i64>()) =>
+        {
+            view_from_dict_values::<K, LargeUtf8Type, BinaryViewType>(
+                array.keys(),
+                array.values().as_string::<i64>(),
+            )
+        }
+        // Cross casts to a string view require UTF-8 validation of the dictionary values.
+        (Binary, Utf8View) if is_sparse(array) => binary_dict_to_string_view::<K, i32>(
             array.keys(),
             array.values().as_binary::<i32>(),
+            cast_options,
         ),
+        (LargeBinary, Utf8View)
+            if is_sparse(array)
+                && values_buffer_fits_in_view(array.values().as_binary::<i64>()) =>
+        {
+            binary_dict_to_string_view::<K, i64>(
+                array.keys(),
+                array.values().as_binary::<i64>(),
+                cast_options,
+            )
+        }
         _ => unpack_dictionary(array, to_type, cast_options),
     }
 }
@@ -58,6 +118,31 @@ fn dictionary_to_dictionary_cast<K: ArrowDictionaryKeyType>(
     cast_options: &CastOptions,
 ) -> Result<ArrayRef, ArrowError> {
     use DataType::*;
+
+    // Value type unchanged (and not nested dict): cast keys only, reuse values Arc.
+    if array.values().data_type() == to_value_type
+        && !matches!(array.values().data_type(), Dictionary(_, _))
+    {
+        return cast_keys_only(array, to_index_type, cast_options);
+    }
+
+    // Fast path for a nested dictionary source (`Dictionary<K, Dictionary<K2, V>>`).
+    // Both layers index into the same inner values, so the two index layers can
+    // be composed into one rather than materializing the values: `take` gathers
+    // the inner keys through the outer keys and reuses the inner values buffer
+    // untouched, so no value data is rewritten. The flattened single-level
+    // dictionary is then cast to the requested index/value types.
+    if matches!(array.values().data_type(), Dictionary(_, _)) {
+        let flattened = take(array.values().as_ref(), array.keys(), None)?;
+        return cast_with_options(
+            &flattened,
+            &Dictionary(
+                Box::new(to_index_type.clone()),
+                Box::new(to_value_type.clone()),
+            ),
+            cast_options,
+        );
+    }
 
     let keys_array: ArrayRef = Arc::new(PrimitiveArray::<K>::from(array.keys().to_data()));
     let values_array = array.values();
@@ -99,7 +184,7 @@ fn dictionary_to_dictionary_cast<K: ArrowDictionaryKeyType>(
         UInt32 => Arc::new(DictionaryArray::<UInt32Type>::from(data)),
         UInt64 => Arc::new(DictionaryArray::<UInt64Type>::from(data)),
         _ => {
-            return Err(ArrowError::CastError(format!(
+            return Err(ArrowError::InvalidArgumentError(format!(
                 "Unsupported type {to_index_type} for dictionary index"
             )));
         }
@@ -108,20 +193,146 @@ fn dictionary_to_dictionary_cast<K: ArrowDictionaryKeyType>(
     Ok(new_array)
 }
 
+fn finish_keys_only<K2: ArrowDictionaryKeyType>(
+    cast_keys: ArrayRef,
+    values: ArrayRef,
+) -> Result<ArrayRef, ArrowError> {
+    let new_keys = cast_keys
+        .as_any()
+        .downcast_ref::<PrimitiveArray<K2>>()
+        .ok_or_else(|| {
+            ArrowError::ComputeError(
+                "Internal Error: cast keys did not downcast to target key type".to_string(),
+            )
+        })?
+        .clone();
+    // SAFETY: caller rejects overflowing keys, so every non-null key stays in bounds of `values`.
+    Ok(Arc::new(unsafe {
+        DictionaryArray::<K2>::new_unchecked(new_keys, values)
+    }))
+}
+
+fn cast_keys_only<K: ArrowDictionaryKeyType>(
+    array: &DictionaryArray<K>,
+    to_index_type: &DataType,
+    cast_options: &CastOptions,
+) -> Result<ArrayRef, ArrowError> {
+    let source_keys = array.keys();
+    let cast_keys = cast_with_options(&source_keys, to_index_type, cast_options)?;
+
+    if cast_keys.null_count() > source_keys.null_count() {
+        return Err(ArrowError::ComputeError(format!(
+            "Could not convert {} dictionary indexes from {:?} to {:?}",
+            cast_keys.null_count() - source_keys.null_count(),
+            source_keys.data_type(),
+            to_index_type
+        )));
+    }
+
+    let values = array.values().clone();
+    match to_index_type {
+        DataType::Int8 => finish_keys_only::<Int8Type>(cast_keys, values),
+        DataType::Int16 => finish_keys_only::<Int16Type>(cast_keys, values),
+        DataType::Int32 => finish_keys_only::<Int32Type>(cast_keys, values),
+        DataType::Int64 => finish_keys_only::<Int64Type>(cast_keys, values),
+        DataType::UInt8 => finish_keys_only::<UInt8Type>(cast_keys, values),
+        DataType::UInt16 => finish_keys_only::<UInt16Type>(cast_keys, values),
+        DataType::UInt32 => finish_keys_only::<UInt32Type>(cast_keys, values),
+        DataType::UInt64 => finish_keys_only::<UInt64Type>(cast_keys, values),
+        _ => Err(ArrowError::InvalidArgumentError(format!(
+            "Unsupported type {to_index_type} for dictionary index"
+        ))),
+    }
+}
+
+/// Cast `Dict<K, Binary>` or `Dict<K, LargeBinary>` to `Utf8View`, validating UTF-8 for each
+/// dictionary value.
+///
+/// Fast path when all values are valid UTF-8: reuses the values buffer without copying.
+/// When some values are invalid and `cast_options.safe` is true, rows pointing to those
+/// values become null. When `cast_options.safe` is false, returns an error immediately.
+fn binary_dict_to_string_view<K: ArrowDictionaryKeyType, O: OffsetSizeTrait>(
+    keys: &PrimitiveArray<K>,
+    values: &GenericByteArray<GenericBinaryType<O>>,
+    cast_options: &CastOptions,
+) -> Result<ArrayRef, ArrowError> {
+    match GenericStringArray::<O>::try_from_binary(values.clone()) {
+        Ok(_) => {
+            // All dictionary values are valid UTF-8: reuse the buffer zero-copy.
+            view_from_dict_values::<K, GenericBinaryType<O>, StringViewType>(keys, values)
+        }
+        Err(e) => {
+            if !cast_options.safe {
+                return Err(e);
+            }
+            // safe=true: validate each dictionary value individually so we can nullify
+            // only the rows whose key points to a null or invalid UTF-8 value.
+            let valid: Vec<bool> = (0..values.len())
+                .map(|i| !values.is_null(i) && std::str::from_utf8(values.value(i)).is_ok())
+                .collect();
+
+            let value_buffer = values.values();
+            let value_offsets = values.value_offsets();
+            let mut builder = StringViewBuilder::with_capacity(keys.len());
+            builder.append_block(value_buffer.clone());
+
+            for key in keys {
+                match key {
+                    Some(v) => {
+                        let idx = v.to_usize().ok_or_else(|| {
+                            ArrowError::ComputeError("Invalid dictionary index".to_string())
+                        })?;
+                        let is_valid = *valid.get(idx).ok_or_else(|| {
+                            ArrowError::InvalidArgumentError(format!(
+                                "Dictionary key {idx} out of bounds for dictionary values of length {}",
+                                valid.len()
+                            ))
+                        })?;
+                        if is_valid {
+                            // Safety:
+                            // (1) `idx` and `idx + 1` are in bounds, checked above
+                            // (2) offsets are monotonically increasing, so end >= offset
+                            // (3) the slice [offset..end] is within the buffer
+                            // (4) the bytes are valid UTF-8, checked above
+                            unsafe {
+                                let offset = value_offsets.get_unchecked(idx).as_usize();
+                                let end = value_offsets.get_unchecked(idx + 1).as_usize();
+                                let length = end - offset;
+                                builder.append_view_unchecked(0, offset as u32, length as u32);
+                            }
+                        } else {
+                            builder.append_null();
+                        }
+                    }
+                    None => builder.append_null(),
+                }
+            }
+            Ok(Arc::new(builder.finish()))
+        }
+    }
+}
+
 fn view_from_dict_values<K: ArrowDictionaryKeyType, V: ByteArrayType, T: ByteViewType>(
     keys: &PrimitiveArray<K>,
     values: &GenericByteArray<V>,
 ) -> Result<ArrayRef, ArrowError> {
     let value_buffer = values.values();
     let value_offsets = values.value_offsets();
+    // A null *value* must produce a null row, not the empty slice its offsets happen to span.
+    let values_have_nulls = values.null_count() != 0;
     let mut builder = GenericByteViewBuilder::<T>::with_capacity(keys.len());
     builder.append_block(value_buffer.clone());
-    for i in keys.iter() {
+    for i in keys {
         match i {
             Some(v) => {
                 let idx = v.to_usize().ok_or_else(|| {
                     ArrowError::ComputeError("Invalid dictionary index".to_string())
                 })?;
+
+                if values_have_nulls && values.is_null(idx) {
+                    builder.append_null();
+                    continue;
+                }
 
                 // Safety
                 // (1) The index is within bounds as they are offsets
@@ -315,10 +526,49 @@ pub(crate) fn cast_to_dictionary<K: ArrowDictionaryKeyType>(
         FixedSizeBinary(byte_size) => {
             pack_byte_to_fixed_size_dictionary::<K>(array, cast_options, byte_size)
         }
-        _ => Err(ArrowError::CastError(format!(
+        Struct(_) => pack_struct_to_dictionary::<K>(array, dict_value_type, cast_options),
+        _ => Err(ArrowError::InvalidArgumentError(format!(
             "Unsupported output type for dictionary packing: {dict_value_type}"
         ))),
     }
+}
+
+/// Wrap a struct-valued array as a `DictionaryArray<K, Struct>` with identity
+/// keys `[0, 1, ..., len-1]`. Unlike the primitive / byte packers above, no
+/// deduplication is performed, since struct values have no general hash/equality
+/// builder in arrow-rs.
+///
+/// Each child field of the source is recursively cast to the matching field of
+/// `dict_value_type` via `cast_with_options` before keys are emitted. If any
+/// child cast fails, the whole pack fails, the same contract as the primitive
+/// packers above.
+fn pack_struct_to_dictionary<K: ArrowDictionaryKeyType>(
+    array: &dyn Array,
+    dict_value_type: &DataType,
+    cast_options: &CastOptions,
+) -> Result<ArrayRef, ArrowError> {
+    let cast_values = cast_with_options(array, dict_value_type, cast_options)?;
+    let len = cast_values.len();
+
+    // Identity keys `[0, 1, ..., len-1]`, with null entries wherever the
+    // source row is null so the dictionary's logical null mask matches.
+    let mut builder = PrimitiveBuilder::<K>::with_capacity(len);
+    for i in 0..len {
+        if cast_values.is_null(i) {
+            builder.append_null();
+        } else {
+            let key = K::Native::from_usize(i).ok_or_else(|| {
+                ArrowError::CastError(format!(
+                    "Cannot fit {len} dictionary keys in {:?}",
+                    K::DATA_TYPE,
+                ))
+            })?;
+            builder.append_value(key);
+        }
+    }
+    let keys = builder.finish();
+
+    Ok(Arc::new(DictionaryArray::<K>::try_new(keys, cast_values)?))
 }
 
 // Packs the data from the primitive array of type <V> to a
@@ -362,14 +612,9 @@ where
 {
     let dict = pack_numeric_to_dictionary::<K, D>(array, dict_value_type, cast_options)?;
     let dict = dict.as_dictionary::<K>();
-    let typed = dict.downcast_dict::<PrimitiveArray<D>>().ok_or_else(|| {
-        ArrowError::ComputeError(format!(
-            "Internal Error: Cannot cast dict to {}Array",
-            D::PREFIX
-        ))
-    })?;
-    let value = typed
+    let value = dict
         .values()
+        .as_primitive::<D>()
         .clone()
         .with_precision_and_scale(precision, scale)?;
     Ok(Arc::new(dict.with_values(Arc::new(value))))
@@ -386,13 +631,8 @@ where
         1024,
         1024,
     );
-    let string_view = array
-        .as_any()
-        .downcast_ref::<StringViewArray>()
-        .ok_or_else(|| {
-            ArrowError::ComputeError("Internal Error: Cannot cast to StringViewArray".to_string())
-        })?;
-    for v in string_view.iter() {
+    let string_view = array.as_string_view();
+    for v in string_view {
         match v {
             Some(v) => {
                 b.append(v)?;
@@ -417,13 +657,8 @@ where
         1024,
         1024,
     );
-    let binary_view = array
-        .as_any()
-        .downcast_ref::<BinaryViewArray>()
-        .ok_or_else(|| {
-            ArrowError::ComputeError("Internal Error: Cannot cast to BinaryViewArray".to_string())
-        })?;
-    for v in binary_view.iter() {
+    let binary_view = array.as_binary_view();
+    for v in binary_view {
         match v {
             Some(v) => {
                 b.append(v)?;
@@ -448,22 +683,9 @@ where
     T: ByteArrayType,
 {
     let cast_values = cast_with_options(array, &T::DATA_TYPE, cast_options)?;
-    let values = cast_values
-        .as_any()
-        .downcast_ref::<GenericByteArray<T>>()
-        .ok_or_else(|| {
-            ArrowError::ComputeError("Internal Error: Cannot cast to GenericByteArray".to_string())
-        })?;
+    let values = cast_values.as_bytes::<T>();
     let mut b = GenericByteDictionaryBuilder::<K, T>::with_capacity(values.len(), 1024, 1024);
-
-    // copy each element one at a time
-    for i in 0..values.len() {
-        if values.is_null(i) {
-            b.append_null();
-        } else {
-            b.append(values.value(i))?;
-        }
-    }
+    b.append_array(values)?;
     Ok(Arc::new(b.finish()))
 }
 
@@ -479,12 +701,7 @@ where
 {
     let cast_values =
         cast_with_options(array, &DataType::FixedSizeBinary(byte_width), cast_options)?;
-    let values = cast_values
-        .as_any()
-        .downcast_ref::<FixedSizeBinaryArray>()
-        .ok_or_else(|| {
-            ArrowError::ComputeError("Internal Error: Cannot cast to GenericByteArray".to_string())
-        })?;
+    let values = cast_values.as_fixed_size_binary();
     let mut b = FixedSizeBinaryDictionaryBuilder::<K>::with_capacity(1024, 1024, byte_width);
 
     // copy each element one at a time
@@ -496,4 +713,132 @@ where
         }
     }
     Ok(Arc::new(b.finish()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use DataType::*;
+
+    // Too few keys for the dictionary, so `is_sparse` holds and views are built per row.
+    // Covers an inlined value, a buffer backed one, a null key and a null dictionary value.
+    fn sparse_keys(values: &ArrayRef) -> Int32Array {
+        let keys = Int32Array::from(vec![Some(0), Some(2), None, Some(3)]);
+        assert!(
+            keys.len() < values.len() / 2,
+            "keys must reach the direct path"
+        );
+        keys
+    }
+
+    // One key per value, so `is_sparse` fails and `unpack_dictionary` runs.
+    fn dense_keys(values: &ArrayRef) -> Int32Array {
+        let keys = Int32Array::from(vec![
+            Some(0),
+            Some(2),
+            None,
+            Some(3),
+            Some(1),
+            Some(0),
+            Some(4),
+            Some(2),
+            Some(3),
+            Some(5),
+        ]);
+        assert!(
+            keys.len() >= values.len() / 2,
+            "keys must reach unpack_dictionary"
+        );
+        keys
+    }
+
+    fn make_dict(keys: &Int32Array, values: &ArrayRef) -> DictionaryArray<Int32Type> {
+        DictionaryArray::try_new(keys.clone(), values.clone()).unwrap()
+    }
+
+    #[test]
+    fn test_dict_to_view_matches_take_then_cast() {
+        let long = "a value over twelve bytes";
+        let utf8: ArrayRef = Arc::new(StringArray::from(vec![
+            Some("aa"),
+            Some("bb"),
+            Some(long),
+            None,
+            Some("ee"),
+            Some("ff"),
+            Some("gg"),
+            Some("hh"),
+            Some("ii"),
+            Some("jj"),
+        ]));
+
+        for from in [Utf8, LargeUtf8, Binary, LargeBinary] {
+            let values = cast(&utf8, &from).unwrap();
+            for to in [Utf8View, BinaryView] {
+                for keys in [sparse_keys(&values), dense_keys(&values)] {
+                    let expected = cast(&take(&values, &keys, None).unwrap(), &to).unwrap();
+                    let casted = cast(&make_dict(&keys, &values), &to).unwrap();
+                    assert_eq!(casted.as_ref(), expected.as_ref(), "{from:?} -> {to:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn test_dict_binary_to_utf8view_invalid_utf8() {
+        let bytes: Vec<&[u8]> = vec![
+            b"aa",
+            b"bb",
+            &[0xFF, 0xFE],
+            b"dd",
+            b"ee",
+            b"ff",
+            b"gg",
+            b"hh",
+            b"ii",
+            b"jj",
+        ];
+        let strict = CastOptions {
+            safe: false,
+            ..Default::default()
+        };
+        let safe = CastOptions {
+            safe: true,
+            ..Default::default()
+        };
+
+        for values in [
+            Arc::new(BinaryArray::from_vec(bytes.clone())) as ArrayRef,
+            Arc::new(LargeBinaryArray::from_vec(bytes.clone())) as ArrayRef,
+        ] {
+            // index 2 holds the invalid value, so keys pointing at it are nullified when safe
+            for (keys, expected) in [
+                (
+                    sparse_keys(&values),
+                    vec![Some("aa"), None, None, Some("dd")],
+                ),
+                (
+                    dense_keys(&values),
+                    vec![
+                        Some("aa"),
+                        None,
+                        None,
+                        Some("dd"),
+                        Some("bb"),
+                        Some("aa"),
+                        Some("ee"),
+                        None,
+                        Some("dd"),
+                        Some("ff"),
+                    ],
+                ),
+            ] {
+                let dict = make_dict(&keys, &values);
+                assert!(cast_with_options(&dict, &Utf8View, &strict).is_err());
+
+                let casted = cast_with_options(&dict, &Utf8View, &safe).unwrap();
+                assert_eq!(casted.as_string_view(), &StringViewArray::from(expected));
+            }
+        }
+    }
 }

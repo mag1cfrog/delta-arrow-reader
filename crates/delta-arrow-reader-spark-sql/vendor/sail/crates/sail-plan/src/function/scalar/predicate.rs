@@ -204,13 +204,13 @@ fn rlike(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     {
         return Ok(value.like(datafusion_expr::lit(format!("%{word}%"))));
     }
-    Ok(expr::Expr::SimilarTo(expr::Like {
-        negated: false,
-        expr: Box::new(value),
-        pattern: Box::new(pattern),
-        case_insensitive: false,
-        escape_char: None,
-    }))
+    // SIMILAR TO translates SQL wildcards and anchors the entire input. Spark
+    // RLIKE searches for an unanchored regular expression, including column patterns.
+    Ok(datafusion_expr::binary_expr(
+        value,
+        Operator::RegexMatch,
+        pattern,
+    ))
 }
 
 fn is_in_list(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
@@ -304,7 +304,12 @@ fn numeric_in_preserves_nan_zero_and_null_semantics() -> PlanResult<()> {
                         },
                     })?
                 };
-                let physical = create_physical_expr(&expression, &schema, &ExecutionProps::new())?;
+                let physical = create_physical_expr(
+                    &expression,
+                    &schema,
+                    &ExecutionProps::new(),
+                    &Default::default(),
+                )?;
                 let result: ArrayRef = physical.evaluate(&batch)?.into_array(batch.num_rows())?;
                 let expected = [Some(true), Some(true), Some(true), Some(true), None, None]
                     .map(|v| v.map(|v| v != negated));

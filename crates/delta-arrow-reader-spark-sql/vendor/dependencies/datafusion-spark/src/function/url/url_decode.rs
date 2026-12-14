@@ -1,35 +1,51 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::borrow::Cow;
 use std::sync::Arc;
 
-use arrow::array::{ArrayRef, LargeStringArray, StringArray, StringViewArray};
+use arrow::array::{
+    Array, ArrayRef, LargeStringBuilder, StringBuilder, StringViewBuilder,
+};
 use arrow::datatypes::DataType;
 use datafusion_common::cast::{
     as_large_string_array, as_string_array, as_string_view_array,
 };
-use datafusion_common::{Result, exec_datafusion_err, exec_err, plan_err};
+use datafusion_common::utils::offset_span_len;
+use datafusion_common::{Result, exec_err, plan_err};
 use datafusion_expr::{
-    ColumnarValue, ScalarFunctionArgs, ScalarUDFImpl, Signature, Volatility,
+    ColumnarValue, Documentation, ScalarFunctionArgs, ScalarUDFImpl, Signature,
+    Volatility,
 };
 use datafusion_functions::utils::make_scalar_function;
+use datafusion_macros::user_doc;
 use percent_encoding::percent_decode;
 
+/// Spark-compatible `url_decode` expression.
+///
+/// <https://spark.apache.org/docs/latest/api/sql/index.html#url_decode>
+#[user_doc(
+    doc_section(label = "URL Functions"),
+    description = "Decodes a string in `application/x-www-form-urlencoded` format, the inverse of `url_encode`. \
+        DataFusion has no built-in `url_decode`. `+` becomes a space and each `%XX` escape becomes the byte \
+        it encodes, and the bytes are read as UTF-8, with U+FFFD for bytes that are not valid UTF-8. \
+        A `%` that is not followed by two hex digits is an error; use `try_url_decode` to get NULL instead. \
+        Returns NULL if the input is NULL.",
+    syntax_example = "url_decode(str)",
+    sql_example = r#"```sql
+> SELECT url_decode('https%3A%2F%2Fspark.apache.org');
+https://spark.apache.org
+> SELECT url_decode('Spark+SQL%21');
+Spark SQL!
+> SELECT url_decode('%E4%BD%A0%E5%A5%BD');
+你好
+```"#,
+    argument(
+        name = "str",
+        description = "String expression to decode. NULL returns NULL."
+    )
+)]
 #[derive(Debug, PartialEq, Eq, Hash)]
 pub struct UrlDecode {
     signature: Signature,
@@ -61,18 +77,59 @@ impl UrlDecode {
     ///
     /// # Returns
     ///
-    /// * `Ok(String)` - The decoded string
-    /// * `Err(DataFusionError)` - If the input is malformed or contains invalid UTF-8
-    ///
-    fn decode(value: &str) -> Result<String> {
+    /// * `Ok(Cow<str>)` - The decoded string, borrowed from `value` when there
+    ///   was nothing to rewrite and owned otherwise
+    /// * `Err(DataFusionError)` - If the input is malformed
+    fn decode(value: &str) -> Result<Cow<'_, str>> {
         // Check if the string has valid percent encoding
         Self::validate_percent_encoding(value)?;
 
-        let replaced = Self::replace_plus(value.as_bytes());
-        percent_decode(&replaced)
-            .decode_utf8()
-            .map_err(|e| exec_datafusion_err!("Invalid UTF-8 sequence: {e}"))
-            .map(|parsed| parsed.into_owned())
+        Ok(match Self::replace_plus(value.as_bytes()) {
+            // No '+' was rewritten, so the decode can borrow from `value` itself.
+            Cow::Borrowed(bytes) => Self::decode_utf8_lossy(percent_decode(bytes).into()),
+            // Rewriting '+' already allocated, so owning the decoded form here
+            // costs nothing beyond what has been spent.
+            Cow::Owned(bytes) => Cow::Owned(
+                Self::decode_utf8_lossy(percent_decode(&bytes).into()).into_owned(),
+            ),
+        })
+    }
+
+    /// Reads `bytes` as UTF-8 the way Java's `URLDecoder` does: each invalid
+    /// sequence becomes U+FFFD. Unlike `String::from_utf8_lossy`, an encoded
+    /// surrogate (`ED` followed by `A0..=BF`, plus one more continuation byte
+    /// if present) becomes a single U+FFFD rather than one per byte.
+    fn decode_utf8_lossy(bytes: Cow<'_, [u8]>) -> Cow<'_, str> {
+        match bytes {
+            Cow::Borrowed(bytes) => match std::str::from_utf8(bytes) {
+                Ok(s) => Cow::Borrowed(s),
+                Err(_) => Cow::Owned(Self::replace_invalid_utf8(bytes)),
+            },
+            Cow::Owned(bytes) => match String::from_utf8(bytes) {
+                Ok(s) => Cow::Owned(s),
+                Err(e) => Cow::Owned(Self::replace_invalid_utf8(e.as_bytes())),
+            },
+        }
+    }
+
+    fn replace_invalid_utf8(mut rest: &[u8]) -> String {
+        let mut out = String::with_capacity(rest.len());
+        while let Some(chunk) = rest.utf8_chunks().next() {
+            out.push_str(chunk.valid());
+            let mut end = chunk.valid().len() + chunk.invalid().len();
+            if !chunk.invalid().is_empty() {
+                out.push(char::REPLACEMENT_CHARACTER);
+                if chunk.invalid() == [0xED] && matches!(rest.get(end), Some(0xA0..=0xBF))
+                {
+                    end += 1;
+                    if matches!(rest.get(end), Some(0x80..=0xBF)) {
+                        end += 1;
+                    }
+                }
+            }
+            rest = &rest[end..];
+        }
+        out
     }
 
     /// Replace b'+' with b' '
@@ -149,10 +206,23 @@ impl ScalarUDFImpl for UrlDecode {
         Ok(arg_types[0].clone())
     }
 
+    fn documentation(&self) -> Option<&Documentation> {
+        self.doc()
+    }
+
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
         let ScalarFunctionArgs { args, .. } = args;
         make_scalar_function(spark_url_decode, vec![])(&args)
     }
+}
+
+/// How [`spark_handled_url_decode`] reacts to a malformed input value.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum OnDecodeError {
+    /// Propagate the error, as `url_decode` does.
+    Fail,
+    /// Return NULL for that row, as `try_url_decode` does.
+    Null,
 }
 
 /// Core implementation of URL decoding function.
@@ -165,38 +235,63 @@ impl ScalarUDFImpl for UrlDecode {
 ///
 /// * `Ok(ArrayRef)` - A new array of the same type containing decoded strings
 /// * `Err(DataFusionError)` - If validation fails or invalid arguments are provided
-///
 fn spark_url_decode(args: &[ArrayRef]) -> Result<ArrayRef> {
-    spark_handled_url_decode(args, |x| x)
+    spark_handled_url_decode(args, OnDecodeError::Fail)
 }
 
 pub fn spark_handled_url_decode(
     args: &[ArrayRef],
-    err_handle_fn: impl Fn(Result<Option<String>>) -> Result<Option<String>>,
+    on_error: OnDecodeError,
 ) -> Result<ArrayRef> {
     if args.len() != 1 {
         return exec_err!("`url_decode` expects 1 argument");
     }
 
+    // Decoded values go straight into the builder, so a row that needs no
+    // unescaping is copied once rather than materialised as its own `String`.
+    macro_rules! decode_all {
+        ($array:expr, $builder:expr) => {{
+            let array = $array;
+            let mut builder = $builder;
+            for value in array.iter() {
+                let Some(value) = value else {
+                    builder.append_null();
+                    continue;
+                };
+                match UrlDecode::decode(value) {
+                    Ok(decoded) => builder.append_value(&decoded),
+                    Err(e) => match on_error {
+                        OnDecodeError::Fail => return Err(e),
+                        OnDecodeError::Null => builder.append_null(),
+                    },
+                }
+            }
+            Ok(Arc::new(builder.finish()) as ArrayRef)
+        }};
+    }
+
     match &args[0].data_type() {
-        DataType::Utf8 => as_string_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlDecode::decode).transpose())
-            .map(&err_handle_fn)
-            .collect::<Result<StringArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
-        DataType::LargeUtf8 => as_large_string_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlDecode::decode).transpose())
-            .map(&err_handle_fn)
-            .collect::<Result<LargeStringArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
-        DataType::Utf8View => as_string_view_array(&args[0])?
-            .iter()
-            .map(|x| x.map(UrlDecode::decode).transpose())
-            .map(&err_handle_fn)
-            .collect::<Result<StringViewArray>>()
-            .map(|array| Arc::new(array) as ArrayRef),
+        DataType::Utf8 => {
+            let array = as_string_array(&args[0])?;
+            let builder = StringBuilder::with_capacity(
+                array.len(),
+                offset_span_len(array.offsets()),
+            );
+            decode_all!(array, builder)
+        }
+        DataType::LargeUtf8 => {
+            let array = as_large_string_array(&args[0])?;
+            let builder = LargeStringBuilder::with_capacity(
+                array.len(),
+                offset_span_len(array.offsets()),
+            );
+            decode_all!(array, builder)
+        }
+        DataType::Utf8View => {
+            let array = as_string_view_array(&args[0])?;
+            let builder = StringViewBuilder::with_capacity(array.len());
+            decode_all!(array, builder)
+        }
         other => exec_err!("`url_decode`: Expr must be STRING, got {other:?}"),
     }
 }
@@ -205,50 +300,84 @@ pub fn spark_handled_url_decode(
 mod tests {
 
     use super::*;
+    use crate::function::utils::test::check_sliced_string_capacity;
+    use arrow::array::{LargeStringArray, StringArray, StringViewArray};
+
+    const INPUT: [Option<&str>; 7] = [
+        Some("https%3A%2F%2Fspark.apache.org"),
+        Some("inva+lid://user:pass@host/file\\;param?query\\;p2"),
+        Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
+        Some("%7E%21%40%23%24%25%5E%26%2A%28%29%5F%2B"),
+        Some("%E4%BD%A0%E5%A5%BD"),
+        Some(""),
+        None,
+    ];
+
+    const EXPECTED: [Option<&str>; 7] = [
+        Some("https://spark.apache.org"),
+        Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
+        Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
+        Some("~!@#$%^&*()_+"),
+        Some("你好"),
+        Some(""),
+        None,
+    ];
+
+    // '%2s' is not a valid percent encoded character
+    const MALFORMED_INPUT: [Option<&str>; 3] = [
+        Some("http%3A%2F%2spark.apache.org"),
+        // Valid cases
+        Some("https%3A%2F%2Fspark.apache.org"),
+        None,
+    ];
 
     #[test]
-    fn test_decode() -> Result<()> {
-        let input = Arc::new(StringArray::from(vec![
-            Some("https%3A%2F%2Fspark.apache.org"),
-            Some("inva+lid://user:pass@host/file\\;param?query\\;p2"),
-            Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
-            Some("%7E%21%40%23%24%25%5E%26%2A%28%29%5F%2B"),
-            Some("%E4%BD%A0%E5%A5%BD"),
-            Some(""),
-            None,
-        ]));
-        let expected = StringArray::from(vec![
-            Some("https://spark.apache.org"),
-            Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
-            Some("inva lid://user:pass@host/file\\;param?query\\;p2"),
-            Some("~!@#$%^&*()_+"),
-            Some("你好"),
-            Some(""),
-            None,
-        ]);
-
-        let result = spark_url_decode(&[input as ArrayRef])?;
+    fn test_decode_utf8() -> Result<()> {
+        let input = Arc::new(StringArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_decode(&[input])?;
         let result = as_string_array(&result)?;
+        assert_eq!(&StringArray::from(EXPECTED.to_vec()), result);
+        Ok(())
+    }
 
-        assert_eq!(&expected, result);
+    #[test]
+    fn test_decode_large_utf8() -> Result<()> {
+        let input = Arc::new(LargeStringArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_decode(&[input])?;
+        let result = as_large_string_array(&result)?;
+        assert_eq!(&LargeStringArray::from(EXPECTED.to_vec()), result);
+        Ok(())
+    }
 
+    #[test]
+    fn test_decode_utf8_view() -> Result<()> {
+        let input = Arc::new(StringViewArray::from(INPUT.to_vec())) as ArrayRef;
+        let result = spark_url_decode(&[input])?;
+        let result = as_string_view_array(&result)?;
+        assert_eq!(&StringViewArray::from(EXPECTED.to_vec()), result);
         Ok(())
     }
 
     #[test]
     fn test_decode_error() -> Result<()> {
-        let input = Arc::new(StringArray::from(vec![
-            Some("http%3A%2F%2spark.apache.org"), // '%2s' is not a valid percent encoded character
-            // Valid cases
-            Some("https%3A%2F%2Fspark.apache.org"),
-            None,
-        ]));
+        let inputs: [ArrayRef; 3] = [
+            Arc::new(StringArray::from(MALFORMED_INPUT.to_vec())),
+            Arc::new(LargeStringArray::from(MALFORMED_INPUT.to_vec())),
+            Arc::new(StringViewArray::from(MALFORMED_INPUT.to_vec())),
+        ];
 
-        let result = spark_url_decode(&[input]);
-        assert!(
-            result.is_err_and(|e| e.to_string().contains("Invalid percent-encoding"))
-        );
+        for input in inputs {
+            let result = spark_url_decode(&[input]);
+            assert!(
+                result.is_err_and(|e| e.to_string().contains("Invalid percent-encoding"))
+            );
+        }
 
         Ok(())
+    }
+
+    #[test]
+    fn test_sliced_capacity() -> Result<()> {
+        check_sliced_string_capacity("ab", |input| spark_url_decode(&[input]))
     }
 }

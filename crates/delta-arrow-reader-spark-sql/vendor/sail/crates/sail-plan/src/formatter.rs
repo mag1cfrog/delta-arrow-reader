@@ -1445,7 +1445,7 @@ mod tests {
             Arc::new(Field::new("ends", DataType::Int32, false)),
             Arc::new(
                 Field::new("values", DataType::Decimal32(7, 2), true)
-                    .with_metadata([("private".into(), "metadata-value".into())].into()),
+                    .with_metadata([("private", "metadata-value")]),
             ),
         );
         let nested = DataType::Struct(vec![Field::new("encoded", encoded, true)].into());

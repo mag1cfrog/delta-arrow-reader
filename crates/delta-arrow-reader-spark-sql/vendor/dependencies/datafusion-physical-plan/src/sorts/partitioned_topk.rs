@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! [`PartitionedTopKExec`]: Top-K per partition operator
 //!
@@ -23,34 +10,64 @@
 //! FROM t WHERE rn <= N
 //! ```
 //!
-//! Instead of sorting the entire dataset, this operator maintains a
-//! [`TopK`] heap per partition (reusing the existing TopK implementation)
-//! and emits only the top-K rows per partition in sorted order
-//! `(partition_keys, order_keys)`.
+//! Instead of sorting the entire dataset, this operator delegates to a
+//! per-partition top-K implementation — one variant each for `ROW_NUMBER`,
+//! `RANK`, and `DENSE_RANK` — all of which keep per-partition state while
+//! sharing a single [`arrow::row::RowConverter`],
+//! [`MemoryReservation`](datafusion_execution::memory_pool::MemoryReservation),
+//! and metrics set across all partitions, and emit only the top-K rows
+//! per partition in sorted order `(partition_keys, order_keys)`.
 
 use std::fmt::{self, Formatter};
 use std::sync::Arc;
 
-use arrow::array::{RecordBatch, UInt32Array};
-use arrow::compute::{BatchCoalescer, take_record_batch};
-use arrow::datatypes::SchemaRef;
-use arrow::row::{OwnedRow, RowConverter};
-use datafusion_common::{HashMap, Result};
+use arrow::compute::SortOptions;
+use arrow::datatypes::{FieldRef, SchemaRef};
+use arrow::row::SortField;
+use datafusion_common::Result;
+use datafusion_common::tree_node::TreeNodeRecursion;
 use datafusion_execution::TaskContext;
+use datafusion_execution::runtime_env::RuntimeEnv;
 use datafusion_physical_expr::PhysicalExpr;
-use datafusion_physical_expr::expressions::{DynamicFilterPhysicalExpr, lit};
-use datafusion_physical_expr_common::sort_expr::LexOrdering;
+use datafusion_physical_expr::equivalence::EquivalenceProperties;
+use datafusion_physical_expr::expressions::Column;
+use datafusion_physical_expr_common::sort_expr::{LexOrdering, PhysicalSortExpr};
 use futures::StreamExt;
 use futures::TryStreamExt;
-use parking_lot::RwLock;
 
 use crate::execution_plan::{Boundedness, EmissionType};
-use crate::metrics::ExecutionPlanMetricsSet;
-use crate::topk::{TopK, TopKDynamicFilters, build_sort_fields};
+use crate::metrics::{ExecutionPlanMetricsSet, MetricsSet};
+use crate::topk::{
+    PartitionedTopK, PartitionedTopKDenseRank, PartitionedTopKRank, build_sort_fields,
+    partitioned_topk_output_schema,
+};
+use crate::{ChildrenPropertiesMode, ReplaceChildrenOptions};
 use crate::{
     DisplayAs, DisplayFormatType, Distribution, ExecutionPlan, ExecutionPlanProperties,
     PlanProperties, SendableRecordBatchStream, stream::RecordBatchStreamAdapter,
 };
+
+/// Which window function `PartitionedTopKExec` is optimizing.
+///
+/// Different ranking functions have different per-partition retention rules:
+/// - [`RowNumber`](Self::RowNumber): exactly K rows per partition.
+/// - [`Rank`](Self::Rank): K rows plus any rows tied at the boundary
+///   ORDER BY value (RANK semantics — `WHERE rk <= K` may keep more
+///   than K rows when ties straddle the boundary).
+/// - [`DenseRank`](Self::DenseRank): every row whose ORDER BY value is
+///   among the K distinct-smallest ORDER BY values in the partition
+///   (DENSE_RANK semantics — total kept rows is unbounded in
+///   rows-per-distinct-value).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum WindowFnKind {
+    /// `ROW_NUMBER()` — keep exactly K rows per partition.
+    RowNumber,
+    /// `RANK()` — keep K rows plus any rows tied at the boundary.
+    Rank,
+    /// `DENSE_RANK()` — keep every row whose ob value is among the K
+    /// distinct-smallest ob values seen in the partition.
+    DenseRank,
+}
 
 /// Per-partition Top-K operator for window function queries.
 ///
@@ -92,9 +109,15 @@ use crate::{
 ///     DataSourceExec
 /// ```
 ///
-/// Instead of sorting the entire dataset, this operator reads unsorted input,
-/// maintains a [`TopK`] heap per distinct partition key, and emits only the
-/// top-K rows per partition in sorted order `(partition_keys, order_keys)`.
+/// Instead of sorting the entire dataset, this operator reads unsorted input
+/// and delegates to a per-partition top-K implementation (`PartitionedTopK`
+/// for `ROW_NUMBER`, `PartitionedTopKRank` for `RANK`, and
+/// `PartitionedTopKDenseRank` for `DENSE_RANK`), each maintaining
+/// per-partition state while sharing a single
+/// [`arrow::row::RowConverter`] /
+/// [`MemoryReservation`](datafusion_execution::memory_pool::MemoryReservation)
+/// across all partitions, and emits only the top-K rows per partition in
+/// sorted order `(partition_keys, order_keys)`.
 ///
 /// Cost: O(N log K) time instead of O(N log N), and O(K × P × row_size)
 /// memory where K = fetch, P = number of distinct partitions.
@@ -142,9 +165,12 @@ use crate::{
 ///
 /// # Limitations
 ///
-/// - Only activated when the window function is `ROW_NUMBER` with a
-///   `PARTITION BY` clause. Global top-K (no `PARTITION BY`) is already
-///   handled efficiently by `SortExec` with `fetch`.
+/// - Only activated when the window function is `ROW_NUMBER`, `RANK`, or
+///   `DENSE_RANK` with a `PARTITION BY` clause. `RANK` and `DENSE_RANK`
+///   additionally require a non-empty `ORDER BY` (with an empty `ORDER BY`
+///   every row ties at rank 1 and the rewrite doesn't apply). Global top-K
+///   (no `PARTITION BY`) is already handled efficiently by `SortExec` with
+///   `fetch`.
 /// - For very high cardinality partition keys (millions of distinct values),
 ///   both memory usage and runtime overhead can become significant. In such
 ///   cases, the sort-based plan is more robust. Therefore, this optimization
@@ -167,6 +193,21 @@ pub struct PartitionedTopKExec {
     /// Derived from the filter predicate: `rn <= 3` → `fetch = 3`,
     /// `rn < 3` → `fetch = 2`.
     fetch: usize,
+    /// Which window function this operator is optimizing. Selects the
+    /// per-partition retention policy (see [`WindowFnKind`]).
+    fn_kind: WindowFnKind,
+    /// When set, the operator appends this column to its output, holding each
+    /// retained row's value for [`Self::fn_kind`]'s ranking function.
+    ///
+    /// Every policy already knows those values at emit time — the retained
+    /// rows leave in `(partition_keys, order_keys)` order, and the retained set
+    /// is a complete order-prefix of each partition, so `ROW_NUMBER` is the
+    /// emit position, `RANK` follows from comparing adjacent ORDER BY keys, and
+    /// `DENSE_RANK` is the index of the row's distinct-ORDER-BY-value group.
+    /// Filling them in here lets the rewrite drop the `BoundedWindowAggExec`
+    /// entirely instead of leaving it to re-derive the same numbers over the
+    /// operator's output.
+    ranking_field: Option<FieldRef>,
     /// Execution metrics
     metrics_set: ExecutionPlanMetricsSet,
     /// Cached plan properties (output ordering, partitioning, etc.)
@@ -184,6 +225,9 @@ impl PartitionedTopKExec {
     /// * `partition_prefix_len` - Number of leading expressions in `expr`
     ///   that form the partition key. Must be >= 1.
     /// * `fetch` - Maximum rows to retain per partition (the K in "top-K").
+    /// * `fn_kind` - Which ranking window function this operator optimizes
+    ///   ([`WindowFnKind::RowNumber`], [`WindowFnKind::Rank`], or
+    ///   [`WindowFnKind::DenseRank`]).
     ///
     /// # Example
     ///
@@ -194,6 +238,7 @@ impl PartitionedTopKExec {
     ///     LexOrdering([store ASC, revenue DESC]),
     ///     1,    // partition_prefix_len: 1 partition column (store)
     ///     5,    // fetch: keep top 5 per partition
+    ///     WindowFnKind::RowNumber,
     /// )
     /// ```
     pub fn try_new(
@@ -201,15 +246,39 @@ impl PartitionedTopKExec {
         expr: LexOrdering,
         partition_prefix_len: usize,
         fetch: usize,
+        fn_kind: WindowFnKind,
     ) -> Result<Self> {
-        let cache = Self::compute_properties(&input, expr.clone())?;
+        let cache =
+            Self::compute_properties(&input, expr.clone(), partition_prefix_len, None)?;
         Ok(Self {
             input,
             expr,
             partition_prefix_len,
             fetch,
+            fn_kind,
+            ranking_field: None,
             metrics_set: ExecutionPlanMetricsSet::new(),
             cache: Arc::new(cache),
+        })
+    }
+
+    /// Append `field` to the output, holding each retained row's value for
+    /// [`Self::fn_kind`]'s ranking function, so the caller can drop the
+    /// `BoundedWindowAggExec` that would otherwise compute it.
+    ///
+    /// The output schema widens by that one column, so the plan properties
+    /// are recomputed under it.
+    pub fn with_ranking_field(self, field: FieldRef) -> Result<Self> {
+        let cache = Self::compute_properties(
+            &self.input,
+            self.expr.clone(),
+            self.partition_prefix_len,
+            Some(&field),
+        )?;
+        Ok(Self {
+            ranking_field: Some(field),
+            cache: Arc::new(cache),
+            ..self
         })
     }
 
@@ -234,17 +303,71 @@ impl PartitionedTopKExec {
         self.fetch
     }
 
+    /// Returns which window function this operator is optimizing.
+    pub fn fn_kind(&self) -> WindowFnKind {
+        self.fn_kind
+    }
+
+    /// Returns the ranking column this operator appends to its output, or
+    /// `None` when it emits only its input's columns.
+    pub fn ranking_field(&self) -> Option<&FieldRef> {
+        self.ranking_field.as_ref()
+    }
+
     /// Compute [`PlanProperties`] for this operator.
     ///
     /// The output is sorted by `sort_exprs` (partition keys then order keys),
     /// uses the same partitioning as the input, emits all output at once
     /// (`EmissionType::Final`), and is bounded.
+    ///
+    /// When a ranking column is appended, the output is *also* sorted by
+    /// `[partition keys..., ranking column ASC NULLS LAST]`: all three
+    /// retention policies assign ranks that are non-decreasing in emit order
+    /// within a partition. `BoundedWindowAggExec` declared the same ordering
+    /// (from each ranking function's `sort_options`), so declaring it here is
+    /// what lets `ORDER BY <partition keys>, <ranking column>` stay
+    /// sort-free after the window node is removed.
     fn compute_properties(
         input: &Arc<dyn ExecutionPlan>,
         sort_exprs: LexOrdering,
+        partition_prefix_len: usize,
+        ranking_field: Option<&FieldRef>,
     ) -> Result<PlanProperties> {
-        let mut eq_properties = input.equivalence_properties().clone();
+        // With a ranking column appended the output schema is wider than
+        // the input's, so the input's properties have to be re-hung under the
+        // new schema rather than cloned (the same reason
+        // `window_equivalence_properties` does this for `BoundedWindowAggExec`).
+        let mut eq_properties = match ranking_field {
+            None => input.equivalence_properties().clone(),
+            Some(_) => {
+                let output_schema =
+                    partitioned_topk_output_schema(&input.schema(), ranking_field);
+                EquivalenceProperties::new(output_schema)
+                    .extend(input.equivalence_properties().clone())?
+            }
+        };
+        let partition_exprs = sort_exprs[..partition_prefix_len].to_vec();
         eq_properties.reorder(sort_exprs)?;
+
+        if let Some(field) = ranking_field {
+            // The ranking column is the last one, appended by
+            // `partitioned_topk_output_schema`.
+            let ranking_col =
+                Arc::new(Column::new(field.name(), input.schema().fields().len()))
+                    as Arc<dyn PhysicalExpr>;
+            let ranking_sort = PhysicalSortExpr::new(
+                ranking_col,
+                SortOptions {
+                    descending: false,
+                    nulls_first: false,
+                },
+            );
+            // Mirrors `add_new_ordering_expr_with_partition_by`: the ranking
+            // value only ascends *within* a partition, so the ordering has to
+            // be prefixed by the partition keys. `reorder` above already
+            // established that prefix.
+            eq_properties.add_ordering(partition_exprs.into_iter().chain([ranking_sort]));
+        }
 
         Ok(PlanProperties::new(
             eq_properties,
@@ -257,38 +380,44 @@ impl PartitionedTopKExec {
 
 impl DisplayAs for PartitionedTopKExec {
     fn fmt_as(&self, t: DisplayFormatType, f: &mut Formatter) -> fmt::Result {
+        let fn_label = match self.fn_kind {
+            WindowFnKind::RowNumber => "row_number",
+            WindowFnKind::Rank => "rank",
+            WindowFnKind::DenseRank => "dense_rank",
+        };
+        let partition_exprs: Vec<String> = self.expr[..self.partition_prefix_len]
+            .iter()
+            .map(|e| format!("{}", e.expr))
+            .collect();
+        let order_exprs: Vec<String> = self.expr[self.partition_prefix_len..]
+            .iter()
+            .map(|e| format!("{e}"))
+            .collect();
         match t {
             DisplayFormatType::Default | DisplayFormatType::Verbose => {
-                let partition_exprs: Vec<String> = self.expr[..self.partition_prefix_len]
-                    .iter()
-                    .map(|e| format!("{}", e.expr))
-                    .collect();
-                let order_exprs: Vec<String> = self.expr[self.partition_prefix_len..]
-                    .iter()
-                    .map(|e| format!("{e}"))
-                    .collect();
                 write!(
                     f,
-                    "PartitionedTopKExec: fetch={}, partition=[{}], order=[{}]",
+                    "PartitionedTopKExec: fn={}, fetch={}, partition=[{}], order=[{}]",
+                    fn_label,
                     self.fetch,
                     partition_exprs.join(", "),
                     order_exprs.join(", "),
-                )
+                )?;
+                if let Some(field) = &self.ranking_field {
+                    write!(f, ", emit=[{}]", field.name())?;
+                }
             }
             DisplayFormatType::TreeRender => {
-                let partition_exprs: Vec<String> = self.expr[..self.partition_prefix_len]
-                    .iter()
-                    .map(|e| format!("{}", e.expr))
-                    .collect();
-                let order_exprs: Vec<String> = self.expr[self.partition_prefix_len..]
-                    .iter()
-                    .map(|e| format!("{e}"))
-                    .collect();
+                writeln!(f, "fn={fn_label}")?;
                 writeln!(f, "fetch={}", self.fetch)?;
                 writeln!(f, "partition=[{}]", partition_exprs.join(", "))?;
-                writeln!(f, "order=[{}]", order_exprs.join(", "))
+                writeln!(f, "order=[{}]", order_exprs.join(", "))?;
+                if let Some(field) = &self.ranking_field {
+                    writeln!(f, "emit=[{}]", field.name())?;
+                }
             }
         }
+        Ok(())
     }
 }
 
@@ -302,12 +431,18 @@ impl ExecutionPlan for PartitionedTopKExec {
     }
 
     fn required_input_distribution(&self) -> Vec<Distribution> {
+        self.input_distribution_requirements().into_per_child()
+    }
+
+    fn input_distribution_requirements(&self) -> crate::InputDistributionRequirements {
         let partition_exprs: Vec<Arc<dyn PhysicalExpr>> = self.expr
             [..self.partition_prefix_len]
             .iter()
             .map(|e| Arc::clone(&e.expr))
             .collect();
-        vec![Distribution::HashPartitioned(partition_exprs)]
+        crate::InputDistributionRequirements::new(vec![Distribution::KeyPartitioned(
+            partition_exprs,
+        )])
     }
 
     fn maintains_input_order(&self) -> Vec<bool> {
@@ -318,17 +453,46 @@ impl ExecutionPlan for PartitionedTopKExec {
         vec![&self.input]
     }
 
-    fn with_new_children(
+    fn replace_children(
         self: Arc<Self>,
         children: Vec<Arc<dyn ExecutionPlan>>,
+        _: ReplaceChildrenOptions,
     ) -> Result<Arc<dyn ExecutionPlan>> {
         assert_eq!(children.len(), 1);
-        Ok(Arc::new(PartitionedTopKExec::try_new(
+        let mut exec = PartitionedTopKExec::try_new(
             Arc::clone(&children[0]),
             self.expr.clone(),
             self.partition_prefix_len,
             self.fetch,
-        )?))
+            self.fn_kind,
+        )?;
+        // Not a `try_new` argument, so it has to be carried over by hand:
+        // dropping it would narrow the schema the nodes above were planned
+        // against.
+        if let Some(field) = &self.ranking_field {
+            exec = exec.with_ranking_field(Arc::clone(field))?;
+        }
+        Ok(Arc::new(exec))
+    }
+
+    fn apply_expressions(
+        &self,
+        f: &mut dyn FnMut(&Arc<dyn PhysicalExpr>) -> Result<TreeNodeRecursion>,
+    ) -> Result<TreeNodeRecursion> {
+        crate::apply_expression_roots(
+            self.expr.iter().map(|sort_expr| &sort_expr.expr),
+            f,
+        )
+    }
+
+    fn with_new_children(
+        self: Arc<Self>,
+        children: Vec<Arc<dyn ExecutionPlan>>,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        self.replace_children(
+            children,
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )
     }
 
     fn execute(
@@ -342,8 +506,6 @@ impl ExecutionPlan for PartitionedTopKExec {
         let partition_sort_fields =
             build_sort_fields(&self.expr[..self.partition_prefix_len], &schema)?;
 
-        let partition_converter = RowConverter::new(partition_sort_fields)?;
-
         let partition_exprs: Vec<Arc<dyn PhysicalExpr>> = self.expr
             [..self.partition_prefix_len]
             .iter()
@@ -353,163 +515,292 @@ impl ExecutionPlan for PartitionedTopKExec {
             LexOrdering::new(self.expr[self.partition_prefix_len..].iter().cloned())
                 .expect("PartitionedTopKExec requires at least one order-by expression");
         let fetch = self.fetch;
+        let fn_kind = self.fn_kind;
         let batch_size = context.session_config().batch_size();
         let runtime = Arc::clone(&context.runtime_env());
         let metrics_set = self.metrics_set.clone();
+        let output_schema = self.schema();
+        let ranked_schema = self
+            .ranking_field
+            .is_some()
+            .then(|| Arc::clone(&output_schema));
 
         let stream = futures::stream::once(async move {
             do_partitioned_topk(
+                partition,
                 input,
                 schema,
-                partition_converter,
                 partition_exprs,
+                partition_sort_fields,
                 order_expr,
                 fetch,
+                fn_kind,
                 batch_size,
                 runtime,
                 metrics_set,
+                ranked_schema,
             )
             .await
         })
         .try_flatten();
 
         Ok(Box::pin(RecordBatchStreamAdapter::new(
-            self.input.schema(),
+            output_schema,
             stream,
         )))
     }
+
+    fn metrics(&self) -> Option<MetricsSet> {
+        Some(self.metrics_set.clone_inner())
+    }
 }
 
-/// Create a no-op [`TopKDynamicFilters`] for a per-partition [`TopK`].
-///
-/// In normal `SortExec` top-K mode, dynamic filters push predicates down to
-/// the data source (e.g., telling Parquet to skip rows worse than the current
-/// K-th best). For per-partition heaps the data is already in memory and split
-/// by partition key, so there is no data source to push filters to. We pass
-/// `lit(true)` (accept everything) so the filter never rejects any row.
-fn create_noop_dynamic_filter() -> Arc<RwLock<TopKDynamicFilters>> {
-    Arc::new(RwLock::new(TopKDynamicFilters::new(Arc::new(
-        DynamicFilterPhysicalExpr::new(vec![], lit(true)),
-    ))))
-}
-
-/// Read all input, split batches by partition key, feed each sub-batch
-/// to a per-partition [`TopK`], then emit results in partition-key order.
+/// Read all input, feed each batch into a per-partition top-K state
+/// ([`PartitionedTopK`] for `ROW_NUMBER`, [`PartitionedTopKRank`] for
+/// `RANK`, or [`PartitionedTopKDenseRank`] for `DENSE_RANK`), then emit
+/// results ordered by `(partition_keys, order_keys)`.
 ///
 /// # Phases
 ///
-/// 1. **Accumulation** — For each input batch:
-///    - Evaluate partition key expressions to get partition column arrays
-///    - Convert partition columns to binary [`arrow::row::Row`] format
-///    - Group row indices by partition key
-///    - Extract sub-batches via [`take_record_batch`] and insert into
-///      the partition's [`TopK`] heap
+/// 1. **Accumulation** — forward each input `RecordBatch` to the
+///    per-partition state's `insert_batch`. The `RowConverter` for
+///    ORDER BY columns, the operator's `MemoryReservation`, and the
+///    `TopKMetrics` are shared across all distinct partition keys for
+///    this operator instance.
 ///
-/// 2. **Emission** — After all input is consumed:
-///    - Sort partition keys so output is ordered by partition key
-///    - For each partition in sorted order, call [`TopK::emit`] to get
-///      rows sorted by order-by key
-///    - Return all batches as a single stream
+/// 2. **Emission** — `emit` drains all per-partition state in sorted
+///    partition-key order. `ROW_NUMBER` and `RANK` interleave the retained
+///    rows out of their shared store in `batch_size` chunks, so their output
+///    needs no coalescing; `DENSE_RANK` still coalesces. For `RANK`,
+///    boundary-tied rows are emitted after each partition's heap rows. For
+///    `DENSE_RANK`, rows are emitted from a K-bounded map of distinct ob
+///    keys, sorted ascending.
 ///
 /// # Cost
 ///
 /// - Time: O(N log K) where N = total rows, K = fetch
 /// - Memory: O(K × P × row_size) where P = number of distinct partitions
+///   plus, for RANK, the boundary ties' rows. `ROW_NUMBER` and `RANK` hold
+///   their rows by reference into gathered batches, so their constant is the
+///   store's compaction ratio, and one in-flight gather is pinned on top.
 #[expect(clippy::too_many_arguments)]
 async fn do_partitioned_topk(
+    partition_id: usize,
     mut input: SendableRecordBatchStream,
     schema: SchemaRef,
-    partition_converter: RowConverter,
     partition_exprs: Vec<Arc<dyn PhysicalExpr>>,
+    partition_sort_fields: Vec<SortField>,
     order_expr: LexOrdering,
     fetch: usize,
+    fn_kind: WindowFnKind,
     batch_size: usize,
-    runtime: Arc<datafusion_execution::runtime_env::RuntimeEnv>,
+    runtime: Arc<RuntimeEnv>,
     metrics_set: ExecutionPlanMetricsSet,
+    ranked_schema: Option<SchemaRef>,
 ) -> Result<SendableRecordBatchStream> {
-    let mut partitions: HashMap<OwnedRow, TopK> = HashMap::new();
-    let mut partition_counter: usize = 0;
-
-    // Macro-like helper: create a new TopK for a partition
-    macro_rules! new_topk {
-        () => {{
-            let id = partition_counter;
-            partition_counter += 1;
-            TopK::try_new(
-                id,
-                Arc::clone(&schema),
-                vec![],
-                order_expr.clone(),
+    match fn_kind {
+        WindowFnKind::RowNumber => {
+            let mut state = PartitionedTopK::try_new(
+                partition_id,
+                &schema,
+                partition_exprs,
+                partition_sort_fields,
+                order_expr,
                 fetch,
                 batch_size,
-                Arc::clone(&runtime),
+                &runtime,
                 &metrics_set,
-                create_noop_dynamic_filter(),
-            )
-        }};
-    }
-
-    // ---------- Accumulation phase ----------
-    while let Some(batch) = input.next().await {
-        let batch = batch?;
-        let num_rows = batch.num_rows();
-        if num_rows == 0 {
-            continue;
-        }
-
-        // Evaluate partition key columns
-        let pk_arrays: Vec<_> = partition_exprs
-            .iter()
-            .map(|e| e.evaluate(&batch).and_then(|v| v.into_array(num_rows)))
-            .collect::<Result<Vec<_>>>()?;
-
-        let pk_rows = partition_converter.convert_columns(&pk_arrays)?;
-
-        // Group row indices by partition key
-        let mut groups: HashMap<OwnedRow, Vec<u32>> = HashMap::new();
-        for row_idx in 0..num_rows {
-            let pk = pk_rows.row(row_idx).owned();
-            groups.entry(pk).or_default().push(row_idx as u32);
-        }
-
-        // For each partition group, create a sub-batch and feed to TopK
-        for (pk, indices) in groups {
-            if !partitions.contains_key(&pk) {
-                partitions.insert(pk.clone(), new_topk!()?);
+                ranked_schema,
+            )?;
+            while let Some(batch) = input.next().await {
+                state.insert_batch(&batch?)?;
             }
-            let topk = partitions.get_mut(&pk).unwrap();
-            let indices_array = UInt32Array::from(indices);
-            let sub_batch = take_record_batch(&batch, &indices_array)?;
-            topk.insert_batch(sub_batch)?;
+            drop(input);
+            state.emit()
         }
-    }
-    // Release the input pipeline now that accumulation is complete.
-    drop(input);
-
-    // ---------- Emit phase ----------
-    // Sort partition keys so output is ordered by (partition_keys, order_keys).
-    let mut sorted_pks: Vec<OwnedRow> = partitions.keys().cloned().collect();
-    sorted_pks.sort();
-
-    let mut coalescer = BatchCoalescer::new(Arc::clone(&schema), batch_size);
-
-    for pk in sorted_pks {
-        if let Some(topk) = partitions.remove(&pk) {
-            // TopK::emit() returns a stream of sorted batches
-            let mut stream = topk.emit()?;
-            while let Some(batch) = stream.next().await {
-                coalescer.push_batch(batch?)?;
+        WindowFnKind::Rank => {
+            let mut state = PartitionedTopKRank::try_new(
+                partition_id,
+                &schema,
+                partition_exprs,
+                partition_sort_fields,
+                order_expr,
+                fetch,
+                batch_size,
+                &runtime,
+                &metrics_set,
+                ranked_schema,
+            )?;
+            while let Some(batch) = input.next().await {
+                state.insert_batch(&batch?)?;
             }
+            drop(input);
+            state.emit()
+        }
+        WindowFnKind::DenseRank => {
+            let mut state = PartitionedTopKDenseRank::try_new(
+                partition_id,
+                &schema,
+                partition_exprs,
+                partition_sort_fields,
+                order_expr,
+                fetch,
+                batch_size,
+                &runtime,
+                &metrics_set,
+                ranked_schema,
+            )?;
+            while let Some(batch) = input.next().await {
+                state.insert_batch(&batch?)?;
+            }
+            drop(input);
+            state.emit()
         }
     }
-    coalescer.finish_buffered_batch()?;
-    let mut output_batches: Vec<RecordBatch> = Vec::new();
-    while let Some(batch) = coalescer.next_completed_batch() {
-        output_batches.push(batch);
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::placeholder_row::PlaceholderRowExec;
+    use arrow::datatypes::{DataType, Field, Schema};
+    use datafusion_physical_expr::expressions::col;
+    use datafusion_physical_expr_common::sort_expr::PhysicalSortExpr;
+
+    fn pk_val_input() -> Result<(Arc<Schema>, Arc<dyn ExecutionPlan>)> {
+        let schema = Arc::new(Schema::new(vec![
+            Field::new("pk", DataType::Int64, false),
+            Field::new("val", DataType::Int64, false),
+        ]));
+        let input: Arc<dyn ExecutionPlan> =
+            Arc::new(PlaceholderRowExec::new(Arc::clone(&schema)));
+        Ok((schema, input))
     }
 
-    Ok(Box::pin(RecordBatchStreamAdapter::new(
-        schema,
-        futures::stream::iter(output_batches.into_iter().map(Ok)),
-    )))
+    fn pk_then_val(schema: &Arc<Schema>) -> Result<LexOrdering> {
+        Ok(LexOrdering::new([
+            PhysicalSortExpr::new_default(col("pk", schema)?),
+            PhysicalSortExpr::new_default(col("val", schema)?),
+        ])
+        .expect("two sort expressions"))
+    }
+
+    /// Emitting the `ROW_NUMBER()` column widens the output schema by exactly
+    /// that field, and leaves it alone otherwise.
+    #[test]
+    fn ranking_field_widens_the_output_schema() -> Result<()> {
+        let (schema, input) = pk_val_input()?;
+        let rn_field = Arc::new(Field::new("rn", DataType::UInt64, false));
+
+        let without = PartitionedTopKExec::try_new(
+            input,
+            pk_then_val(&schema)?,
+            1,
+            3,
+            WindowFnKind::RowNumber,
+        )?;
+        assert_eq!(without.schema().fields().len(), 2);
+
+        let with = without.with_ranking_field(Arc::clone(&rn_field))?;
+        assert_eq!(with.schema().fields().len(), 3);
+        assert_eq!(with.schema().field(2), rn_field.as_ref());
+
+        // The ordering the operator guarantees survives the wider schema, and
+        // the appended column brings its own `[pk, rn]` ordering with it.
+        let eq = with.properties().equivalence_properties();
+        let pk = Arc::new(Column::new("pk", 0)) as Arc<dyn PhysicalExpr>;
+        let rn = Arc::new(Column::new("rn", 2)) as Arc<dyn PhysicalExpr>;
+        let asc_nulls_last = SortOptions {
+            descending: false,
+            nulls_first: false,
+        };
+        assert!(eq.ordering_satisfy([
+            PhysicalSortExpr::new(Arc::clone(&pk), asc_nulls_last),
+            PhysicalSortExpr::new(Arc::clone(&rn), asc_nulls_last),
+        ])?);
+        // ... but only within a partition: `rn` restarts at 1 per key, so it is
+        // not a global ordering on its own.
+        assert!(!eq.ordering_satisfy([PhysicalSortExpr::new(rn, asc_nulls_last)])?);
+        Ok(())
+    }
+
+    /// Every policy can emit its own ranking column, and each widens the
+    /// output schema the same way.
+    #[test]
+    fn every_policy_accepts_a_ranking_field() -> Result<()> {
+        let (schema, input) = pk_val_input()?;
+        let field = Arc::new(Field::new("rk", DataType::UInt64, false));
+
+        for fn_kind in [
+            WindowFnKind::RowNumber,
+            WindowFnKind::Rank,
+            WindowFnKind::DenseRank,
+        ] {
+            let exec = PartitionedTopKExec::try_new(
+                Arc::clone(&input),
+                pk_then_val(&schema)?,
+                1,
+                3,
+                fn_kind,
+            )?
+            .with_ranking_field(Arc::clone(&field))?;
+            assert_eq!(
+                exec.schema().field(2),
+                field.as_ref(),
+                "unexpected appended field for {fn_kind:?}"
+            );
+            assert_eq!(exec.ranking_field(), Some(&field));
+        }
+        Ok(())
+    }
+
+    /// The ranking field is set by `with_ranking_field` rather than passed to
+    /// `try_new`, so rebuilding the operator over a new child has to carry it
+    /// over. Dropping it would narrow the output schema under nodes that were
+    /// planned against the wider one.
+    #[test]
+    fn replace_children_keeps_the_ranking_field() -> Result<()> {
+        let (schema, input) = pk_val_input()?;
+        let rn_field = Arc::new(Field::new("rn", DataType::UInt64, false));
+        let exec: Arc<dyn ExecutionPlan> = Arc::new(
+            PartitionedTopKExec::try_new(
+                Arc::clone(&input),
+                pk_then_val(&schema)?,
+                1,
+                3,
+                WindowFnKind::RowNumber,
+            )?
+            .with_ranking_field(Arc::clone(&rn_field))?,
+        );
+
+        let rebuilt = Arc::clone(&exec).replace_children(
+            vec![input],
+            ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+        )?;
+        assert_eq!(rebuilt.schema(), exec.schema());
+        assert_eq!(
+            rebuilt
+                .downcast_ref::<PartitionedTopKExec>()
+                .expect("still a PartitionedTopKExec")
+                .ranking_field(),
+            Some(&rn_field)
+        );
+        // The ordering on the appended column is recomputed with it.
+        let pk = Arc::new(Column::new("pk", 0)) as Arc<dyn PhysicalExpr>;
+        let rn = Arc::new(Column::new("rn", 2)) as Arc<dyn PhysicalExpr>;
+        let asc_nulls_last = SortOptions {
+            descending: false,
+            nulls_first: false,
+        };
+        assert!(
+            rebuilt
+                .properties()
+                .equivalence_properties()
+                .ordering_satisfy([
+                    PhysicalSortExpr::new(pk, asc_nulls_last),
+                    PhysicalSortExpr::new(rn, asc_nulls_last),
+                ])?
+        );
+        Ok(())
+    }
 }

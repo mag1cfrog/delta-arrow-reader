@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Cast support for union arrays.
 
@@ -90,7 +77,16 @@ pub(crate) fn resolve_child_array<'a>(
 /// and casts it to that type.
 ///
 /// Rows where a different child array is active become NULL.
-/// If no child array matches, returns an error.
+///
+/// # Errors
+///
+/// Returns [`ArrowError::InvalidArgumentError`] if no child type can be selected for
+/// the target type, or conversion from the selected child type is unsupported.
+///
+/// [`ArrowError::CastError`] indicates that the conversion is supported, but a
+/// value in the selected child array cannot be converted, for example because
+/// of an invalid string format or numeric overflow. When [`CastOptions::safe`]
+/// is `true`, failed values are replaced with nulls where supported.
 ///
 /// # Example
 ///
@@ -131,13 +127,12 @@ pub fn union_extract_by_type(
     target_type: &DataType,
     cast_options: &CastOptions,
 ) -> Result<ArrayRef, ArrowError> {
-    let fields = match union_array.data_type() {
-        DataType::Union(fields, _) => fields,
-        _ => unreachable!("union_extract_by_type called on non-union array"),
+    let DataType::Union(fields, _) = union_array.data_type() else {
+        unreachable!("union_extract_by_type called on non-union array")
     };
 
     let Some((type_id, _)) = resolve_child_array(fields, target_type) else {
-        return Err(ArrowError::CastError(format!(
+        return Err(ArrowError::InvalidArgumentError(format!(
             "cannot cast Union with fields {} to {}",
             fields
                 .iter()

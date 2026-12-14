@@ -2,6 +2,7 @@
 use std::{borrow::Cow, collections::HashSet, sync::Arc};
 
 use async_trait::async_trait;
+use datafusion::catalog::Session;
 use datafusion::execution::SessionState;
 use datafusion::execution::context::QueryPlanner;
 use datafusion::physical_expr::{
@@ -16,6 +17,7 @@ use datafusion::physical_planner::{DefaultPhysicalPlanner, ExtensionPlanner, Phy
 use datafusion_common::datatype::FieldExt;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion_common::{DFSchema, DataFusionError, Result, internal_err};
+use datafusion_expr::physical_planning_context::PhysicalPlanningContext;
 use datafusion_expr::{
     Expr, Extension, LogicalPlan, LogicalPlanBuilder, Projection, Union, UserDefinedLogicalNode,
 };
@@ -53,8 +55,11 @@ impl QueryPlanner for SparkQueryPlanner {
     async fn create_physical_plan(
         &self,
         logical_plan: &LogicalPlan,
-        session_state: &SessionState,
+        session_state: &dyn Session,
     ) -> Result<Arc<dyn ExecutionPlan>> {
+        let Some(session_state) = session_state.as_any().downcast_ref::<SessionState>() else {
+            return internal_err!("Spark query planning requires a DataFusion SessionState");
+        };
         let mut state = Cow::Borrowed(session_state);
         logical_plan.apply_with_subqueries(|plan| {
             if let LogicalPlan::Extension(extension) = plan
@@ -85,10 +90,19 @@ impl QueryPlanner for SparkQueryPlanner {
                     .clone()
                     .transform_up_with_subqueries(|node| {
                         let names = datafusion_expr::expr_rewriter::NamePreserver::new(&node);
+                        let projected = match &node {
+                            LogicalPlan::Projection(outer) => Some(Arc::clone(&outer.input)),
+                            _ => None,
+                        };
                         node.map_expressions(|expression| {
                             let name = names.save(&expression);
                             expression
                                 .transform_up(|expression| {
+                                    if let Some(value) =
+                                        fold_literal_map_field(&expression, projected.as_deref())?
+                                    {
+                                        return Ok(Transformed::yes(value));
+                                    }
                                     lower_runtime_concat(expression)
                                         .map_err(|error| {
                                             DataFusionError::External(Box::new(error))
@@ -113,10 +127,52 @@ impl QueryPlanner for SparkQueryPlanner {
         };
         let physical =
             DefaultPhysicalPlanner::with_extension_planners(vec![Arc::new(SparkExtensionPlanner)])
-                .create_physical_plan(&runtime_plan, &state)
+                .create_physical_plan(&runtime_plan, state.as_ref())
                 .await?;
         seeded_rand::bind_seeded_rand_streams(physical)
     }
+}
+
+// A lateral SELECT alias may retain a projection even after its map was
+// folded. Read only literal keys of an already materialized literal map.
+// Dynamic and missing keys must remain nullable.
+fn fold_literal_map_field(expr: &Expr, input: Option<&LogicalPlan>) -> Result<Option<Expr>> {
+    use datafusion::optimizer::simplify_expressions::ExprSimplifier;
+    use datafusion_common::ScalarValue;
+    use datafusion_expr::simplify::SimplifyContext;
+    use datafusion_functions::core::getfield::GetFieldFunc;
+    use sail_function::scalar::get_field_with_parent_nulls::GetFieldWithParentNulls;
+
+    let (Expr::ScalarFunction(call), Some(LogicalPlan::Projection(input))) = (expr, input) else {
+        return Ok(None);
+    };
+
+    if !call.func.inner().is::<GetFieldFunc>() && !call.func.inner().is::<GetFieldWithParentNulls>()
+    {
+        return Ok(None);
+    }
+    let [
+        Expr::Column(column),
+        key @ Expr::Literal(ScalarValue::Utf8(Some(_)), _),
+    ] = call.args.as_slice()
+    else {
+        return Ok(None);
+    };
+    let Some(index) = input.schema.maybe_index_of_column(column) else {
+        return Ok(None);
+    };
+    let mut source = &input.expr[index];
+    while let Expr::Alias(alias) = source {
+        source = &alias.expr;
+    }
+    if !matches!(source, Expr::Literal(ScalarValue::Map(_), _)) {
+        return Ok(None);
+    }
+    let context = SimplifyContext::builder()
+        .with_schema(input.schema.clone())
+        .build();
+    let lookup = call.func.call(vec![source.clone(), key.clone()]);
+    Ok(Some(ExprSimplifier::new(context).simplify(lookup)?))
 }
 
 const MIN_ORDERED_SCAN_RENAME_WIDTH: usize = 64;
@@ -280,7 +336,8 @@ impl ExtensionPlanner for SparkExtensionPlanner {
         node: &dyn UserDefinedLogicalNode,
         _logical_inputs: &[&LogicalPlan],
         physical_inputs: &[Arc<dyn ExecutionPlan>],
-        session_state: &SessionState,
+        session_state: &dyn Session,
+        planning_ctx: &PhysicalPlanningContext,
     ) -> Result<Option<Arc<dyn ExecutionPlan>>> {
         let plan: Arc<dyn ExecutionPlan> = if let Some(window) =
             node.as_any().downcast_ref::<SparkSignedRangeWindowNode>()
@@ -288,7 +345,7 @@ impl ExtensionPlanner for SparkExtensionPlanner {
             let [input] = physical_inputs else {
                 return internal_err!("SparkSignedRangeWindow requires exactly one physical input");
             };
-            plan_signed_range_window(window, Arc::clone(input), session_state)?
+            plan_signed_range_window(window, Arc::clone(input), session_state, planning_ctx)?
         } else if let Some(provenance) = node.as_any().downcast_ref::<ProjectionRowErrorNode>() {
             let [input] = physical_inputs else {
                 return internal_err!(
@@ -345,14 +402,19 @@ impl ExtensionPlanner for SparkExtensionPlanner {
                 .keys()
                 .iter()
                 .map(|key| {
-                    create_physical_expr(key, node.schema(), session_state.execution_props())
+                    create_physical_expr(
+                        key,
+                        node.schema(),
+                        session_state.execution_props(),
+                        planning_ctx,
+                    )
                 })
                 .collect::<Result<Vec<_>>>()?;
             // An explicit SQL distribution must survive without a downstream hash consumer.
             Arc::new(OutputRequirementExec::new(
                 input.clone(),
                 None,
-                Distribution::HashPartitioned(keys),
+                Distribution::KeyPartitioned(keys),
                 None,
             ))
         } else if let Some(sort) = node.as_any().downcast_ref::<SortWithinPartitionsNode>() {
@@ -363,6 +425,7 @@ impl ExtensionPlanner for SparkExtensionPlanner {
                 sort.sort_expr(),
                 node.schema(),
                 session_state.execution_props(),
+                planning_ctx,
             )?;
             let Some(ordering) = LexOrdering::new(expr) else {
                 return internal_err!("SortExec requires at least one sort expression");
@@ -380,6 +443,7 @@ impl ExtensionPlanner for SparkExtensionPlanner {
                 sort.sort_expr(),
                 node.schema(),
                 session_state.execution_props(),
+                planning_ctx,
             )?;
             let Some(ordering) = LexOrdering::new(expr) else {
                 return internal_err!("RequiredSort requires at least one sort expression");
@@ -388,7 +452,10 @@ impl ExtensionPlanner for SparkExtensionPlanner {
                 .with_fetch(sort.fetch())
                 .with_preserve_partitioning(sort.preserve_partitioning());
             let requirements = OrderingRequirements::from(physical.expr().clone());
-            let distribution = physical.required_input_distribution().swap_remove(0);
+            let distribution = physical
+                .input_distribution_requirements()
+                .into_per_child()
+                .swap_remove(0);
             Arc::new(OutputRequirementExec::new(
                 Arc::new(physical),
                 Some(requirements),
@@ -531,9 +598,16 @@ mod tests {
         ]))?;
         let other = plan_with_metadata(HashMap::from([("owner".into(), "right".into())]))?;
         let union = Union::try_new(vec![source.clone(), other])?;
-        assert!(union.schema.field(0).metadata().is_empty());
+        // DataFusion merges non-conflicting keys from both inputs.
+        let mut expected = source.schema().field(0).metadata().clone();
+        expected.insert("owner", "right");
+        assert_eq!(union.schema.field(0).metadata(), &expected);
         let aligned = align_union_input_metadata(source.clone(), &union.schema)?;
-        assert_eq!(aligned.as_ref(), source.as_ref());
+        assert!(Arc::ptr_eq(&aligned, &source));
+        // Keep type metadata even if the target has no extension declaration.
+        let plain = plan_with_metadata(HashMap::new())?;
+        let aligned = align_union_input_metadata(source.clone(), plain.schema())?;
+        assert!(Arc::ptr_eq(&aligned, &source));
         Ok(())
     }
 }

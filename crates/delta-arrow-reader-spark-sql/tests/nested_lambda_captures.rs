@@ -5,7 +5,7 @@ use std::sync::Arc;
 use arrow::array::{
     Array, ArrayRef, Int32Array, Int32Builder, ListArray, ListBuilder, MapBuilder, StringBuilder,
 };
-use arrow::datatypes::{DataType, Field, Int32Type, Schema};
+use arrow::datatypes::{DataType, Field, Int32Type, Metadata, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::common::{DFSchema, TableReference};
 use datafusion::datasource::MemTable;
@@ -113,7 +113,9 @@ fn register_inputs(session: &SessionContext, metadata: &Value, batch_size: usize
                         column.data_type().clone(),
                         field["nullable"].as_bool().ok_or("missing nullability")?,
                     )
-                    .with_metadata(serde_json::from_value(field["metadata"].clone())?))
+                    .with_metadata(serde_json::from_value::<Metadata>(
+                        field["metadata"].clone(),
+                    )?))
                 })
                 .collect::<TestResult<Vec<_>>>()?,
         ));
@@ -311,7 +313,12 @@ async fn native_replaced_lambda_retains_its_parameter_boundary() -> TestResult {
     let expression = array_transform(col("items"), lambda(["x"], lambda_var("x") + col("k")))
         .resolve_lambda_variables(frame.schema())?
         .data;
-    let physical = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let physical = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let DataType::List(item) = frame.schema().field(1).data_type() else {
         return Err("expected native list".into());
     };
@@ -366,7 +373,12 @@ async fn native_case_projection_and_filter_rewrites_preserve_scope() -> TestResu
         .otherwise(body(true))?
         .resolve_lambda_variables(frame.schema())?
         .data;
-    let original = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let original = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let unchanged = reassign_expr_columns(Arc::clone(&original), frame.schema().as_arrow())?;
     assert!(Arc::ptr_eq(&original, &unchanged));
     let mapping = vec![
@@ -497,7 +509,12 @@ async fn legacy_projection_apis_retain_full_source_width() -> TestResult {
     )
     .resolve_lambda_variables(frame.schema())?
     .data;
-    let physical = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let physical = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let source = ProjectionExprs::from_indices(&[2, 1], frame.schema().as_arrow());
     let replacement_expression =
         array_transform(col("items"), lambda(["x"], lambda_var("x") + col("k")))
@@ -507,6 +524,7 @@ async fn legacy_projection_apis_retain_full_source_width() -> TestResult {
         &replacement_expression,
         frame.schema(),
         &ExecutionProps::new(),
+        &Default::default(),
     )?;
     let reordered =
         ProjectionExprs::from_indices(&[1, 0], &source.project_schema(frame.schema().as_arrow())?);
@@ -610,10 +628,9 @@ async fn datasource_legacy_unprojection_preserves_filter_fallback() -> TestResul
         .sql("SELECT 0 AS ignored,[1,2] AS items,3 AS k,99 AS trailing,7 AS partition_value")
         .await?;
     let schema = frame.schema().as_arrow();
-    let table_schema = TableSchema::new(
-        Arc::new(schema.project(&[0, 1, 2, 3])?),
-        vec![Arc::clone(&schema.fields()[4])],
-    );
+    let table_schema = TableSchema::builder(Arc::new(schema.project(&[0, 1, 2, 3])?))
+        .with_table_partition_cols(vec![Arc::clone(&schema.fields()[4])])
+        .build();
     let scan = FileScanConfigBuilder::new(
         ObjectStoreUrl::local_filesystem(),
         Arc::new(ArrowSource::new_file_source(table_schema)),
@@ -632,7 +649,12 @@ async fn datasource_legacy_unprojection_preserves_filter_fallback() -> TestResul
     )
     .resolve_lambda_variables(frame.schema())?
     .data;
-    let physical = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let physical = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let stages: [(&dyn DataSource, &ProjectionExprs); 2] =
         [(&scan, &projection), (merged.as_ref(), &merged_projection)];
     for (source, projection) in stages {
@@ -667,6 +689,22 @@ async fn custom_datasource_projection_preserves_filter_fallback() -> TestResult 
         metrics: ExecutionPlanMetricsSet,
     }
     impl FileSource for CustomSource {
+        fn apply_expressions(
+            &self,
+            f: &mut dyn FnMut(
+                &Arc<dyn datafusion::physical_expr::PhysicalExpr>,
+            ) -> datafusion::common::Result<
+                datafusion::common::tree_node::TreeNodeRecursion,
+            >,
+        ) -> datafusion::common::Result<datafusion::common::tree_node::TreeNodeRecursion> {
+            use datafusion::common::tree_node::TreeNodeRecursion;
+            for item in self.projection.iter() {
+                if f(&item.expr)? == TreeNodeRecursion::Stop {
+                    return Ok(TreeNodeRecursion::Stop);
+                }
+            }
+            Ok(TreeNodeRecursion::Continue)
+        }
         fn create_file_opener(
             &self,
             _: Arc<dyn ObjectStore>,
@@ -699,10 +737,9 @@ async fn custom_datasource_projection_preserves_filter_fallback() -> TestResult 
         .sql("SELECT 0 AS ignored,[1,2] AS items,3 AS k,99 AS trailing,7 AS partition_value")
         .await?;
     let schema = frame.schema().as_arrow();
-    let table_schema = TableSchema::new(
-        Arc::new(schema.project(&[0, 1, 2, 3])?),
-        vec![Arc::clone(&schema.fields()[4])],
-    );
+    let table_schema = TableSchema::builder(Arc::new(schema.project(&[0, 1, 2, 3])?))
+        .with_table_partition_cols(vec![Arc::clone(&schema.fields()[4])])
+        .build();
     for indices in [vec![0, 1, 2, 3, 4], vec![2, 1], vec![1, 2]] {
         let selection = ProjectionExprs::from_indices(&indices, schema);
         for use_arc in [false, true] {
@@ -733,8 +770,12 @@ async fn custom_datasource_projection_preserves_filter_fallback() -> TestResult 
                 )
                 .resolve_lambda_variables(frame.schema())?
                 .data;
-                let physical =
-                    create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+                let physical = create_physical_expr(
+                    &expression,
+                    frame.schema(),
+                    &ExecutionProps::new(),
+                    &Default::default(),
+                )?;
                 let filter = selection.project_expr(&physical)?;
                 let result = scan.try_pushdown_filters(vec![filter], &ConfigOptions::new())?;
                 assert_eq!(result.filters.len(), 1);
@@ -761,7 +802,12 @@ async fn projection_replacement_rebases_lambda_and_source_width() -> TestResult 
     let expression = array_transform(col("items"), lambda(["x"], lambda_var("x") + col("k")))
         .resolve_lambda_variables(frame.schema())?
         .data;
-    let physical = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let physical = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let batches = frame.collect().await?;
     let input = MemorySourceConfig::try_new_exec(
         std::slice::from_ref(&batches),
@@ -793,7 +839,13 @@ async fn projection_replacement_rebases_lambda_and_source_width() -> TestResult 
     ]);
     let wider = RecordBatch::try_new(Arc::clone(&wider_schema), columns)?;
     let replacement = MemorySourceConfig::try_new_exec(&[vec![wider.clone()]], wider_schema, None)?;
-    let rebuilt = projection.with_new_children(vec![replacement])?;
+    use datafusion::physical_plan::execution_plan::{
+        ChildrenPropertiesMode, ReplaceChildrenOptions,
+    };
+    let rebuilt = projection.replace_children(
+        vec![replacement],
+        ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+    )?;
     let rebuilt_projection = rebuilt
         .downcast_ref::<ProjectionExec>()
         .ok_or("expected projection")?;
@@ -837,29 +889,33 @@ fn malformed_lambda_bindings_stay_rejected() -> TestResult {
         "{error}"
     );
     let qualifier = TableReference::bare("scope");
-    let field = Arc::new(
-        Field::new("x", DataType::Int32, true)
-            .with_metadata([("source".into(), "binding".into())].into()),
-    );
+    let field =
+        Arc::new(Field::new("x", DataType::Int32, true).with_metadata([("source", "binding")]));
     let schema = DFSchema::new_with_metadata(
         vec![(Some(qualifier.clone()), field.clone())],
-        Default::default(),
+        Metadata::default(),
     )?;
-    let props = ExecutionProps::new().with_qualified_lambda_variables(&qualifier, &["x".into()]);
+    use datafusion::logical_expr::physical_planning_context::PhysicalPlanningContext;
+    let props = ExecutionProps::new();
+    let ctx = PhysicalPlanningContext::default()
+        .with_qualified_lambda_variables(&qualifier, &["x".into()]);
     let variable = |name: &str, field| {
         Expr::LambdaVariable(datafusion::logical_expr::expr::LambdaVariable::new(
             name.into(),
             field,
         ))
     };
-    assert!(create_physical_expr(&variable("x", Some(field.clone())), &schema, &props).is_ok());
+    assert!(
+        create_physical_expr(&variable("x", Some(field.clone())), &schema, &props, &ctx).is_ok()
+    );
     for wrong in [
         Field::new("x", DataType::Int64, true).with_metadata(field.metadata().clone()),
         Field::new("x", DataType::Int32, false).with_metadata(field.metadata().clone()),
         Field::new("x", DataType::Int32, true),
     ] {
-        let error = create_physical_expr(&variable("x", Some(Arc::new(wrong))), &schema, &props)
-            .unwrap_err();
+        let error =
+            create_physical_expr(&variable("x", Some(Arc::new(wrong))), &schema, &props, &ctx)
+                .unwrap_err();
         assert!(
             error
                 .to_string()
@@ -867,7 +923,7 @@ fn malformed_lambda_bindings_stay_rejected() -> TestResult {
             "{error}"
         );
     }
-    let error = create_physical_expr(&variable("x", None), &schema, &props).unwrap_err();
+    let error = create_physical_expr(&variable("x", None), &schema, &props, &ctx).unwrap_err();
     assert!(
         error.to_string().contains("unresolved LambdaVariable"),
         "{error}"
@@ -876,22 +932,33 @@ fn malformed_lambda_bindings_stay_rejected() -> TestResult {
         &variable("x", Some(field.clone())),
         &schema,
         &ExecutionProps::new(),
+        &Default::default(),
     )
     .unwrap_err();
     assert!(
         error.to_string().contains("qualifier for lambda variable"),
         "{error}"
     );
-    let wrong_props = ExecutionProps::new()
+    let wrong_ctx = PhysicalPlanningContext::default()
         .with_qualified_lambda_variables(&TableReference::bare("wrong"), &["x".into()]);
-    let error = create_physical_expr(&variable("x", Some(field.clone())), &schema, &wrong_props)
-        .unwrap_err();
+    let error = create_physical_expr(
+        &variable("x", Some(field.clone())),
+        &schema,
+        &props,
+        &wrong_ctx,
+    )
+    .unwrap_err();
     assert!(
         error.to_string().contains("not found in planning schema"),
         "{error}"
     );
-    let error =
-        create_physical_expr(&variable("free", Some(field.clone())), &schema, &props).unwrap_err();
+    let error = create_physical_expr(
+        &variable("free", Some(field.clone())),
+        &schema,
+        &props,
+        &ctx,
+    )
+    .unwrap_err();
     assert!(
         error.to_string().contains("qualifier for lambda variable"),
         "{error}"
@@ -1273,7 +1340,12 @@ async fn lambda_rewrites_preserve_callback_errors_and_reconstruction_validation(
     let expression = array_transform(col("items"), lambda(["x"], lambda_var("x") + col("k")))
         .resolve_lambda_variables(frame.schema())?
         .data;
-    let physical = create_physical_expr(&expression, frame.schema(), &ExecutionProps::new())?;
+    let physical = create_physical_expr(
+        &expression,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let bound_lambda = Arc::clone(physical.children()[1]);
     let width = frame.schema().fields().len();
     let mut mapped = Vec::new();
@@ -1329,7 +1401,12 @@ async fn lambda_rewrites_preserve_callback_errors_and_reconstruction_validation(
     )
     .resolve_lambda_variables(frame.schema())?
     .data;
-    let nested = create_physical_expr(&nested, frame.schema(), &ExecutionProps::new())?;
+    let nested = create_physical_expr(
+        &nested,
+        frame.schema(),
+        &ExecutionProps::new(),
+        &Default::default(),
+    )?;
     let outer_lambda = Arc::clone(nested.children()[1]);
     let inner_function = Arc::clone(outer_lambda.children()[0]);
     let inner_lambda = Arc::clone(inner_function.children()[1]);
@@ -1388,12 +1465,9 @@ fn nested_capture_compaction_and_equal_width_permutations_preserve_values_and_fi
         None,
     ]));
     let schema = Arc::new(Schema::new(vec![
-        Field::new("items", items.data_type().clone(), true)
-            .with_metadata([("source".into(), "items".into())].into()),
-        Field::new("left", DataType::Int32, true)
-            .with_metadata([("source".into(), "left".into())].into()),
-        Field::new("right", DataType::Int32, true)
-            .with_metadata([("source".into(), "right".into())].into()),
+        Field::new("items", items.data_type().clone(), true).with_metadata([("source", "items")]),
+        Field::new("left", DataType::Int32, true).with_metadata([("source", "left")]),
+        Field::new("right", DataType::Int32, true).with_metadata([("source", "right")]),
         Field::new("trailing", DataType::Int32, false),
     ]));
     let input = RecordBatch::try_new(
@@ -1444,7 +1518,12 @@ fn nested_capture_compaction_and_equal_width_permutations_preserve_values_and_fi
         )
         .resolve_lambda_variables(&input_schema)?
         .data;
-        let physical = create_physical_expr(&expression, &input_schema, &ExecutionProps::new())?;
+        let physical = create_physical_expr(
+            &expression,
+            &input_schema,
+            &ExecutionProps::new(),
+            &Default::default(),
+        )?;
         let mut mapped = Vec::new();
         let rewritten =
             rewrite_expr_columns(Arc::clone(&physical), schema.fields().len(), |column| {

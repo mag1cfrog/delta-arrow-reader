@@ -147,7 +147,7 @@ async fn native_range_keeps_offset_validation_and_temporal_arithmetic() -> TestR
                 Err(error) => Err(error),
             };
             assert!(
-                matches!(&result, Err(error) if error.to_string().contains("Cannot run range queries on datatype")),
+                matches!(&result, Err(error) if error.to_string().contains("RANGE window frames are not supported for ORDER BY type")),
                 "{sql}: {result:?}"
             );
         }

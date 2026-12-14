@@ -1,20 +1,7 @@
 // Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use std::any::Any;
 use std::fmt::Debug;
@@ -31,9 +18,10 @@ use arrow::compute::kernels::sort::SortColumn;
 use arrow::datatypes::{DataType, FieldRef};
 use arrow::record_batch::RecordBatch;
 use datafusion_common::cast::as_boolean_array;
+use datafusion_common::hash_utils::RandomState;
 use datafusion_common::{
-    Result, ScalarValue, arrow_datafusion_err, exec_datafusion_err, internal_err,
-    utils::compare_rows,
+    Result, ScalarValue, arrow_datafusion_err, exec_datafusion_err, exec_err,
+    internal_err, utils::compare_rows,
 };
 use datafusion_expr::window_frame::RangeOffsetArithmetic;
 use datafusion_expr::window_state::{
@@ -101,10 +89,14 @@ pub trait WindowExpr: Send + Sync + Debug {
 
     /// Evaluate the window function against the batch. This function facilitates
     /// stateful, bounded-memory implementations.
+    ///
+    /// `eval_ctx` carries stream-level (cross-partition) information; see
+    /// [`WindowEvalContext`].
     fn evaluate_stateful(
         &self,
         _partition_batches: &PartitionBatches,
         _window_agg_state: &mut PartitionWindowAggStates,
+        _eval_ctx: &WindowEvalContext<'_>,
     ) -> Result<()> {
         internal_err!("evaluate_stateful is not implemented for {}", self.name())
     }
@@ -229,9 +221,18 @@ pub trait AggregateWindowExpr: WindowExpr {
         &self,
         partition_batches: &PartitionBatches,
         window_agg_state: &mut PartitionWindowAggStates,
+        eval_ctx: &WindowEvalContext<'_>,
     ) -> Result<()> {
         let field = self.field()?;
         let out_type = field.data_type();
+        // Every partition consults the same most recent input row, so its
+        // ORDER BY values can be evaluated once, outside the per-partition
+        // loop.
+        let most_recent_row_order_bys = eval_ctx
+            .most_recent_row
+            .map(|batch| self.order_by_columns(batch))
+            .transpose()?
+            .map(get_orderby_values);
         for (partition_row, partition_batch_state) in partition_batches.iter() {
             if !window_agg_state.contains_key(partition_row) {
                 let accumulator = self.get_accumulator()?;
@@ -240,15 +241,15 @@ pub trait AggregateWindowExpr: WindowExpr {
                     WindowState {
                         state: WindowAggState::new(out_type)?,
                         window_fn: WindowFn::Aggregate(accumulator),
+                        published: false,
                     },
                 );
-            };
+            }
             let window_state = window_agg_state
                 .get_mut(partition_row)
                 .ok_or_else(|| exec_datafusion_err!("Cannot find state"))?;
-            let accumulator = match &mut window_state.window_fn {
-                WindowFn::Aggregate(accumulator) => accumulator,
-                _ => unreachable!(),
+            let WindowFn::Aggregate(accumulator) = &mut window_state.window_fn else {
+                unreachable!()
             };
             let state = &mut window_state.state;
             if partition_batch_state
@@ -259,7 +260,12 @@ pub trait AggregateWindowExpr: WindowExpr {
                 continue;
             }
             let record_batch = &partition_batch_state.record_batch;
-            let most_recent_row = partition_batch_state.most_recent_row.as_ref();
+
+            // Skip partitions that cannot produce anything new until they
+            // either receive rows or reach their end.
+            if state.is_up_to_date_with(partition_batch_state) {
+                continue;
+            }
 
             // If there is no window state context, initialize it.
             let window_frame_ctx = state.window_frame_ctx.get_or_insert_with(|| {
@@ -269,7 +275,7 @@ pub trait AggregateWindowExpr: WindowExpr {
             let out_col = self.get_result_column(
                 accumulator,
                 record_batch,
-                most_recent_row,
+                most_recent_row_order_bys.as_deref(),
                 // Start search from the last range
                 &mut state.window_frame_range,
                 window_frame_ctx,
@@ -288,7 +294,8 @@ pub trait AggregateWindowExpr: WindowExpr {
     /// # Arguments
     /// * `accumulator`: The accumulator to use for the calculation.
     /// * `record_batch`: batch belonging to the current partition (see [`PartitionBatchState`]).
-    /// * `most_recent_row`: the batch that contains the most recent row, if available (see [`PartitionBatchState`]).
+    /// * `most_recent_row_order_bys`: ORDER BY values of the most recent input
+    ///   row, if available (see [`WindowExpr::evaluate_stateful`]).
     /// * `last_range`: The last range of rows that were processed (see [`WindowAggState`]).
     /// * `window_frame_ctx`: Details about the window frame (see [`WindowFrameContext`]).
     /// * `idx`: The index of the current row in the record batch.
@@ -299,7 +306,7 @@ pub trait AggregateWindowExpr: WindowExpr {
         &self,
         accumulator: &mut Box<dyn Accumulator>,
         record_batch: &RecordBatch,
-        most_recent_row: Option<&RecordBatch>,
+        most_recent_row_order_bys: Option<&[ArrayRef]>,
         last_range: &mut Range<usize>,
         window_frame_ctx: &mut WindowFrameContext,
         mut idx: usize,
@@ -342,14 +349,15 @@ pub trait AggregateWindowExpr: WindowExpr {
             );
         }
         let order_bys = get_orderby_values(self.order_by_columns(record_batch)?);
-        let most_recent_row_order_bys = most_recent_row
-            .map(|batch| self.order_by_columns(batch))
-            .transpose()?
-            .map(get_orderby_values);
 
         // We iterate on each row to perform a running calculation.
         let length = values[0].len();
-        let mut row_wise_results: Vec<ScalarValue> = vec![];
+        let mut row_wise_results = Vec::with_capacity(
+            output_end_index
+                .unwrap_or(length)
+                .min(length)
+                .saturating_sub(idx),
+        );
         let date32_wrapping_end = order_bys.first().is_some_and(|column| {
             date32_range_can_wrap(
                 column.data_type(),
@@ -359,42 +367,25 @@ pub trait AggregateWindowExpr: WindowExpr {
         });
         // A wrapped DATE offset can reach future rows even for PRECEDING.
         let is_causal = self.get_window_frame().is_causal() && !date32_wrapping_end;
-        let mut end_bound_safe = None;
+        let mut row_ahead = None;
         while idx < output_end_index.unwrap_or(length).min(length) {
             // Start search from the last_range. This squeezes searched range.
             let cur_range =
                 window_frame_ctx.calculate_range(&order_bys, last_range, length, idx)?;
             // Exit if the range is non-causal and extends all the way:
-            if cur_range.end == length && !is_causal && not_end {
-                let safe = match end_bound_safe {
-                    Some(safe) => safe,
-                    None => {
-                        let safe = is_end_bound_safe(
-                            window_frame_ctx,
-                            &order_bys,
-                            most_recent_row_order_bys.as_deref(),
-                            self.order_by(),
-                            idx,
-                        )?;
-                        // CURRENT ROW and PRECEDING compare the same batch edges for every row.
-                        if !self.get_window_frame().has_null_offset()
-                            && !self
-                                .get_window_frame()
-                                .has_nonzero_spark_integer_range_offset()
-                            && !date32_wrapping_end
-                            && !matches!(
-                                self.get_window_frame().end_bound,
-                                WindowFrameBound::Following(_)
-                            )
-                        {
-                            end_bound_safe = Some(safe);
-                        }
-                        safe
-                    }
-                };
-                if !safe {
-                    break;
-                }
+            if cur_range.end == length
+                && !is_causal
+                && not_end
+                && !is_end_bound_safe(
+                    window_frame_ctx,
+                    &order_bys,
+                    most_recent_row_order_bys,
+                    self.order_by(),
+                    idx,
+                    &mut row_ahead,
+                )?
+            {
+                break;
             }
             let value = self.get_aggregate_result_inside_range(
                 last_range,
@@ -427,7 +418,10 @@ pub(crate) fn filter_array(array: &ArrayRef, mask: &BooleanArray) -> Result<Arra
 }
 
 /// Filters a list of arrays with the provided boolean mask.
-pub(crate) fn filter_arrays(arrays: &[ArrayRef], mask: &BooleanArray) -> Result<Vec<ArrayRef>> {
+pub(crate) fn filter_arrays(
+    arrays: &[ArrayRef],
+    mask: &BooleanArray,
+) -> Result<Vec<ArrayRef>> {
     arrays.iter().map(|arr| filter_array(arr, mask)).collect()
 }
 
@@ -444,6 +438,7 @@ pub(crate) fn filter_arrays(arrays: &[ArrayRef], mask: &BooleanArray) -> Result<
 ///   columns.
 /// * `sort_exprs`: Defines the lexicographical ordering in question.
 /// * `idx`: The current index in the window frame.
+/// * `row_ahead`: The last/most-recent row comparison, reused within one evaluation.
 ///
 /// # Returns
 ///
@@ -454,11 +449,12 @@ pub(crate) fn is_end_bound_safe(
     most_recent_order_bys: Option<&[ArrayRef]>,
     sort_exprs: &[PhysicalSortExpr],
     idx: usize,
+    row_ahead: &mut Option<bool>,
 ) -> Result<bool> {
     if sort_exprs.is_empty() {
         // Early return if no sort expressions are present:
         return Ok(false);
-    };
+    }
 
     match window_frame_ctx {
         WindowFrameContext::Rows(window_frame) => {
@@ -470,6 +466,7 @@ pub(crate) fn is_end_bound_safe(
             most_recent_order_bys.map(|items| &items[0]),
             &sort_exprs[0].options,
             idx,
+            row_ahead,
         ),
         WindowFrameContext::Groups {
             window_frame,
@@ -480,6 +477,7 @@ pub(crate) fn is_end_bound_safe(
             &order_bys[0],
             most_recent_order_bys.map(|items| &items[0]),
             &sort_exprs[0].options,
+            row_ahead,
         ),
     }
 }
@@ -530,6 +528,7 @@ fn is_end_bound_safe_for_range(
     most_recent_ob_col: Option<&ArrayRef>,
     sort_options: &SortOptions,
     idx: usize,
+    row_ahead: &mut Option<bool>,
 ) -> Result<bool> {
     let end_bound = &window_frame.end_bound;
     if window_frame.range_offset_arithmetic() != RangeOffsetArithmetic::DataFusion {
@@ -539,7 +538,8 @@ fn is_end_bound_safe_for_range(
         {
             return Ok(false);
         }
-        let Some(most_recent_ob_col) = most_recent_ob_col.filter(|col| !col.is_empty()) else {
+        let Some(most_recent_ob_col) = most_recent_ob_col.filter(|col| !col.is_empty())
+        else {
             return Ok(false);
         };
         let current_key = ScalarValue::try_from_array(orderby_col, idx)?;
@@ -555,7 +555,8 @@ fn is_end_bound_safe_for_range(
             return Ok(false);
         };
         let latest = ScalarValue::try_from_array(most_recent_ob_col, 0)?;
-        return compare_rows(&[latest], &[target], &[*sort_options]).map(|order| order.is_gt());
+        return compare_rows(&[latest], &[target], &[*sort_options])
+            .map(|order| order.is_gt());
     }
     if window_frame.has_null_offset() {
         let Some(most_recent_ob_col) = most_recent_ob_col.filter(|col| !col.is_empty())
@@ -595,15 +596,12 @@ fn is_end_bound_safe_for_range(
             .map(|order| order.is_gt());
     }
     match end_bound {
-        WindowFrameBound::Preceding(value) => {
-            let zero = ScalarValue::new_zero(&value.data_type())?;
-            if value.eq(&zero) {
-                is_row_ahead(orderby_col, most_recent_ob_col, sort_options)
-            } else {
-                Ok(true)
-            }
+        // A frame ending in `N PRECEDING` can only reach the end of the buffer
+        // when the current row's frame ends at its last peer, as for a NULL or
+        // NaN ORDER BY value, so it is safe once a row past its peers arrives.
+        WindowFrameBound::Preceding(_) | WindowFrameBound::CurrentRow => {
+            is_row_ahead(orderby_col, most_recent_ob_col, sort_options, row_ahead)
         }
-        WindowFrameBound::CurrentRow => is_row_ahead(orderby_col, most_recent_ob_col, sort_options),
         WindowFrameBound::Following(delta) => {
             let Some(most_recent_ob_col) = most_recent_ob_col else {
                 return Ok(false);
@@ -622,9 +620,8 @@ fn is_end_bound_safe_for_range(
                     .map(|value| most_recent_row_value > value)
             }
         }
-        WindowFrameBound::PrecedingNullOffset(_) | WindowFrameBound::FollowingNullOffset(_) => {
-            Ok(false)
-        }
+        WindowFrameBound::PrecedingNullOffset(_)
+        | WindowFrameBound::FollowingNullOffset(_) => Ok(false),
     }
 }
 
@@ -650,21 +647,24 @@ fn is_end_bound_safe_for_groups(
     orderby_col: &ArrayRef,
     most_recent_ob_col: Option<&ArrayRef>,
     sort_options: &SortOptions,
+    row_ahead: &mut Option<bool>,
 ) -> Result<bool> {
     match end_bound {
         WindowFrameBound::Preceding(value) => {
             let zero = ScalarValue::new_zero(&value.data_type())?;
             if value.eq(&zero) {
-                is_row_ahead(orderby_col, most_recent_ob_col, sort_options)
+                is_row_ahead(orderby_col, most_recent_ob_col, sort_options, row_ahead)
             } else {
                 Ok(true)
             }
         }
-        WindowFrameBound::CurrentRow => is_row_ahead(orderby_col, most_recent_ob_col, sort_options),
+        WindowFrameBound::CurrentRow => {
+            is_row_ahead(orderby_col, most_recent_ob_col, sort_options, row_ahead)
+        }
         WindowFrameBound::Following(ScalarValue::UInt64(Some(offset))) => {
             let delta = state.group_end_indices.len() - state.current_group_idx;
             if delta == (*offset as usize) + 1 {
-                is_row_ahead(orderby_col, most_recent_ob_col, sort_options)
+                is_row_ahead(orderby_col, most_recent_ob_col, sort_options, row_ahead)
             } else {
                 Ok(false)
             }
@@ -673,21 +673,27 @@ fn is_end_bound_safe_for_groups(
     }
 }
 
-/// This utility function checks whether `current_cols` is ahead of the `old_cols`
-/// in terms of `sort_options`.
+/// Checks whether the most recent input row is ahead of the partition's last row.
+/// Both arrays stay unchanged during one evaluation, so reuse the comparison.
 fn is_row_ahead(
     old_col: &ArrayRef,
     current_col: Option<&ArrayRef>,
     sort_options: &SortOptions,
+    row_ahead: &mut Option<bool>,
 ) -> Result<bool> {
+    if let Some(ahead) = *row_ahead {
+        return Ok(ahead);
+    }
     let Some(current_col) = current_col else {
         return Ok(false);
     };
     if old_col.is_empty() || current_col.is_empty() {
         return Ok(false);
     }
-    let compare = make_comparator(current_col.as_ref(), old_col.as_ref(), *sort_options)?;
-    Ok(compare(0, old_col.len() - 1).is_gt())
+    let cmp = make_comparator(old_col.as_ref(), current_col.as_ref(), *sort_options)?;
+    let ahead = cmp(old_col.len() - 1, 0).is_lt();
+    *row_ahead = Some(ahead);
+    Ok(ahead)
 }
 
 /// Get order by expression results inside `order_by_columns`.
@@ -695,9 +701,16 @@ pub(crate) fn get_orderby_values(order_by_columns: Vec<SortColumn>) -> Vec<Array
     order_by_columns.into_iter().map(|s| s.values).collect()
 }
 
+/// State for incrementally evaluating a window function
+/// within a partition, created by [`WindowExpr::create_window_fn`].
 #[derive(Debug)]
 pub enum WindowFn {
+    /// A "normal" window function, such as `lead` or `lag`, evaluated via a
+    /// [`PartitionEvaluator`]. Despite the name, it is used for all window
+    /// functions that are not aggregate functions.
     Builtin(Box<dyn PartitionEvaluator>),
+    /// An aggregate function used as a window function, such as `avg` or
+    /// `sum`, which is evaluated via an [`Accumulator`].
     Aggregate(Box<dyn Accumulator>),
 }
 
@@ -707,25 +720,150 @@ pub enum WindowFn {
 /// PartitionKey would consist of unique `[a,b]` pairs
 pub type PartitionKey = Vec<ScalarValue>;
 
+/// Stream-level context passed to [`WindowExpr::evaluate_stateful`].
+///
+/// This carries information that spans all partitions of the input, as
+/// opposed to the per-partition state in [`PartitionBatches`] and
+/// [`PartitionWindowAggStates`]. It is `non_exhaustive` so that fields can
+/// be added without breaking implementors; construct it with
+/// [`Default::default`] and the `with_*` builder methods.
+#[derive(Debug, Clone, Copy, Default)]
+#[non_exhaustive]
+pub struct WindowEvalContext<'a> {
+    /// A single-row batch containing the most recent input row, whichever
+    /// partition that row belongs to. It is `Some` only when the input is
+    /// ordered by the first ORDER BY column across partitions (`Linear`
+    /// mode), in which case no future input row -- in any partition -- can
+    /// precede it in that column; implementations can use this bound to
+    /// decide whether pending window frames can be finalized before their
+    /// partition receives more data.
+    pub most_recent_row: Option<&'a RecordBatch>,
+}
+
+impl<'a> WindowEvalContext<'a> {
+    /// Sets the most recent input row (see [`Self::most_recent_row`]).
+    pub fn with_most_recent_row(mut self, batch: Option<&'a RecordBatch>) -> Self {
+        self.most_recent_row = batch;
+        self
+    }
+}
+
 #[derive(Debug)]
 pub struct WindowState {
     pub state: WindowAggState,
     pub window_fn: WindowFn,
+    /// True once [`Self::aggregate_state`] has been called on this entry.
+    /// Guards against a second destructive [`Accumulator::state`] read: the
+    /// method itself errors on second call, and the observer loop in
+    /// `BoundedWindowAggStream::publish_finalized_states` uses this as an
+    /// early-skip so it doesn't attempt one. Independent of `state.is_end`,
+    /// which is a group-closed signal that the pruning path also reads.
+    pub published: bool,
 }
-pub type PartitionWindowAggStates = IndexMap<PartitionKey, WindowState>;
+
+impl WindowState {
+    /// [`Accumulator::state`] if this window function is an aggregate, `None`
+    /// otherwise (built-in functions like `row_number`, `rank`, `lead`/`lag`
+    /// have no serializable accumulator state).
+    ///
+    /// [`Accumulator::state`] takes `&mut self` and its trait doc calls out
+    /// that "this function should not be called twice, otherwise it will
+    /// result in potentially non-deterministic behavior." Several built-in
+    /// impls (`median`, `percentile_cont`, `string_agg`,
+    /// `min_max_bytes`/`min_max_struct`) `std::mem::take` their internal
+    /// buffers on call — a second call returns *empty* state, not the same
+    /// state, so a downstream prefix-merge would silently lose every value
+    /// the accumulator had ingested.
+    ///
+    /// Enforced at this layer: on first call we set [`Self::published`] and
+    /// return the state; any later call errors rather than performing a
+    /// destructive re-read.
+    pub fn aggregate_state(&mut self) -> Result<Option<Vec<ScalarValue>>> {
+        if self.published {
+            return exec_err!(
+                "WindowState::aggregate_state called more than once; \
+                 Accumulator::state is a destructive read for several \
+                 built-in aggregates and a second call would silently lose data"
+            );
+        }
+        let state = match &mut self.window_fn {
+            WindowFn::Aggregate(accumulator) => Some(accumulator.state()?),
+            WindowFn::Builtin(_) => None,
+        };
+        self.published = true;
+        Ok(state)
+    }
+}
+
+pub type PartitionWindowAggStates = IndexMap<PartitionKey, WindowState, RandomState>;
 
 /// The IndexMap (i.e. an ordered HashMap) where record batches are separated for each partition.
-pub type PartitionBatches = IndexMap<PartitionKey, PartitionBatchState>;
+pub type PartitionBatches = IndexMap<PartitionKey, PartitionBatchState, RandomState>;
 
 #[cfg(test)]
 mod tests {
     use std::sync::Arc;
 
-    use crate::window::window_expr::is_row_ahead;
+    use crate::window::window_expr::{WindowFn, WindowState, is_row_ahead};
 
     use arrow::array::{ArrayRef, Float64Array};
     use arrow::compute::SortOptions;
-    use datafusion_common::Result;
+    use arrow::datatypes::DataType;
+    use datafusion_common::{Result, ScalarValue};
+    use datafusion_expr::{Accumulator, window_state::WindowAggState};
+
+    /// Minimal [`Accumulator`] whose `state()` records how many times it was
+    /// called by returning the count as its single state element. Any second
+    /// call would surface (were it allowed to happen) as `[UInt64(2)]`
+    /// instead of `[UInt64(1)]`.
+    #[derive(Debug)]
+    struct CallCountingAccumulator {
+        calls: usize,
+    }
+
+    impl Accumulator for CallCountingAccumulator {
+        fn update_batch(&mut self, _values: &[ArrayRef]) -> Result<()> {
+            Ok(())
+        }
+        fn evaluate(&mut self) -> Result<ScalarValue> {
+            Ok(ScalarValue::Null)
+        }
+        fn size(&self) -> usize {
+            size_of::<Self>()
+        }
+        fn state(&mut self) -> Result<Vec<ScalarValue>> {
+            self.calls += 1;
+            Ok(vec![ScalarValue::UInt64(Some(self.calls as u64))])
+        }
+        fn merge_batch(&mut self, _states: &[ArrayRef]) -> Result<()> {
+            Ok(())
+        }
+    }
+
+    #[test]
+    fn aggregate_state_errors_on_second_call() -> Result<()> {
+        // `Accumulator::state()` is a destructive read for several built-in
+        // aggregates (median, percentile_cont, string_agg, min_max_bytes/
+        // min_max_struct all `mem::take` their internal buffers). Its trait
+        // doc says "should not be called twice"; `WindowState::aggregate_state`
+        // enforces that at this layer by returning an error rather than
+        // performing the second read.
+        let acc: Box<dyn Accumulator> = Box::new(CallCountingAccumulator { calls: 0 });
+        let mut ws = WindowState {
+            state: WindowAggState::new(&DataType::UInt64)?,
+            window_fn: WindowFn::Aggregate(acc),
+            published: false,
+        };
+        let first = ws.aggregate_state()?;
+        assert_eq!(first, Some(vec![ScalarValue::UInt64(Some(1))]));
+        assert!(ws.published, "published must flip on successful publish");
+        let err = ws.aggregate_state().unwrap_err().to_string();
+        assert!(
+            err.contains("called more than once"),
+            "expected second-call error, got: {err}"
+        );
+        Ok(())
+    }
 
     #[test]
     fn test_is_row_ahead() -> Result<()> {
@@ -741,7 +879,8 @@ mod tests {
             &SortOptions {
                 descending: false,
                 nulls_first: false
-            }
+            },
+            &mut None,
         )?);
         assert!(!is_row_ahead(
             &old_values,
@@ -749,7 +888,8 @@ mod tests {
             &SortOptions {
                 descending: false,
                 nulls_first: false
-            }
+            },
+            &mut None,
         )?);
 
         Ok(())

@@ -1,5 +1,7 @@
 //! Public result schemas when exact provider statistics replace aggregates.
 
+use datafusion::physical_plan::execution_plan::{ChildrenPropertiesMode, ReplaceChildrenOptions};
+use datafusion::physical_plan::{StatisticsArgs, StatisticsContext};
 use std::collections::{BTreeSet, HashMap};
 use std::sync::Arc;
 
@@ -90,15 +92,15 @@ async fn statistics_results_match_independent_spark_schemas_and_rows() -> TestRe
             .table("statistics_inexact")
             .await?
             .create_physical_plan()
-            .await?
-            .partition_statistics(None)?;
+            .await?;
+        let inexact = StatisticsContext::new().compute(inexact.as_ref(), &StatisticsArgs::new())?;
         assert!(matches!(inexact.num_rows, Precision::Inexact(_)));
         let unknown = session
             .table("statistics_unknown_bounds")
             .await?
             .create_physical_plan()
-            .await?
-            .partition_statistics(None)?;
+            .await?;
+        let unknown = StatisticsContext::new().compute(unknown.as_ref(), &StatisticsArgs::new())?;
         assert_eq!(unknown.num_rows, Precision::Exact(3));
         assert!(!matches!(
             unknown.column_statistics[0].min_value,
@@ -231,7 +233,7 @@ async fn exact_statistics_keep_analyzed_result_schema() -> TestResult {
         .await?
         .create_physical_plan()
         .await?;
-    let statistics = source.partition_statistics(None)?;
+    let statistics = StatisticsContext::new().compute(source.as_ref(), &StatisticsArgs::new())?;
     assert_eq!(statistics.num_rows, Precision::Exact(3));
     assert_eq!(
         statistics.column_statistics[0].min_value,
@@ -271,7 +273,7 @@ async fn statistics_replacement_preserves_aggregate_metadata_and_float_bits() ->
     );
     let schema = Arc::new(Schema::new_with_metadata(
         vec![Field::new("id", DataType::Int32, false)],
-        [("origin".into(), "provider".into())].into(),
+        [("origin", "provider")],
     ));
     let batch = RecordBatch::try_new(
         schema.clone(),
@@ -299,6 +301,7 @@ async fn statistics_replacement_preserves_aggregate_metadata_and_float_bits() ->
             &DFSchema::try_from(input_schema.clone())?,
             &input_schema,
             &ExecutionProps::new(),
+            &Default::default(),
         )
         .build()?;
         let original: Arc<dyn ExecutionPlan> = Arc::new(AggregateExec::try_new(
@@ -316,7 +319,7 @@ async fn statistics_replacement_preserves_aggregate_metadata_and_float_bits() ->
         let native =
             AggregateStatistics::new().optimize(original.clone(), state.config_options())?;
         assert!(!native.schema().field(0).is_nullable());
-        assert!(native.schema().field(0).metadata().is_empty());
+        assert_eq!(native.schema().field(0).metadata(), &metadata);
         state
             .config_mut()
             .options_mut()
@@ -339,7 +342,11 @@ async fn statistics_replacement_preserves_aggregate_metadata_and_float_bits() ->
             .clone()
             .transform_up(|plan| {
                 let children = plan.children().into_iter().cloned().collect();
-                plan.with_new_children(children).map(Transformed::yes)
+                plan.replace_children(
+                    children,
+                    ReplaceChildrenOptions::new(ChildrenPropertiesMode::Recompute),
+                )
+                .map(Transformed::yes)
             })?
             .data;
         assert_eq!(rebuilt.schema(), physical.schema());

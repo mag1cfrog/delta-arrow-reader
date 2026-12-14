@@ -651,7 +651,7 @@ mod tests {
             for nullable in [false, true] {
                 let input = Arc::new(
                     Field::new("input", DataType::Decimal128(10, 2), nullable)
-                        .with_metadata([("source".into(), "discard".into())].into()),
+                        .with_metadata([("source", "discard")]),
                 );
                 let field = udf.return_field_from_args(ReturnFieldArgs {
                     arg_fields: &[input],

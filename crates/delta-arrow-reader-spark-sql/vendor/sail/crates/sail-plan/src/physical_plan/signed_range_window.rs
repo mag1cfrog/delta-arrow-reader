@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use datafusion::execution::SessionState;
+use datafusion::catalog::Session;
 use datafusion::physical_expr::window::reuse_pending_spark_range_search;
 use datafusion::physical_expr::{
     create_physical_expr, create_physical_exprs, create_physical_sort_exprs,
@@ -15,6 +15,7 @@ use datafusion_common::tree_node::Transformed;
 use datafusion_common::{DFSchema, DFSchemaRef, Result, internal_err};
 use datafusion_expr::expr::{NullTreatment, WindowFunction};
 use datafusion_expr::logical_plan::{Extension, Window};
+use datafusion_expr::physical_planning_context::PhysicalPlanningContext;
 use datafusion_expr::{
     Expr, ExprSchemable, LogicalPlan, UserDefinedLogicalNodeCore, WindowFrameBound,
     WindowFunctionDefinition,
@@ -139,7 +140,8 @@ impl UserDefinedLogicalNodeCore for SparkSignedRangeWindowNode {
 pub(super) fn plan_signed_range_window(
     node: &SparkSignedRangeWindowNode,
     input: Arc<dyn ExecutionPlan>,
-    state: &SessionState,
+    state: &dyn Session,
+    planning_ctx: &PhysicalPlanningContext,
 ) -> Result<Arc<dyn ExecutionPlan>> {
     if node.window.window_expr.is_empty() {
         return internal_err!("SparkSignedRangeWindow requires at least one window expression");
@@ -150,9 +152,19 @@ pub(super) fn plan_signed_range_window(
         .iter()
         .map(|expression| {
             let window = if requires_signed_range_planning(expression, &node.window.schema)? {
-                create_signed_range_window_expr(expression, &node.window.schema, state)
+                create_signed_range_window_expr(
+                    expression,
+                    &node.window.schema,
+                    state,
+                    planning_ctx,
+                )
             } else {
-                create_window_expr(expression, &node.window.schema, state.execution_props())
+                create_window_expr(
+                    expression,
+                    &node.window.schema,
+                    state.execution_props(),
+                    planning_ctx,
+                )
             }?;
             Ok(
                 if supports_resuming_range_search(expression, &node.window.schema)? {
@@ -187,7 +199,8 @@ pub(super) fn plan_signed_range_window(
 fn create_signed_range_window_expr(
     expression: &Expr,
     schema: &DFSchema,
-    state: &SessionState,
+    state: &dyn Session,
+    planning_ctx: &PhysicalPlanningContext,
 ) -> Result<Arc<dyn WindowExpr>> {
     let (name, expression) = match expression {
         Expr::Alias(alias) => (
@@ -202,13 +215,15 @@ fn create_signed_range_window_expr(
     let params = &function.params;
     let execution_props = state.execution_props();
     // Keep native expression conversion; only its frame-shape check is bypassed.
-    let args = create_physical_exprs(&params.args, schema, execution_props)?;
-    let partition_by = create_physical_exprs(&params.partition_by, schema, execution_props)?;
-    let order_by = create_physical_sort_exprs(&params.order_by, schema, execution_props)?;
+    let args = create_physical_exprs(&params.args, schema, execution_props, planning_ctx)?;
+    let partition_by =
+        create_physical_exprs(&params.partition_by, schema, execution_props, planning_ctx)?;
+    let order_by =
+        create_physical_sort_exprs(&params.order_by, schema, execution_props, planning_ctx)?;
     let filter = params
         .filter
         .as_ref()
-        .map(|filter| create_physical_expr(filter, schema, execution_props))
+        .map(|filter| create_physical_expr(filter, schema, execution_props, planning_ctx))
         .transpose()?;
     windows::create_window_expr(
         &function.fun,
@@ -425,7 +440,8 @@ mod tests {
         let input: Arc<dyn ExecutionPlan> =
             Arc::new(TestMemoryExec::try_new(&[vec![batch]], schema, None)?);
         let state = SessionContext::new().state();
-        let plan = plan_signed_range_window(&node, Arc::clone(&input), &state)?;
+        let plan =
+            plan_signed_range_window(&node, Arc::clone(&input), &state, &Default::default())?;
         assert_eq!(plan.schema().as_ref(), node.schema().inner().as_ref());
         let bounded = plan
             .downcast_ref::<BoundedWindowAggExec>()
@@ -483,7 +499,7 @@ mod tests {
             ],
             logical_input,
         )?;
-        let error = match plan_signed_range_window(&mixed, input, &state) {
+        let error = match plan_signed_range_window(&mixed, input, &state, &Default::default()) {
             Ok(_) => return internal_err!("invalid native sibling unexpectedly planned"),
             Err(error) => error,
         };

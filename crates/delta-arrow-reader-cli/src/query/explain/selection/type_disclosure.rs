@@ -96,9 +96,9 @@ mod tests {
             DataType::Timestamp(TimeUnit::Microsecond, Some("UTC".into())),
             true,
         )
-        .with_metadata([("secret-child-key".into(), "secret-child-value".into())].into());
+        .with_metadata([("secret-child-key", "secret-child-value")]);
         let field = Field::new("secret-name", DataType::List(Arc::new(child)), false)
-            .with_metadata([("secret-key".into(), "secret-value".into())].into());
+            .with_metadata([("secret-key", "secret-value")]);
         let described = describe_plan_field(7, &field).unwrap();
         assert!(!described.to_string().contains("secret"));
         assert_eq!(described["index"], 7);

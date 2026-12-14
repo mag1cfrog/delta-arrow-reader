@@ -257,7 +257,7 @@ mod tests {
                 Ok(Arc::new(StructArray::try_new(
                     vec![
                         Field::new("value", value_type.clone(), true)
-                            .with_metadata([("origin".into(), "fixture".into())].into()),
+                            .with_metadata([("origin", "fixture")]),
                     ]
                     .into(),
                     vec![repeated],
@@ -340,7 +340,7 @@ mod tests {
                     )?);
                     let field = Arc::new(
                         Field::new("row", row.data_type().clone(), false)
-                            .with_metadata([("origin".into(), "provider".into())].into()),
+                            .with_metadata([("origin", "provider")]),
                     );
                     let returned = NormalizeNestedFloatKeys::default().return_field_from_args(
                         ReturnFieldArgs {

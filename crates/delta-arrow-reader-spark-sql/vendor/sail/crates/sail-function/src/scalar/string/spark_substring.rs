@@ -168,19 +168,8 @@ impl ScalarUDFImpl for SparkSubstring {
             && *position > 0
             && *length >= 0
         {
-            // Positive positions use the same character bounds on both paths.
-            // Native substr returns views; Spark preserves the input's Utf8 type.
-            let rows = source.len();
-            args.return_field = Arc::new(
-                args.return_field
-                    .as_ref()
-                    .clone()
-                    .with_data_type(DataType::Utf8View),
-            );
-            let views = datafusion_functions::unicode::substr()
-                .invoke_with_args(args)?
-                .into_array(rows)?;
-            return Ok(ColumnarValue::Array(cast(views.as_ref(), &DataType::Utf8)?));
+            // Positive positions use the same character bounds. DataFusion preserves Utf8.
+            return datafusion_functions::unicode::substr().invoke_with_args(args);
         }
         if let [
             value,

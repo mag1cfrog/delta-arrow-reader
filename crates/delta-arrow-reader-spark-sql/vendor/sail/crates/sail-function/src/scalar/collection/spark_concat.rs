@@ -2,8 +2,11 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
+use crate::scalar::spark_to_string::value_to_string;
 use crate::scalar::string::spark_substring::SparkSubstring;
-use datafusion::arrow::array::{AsArray, BooleanArray, MAX_INLINE_VIEW_LEN, StringArray};
+#[cfg(test)]
+use datafusion::arrow::array::StringArray;
+use datafusion::arrow::array::{AsArray, BooleanArray, MAX_INLINE_VIEW_LEN};
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::compute::kernels::boolean::{is_null, or};
 use datafusion::arrow::compute::kernels::concat_elements::concat_elements_dyn;
@@ -158,7 +161,7 @@ impl ScalarUDFImpl for SparkConcat {
         // the argument unchanged here would break the type contract advertised by
         // `concat_return_type`. Numeric, timestamp, and other non-string scalars are
         // also excluded so the invoke path can apply Spark-specific coercions
-        // (e.g. timestamp formatting via `spark_format_timestamp_str`). BinaryView
+        // (e.g. timestamp formatting via `value_to_string`). BinaryView
         // and FixedSizeBinary likewise need conversion to the variable binary type.
         if matches!(
             info.get_data_type(&arg)?,
@@ -465,77 +468,29 @@ fn cast_columnar_values(
     values
         .into_iter()
         .map(|value| {
-            let is_timestamp = matches!(value.data_type(), DataType::Timestamp(_, _));
+            // Use the same local time as CAST, including historical offsets
+            // with nonzero seconds that Arrow's ISO formatter cannot express.
+            if matches!(value.data_type(), DataType::Timestamp(_, _)) {
+                let scalar = matches!(value, ColumnarValue::Scalar(_));
+                let array = value.into_array(1)?;
+                let strings = match target_type {
+                    DataType::LargeUtf8 => value_to_string::<i64>(&array)?,
+                    _ => value_to_string::<i32>(&array)?,
+                };
+                return Ok(if scalar {
+                    ColumnarValue::Scalar(ScalarValue::try_from_array(&strings, 0)?)
+                } else {
+                    ColumnarValue::Array(strings)
+                });
+            }
             match value {
                 ColumnarValue::Scalar(scalar) => {
-                    let casted = scalar.cast_to(target_type)?;
-                    if is_timestamp {
-                        Ok(ColumnarValue::Scalar(spark_format_timestamp_scalar(
-                            casted,
-                        )?))
-                    } else {
-                        Ok(ColumnarValue::Scalar(casted))
-                    }
+                    Ok(ColumnarValue::Scalar(scalar.cast_to(target_type)?))
                 }
-                ColumnarValue::Array(array) => {
-                    let cast_array = cast(&array, target_type)?;
-                    if is_timestamp {
-                        Ok(ColumnarValue::Array(spark_format_timestamp_array(
-                            cast_array,
-                        )?))
-                    } else {
-                        Ok(ColumnarValue::Array(cast_array))
-                    }
-                }
+                ColumnarValue::Array(array) => Ok(ColumnarValue::Array(cast(&array, target_type)?)),
             }
         })
         .collect()
-}
-
-/// Arrow formats timestamps as ISO 8601 (e.g. "2024-01-15T12:00:00Z" or
-/// "2024-01-15 12:00:00+08:00"). Spark uses a space separator and no timezone
-/// suffix (e.g. "2024-01-15 12:00:00").
-fn spark_format_timestamp_str(s: &str) -> String {
-    // Strip the timezone suffix (Z, +HH:MM, -HH:MM) that starts after the seconds
-    // part. "YYYY-MM-DD HH:MM:SS" is 19 chars, so search from position 19 to avoid
-    // matching the '-' in the date portion. The cutoff is the same on `s` as on the
-    // 'T'-replaced string (the 'T' is at index 10, before 19), so we slice first and
-    // replace once — a single allocation instead of replace-then-slice.
-    let end = s
-        .char_indices()
-        .skip_while(|(i, _)| *i < 19)
-        .find(|(_, c)| matches!(c, 'Z' | '+' | '-'))
-        .map_or(s.len(), |(i, _)| i);
-    s[..end].replace('T', " ")
-}
-
-fn spark_format_timestamp_scalar(scalar: ScalarValue) -> Result<ScalarValue> {
-    match scalar {
-        ScalarValue::Utf8(Some(s)) => Ok(ScalarValue::Utf8(Some(spark_format_timestamp_str(&s)))),
-        ScalarValue::LargeUtf8(Some(s)) => {
-            Ok(ScalarValue::LargeUtf8(Some(spark_format_timestamp_str(&s))))
-        }
-        other => Ok(other),
-    }
-}
-
-fn spark_format_timestamp_array(
-    array: Arc<dyn datafusion::arrow::array::Array>,
-) -> Result<Arc<dyn datafusion::arrow::array::Array>> {
-    use datafusion::arrow::array::Array;
-    let string_array = array
-        .as_any()
-        .downcast_ref::<StringArray>()
-        .ok_or_else(|| {
-            datafusion_common::DataFusionError::Internal(
-                "expected StringArray after timestamp cast".to_string(),
-            )
-        })?;
-    let result: StringArray = string_array
-        .iter()
-        .map(|opt| opt.map(spark_format_timestamp_str))
-        .collect();
-    Ok(Arc::new(result))
 }
 
 /// Cast list arrays to the target list type.

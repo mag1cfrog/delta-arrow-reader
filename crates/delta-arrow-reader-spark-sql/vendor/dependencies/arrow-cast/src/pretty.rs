@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Utilities for pretty printing [`RecordBatch`]es and [`Array`]s.
 //!
@@ -24,10 +11,13 @@
 
 use arrow_array::{Array, ArrayRef, RecordBatch};
 use arrow_schema::{ArrowError, SchemaRef};
-use comfy_table::{Cell, Table};
+use comfy_table::{Cell, LineStyle, Table, TableStyle, presets::ASCII_FULL_CONDENSED};
 use std::fmt::Display;
 
 use crate::display::{ArrayFormatter, FormatOptions, make_array_formatter};
+
+const TABLE_STYLE: TableStyle =
+    ASCII_FULL_CONDENSED.header_separator(LineStyle::new('+', '-', '+', '+'));
 
 /// Create a visual representation of [`RecordBatch`]es
 ///
@@ -175,7 +165,7 @@ fn create_table(
     options: &FormatOptions,
 ) -> Result<Table, ArrowError> {
     let mut table = Table::new();
-    table.load_preset("||--+-++|    ++++++");
+    table.load_style(TABLE_STYLE);
 
     let schema_opt = schema_opt.or_else(|| {
         if results.is_empty() {
@@ -206,7 +196,7 @@ fn create_table(
     }
 
     for batch in results {
-        let schema = schema_opt.as_ref().unwrap_or(batch.schema_ref());
+        let schema = schema_opt.as_ref().unwrap_or_else(|| batch.schema_ref());
 
         // Could be a custom schema that was provided.
         if batch.columns().len() != schema.fields().len() {
@@ -242,7 +232,7 @@ fn create_column(
     options: &FormatOptions,
 ) -> Result<Table, ArrowError> {
     let mut table = Table::new();
-    table.load_preset("||--+-++|    ++++++");
+    table.load_style(TABLE_STYLE);
 
     if columns.is_empty() {
         return Ok(table);
@@ -1028,6 +1018,7 @@ mod tests {
     }
 
     #[test]
+    #[cfg_attr(miri, ignore)] // Unsupported inline assembly
     fn test_float16_display() {
         let values = vec![
             Some(f16::from_f32(f32::NAN)),
@@ -1290,7 +1281,7 @@ mod tests {
         options: FormatOptions<'a>,
     }
 
-    impl<'a> DisplayIndex for MyMoneyFormatter<'a> {
+    impl DisplayIndex for MyMoneyFormatter<'_> {
         fn write(&self, idx: usize, f: &mut dyn Write) -> crate::display::FormatResult {
             match self.array.is_valid(idx) {
                 true => write!(f, "{} €", self.array.value(idx))?,
@@ -1307,7 +1298,7 @@ mod tests {
         options: FormatOptions<'a>,
     }
 
-    impl<'a> DisplayIndex for MyInt32Formatter<'a> {
+    impl DisplayIndex for MyInt32Formatter<'_> {
         fn write(&self, idx: usize, f: &mut dyn Write) -> crate::display::FormatResult {
             match self.array.is_valid(idx) {
                 true => write!(f, "{} (32-Bit)", self.array.value(idx))?,
@@ -1486,7 +1477,7 @@ mod tests {
             Int32Builder::new(),
         )
         .with_values_field(
-            Field::new("values", DataType::Int32, true).with_metadata(money_metadata.clone()),
+            Field::new("my_values", DataType::Int32, true).with_metadata(money_metadata.clone()),
         );
         array
             .keys()

@@ -1840,7 +1840,10 @@ async fn capture_floating_cast_result(session: &SessionContext, case: &Value) ->
             assert_eq!(physical.data_type(), field.data_type());
             assert_eq!(physical.metadata(), field.metadata());
             // Optimizers may narrow nullability after folding constants or unreachable branches.
-            assert!(!physical.is_nullable() || field.is_nullable());
+            assert!(
+                !physical.is_nullable() || field.is_nullable(),
+                "case={case:?} field={field:?}"
+            );
             let data_type = match field.data_type() {
                 DataType::Int32 => "integer",
                 DataType::Int64 => "long",

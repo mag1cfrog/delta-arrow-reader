@@ -32,9 +32,7 @@ use object_store::{ObjectStore, ObjectStoreExt, memory::InMemory, path::Path};
 use parquet::arrow::{
     ProjectionMask, RowNumber,
     arrow_reader::{ArrowPredicateFn, ArrowReaderMetadata, ArrowReaderOptions, RowFilter},
-    async_reader::{
-        ParquetObjectReader, ParquetRecordBatchStream, ParquetRecordBatchStreamBuilder,
-    },
+    async_reader::{ParquetRecordBatchStream, ParquetRecordBatchStreamBuilder},
 };
 use parquet::basic::Type as PhysicalType;
 use parquet::errors::{ParquetError, Result as ParquetResult};
@@ -168,15 +166,12 @@ impl DirectParquetReader {
 
     async fn load_parquet_metadata(
         &self,
-        path: &Path,
-        file_size: u64,
-        reader: &mut ParquetObjectReader,
+        object: &ParquetFileObject,
         options: &ArrowReaderOptions,
     ) -> Result<Arc<CachedParquetMetadata>, DeltaReaderError> {
         let load = || async move {
             CachedParquetMetadata::load(
-                reader,
-                file_size,
+                object,
                 self.execution_options.parquet_metadata_size_hint_bytes(),
                 options,
             )
@@ -184,7 +179,7 @@ impl DirectParquetReader {
         };
         let metadata = match self.metadata_cache.as_deref() {
             Some(cache) => cache
-                .entry(path, file_size)
+                .entry(&object.path, object.file_size)
                 .get_or_try_init(load)
                 .await
                 .map(Arc::clone),
@@ -299,8 +294,6 @@ impl DirectParquetReader {
         ),
         DeltaReaderError,
     > {
-        let mut reader = ParquetObjectReader::new(Arc::clone(&object.store), object.path.clone())
-            .with_file_size(object.file_size);
         let reader_options = arrow_reader_options(
             include_original_row_index || selection.is_some(),
             has_row_filter,
@@ -309,9 +302,7 @@ impl DirectParquetReader {
         .context(DataFileReadSnafu {
             reason: "parquet_row_index_setup_failed",
         })?;
-        let metadata = self
-            .load_parquet_metadata(&object.path, object.file_size, &mut reader, &reader_options)
-            .await?;
+        let metadata = self.load_parquet_metadata(object, &reader_options).await?;
         let arrow_metadata = metadata_with_decode_schema(
             Arc::clone(&metadata.parquet),
             reader_options,
@@ -323,7 +314,7 @@ impl DirectParquetReader {
         })?;
 
         let reader = IntraPageReader::new(
-            reader,
+            Arc::clone(&object.store),
             Arc::clone(&metadata.parquet),
             selection,
             object.file_size,
@@ -458,15 +449,22 @@ impl DirectParquetReader {
         parquet_schema: &SchemaDescriptor,
         parquet_arrow_schema: &SchemaRef,
         selection: Option<SharedSelection>,
-    ) -> Result<RowFilter, delta_kernel::Error> {
+    ) -> Result<RowFilter, delta_kernel::KernelError> {
         let target_indices = predicate_root_indices(predicate, target_schema)?;
         let predicate_schema = Arc::new(target_schema.project(&target_indices)?);
+        // Kernel validates the evaluator's input against the projected batch.
+        let input_schema = kernel_schemas.physical().project(
+            &predicate_schema
+                .fields()
+                .iter()
+                .map(|field| field.name())
+                .collect::<Vec<_>>(),
+        )?;
         let schema_alignment =
             build_schema_alignment(parquet_schema, parquet_arrow_schema, predicate_schema)?;
         let projection = ProjectionMask::roots(parquet_schema, schema_alignment.projected_roots());
         let engine_context = Arc::clone(&self.engine_context);
         let predicate = predicate.clone();
-        let kernel_schemas = kernel_schemas.clone();
         if let Some(selection) = &selection {
             selection
                 .lock()
@@ -495,7 +493,7 @@ impl DirectParquetReader {
                 .reshape_batch_to_target_schema(batch)
                 .map_err(|error| arrow::error::ArrowError::ExternalError(Box::new(error)))?;
             let mask = engine_context
-                .evaluate_predicate(&kernel_schemas, &predicate, batch)
+                .evaluate_predicate(&input_schema, &predicate, batch)
                 .map_err(|error| arrow::error::ArrowError::ExternalError(Box::new(error)))?;
             if let (Some(selection), Some(indexes)) = (&selection, indexes) {
                 selection
@@ -517,7 +515,9 @@ impl DirectParquetReader {
         let file_size = task.file_size.ok_or_else(|| {
             data_file_error(
                 "data_file_size_missing",
-                delta_kernel::Error::generic("file size is required for direct Parquet reads"),
+                delta_kernel::KernelError::generic(
+                    "file size is required for direct Parquet reads",
+                ),
             )
         })?;
 
@@ -576,7 +576,7 @@ impl DirectParquetReader {
 fn predicate_root_indices(
     predicate: &DeltaKernelPredicate,
     target_schema: &Schema,
-) -> Result<Vec<usize>, delta_kernel::Error> {
+) -> Result<Vec<usize>, delta_kernel::KernelError> {
     let mut indices = predicate
         .as_ref()
         .references()
@@ -595,18 +595,18 @@ fn predicate_root_indices(
 fn predicate_root_index(
     column: &ColumnName,
     target_schema: &Schema,
-) -> Result<usize, delta_kernel::Error> {
+) -> Result<usize, delta_kernel::KernelError> {
     let root = column
         .path()
         .first()
-        .ok_or_else(|| delta_kernel::Error::generic("empty predicate column path"))?;
+        .ok_or_else(|| delta_kernel::KernelError::generic("empty predicate column path"))?;
 
     target_schema
         .fields()
         .find(root)
         .map(|(index, _)| index)
         .ok_or_else(|| {
-            delta_kernel::Error::generic("predicate column is missing from the target schema")
+            delta_kernel::KernelError::generic("predicate column is missing from the target schema")
         })
 }
 
@@ -738,8 +738,8 @@ pub(crate) fn direct_parquet_file_executor(
         }
         let reader = Arc::clone(&reader);
         let physical_schema = Arc::clone(&physical_schema);
-        let logical_schema = Arc::clone(&logical_schema);
         let kernel_schemas = kernel_schemas.clone();
+        let logical_schema = Arc::clone(&logical_schema);
         let physical_predicate = physical_predicate.clone();
         let row_predicate = row_predicate.clone();
         Box::pin(async move {
@@ -793,7 +793,7 @@ impl PhysicalParquetStream {
                     .ok_or_else(|| {
                         data_file_error(
                             "parquet_row_index_type_mismatch",
-                            delta_kernel::Error::generic("original row index is not Int64"),
+                            delta_kernel::KernelError::generic("original row index is not Int64"),
                         )
                     })?
                     .clone(),
@@ -1794,6 +1794,7 @@ pub(in crate::reader) mod tests {
             let meta = result.meta.clone();
             let range = result.range.clone();
             let attributes = result.attributes.clone();
+            let extensions = result.extensions.clone();
             let mut bytes = result.bytes().await?.to_vec();
             bytes.fill(0);
             let chunk = PutPayload::from(bytes).into_iter().next().ok_or_else(|| {
@@ -1809,6 +1810,7 @@ pub(in crate::reader) mod tests {
                 meta,
                 range,
                 attributes,
+                extensions,
             })
         }
 
@@ -3437,9 +3439,9 @@ pub(in crate::reader) mod tests {
                 let mut source = reader_error.source();
                 let mut found_arrow = false;
                 while let Some(error) = source {
-                    if let Some(delta_kernel::Error::Arrow(ArrowError::InvalidArgumentError(
-                        message,
-                    ))) = error.downcast_ref::<delta_kernel::Error>()
+                    if let Some(delta_kernel::KernelError::Arrow(
+                        ArrowError::InvalidArgumentError(message),
+                    )) = error.downcast_ref::<delta_kernel::KernelError>()
                     {
                         assert!(message.contains("unmasked nulls"), "{message}");
                         found_arrow = true;
@@ -3487,13 +3489,6 @@ pub(in crate::reader) mod tests {
         }));
         let parquet_bytes = parquet_bytes_for(Arc::clone(&schema), columns)?;
         write_partitioned_non_dv_table(&root, &parquet_bytes)?;
-        let plan = pipeline_plan_for_backend(
-            &root,
-            None,
-            Some(64 * 1024),
-            ParquetReaderBackend::Direct,
-            false,
-        )?;
         let reader = reader(&root, DeltaScanExecutionOptions::new(), metrics())?;
         let predicate = DeltaKernelPredicate::from_test_predicate(Predicate::gt(
             Expression::Column(ColumnName::new(["id"])),
@@ -3516,7 +3511,7 @@ pub(in crate::reader) mod tests {
         let parquet_schema = ArrowSchemaConverter::new().convert(schema.as_ref())?;
         let row_filter = reader.build_row_filter(
             &multi_root_predicate,
-            &plan.kernel_schemas,
+            &super::KernelScanSchemas::from_test_schema(Arc::clone(&schema))?,
             &schema,
             &parquet_schema,
             &schema,
@@ -3559,7 +3554,7 @@ pub(in crate::reader) mod tests {
         );
         let nested_filter = reader.build_row_filter(
             &nested_predicate,
-            &plan.kernel_schemas,
+            &super::KernelScanSchemas::from_test_schema(Arc::clone(&nested_schema))?,
             &nested_schema,
             &nested_parquet_schema,
             &nested_schema,
@@ -3588,7 +3583,7 @@ pub(in crate::reader) mod tests {
         ));
         let mapped_filter = reader.build_row_filter(
             &mapped_predicate,
-            &plan.kernel_schemas,
+            &super::KernelScanSchemas::from_test_schema(Arc::clone(&mapped_schema))?,
             &mapped_schema,
             &mapped_parquet_schema,
             &file_schema,
@@ -3602,6 +3597,7 @@ pub(in crate::reader) mod tests {
         let narrow_schema = Arc::new(schema.project(&[0, 1])?);
         let mut qualifying_ids = Vec::new();
         for target_schema in [narrow_schema, schema] {
+            let schemas = super::KernelScanSchemas::from_test_schema(Arc::clone(&target_schema))?;
             let mut stream = reader
                 .open_physical_parquet_stream(
                     &task,
@@ -3609,7 +3605,7 @@ pub(in crate::reader) mod tests {
                     PhysicalParquetStreamOptions {
                         row_filter: Some(RowFilterInput {
                             predicate: &predicate,
-                            kernel_schemas: &plan.kernel_schemas,
+                            kernel_schemas: &schemas,
                         }),
                         ..Default::default()
                     },
@@ -3791,11 +3787,11 @@ pub(in crate::reader) mod tests {
                 .set_offset_index_disabled(offset_index_disabled)
                 .build()
         };
-        let mut corrupt_bytes =
+        let indexed_bytes =
             parquet_bytes_with_properties(Arc::clone(&schema), columns.clone(), properties(false))?;
         let unindexed_bytes =
             parquet_bytes_with_properties(Arc::clone(&schema), columns, properties(true))?;
-        write_partitioned_non_dv_table(&corrupt_root, &corrupt_bytes)?;
+        write_partitioned_non_dv_table(&corrupt_root, &indexed_bytes)?;
         write_partitioned_non_dv_table(&unindexed_root, &unindexed_bytes)?;
 
         let metadata = ParquetMetaDataReader::new()
@@ -3811,24 +3807,43 @@ pub(in crate::reader) mod tests {
                 .offset_index_length()
                 .ok_or("test fixture did not contain a payload offset-index length")?,
         )?;
-        let index_range = index_start..index_start.saturating_add(index_length);
-        // Damage only one column's offset index. The data pages and footer remain valid, so the
-        // optional policy must discard the unusable indexes and read the column chunks normally.
-        corrupt_bytes[index_range].fill(0xff);
-        fs::write(corrupt_root.path().join("part.parquet"), &corrupt_bytes)?;
+        let index_end = index_start + index_length;
+        assert_eq!(indexed_bytes[index_end - 1], 0, "expected Thrift STOP");
 
         let predicate = DeltaKernelPredicate::from_test_predicate(Predicate::eq(
             Expression::Column(ColumnName::new(["id"])),
             Expression::Literal(Scalar::Integer(42)),
         ));
-        let (corrupt, _) =
-            read_with_row_filter(&corrupt_root, corrupt_bytes.len(), &schema, &predicate).await?;
         let (unindexed, _) =
             read_with_row_filter(&unindexed_root, unindexed_bytes.len(), &schema, &predicate)
                 .await?;
+        assert_eq!(int32_ids(&unindexed)?, [42]);
+        // Corrupt the whole index or replace just its STOP with an incomplete i64 field.
+        for (range, byte) in [
+            (index_start..index_end, 0xff),
+            (index_end - 1..index_end, 0x16),
+        ] {
+            let mut corrupt_bytes = indexed_bytes.clone();
+            corrupt_bytes[range].fill(byte);
+            fs::write(corrupt_root.path().join("part.parquet"), &corrupt_bytes)?;
+            let (corrupt, _) =
+                read_with_row_filter(&corrupt_root, corrupt_bytes.len(), &schema, &predicate)
+                    .await?;
+            assert_eq!(corrupt, unindexed, "index corruption {byte:#x}");
+        }
 
-        assert_eq!(corrupt, unindexed);
-        assert_eq!(int32_ids(&corrupt)?, [42]);
+        // The same truncated field in the footer must still fail the read.
+        let mut corrupt_footer = indexed_bytes;
+        let stop = corrupt_footer.len() - parquet::file::FOOTER_SIZE - 1;
+        assert_eq!(corrupt_footer[stop], 0);
+        corrupt_footer[stop] = 0x16;
+        fs::write(corrupt_root.path().join("part.parquet"), &corrupt_footer)?;
+        let error = read_with_row_filter(&corrupt_root, corrupt_footer.len(), &schema, &predicate)
+            .await
+            .expect_err("a malformed footer is not optional")
+            .downcast::<DeltaReaderError>()?;
+        assert_eq!(error.reason(), "parquet_read_setup_failed");
+        assert_eq!(error.source_kind(), Some("unexpected_eof"));
         Ok(())
     }
 

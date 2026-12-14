@@ -1,26 +1,13 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use arrow_array::BooleanArray;
 use criterion::*;
 use std::hint;
 
 fn criterion_benchmark(c: &mut Criterion) {
-    for len in [64, 1024, 65536] {
+    for len in [64, 448, 960, 1024, 65536] {
         // All true (no nulls)
         let all_true = BooleanArray::from(vec![true; len]);
         c.bench_function(&format!("true_count(all_true, {len})"), |b| {
@@ -69,6 +56,26 @@ fn criterion_benchmark(c: &mut Criterion) {
         });
         c.bench_function(&format!("has_false(nulls_all_true, {len})"), |b| {
             b.iter(|| hint::black_box(&with_nulls).has_false());
+        });
+
+        // take_n_true: mixed true/false
+        let bool_vec: Vec<bool> = (0..len).map(|idx| idx % 3 != 0).collect();
+        c.bench_function(&format!("take_n_true_unique({})", len / 2), |b| {
+            b.iter_batched(
+                || BooleanArray::from(bool_vec.clone()), // fresh buffer, strong_count == 1
+                |arr| hint::black_box(arr).take_n_true(len / 2),
+                BatchSize::SmallInput,
+            );
+        });
+        // underlying buffer is shared
+        let mixed_boolean_array_shared = BooleanArray::from(bool_vec);
+        let shared_array = mixed_boolean_array_shared.clone();
+        c.bench_function(&format!("take_n_true_shared({})", len / 2), |b| {
+            b.iter_batched(
+                || shared_array.clone(), // strong_count >= 2, forces copy path
+                |arr| hint::black_box(arr).take_n_true(len / 2),
+                BatchSize::SmallInput,
+            );
         });
     }
 }

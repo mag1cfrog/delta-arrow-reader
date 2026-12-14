@@ -1086,18 +1086,19 @@ async fn date_null_interval_bounds_keep_their_offset_types() -> TestResult {
         // sentinel; as a FOLLOWING bound its frame reaches the partition end where Spark's frame
         // is empty (#1236).
         let query = plan_query(&session, &sql("YEAR", "CURRENT ROW"), &options).await?;
-        for frame in [
-            find_single_window_frame(&query.logical_plan)?,
-            analyze(&query.logical_plan)?,
+        // The analyzer normalizes temporal bounds to MonthDayNano in 56.
+        for (frame, unit) in [
+            (
+                find_single_window_frame(&query.logical_plan)?,
+                IntervalUnit::YearMonth,
+            ),
+            (analyze(&query.logical_plan)?, IntervalUnit::MonthDayNano),
         ] {
             let WindowFrameBound::Preceding(value) = &frame.start_bound else {
                 return Err("DATE YEAR interval NULL was retagged as a numeric offset".into());
             };
             assert!(value.is_null());
-            assert_eq!(
-                value.data_type(),
-                DataType::Interval(IntervalUnit::YearMonth)
-            );
+            assert_eq!(value.data_type(), DataType::Interval(unit));
             assert!(frame.start_bound.is_unbounded());
             assert!(!frame.has_null_offset());
             assert_eq!(

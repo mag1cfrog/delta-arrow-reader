@@ -17,7 +17,8 @@ use datafusion::logical_expr::{
 use datafusion::physical_expr::PhysicalSortExpr;
 use datafusion::physical_expr::expressions::{binary, col, lit};
 use datafusion::physical_expr::window::{
-    PartitionBatches, PartitionWindowAggStates, WindowExpr, reuse_pending_spark_range_search,
+    PartitionBatches, PartitionWindowAggStates, WindowEvalContext, WindowExpr,
+    reuse_pending_spark_range_search,
 };
 use datafusion::physical_plan::windows::create_window_expr;
 
@@ -135,13 +136,14 @@ fn compare_retries(
                 .entry(vec![])
                 .or_insert_with(|| PartitionBatchState::new(input.schema()));
             partition.extend(&input)?;
-            partition.set_most_recent_row(input.slice(input.num_rows() - 1, 1));
         }
+        let recent = input.slice(input.num_rows() - 1, 1);
+        let ctx = WindowEvalContext::default().with_most_recent_row(Some(&recent));
         // Retry unchanged input too, with accumulator state still uncommitted for pending rows.
         for _ in 0..2 {
             let errors = std::array::from_fn::<_, 2, _>(|index| {
                 windows[index]
-                    .evaluate_stateful(&buffers[index], &mut states[index])
+                    .evaluate_stateful(&buffers[index], &mut states[index], &ctx)
                     .err()
                     .map(|error| error.to_string())
             });
@@ -185,7 +187,7 @@ fn compare_retries(
     }
     for (window, (buffer, states)) in windows.iter().zip(buffers.iter_mut().zip(&mut states)) {
         buffer.get_mut(&vec![]).ok_or("missing EOF buffer")?.is_end = true;
-        window.evaluate_stateful(buffer, states)?;
+        window.evaluate_stateful(buffer, states, &WindowEvalContext::default())?;
     }
     let emitted = compare_states(&states)?;
     assert_eq!(emitted.len(), case.keys.len());

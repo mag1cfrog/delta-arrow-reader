@@ -98,7 +98,7 @@ async fn spark_setup_preserves_native_constant_groups_before_and_after_spark() -
         let schema = Arc::new(Schema::new(vec![
             Field::new("id", DataType::Int32, false),
             Field::new("k", values.data_type().clone(), true)
-                .with_metadata([("source".to_owned(), "raw floating bits".to_owned())].into()),
+                .with_metadata([("source", "raw floating bits")]),
         ]));
         let batch = RecordBatch::try_new(
             schema.clone(),

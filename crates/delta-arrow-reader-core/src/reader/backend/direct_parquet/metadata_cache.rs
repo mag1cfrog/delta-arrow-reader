@@ -8,21 +8,18 @@ use std::{
 
 use bytes::Bytes;
 use futures_util::future::BoxFuture;
-use object_store::path::Path;
+use object_store::{ObjectStoreExt, path::Path};
 use parquet::{
-    arrow::{
-        arrow_reader::ArrowReaderOptions,
-        async_reader::{AsyncFileReader, MetadataFetch, ParquetObjectReader},
-    },
-    errors::Result,
+    arrow::{arrow_reader::ArrowReaderOptions, async_reader::MetadataFetch},
+    errors::{ParquetError, Result},
     file::{
         FOOTER_SIZE,
-        metadata::{FooterTail, ParquetMetaData, ParquetMetaDataReader},
+        metadata::{FooterTail, PageIndexPolicy, ParquetMetaData, ParquetMetaDataReader},
     },
 };
 use tokio::sync::OnceCell;
 
-use super::nan_counts::NanCounts;
+use super::{ParquetFileObject, nan_counts::NanCounts};
 
 type ParquetMetadataCell = OnceCell<Arc<CachedParquetMetadata>>;
 
@@ -34,14 +31,12 @@ pub(super) struct CachedParquetMetadata {
 
 impl CachedParquetMetadata {
     pub(super) async fn load(
-        reader: &mut ParquetObjectReader,
-        file_size: u64,
+        object: &ParquetFileObject,
         size_hint: Option<usize>,
         options: &ArrowReaderOptions,
     ) -> Result<Arc<Self>> {
         let mut fetch = FooterCapture {
-            reader,
-            file_size,
+            object,
             metadata_range: None,
             footer: None,
         };
@@ -50,8 +45,23 @@ impl CachedParquetMetadata {
             .with_column_index_policy(options.column_index_policy())
             .with_offset_index_policy(options.offset_index_policy())
             .with_prefetch_hint(size_hint)
-            .load_and_finish(&mut fetch, file_size)
-            .await?;
+            .load_and_finish(&mut fetch, object.file_size)
+            .await;
+        // An invalid or truncated optional index can fail after footer decoding.
+        // Decode the captured footer again without indexes. Store errors are External.
+        let parquet = match parquet {
+            Err(ParquetError::General(_) | ParquetError::EOF(_))
+                if options.offset_index_policy() == PageIndexPolicy::Optional
+                    && options.column_index_policy() == PageIndexPolicy::Skip
+                    && let Some(footer) = fetch.footer.as_deref() =>
+            {
+                ParquetMetaDataReader::decode_metadata_with_options(
+                    footer,
+                    Some(options.metadata_options()),
+                )?
+            }
+            result => result?,
+        };
         let nan_counts = fetch
             .footer
             .as_deref()
@@ -68,8 +78,7 @@ impl CachedParquetMetadata {
 /// retaining raw footer bytes after decoding the counts. parquet-rs still owns
 /// footer validation, range planning, and optional page-index loading.
 struct FooterCapture<'a> {
-    reader: &'a mut ParquetObjectReader,
-    file_size: u64,
+    object: &'a ParquetFileObject,
     metadata_range: Option<Range<u64>>,
     footer: Option<Bytes>,
 }
@@ -79,13 +88,13 @@ impl FooterCapture<'_> {
         if self.footer.is_some() || bytes.len() as u64 != range.end.checked_sub(range.start)? {
             return None;
         }
-        if range.end == self.file_size {
+        if range.end == self.object.file_size {
             let tail =
                 FooterTail::try_from(bytes.get(bytes.len().checked_sub(FOOTER_SIZE)?..)?).ok()?;
             if tail.is_encrypted_footer() {
                 return None;
             }
-            let end = self.file_size.checked_sub(FOOTER_SIZE as u64)?;
+            let end = self.object.file_size.checked_sub(FOOTER_SIZE as u64)?;
             self.metadata_range = Some(end.checked_sub(tail.metadata_length() as u64)?..end);
         }
         let metadata = self.metadata_range.as_ref()?;
@@ -98,10 +107,16 @@ impl FooterCapture<'_> {
     }
 }
 
+impl MetadataFetch for &ParquetFileObject {
+    fn fetch(&mut self, range: Range<u64>) -> BoxFuture<'_, Result<Bytes>> {
+        Box::pin(async move { Ok(self.store.get_range(&self.path, range).await?) })
+    }
+}
+
 impl MetadataFetch for &mut FooterCapture<'_> {
     fn fetch(&mut self, range: Range<u64>) -> BoxFuture<'_, Result<Bytes>> {
         Box::pin(async move {
-            let bytes = self.reader.get_bytes(range.clone()).await?;
+            let bytes = self.object.fetch(range.clone()).await?;
             self.capture(range, &bytes);
             Ok(bytes)
         })

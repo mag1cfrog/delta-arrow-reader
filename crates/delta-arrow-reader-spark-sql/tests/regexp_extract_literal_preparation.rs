@@ -510,6 +510,45 @@ fn literal_current_controls() -> TestResult<BTreeMap<String, Value>> {
     literal_current_controls_from(LITERAL_CURRENT_CONTROLS)
 }
 
+// Keep the historical captures intact. The current runtime renders different
+// plans and folds a required literal before eliminating the false filter.
+fn current_plan_controls() -> TestResult<BTreeMap<String, Value>> {
+    let mut controls = literal_controls()?;
+    controls.extend(literal_current_controls()?);
+    let source = include_bytes!("fixtures/regexp-extract-literal-plan-changes.json.gz");
+    let updates: Vec<Value> = serde_json::from_reader(flate2::read::GzDecoder::new(&source[..]))?;
+    let mut seen = HashSet::new();
+    for update in updates {
+        let context = &update["context"];
+        let key = literal_key(context)?;
+        let control = controls.get_mut(&key).ok_or("unknown plan control")?;
+        assert_eq!(context, &control["context"]);
+        assert!(seen.insert(key));
+        let folded = context["id"] == "double_nan_where_false" && context["ansi"] == false;
+        for (field, value) in update["fields"]
+            .as_object()
+            .ok_or("missing changed fields")?
+        {
+            assert!(
+                matches!(field.as_str(), "analyzed_plan" | "physical_plan")
+                    || (folded
+                        && matches!(
+                            field.as_str(),
+                            "physical_schema" | "physical_fields" | "physical_arrow_schema"
+                        ))
+            );
+            control["actual"][field] = value.clone();
+        }
+        if folded {
+            assert_eq!(control["false_facets"], json!(["physical_schema"]));
+            control["false_facets"] = json!([]);
+        }
+        assert_eq!(control["false_facets"], update["false_facets"]);
+    }
+    assert_eq!(seen.len(), 48);
+    Ok(controls)
+}
+
 fn literal_fields_match(actual: &Value, physical: bool) -> bool {
     let (schema, raw) = if physical {
         (&actual["physical_schema"], &actual["physical_fields"])
@@ -901,6 +940,7 @@ async fn literal_preparation_references_keep_fields_stages_and_native_limits() -
     let (inputs, cases) = literal_catalog()?;
     let mut controls = literal_controls()?;
     let mut current_controls = literal_current_controls()?;
+    let mut plans = current_plan_controls()?;
     let metadata = literal_input_metadata(&inputs)?;
     let mut seen = HashSet::new();
     let mut providers = HashSet::new();
@@ -969,7 +1009,8 @@ async fn literal_preparation_references_keep_fields_stages_and_native_limits() -
                 historical_seen += usize::from(historical.is_some());
                 current_overrides += usize::from(current.is_some());
                 unchanged_historical += usize::from(historical.is_some() && current.is_none());
-                let control = current.as_ref().or(historical.as_ref());
+                let plan = plans.remove(&key);
+                let control = plan.as_ref();
                 if let Some(control) = control {
                     assert_eq!(control["context"], context);
                 }
@@ -1017,6 +1058,7 @@ async fn literal_preparation_references_keep_fields_stages_and_native_limits() -
     assert_eq!(providers.len(), 552);
     assert!(controls.is_empty());
     assert!(current_controls.is_empty());
+    assert!(plans.is_empty());
     assert_eq!(
         (
             strict,
@@ -1024,12 +1066,12 @@ async fn literal_preparation_references_keep_fields_stages_and_native_limits() -
             current_overrides,
             unchanged_historical
         ),
-        (228, 72, 30, 42)
+        (234, 72, 30, 42)
     );
     assert_eq!(
         remaining,
         BTreeMap::from([
-            (BTreeSet::from(["physical_schema".to_owned()]), 36),
+            (BTreeSet::from(["physical_schema".to_owned()]), 30),
             (
                 BTreeSet::from([
                     "diagnostic_identifier".to_owned(),
@@ -1041,7 +1083,7 @@ async fn literal_preparation_references_keep_fields_stages_and_native_limits() -
             (BTreeSet::from(["rows".to_owned(), "status".to_owned()]), 6),
         ])
     );
-    assert_eq!(remaining.values().sum::<usize>(), 48);
+    assert_eq!(remaining.values().sum::<usize>(), 42);
     assert!(failures.is_empty(), "{}", failures.join("\n"));
     Ok(())
 }
@@ -1516,8 +1558,7 @@ async fn local_regexp_producer_references_keep_all_132_contexts() -> TestResult 
     let floating: Value = serde_json::from_str(include_str!(
         "fixtures/regexp-extract-local-priority-inputs.json"
     ))?;
-    // Validate all 30 measured controls before selecting the declared six-key subset.
-    let mut refinements = literal_current_controls()?
+    let mut refinements = current_plan_controls()?
         .into_iter()
         .filter(|(_, control)| {
             control["context"]["id"] == "values_literal_double_nan"

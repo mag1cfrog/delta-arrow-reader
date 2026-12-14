@@ -79,6 +79,43 @@ async fn case_reachable_result_fields_match_spark() -> TestResult {
     Ok(())
 }
 
+#[test]
+fn only_marked_case_uses_spark_declarations() -> TestResult {
+    use datafusion::arrow::datatypes::DataType;
+    use datafusion::common::{DFSchema, ScalarValue};
+    use datafusion::logical_expr::{Case, Expr, ExprSchemable, lit};
+
+    let schema = DFSchema::empty();
+    let branches = vec![(Box::new(lit(true)), Box::new(lit(1_i32)))];
+    let compare = |fallback: Expr| {
+        let native = Case::new(
+            Some(Box::new(lit(true))),
+            branches.clone(),
+            Some(Box::new(fallback.clone())),
+        );
+        let spark = Case::new_spark_searched(branches.clone(), Some(Box::new(fallback)));
+        assert!(!native.is_spark_searched());
+        assert!(spark.is_spark_searched());
+        (Expr::Case(native), Expr::Case(spark))
+    };
+
+    let (native, spark) = compare(lit(ScalarValue::Int64(None)));
+    assert!(native.nullable(&schema)?);
+    assert!(!spark.nullable(&schema)?);
+    assert_eq!(spark.get_type(&schema)?, DataType::Int64);
+
+    // A branch after TRUE still participates in type checking.
+    let (native, spark) = compare(lit(false));
+    assert_eq!(native.get_type(&schema)?, DataType::Int32);
+    let error = spark.get_type(&schema).unwrap_err();
+    assert!(
+        error
+            .to_string()
+            .contains("[DATATYPE_MISMATCH.DATA_DIFF_TYPES]")
+    );
+    Ok(())
+}
+
 #[tokio::test]
 async fn spark_configuration_preserves_native_case_fields() -> TestResult {
     let records = references()?;

@@ -54,7 +54,6 @@ fn cast_references() -> TestResult<Vec<Value>> {
 enum RetainedDifference {
     /// #1190: a constant over an input proven empty keeps its analyzed nullability after
     /// optimization, where Spark folds it first.
-    EmptyInputNullability,
     /// #1236: comparison nullability differs when DAR unwraps a DATE cast during resolution,
     /// or keeps the DATE-to-NTZ cast that Spark's optimizer removes.
     ComparisonWithLiteral,
@@ -63,7 +62,6 @@ enum RetainedDifference {
 fn retained_difference(case: &Value) -> Option<RetainedDifference> {
     let id = case["id"].as_str()?;
     Some(match id {
-        "literal_cast_to_date_where_false" => RetainedDifference::EmptyInputNullability,
         "required_date_less_than_timestamp_ntz_literal"
         | "required_cast_to_date_equals_date_literal" => RetainedDifference::ComparisonWithLiteral,
         _ => return None,
@@ -86,12 +84,6 @@ fn set_nullable(current: &mut Value, stages: &[&str], nullable: bool) -> TestRes
 fn current_expectation(case: &Value, difference: RetainedDifference) -> TestResult<Value> {
     let mut current = case.clone();
     match difference {
-        RetainedDifference::EmptyInputNullability => {
-            if case["schema_stages"]["optimized"]["fields"][0]["nullable"] != false {
-                return Err(format!("expected Spark's folded NOT NULL constant: {case}").into());
-            }
-            set_nullable(&mut current, &["optimized", "executed"], true)?;
-        }
         RetainedDifference::ComparisonWithLiteral => {
             let nullable = |stage: &str| {
                 case["schema_stages"][stage]["fields"]
@@ -440,10 +432,7 @@ async fn date_ntz_casts_match_spark() -> TestResult {
     }
     assert_eq!(
         retained,
-        std::collections::BTreeMap::from([
-            (RetainedDifference::EmptyInputNullability, 4),
-            (RetainedDifference::ComparisonWithLiteral, 8),
-        ])
+        std::collections::BTreeMap::from([(RetainedDifference::ComparisonWithLiteral, 8),])
     );
     let mut differences = Vec::new();
     for batch_size in [1, 32] {

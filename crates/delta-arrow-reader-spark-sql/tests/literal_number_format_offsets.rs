@@ -54,7 +54,10 @@ async fn oversized_number_formats_preserve_broadcast_failure()
                 .downcast_ref::<String>()
                 .map(String::as_str)
                 .or_else(|| panic.downcast_ref::<&str>().copied());
-            assert_eq!(message, Some("offset overflow"));
+            assert_eq!(
+                message,
+                Some("offset overflow: 2147483648 does not fit in i32")
+            );
         }
     }
     Ok(())

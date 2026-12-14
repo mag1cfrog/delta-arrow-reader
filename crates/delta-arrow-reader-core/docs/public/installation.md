@@ -66,7 +66,7 @@ support your OS.
 <details markdown="1">
 <summary id="build-from-source">Build the Python package from source instead</summary>
 
-Use Python 3.10 or newer and Rust 1.94.x to install from source. Source builds also
+Use Python 3.10 or newer and Rust 1.95.x to install from source. Source builds also
 need `curl`, `cargo-about`, and Rust's license documentation. From the repository
 root, run these commands on Linux x86_64 or macOS arm64:
 
@@ -262,7 +262,7 @@ for mounting a table or integrating the CLI with a Go service.
 
 Build from source to use unreleased features or a platform without a published
 package. Install [Git](https://git-scm.com/install/),
-[Rust 1.94 or newer with rustup](https://rust-lang.org/tools/install/), and the
+[Rust 1.95 or newer with rustup](https://rust-lang.org/tools/install/), and the
 [native build prerequisites](#https-and-build-prerequisites). Rustup also
 installs Cargo, the build command used below. Restart your terminal after
 installation if `cargo` is not found. On Windows, use Git Bash for these Bash
@@ -295,7 +295,7 @@ The CLI crate is not published to crates.io.
 
 ## Rust
 
-Use Rust 1.94 or newer. Run the commands below from your Cargo project.
+Use Rust 1.95 or newer. Run the commands below from your Cargo project.
 The examples use your application's Tokio runtime.
 
 ### Streaming reader
@@ -314,13 +314,19 @@ dependency is needed.
 To query the table with SQL in Rust:
 
 ```bash
-cargo add delta-arrow-reader@0.9 --features datafusion
-cargo add datafusion@54 --no-default-features --features sql
+cargo add delta-arrow-reader --features datafusion
 cargo add tokio --features macros,rt-multi-thread
+cargo tree -p delta-arrow-reader --depth 1
 ```
 
-The adapter uses DataFusion 54. Your direct DataFusion dependency must use the
-same major version. Continue with the [DataFusion quickstart](https://mag1cfrog.github.io/delta-arrow-reader/datafusion/).
+Use the DataFusion major version shown by `cargo tree`. For example, if the
+tree lists `datafusion v56.0.0`, run the following command.
+
+```bash
+cargo add datafusion@56 --no-default-features --features sql
+```
+
+Continue with the [DataFusion quickstart](https://mag1cfrog.github.io/delta-arrow-reader/datafusion/).
 
 <details markdown="1">
 <summary id="optional-cargo-feature">Optional Cargo feature</summary>
