@@ -354,3 +354,12 @@ async fn variant_numeric_merge() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn null_arithmetic() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/null-arithmetic.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}
