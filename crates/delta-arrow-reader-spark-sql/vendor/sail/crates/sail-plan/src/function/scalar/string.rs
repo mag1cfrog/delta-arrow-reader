@@ -1480,6 +1480,24 @@ fn btrim(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     ))
 }
 
+fn number_with_format(safe: bool) -> ScalarFunction {
+    let udf = ScalarUDF::from(SparkToNumber::new(safe));
+    ScalarFunctionBuilder::var_arg(move |arguments| {
+        let null_format = matches!(arguments.as_slice(), [_, format]
+        if literal_value_without_evaluation(format).is_some_and(|value| {
+            value.is_null() && (value.data_type().is_null() || value.data_type().is_string())
+        }));
+        let result = udf.call(arguments);
+        // Spark assigns its default decimal type to a NULL format. Keep the
+        // call so the input still runs and enclosing expressions see that type.
+        if null_format {
+            Ok(cast(result, DataType::Decimal256(10, 0)))
+        } else {
+            Ok(result)
+        }
+    })
+}
+
 fn build_trim_function(
     function_name: &'static str,
     native_function: Arc<ScalarUDF>,
@@ -1628,12 +1646,12 @@ pub(super) fn list_built_in_string_functions() -> Vec<(&'static str, ScalarFunct
         ("substring_index", F::ternary(expr_fn::substr_index)),
         ("to_binary", F::udf(SparkToBinary::new())),
         ("to_char", F::custom(to_char)),
-        ("to_number", F::udf(SparkToNumber::new(false))),
+        ("to_number", number_with_format(false)),
         ("to_varchar", F::custom(to_char)),
         ("translate", F::ternary(expr_fn::translate)),
         ("trim", build_trim_function("trim", native_string::btrim())),
         ("try_to_binary", F::udf(SparkTryToBinary::new())),
-        ("try_to_number", F::udf(SparkToNumber::new(true))),
+        ("try_to_number", number_with_format(true)),
         ("try_validate_utf8", F::custom(try_validate_utf8)),
         ("ucase", F::custom(upper)),
         ("unbase64", F::udf(SparkUnbase64::new())),

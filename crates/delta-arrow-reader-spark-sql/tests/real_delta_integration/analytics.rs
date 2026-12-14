@@ -363,3 +363,12 @@ async fn null_arithmetic() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn null_number_format() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/null-number-format.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}
