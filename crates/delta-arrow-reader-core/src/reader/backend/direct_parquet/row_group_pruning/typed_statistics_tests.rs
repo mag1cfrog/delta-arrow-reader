@@ -1096,20 +1096,14 @@ async fn public_table_with_converted_values(
             false,
         );
         if mapped {
-            value_field = value_field.with_metadata(
-                [(
-                    parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_string(),
-                    "2".to_string(),
-                )]
-                .into(),
-            );
-            id_field = id_field.with_metadata(
-                [(
-                    parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_string(),
-                    "1".to_string(),
-                )]
-                .into(),
-            );
+            value_field = value_field.with_metadata([(
+                parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_string(),
+                "2".to_string(),
+            )]);
+            id_field = id_field.with_metadata([(
+                parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_string(),
+                "1".to_string(),
+            )]);
         }
         let ids = Arc::new(Int32Array::from_iter_values(
             (0..values.len()).map(|i| i32::try_from(index * values.len() + i).unwrap()),
@@ -1736,13 +1730,10 @@ async fn typed_statistics_original_report_examples_keep_the_old_and_new_file_row
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn typed_statistics_field_id_mapping_matches_data_and_prunes() -> TestResult {
     let field = |name: &str, data_type: ArrowType, id: i32| {
-        Field::new(name, data_type, true).with_metadata(
-            [(
-                parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
-                id.to_string(),
-            )]
-            .into(),
-        )
+        Field::new(name, data_type, true).with_metadata([(
+            parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
+            id.to_string(),
+        )])
     };
     let source = Arc::new(Int32Array::from(vec![
         Some(200),
@@ -2018,13 +2009,10 @@ fn typed_statistics_duplicate_names_do_not_hide_cast_nulls() -> TestResult {
         vec![group],
     );
     let field = Field::new("v", ArrowType::Timestamp(TimeUnit::Microsecond, None), true)
-        .with_metadata(
-            [(
-                parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
-                "2".to_owned(),
-            )]
-            .into(),
-        );
+        .with_metadata([(
+            parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
+            "2".to_owned(),
+        )]);
     let target = Arc::new(Schema::new(vec![field]));
     let predicate = DeltaKernelPredicate::from_test_predicate(Predicate::is_null(
         Expression::Column(ColumnName::new(["v"])),
@@ -2048,13 +2036,10 @@ fn typed_statistics_name_fallback_and_null_fills_use_the_alignment() -> TestResu
     // while the leading missing field receives NULLs and has no file statistics.
     let target_schema = Arc::new(Schema::new(vec![
         Field::new("added", ArrowType::Float64, true),
-        Field::new("v", ArrowType::Float64, true).with_metadata(
-            [(
-                parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
-                "42".to_owned(),
-            )]
-            .into(),
-        ),
+        Field::new("v", ArrowType::Float64, true).with_metadata([(
+            parquet::arrow::PARQUET_FIELD_ID_META_KEY.to_owned(),
+            "42".to_owned(),
+        )]),
     ]));
     let v = Expression::Column(ColumnName::new(["v"]));
     let added = Expression::Column(ColumnName::new(["added"]));

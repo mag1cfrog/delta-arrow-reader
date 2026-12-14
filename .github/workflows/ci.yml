@@ -33,6 +33,7 @@ jobs:
       python: ${{ steps.filter.outputs.python }}
       cli: ${{ steps.filter.outputs.cli }}
       selective_read: ${{ steps.filter.outputs.selective_read }}
+      dar_runner: ${{ steps.filter.outputs.dar_runner }}
       package_version: ${{ steps.package-version.outputs.version }}
       pr_head_sha: ${{ github.event.pull_request.head.sha }}
       release_pr: >-
@@ -415,6 +416,14 @@ jobs:
       - run: cargo clippy --locked -p delta-arrow-reader-cli --all-targets -- -D warnings
       - run: cargo test --locked -p delta-arrow-reader-cli
         env: *cli-test-concurrency
+      # The integration tests build target/debug/dar. Reuse it to avoid a second DataFusion build.
+      - name: Check CLI process behavior and agent workflows
+        id: cli-acceptance
+        env:
+          CLI_VERSION: ${{ needs.changes.outputs.package_version }}
+        run: |
+          cargo xtask cli test-process target/debug/dar --expected-version "$CLI_VERSION" --repository "$PWD"
+          cargo xtask cli test-agent-workflow target/debug/dar --expected-version "$CLI_VERSION" --output-directory "$RUNNER_TEMP/agent-workflow"
 
   release-approval:
     name: Approve release checks
@@ -536,6 +545,34 @@ jobs:
           echo "artifact-name=$CLI_RECORD_NAME" >> "$GITHUB_OUTPUT"
           echo "CLI validation record: [$CLI_RECORD_NAME]($ARTIFACT_URL)" >> "$GITHUB_STEP_SUMMARY"
 
+  dar-runner:
+    name: DAR Benchmark Runner
+    needs: changes
+    if: needs.changes.outputs.dar_runner == 'true'
+    runs-on: ubuntu-latest
+    env:
+      RUSTUP_HOME: ${{ github.workspace }}/../rustup
+      CARGO_TARGET_DIR: ${{ github.workspace }}/target/selective-read
+      RUSTFLAGS: -C target-cpu=x86-64
+    defaults:
+      run:
+        working-directory: benches/selective_read
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          toolchain: '1.98.1'
+      - name: Cache Cargo registry
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: benches/selective_read -> ../../target/selective-read
+          shared-key: selective-read-fixtures
+          cache-targets: false
+          save-if: false
+      - name: Set up sccache
+        uses: mozilla-actions/sccache-action@v0.0.10
+      - run: cargo check --locked --release --bins --manifest-path runners/dar/Cargo.toml -j8
+
   selective-read-fixtures:
     name: Public Fixture Smoke
     needs: changes
@@ -544,7 +581,7 @@ jobs:
 
   ci:
     name: CI
-    needs: [changes, feature-tests, platform-tests, checks, rust-docs, tooling-checks, python-package, cli-checks, release-approval, release-wheels, release-cli, release-cli-images, release-cli-record, selective-read-fixtures]
+    needs: [changes, feature-tests, platform-tests, checks, rust-docs, tooling-checks, python-package, cli-checks, release-approval, release-wheels, release-cli, release-cli-images, release-cli-record, selective-read-fixtures, dar-runner]
     if: always()
     runs-on: ubuntu-latest
 
@@ -630,6 +667,12 @@ jobs:
           if [ "${{ needs.changes.outputs.selective_read }}" = "true" ] && \
              [ "${{ needs.selective-read-fixtures.result }}" != "success" ]; then
             echo "Public Fixture Smoke did not pass: ${{ needs.selective-read-fixtures.result }}"
+            exit 1
+          fi
+
+          if [ "${{ needs.changes.outputs.dar_runner }}" = "true" ] && \
+             [ "${{ needs.dar-runner.result }}" != "success" ]; then
+            echo "DAR Benchmark Runner did not pass: ${{ needs.dar-runner.result }}"
             exit 1
           fi
 

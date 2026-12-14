@@ -76,20 +76,19 @@ fn build_client(
     tcp.set_keepalive_retries(Some(3));
     #[cfg(any(target_os = "android", target_os = "fuchsia", target_os = "linux"))]
     tcp.set_tcp_user_timeout(Some(Duration::from_secs(30)));
+    // Match object_store without relying on the host's process-wide rustls provider.
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let tls = match hyper_rustls::HttpsConnectorBuilder::new()
-        // Reader dependencies also enable aws-lc. Avoid an ambiguous process default.
-        .with_provider_and_native_roots(rustls::crypto::ring::default_provider())
+        .with_provider_and_native_roots(Arc::clone(&provider))
     {
         Ok(tls) => tls,
         // Plain HTTP needs no CA bundle. An empty trust store still rejects
         // HTTPS certificates; allowing HTTP must never disable TLS validation.
         Err(_) if allow_http => hyper_rustls::HttpsConnectorBuilder::new().with_tls_config(
-            rustls::ClientConfig::builder_with_provider(Arc::new(
-                rustls::crypto::ring::default_provider(),
-            ))
-            .with_safe_default_protocol_versions()?
-            .with_root_certificates(rustls::RootCertStore::empty())
-            .with_no_client_auth(),
+            rustls::ClientConfig::builder_with_provider(provider)
+                .with_safe_default_protocol_versions()?
+                .with_root_certificates(rustls::RootCertStore::empty())
+                .with_no_client_auth(),
         ),
         Err(error) => return Err(error.into()),
     }

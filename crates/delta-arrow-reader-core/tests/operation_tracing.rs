@@ -99,6 +99,15 @@ impl Drop for LogTable {
         let _ = fs::remove_dir_all(&self.0);
     }
 }
+
+// Kernel can inspect this feature, but DAR cannot scan it.
+fn variant_protocol() -> serde_json::Value {
+    serde_json::json!({"protocol": {
+        "minReaderVersion": 3, "minWriterVersion": 7,
+        "readerFeatures": ["variantType"], "writerFeatures": ["variantType"]
+    }})
+}
+
 fn protocol_action(version: u64) -> Value {
     json!({"protocol":{"minReaderVersion":version,"minWriterVersion":2}})
 }
@@ -215,7 +224,7 @@ fn load_failures_are_self_contained_at_warn_and_error() -> TestResult {
                 let error = runtime
                     .block_on(fixture.builder(backend).load_table())
                     .unwrap_err();
-                assert_eq!(error.source_kind(), Some("unknown"));
+                assert_eq!(error.source_kind(), Some("empty_log"));
                 assert_and_take_failure_event(&collector, "load_table", &error);
                 Ok(())
             })?;
@@ -354,7 +363,7 @@ fn planning_owns_validation_failures_but_pure_helpers_are_quiet() -> TestResult 
                     assert_eq!(event.fields["scan_metadata_source"], "delta_log");
                     assert!(!event.fields.contains_key("partition_count"));
                 }
-                fixture.write_commit(1, &[protocol_action(4)])?;
+                fixture.write_commit(1, &[variant_protocol()])?;
                 let unsupported = runtime.block_on(fixture.builder(backend).load_table())?;
                 assert!(unsupported.validate_protocol().is_err());
                 let snapshot = runtime.block_on(fixture.builder(backend).load_snapshot())?;

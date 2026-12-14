@@ -146,8 +146,8 @@ impl RowGroupStats<'_> {
         // Floating min/max exclude NaNs, which Arrow orders below or above all
         // non-NaNs. Integer-to-float widening cannot introduce NaNs, so check
         // the physical statistics rather than the requested scalar type.
-        // Only an explicit zero NaN count makes these bounds complete. The
-        // compatibility reader supplies counts until parquet-rs exposes them.
+        // Use only a zero count validated against the raw footer. Duplicate
+        // or overflowing fields can otherwise look like a genuine zero.
         matches!(
             self.stats(column),
             Some(Statistics::Float(_) | Statistics::Double(_))
@@ -287,6 +287,16 @@ impl DataSkippingPredicateEvaluator for RowGroupStats<'_> {
         KernelPredicateEvaluatorDefaults::partial_cmp_scalars(ord, &col, val, inverted)
     }
 
+    fn eval_pred_cast(
+        &self,
+        _op: delta_kernel::expressions::BinaryPredicateOp,
+        _col: &ColumnName,
+        _target: &DataType,
+        _val: &Scalar,
+        _inverted: bool,
+    ) -> Option<bool> {
+        None
+    }
     fn eval_pred_eq(&self, col: &ColumnName, val: &Scalar, inverted: bool) -> Option<bool> {
         if inverted {
             // != needs bounds on every non-null value, including possible NaNs.
@@ -476,7 +486,7 @@ mod tests {
                     .build()?;
                 RowGroupMetaData::builder(Arc::clone(&schema))
                     .set_num_rows(1)
-                    .set_ordinal(ordinal as i16)
+                    .set_ordinal(ordinal as i32)
                     .set_column_metadata(vec![column])
                     .build()
             })

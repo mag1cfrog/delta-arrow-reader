@@ -456,8 +456,13 @@ mod tests {
 
     fn lower_logical_snapshot(expr: Expr) -> Result<Arc<dyn PhysicalExpr>, String> {
         let df_schema = DFSchema::try_from(test_schema()).map_err(|err| err.to_string())?;
-        create_physical_expr(&expr, &df_schema, &ExecutionProps::new())
-            .map_err(|err| err.to_string())
+        create_physical_expr(
+            &expr,
+            &df_schema,
+            &ExecutionProps::new(),
+            &Default::default(),
+        )
+        .map_err(|err| err.to_string())
     }
 
     fn string_function_snapshot_decision(

@@ -9,7 +9,7 @@ use std::{
 use snafu::{ResultExt, ensure};
 use tokio_rustls::rustls::{
     ServerConfig,
-    crypto::ring,
+    crypto::aws_lc_rs,
     pki_types::{CertificateDer, PrivateKeyDer, pem::PemObject},
 };
 
@@ -121,7 +121,7 @@ pub(crate) fn load_server_config(directory: &Path, name: &str) -> Result<ServerC
         path: &certificate_path,
     })?;
     let key = PrivateKeyDer::from_pem_file(&key_path).context(PemSnafu { path: &key_path })?;
-    ServerConfig::builder_with_provider(Arc::new(ring::default_provider()))
+    ServerConfig::builder_with_provider(Arc::new(aws_lc_rs::default_provider()))
         .with_safe_default_protocol_versions()
         .context(TlsSnafu)?
         .with_no_client_auth()

@@ -272,7 +272,31 @@ async fn catalog_confirmation_cannot_be_omitted_or_reused_for_refresh() -> TestR
 }
 
 #[tokio::test]
-async fn catalog_tail_order_gaps_and_version_limit_are_validated() -> TestResult {
+async fn catalog_versions_must_fit_the_kernel_log_schema() -> TestResult {
+    let fixture = CatalogTableFixture::new()?;
+    for version in [i64::MAX as u64 + 1, u64::MAX] {
+        for builder in [
+            fixture
+                .builder()
+                .with_catalog_snapshot(DeltaCatalogSnapshot {
+                    max_version: version,
+                    commits: vec![],
+                }),
+            fixture
+                .builder()
+                .with_catalog_snapshot(fixture.catalog_snapshot())
+                .with_snapshot_selection(DeltaSnapshotSelection::Version(version)),
+        ] {
+            let error = builder.load_table().await.unwrap_err();
+            assert_eq!(error.code(), "snapshot_load");
+            assert_eq!(error.source_kind(), Some("unsupported"));
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn catalog_tail_order_and_gaps_are_validated() -> TestResult {
     let fixture = CatalogTableFixture::new()?;
     let mut duplicate = fixture.catalog_snapshot();
     duplicate.commits.push(fixture.commit.clone());
@@ -284,15 +308,7 @@ async fn catalog_tail_order_gaps_and_version_limit_are_validated() -> TestResult
     gap.commits.push(third);
     let mut reversed = gap.clone();
     reversed.commits.reverse();
-    for snapshot in [
-        duplicate,
-        gap,
-        reversed,
-        DeltaCatalogSnapshot {
-            max_version: u64::MAX,
-            commits: vec![],
-        },
-    ] {
+    for snapshot in [duplicate, gap, reversed] {
         assert!(
             fixture
                 .builder()

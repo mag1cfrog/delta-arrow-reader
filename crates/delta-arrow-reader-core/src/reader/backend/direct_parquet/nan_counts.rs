@@ -1,14 +1,9 @@
-//! Compatibility reader for Statistics.nan_count (Parquet Thrift field 9).
+//! Validate Statistics.nan_count (Parquet Thrift field 9) before pruning.
 //!
-//! parquet-rs 58 discards this field. Read it from the same footer bytes,
-//! indexed by row-group ordinal and physical leaf ordinal, never by field name.
-//! Native metadata decoding does not validate unknown fields for us. All wire
-//! integers, field IDs, and lengths below are checked before they are trusted.
-//! Unknown or malformed counts cannot establish that a column is NaN-free.
-//!
-//! ponytail: Replace this module and footer capture with Statistics::nan_count_opt()
-//! after upgrading to Parquet 60 and verifying the malformed-encoding regressions.
-//! Keep the same Some(0) pruning rule; an API upgrade alone does not validate counts.
+//! The native decoder accepts some overflowing encodings as zero. Check the
+//! original footer bytes so a malformed count can never prove a column is
+//! NaN-free. Revisit this check when parquet-rs rejects the overflowing counts
+//! and duplicate fields covered by the tests below.
 
 use std::collections::HashMap;
 

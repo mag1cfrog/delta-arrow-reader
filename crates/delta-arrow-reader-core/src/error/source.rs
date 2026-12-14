@@ -3,7 +3,7 @@
 use std::{error::Error, io};
 
 use arrow::error::ArrowError;
-use delta_kernel::Error as KernelError;
+use delta_kernel::KernelError;
 use object_store::{
     Error as StoreError,
     client::{HttpError, HttpErrorKind},
@@ -45,9 +45,6 @@ pub fn source_kind(mut error: &(dyn Error + 'static)) -> &'static str {
             }
         }
         if let Some(kernel) = error.downcast_ref::<KernelError>() {
-            // Kernel 0.25's generic snapshot failures stay unknown; do not parse their text.
-            // Kernel 0.29 adds typed cases: https://github.com/delta-io/delta-kernel-rs/pull/3195
-            // After lifting the pins in Cargo.toml, revisit these mappings and snapshot tests.
             // Some Kernel wrappers hide or skip their inner error in Error::source().
             error = match kernel {
                 KernelError::Backtraced { source, .. } => source.as_ref(),
@@ -68,7 +65,8 @@ pub fn source_kind(mut error: &(dyn Error + 'static)) -> &'static str {
                     }
                     source
                 }
-                KernelError::MissingVersion => return "missing_version",
+                KernelError::EmptyLog => return "empty_log",
+                KernelError::MissingVersion(_) => return "missing_version",
                 KernelError::FileNotFound(_) => return "not_found",
                 KernelError::MalformedJson(_) => return "malformed_json",
                 KernelError::MissingMetadata => return "missing_metadata",
@@ -100,7 +98,6 @@ pub fn source_kind(mut error: &(dyn Error + 'static)) -> &'static str {
                 KernelError::Utf8Error(_) => return "invalid_utf8",
                 KernelError::ParseIntError(_) => return "invalid_integer",
                 KernelError::ParseIntervalError(_) => return "invalid_interval",
-                KernelError::LiteralExpressionTransformError(_) => return "literal_transform",
                 KernelError::StatsValidation(_) => return "invalid_statistics",
                 KernelError::InvalidTransactionState(_) => return "invalid_transaction_state",
                 KernelError::FileAlreadyExists(_) => return "already_exists",
@@ -381,7 +378,7 @@ mod tests {
             .err()
             .unwrap_or_else(|| panic!("fixture must be invalid JSON"));
         for (source, expected) in [
-            (KernelError::MissingVersion, "missing_version"),
+            (KernelError::MissingVersion(1), "missing_version"),
             (KernelError::MalformedJson(malformed), "malformed_json"),
             (KernelError::MissingMetadata, "missing_metadata"),
             (
@@ -482,7 +479,7 @@ mod tests {
 
         assert_eq!(source_kind(&Cycle), "source_chain_limit");
         assert!(DeltaReaderError::find_source(&Cycle).is_none());
-        let mut error: Box<dyn Error + Send + Sync> = Box::new(KernelError::MissingVersion);
+        let mut error: Box<dyn Error + Send + Sync> = Box::new(KernelError::MissingVersion(1));
         for _ in 0..32 {
             error = Box::new(ArrowError::ExternalError(error));
         }

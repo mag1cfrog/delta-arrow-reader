@@ -446,7 +446,7 @@ async fn kernel_planning_failures_keep_the_original_reason_and_source() -> TestR
         return Err("original scan-planning error was replaced".into());
     };
     assert_eq!(*reason, "kernel_scan_metadata_failed");
-    assert!(source.downcast_ref::<delta_kernel::Error>().is_some());
+    assert!(source.downcast_ref::<delta_kernel::KernelError>().is_some());
     Ok(())
 }
 
@@ -499,7 +499,7 @@ async fn cold_and_warm_plans_preserve_owned_inputs_and_session_settings() -> Tes
                         [expected]
                     );
                     let plan = provider
-                        .scan(&context.state(), Some(&vec![2, 0]), &filters, None)
+                        .scan(&context.state(), Some(&[2, 0]), &filters, None)
                         .await?;
                     assert_eq!(
                         plan.properties().output_partitioning().partition_count(),

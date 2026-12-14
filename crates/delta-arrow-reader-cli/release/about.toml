@@ -8,6 +8,12 @@ accepted = [
 ]
 ignore-dev-dependencies = true
 
+[ar_archive_writer]
+accepted = ["Apache-2.0 WITH LLVM-exception"]
+
+[zstd-sys]
+accepted = ["BSD-2-Clause"]
+
 [target-lexicon]
 accepted = ["Apache-2.0 WITH LLVM-exception"]
 

@@ -225,9 +225,13 @@ This costs extra I/O but preserves the query's comparisons.
 
 For physical Parquet `FLOAT` and `DOUBLE` columns, the `Direct` backend requires
 a usable `nan_count = 0` before using min/max bounds to prune `<`, `<=`, `>`,
-`>=`, or `!=`. Missing, invalid, or nonzero counts prevent these bounds from
-excluding a row group for those operators, which can mean extra reads. An
-explicit zero restores these pruning opportunities when the bounds suffice.
+`>=`, or `!=`. If the footer decodes but the count is missing, duplicated,
+out of range, or nonzero, the reader keeps the group when only these bounds
+would exclude it.
+
+A negative count or a count encoded with the wrong Thrift type can prevent
+Parquet from decoding the footer. Both filtered and unfiltered scans then
+fail with `parquet_read_setup_failed`.
 
 Bounds can omit NaNs. The
 [Parquet specification](https://github.com/apache/parquet-format/blob/master/src/main/thrift/parquet.thrift)

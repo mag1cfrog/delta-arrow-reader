@@ -171,9 +171,6 @@ impl Fixture {
     }
 
     fn with_counts(mut self, mode: &str) -> TestResult<Self> {
-        if mode == "missing" {
-            return Ok(self);
-        }
         let mut counts = vec![0_i64; self.metadata.num_row_groups()];
         for (index, group) in self.row_groups.iter().enumerate() {
             let nan = match self.values.data_type() {
@@ -200,7 +197,7 @@ impl Fixture {
             .map(|(group, count)| {
                 vec![
                     CountField::Missing,
-                    if mode == "mixed" && group % 3 == 0 {
+                    if mode == "missing" || (mode == "mixed" && group % 3 == 0) {
                         CountField::Missing
                     } else {
                         CountField::Count(count)
@@ -465,7 +462,8 @@ fn floating_statistics_all_comparisons_and_partial_bounds_preserve_matches() -> 
 #[test]
 fn floating_statistics_keep_equality_null_and_other_column_pruning() -> TestResult {
     for (source, target) in TYPES {
-        let mut fixture = Fixture::new(&source, &target, EnabledStatistics::Chunk)?;
+        let mut fixture =
+            Fixture::new(&source, &target, EnabledStatistics::Chunk)?.with_counts("missing")?;
         // The first two groups have indistinguishable counts and bounds, but
         // only the second contains a NaN. Both must remain candidates for >.
         assert_eq!(
@@ -588,6 +586,53 @@ async fn unfiltered_values(table: &DeltaTable, fixture: &Fixture) -> TestResult<
 }
 
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn malformed_nan_counts_fail_reads_only_when_the_footer_cannot_be_decoded() -> TestResult {
+    for (field, decodable) in [
+        (CountField::Count(-1), false),
+        (CountField::WrongType, false),
+        (CountField::Duplicate(1, 0), true),
+        (CountField::Count(i64::MAX), true),
+    ] {
+        let ty = DataType::Float64;
+        let mut fixture = Fixture::new(&ty, &ty, EnabledStatistics::Chunk)?;
+        // Group 1 contains a positive NaN that the ordinary bounds omit.
+        fixture.bytes = with_nan_counts(
+            &fixture.bytes,
+            &[vec![], vec![CountField::Missing, field.clone()]],
+        );
+        let (_root, table) = fixture.table().await?;
+        for filtered in [false, true] {
+            let mut scan = table.scan().with_target_partitions(1)?;
+            if filtered {
+                scan = scan.with_predicate(compare(&ty, DeltaComparison::Gt, 100.0));
+            }
+            let result = scan
+                .build()
+                .await?
+                .into_stream()
+                .try_collect::<Vec<_>>()
+                .await;
+            if decodable {
+                let expected = if filtered {
+                    expected_ids(&matching_rows(
+                        &fixture.values,
+                        Arc::new(Float64Array::from(vec![100.0])),
+                        DeltaComparison::Gt,
+                    )?)
+                } else {
+                    (0..fixture.values.len() as i32).collect()
+                };
+                assert_eq!(ids(&result?), expected, "{field:?}, filtered={filtered}");
+            } else {
+                let error = result.unwrap_err();
+                assert_eq!(error.reason(), "parquet_read_setup_failed", "{field:?}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn floating_statistics_public_streaming_matches_unfiltered_arrow() -> TestResult {
     let mut failures = Vec::new();
     let mut checked = 0;
@@ -705,14 +750,31 @@ async fn assert_datafusion_floating_statistics(stats: EnabledStatistics) -> Test
                 )?);
                 let context =
                     SessionContext::new_with_config(SessionConfig::new().with_target_partitions(1));
-                for (predicate, mask) in predicates(&values)? {
-                    let output = context
-                        .read_table(provider.clone())?
-                        .filter(datafusion_predicate(&predicate))?
+                // DataFusion treats signed zeros as equal. Compare the pushed
+                // scan to the same expression on a batch without a provider.
+                let batch = RecordBatch::try_new(
+                    fixture.schema.clone(),
+                    vec![
+                        Arc::new(Int32Array::from_iter_values(0..values.len() as i32)),
+                        values.clone(),
+                    ],
+                )?;
+                let unfiltered = context.read_batch(batch)?;
+                for (predicate, _) in predicates(&values)? {
+                    let expr = datafusion_predicate(&predicate);
+                    let reference = unfiltered
+                        .clone()
+                        .filter(expr.clone())?
                         .select_columns(&["id"])?
                         .collect()
                         .await?;
-                    let (actual, expected) = (ids(&output), expected_ids(&mask));
+                    let output = context
+                        .read_table(provider.clone())?
+                        .filter(expr)?
+                        .select_columns(&["id"])?
+                        .collect()
+                        .await?;
+                    let (actual, expected) = (ids(&output), ids(&reference));
                     if actual != expected {
                         failures.push(format!("{source:?}->{target:?}, {stats:?}, counts={count_mode}, views={use_arrow_view_types}, {predicate:?}: actual={actual:?}, expected={expected:?}"));
                     }
@@ -723,7 +785,7 @@ async fn assert_datafusion_floating_statistics(stats: EnabledStatistics) -> Test
     }
     assert!(
         failures.is_empty(),
-        "{}/{} DataFusion scans disagreed with Arrow:\n{}",
+        "{}/{} DataFusion scans disagreed with in-memory filtering:\n{}",
         failures.len(),
         checked,
         failures

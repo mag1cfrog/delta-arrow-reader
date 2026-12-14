@@ -1490,7 +1490,9 @@ mod tests {
         for (version, expected_source_kind) in [
             (2, "missing_version"),
             (1_000_000_000_000, "missing_version"),
-            (u64::MAX - 1, "missing_version"),
+            (i64::MAX as u64, "missing_version"),
+            (i64::MAX as u64 + 1, "unsupported"),
+            (u64::MAX - 1, "unsupported"),
             (u64::MAX, "unsupported"),
         ] {
             let result = load_delta_table_snapshot_blocking(

@@ -402,10 +402,13 @@ fn cleanup_failure_with_large_snapshot_bindings_fits_the_diagnostic_limit() -> T
     use serde_json::json;
 
     let fixture = large_table_fixture()?;
-    let version = (u64::MAX - 1).to_string();
+    // Kernel represents Delta log versions as signed 64-bit integers.
+    let version = i64::MAX.to_string();
     fs::rename(
         fixture.table.join("_delta_log/00000000000000000000.json"),
-        fixture.table.join(format!("_delta_log/{version}.json")),
+        fixture
+            .table
+            .join(format!("_delta_log/{version:0>20}.json")),
     )?;
     let tables: Vec<_> = (0..64)
         .map(|index| {

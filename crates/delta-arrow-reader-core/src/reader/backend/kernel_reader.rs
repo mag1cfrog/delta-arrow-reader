@@ -109,13 +109,13 @@ fn read_file(
     let size = file_size.ok_or_else(|| {
         data_file_error(
             "data_file_size_missing",
-            delta_kernel::Error::generic("file size is required for Delta Kernel reads"),
+            delta_kernel::KernelError::generic("file size is required for Delta Kernel reads"),
         )
     })?;
     let modification_time_ms = modification_time_ms.ok_or_else(|| {
         data_file_error(
             "data_file_modification_time_missing",
-            delta_kernel::Error::generic(
+            delta_kernel::KernelError::generic(
                 "file modification time is required for Delta Kernel reads",
             ),
         )
@@ -124,9 +124,8 @@ fn read_file(
     let mut physical_schema = plan.kernel_schemas.physical();
     let empty_physical_projection = physical_schema.num_fields() == 0;
     if empty_physical_projection {
-        // Kernel 0.25 panics when fixing up a zero-column Parquet batch.
-        // Its virtual row index preserves row counts without reading a data
-        // column; remove it before applying the planned logical transform.
+        // The virtual row index preserves row counts for an empty projection
+        // without reading a data column. Drop it before the logical transform.
         physical_schema = Arc::new(
             StructType::try_new([StructField::create_metadata_column(
                 "__delta_arrow_reader_row_index",

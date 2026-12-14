@@ -12,7 +12,7 @@ pub(super) fn table_with_fields(
     let directory = tempfile::tempdir().unwrap();
     fs::create_dir(directory.path().join("_delta_log")).unwrap();
     let protocol = if unsupported_protocol {
-        json!({"minReaderVersion": 3, "minWriterVersion": 7, "readerFeatures": ["secret-feature"], "writerFeatures": ["secret-feature"]})
+        json!({"minReaderVersion": 3, "minWriterVersion": 7, "readerFeatures": ["variantType"], "writerFeatures": ["variantType"]})
     } else {
         json!({"minReaderVersion": 1, "minWriterVersion": 2})
     };
@@ -56,6 +56,43 @@ fn assert_summary_success(output: &Output, budget: usize) -> Value {
         result["table_version"]
     );
     result
+}
+
+#[test]
+fn pinned_snapshot_diagnostics_distinguish_the_kernel_limit_from_invalid_input() -> TestResult {
+    let table = table_with_fields(vec![column("id", json!("integer"), json!({}))], false);
+    let dir = table.path().join("_delta_log");
+    let max = i64::MAX as u64;
+    let mut previous = dir.join("00000000000000000000.json");
+    for version in [max, max + 1, u64::MAX - 1, u64::MAX] {
+        let file = dir.join(format!("{version:020}.json"));
+        fs::rename(previous, &file)?;
+        previous = file;
+        let output = inspect(table.path(), &["--table-version", &version.to_string()]);
+        if version == max {
+            assert!(output.status.success(), "{output:?}");
+            let inspection: Value = serde_json::from_slice(&output.stdout)?;
+            assert_eq!(inspection["table_version"], version.to_string());
+        } else {
+            assert_eq!(output.status.code(), Some(1));
+            assert!(output.stdout.is_empty());
+            let record = diagnostics::assert_single_terminal_record(&output.stderr, "diagnostic");
+            assert_eq!(record["code"], "snapshot_load");
+            assert_eq!(record["source_kind"], "unsupported");
+            assert_eq!(record["recovery"], "change_request");
+
+            // Discovery can return a generic Kernel error. Never report success
+            // or wrap the version number when loading the same table unpinned.
+            let latest = inspect(table.path(), &[]);
+            assert_eq!(latest.status.code(), Some(1));
+            assert!(latest.stdout.is_empty());
+            let record = diagnostics::assert_single_terminal_record(&latest.stderr, "diagnostic");
+            assert_eq!(record["code"], "snapshot_load");
+        }
+    }
+    let overflow = inspect(table.path(), &["--table-version", "18446744073709551616"]);
+    assert_eq!(overflow.status.code(), Some(2));
+    Ok(())
 }
 
 #[test]

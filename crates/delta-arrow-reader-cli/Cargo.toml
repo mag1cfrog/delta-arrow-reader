@@ -16,16 +16,16 @@ name = "dar"
 path = "src/main.rs"
 
 [dependencies]
-arrow = "58.3.0"
-arrow-schema = { version = "58.3.0", features = ["serde"] }
+arrow = "60.2.0"
+arrow-schema = { version = "60.2.0", features = ["serde"] }
 async-trait = "0.1"
 base64 = "0.22.1"
 clap = { version = "4", default-features = false, features = ["derive", "std", "help", "usage", "error-context"] }
-datafusion = { version = "54.1.0", default-features = false, features = ["sql"] }
+datafusion = { version = "56.0.0", default-features = false, features = ["sql", "recursive_protection"] }
 delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafusion"] }
 futures-util = "0.3"
 num-traits = "0.2"
-object_store = { version = "0.13.2", features = ["aws", "azure", "gcp"] }
+object_store = { version = "0.14.3", features = ["aws", "azure", "gcp"] }
 regex = "1"
 serde = { version = "1", features = ["derive"] }
 serde-value = "0.7.0"
@@ -48,5 +48,5 @@ windows-sys = { version = "0.61", features = ["Wdk_Storage_FileSystem", "Win32_S
 
 [dev-dependencies]
 jsonschema = { version = "0.59", default-features = false }
-parquet = { version = "58.3.0", default-features = false, features = ["arrow"] }
+parquet = { version = "60.2.0", default-features = false, features = ["arrow"] }
 tokio = { version = "1", features = ["test-util"] }
