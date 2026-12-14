@@ -1142,8 +1142,6 @@ dependencies = [
 [[package]]
 name = "datafusion-datasource"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "e2652b6cbc45682ce959ea23fba683ce16918e581eab43652a0826251f1b8b11"
 dependencies = [
  "arrow",
  "async-trait",
@@ -1523,8 +1521,6 @@ dependencies = [
 [[package]]
 name = "datafusion-physical-optimizer"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "de0ec66fa1a41b6a72a2a354967979d9d540b8e0b54c2b4b6563c9d302babde9"
 dependencies = [
  "arrow",
  "datafusion-common",
@@ -1544,8 +1540,6 @@ dependencies = [
 [[package]]
 name = "datafusion-physical-plan"
 version = "56.0.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "5acf70dcab32c05c21d33dfe2e4e10bcdf71f575fa798f08fc1e2e90c6733c43"
 dependencies = [
  "arrow",
  "arrow-data 60.2.0",
@@ -6179,15 +6173,3 @@ dependencies = [
  "cc",
  "pkg-config",
 ]
-
-[[patch.unused]]
-name = "datafusion-datasource"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-physical-optimizer"
-version = "54.1.0"
-
-[[patch.unused]]
-name = "datafusion-physical-plan"
-version = "54.1.0"

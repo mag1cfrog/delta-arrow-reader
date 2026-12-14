@@ -1,31 +1,20 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 use crate::aggregates::group_values::multi_group_by::{
     GroupColumn, Nulls, nulls_equal_to,
 };
-use crate::aggregates::group_values::null_builder::MaybeNullBufferBuilder;
+use crate::aggregates::group_values::null_builder::NullBufferBuilderExt;
 use arrow::array::{
     Array, ArrayRef, AsArray, BooleanBufferBuilder, ByteView, GenericByteViewArray,
-    make_view,
+    NullBufferBuilder, make_view,
 };
 use arrow::buffer::{Buffer, ScalarBuffer};
 use arrow::datatypes::ByteViewType;
 use datafusion_common::Result;
+use datafusion_common::utils::split_vec_min_alloc;
+use datafusion_expr::GroupSelection;
 use std::marker::PhantomData;
 use std::mem::{replace, size_of};
 use std::sync::Arc;
@@ -69,7 +58,7 @@ pub struct ByteViewGroupValueBuilder<B: ByteViewType> {
     max_block_size: usize,
 
     /// Nulls
-    nulls: MaybeNullBufferBuilder,
+    nulls: NullBufferBuilder,
 
     /// phantom data so the type requires `<B>`
     _phantom: PhantomData<B>,
@@ -88,7 +77,7 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
             in_progress: Vec::new(),
             completed: Vec::new(),
             max_block_size: BYTE_VIEW_MAX_BLOCK_SIZE,
-            nulls: MaybeNullBufferBuilder::new(),
+            nulls: NullBufferBuilder::empty(),
             _phantom: PhantomData {},
         }
     }
@@ -110,13 +99,13 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
 
         // Null row case, set and return
         if arr.is_null(row) {
-            self.nulls.append(true);
+            self.nulls.append_null();
             self.views.push(0);
             return;
         }
 
         // Not null row case
-        self.nulls.append(false);
+        self.nulls.append_non_null();
         self.do_append_val_inner(arr, row);
     }
 
@@ -144,7 +133,11 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
         }
     }
 
-    fn vectorized_append_inner(&mut self, array: &ArrayRef, rows: &[usize]) {
+    fn vectorized_append_inner(
+        &mut self,
+        array: &ArrayRef,
+        rows: &[usize],
+    ) -> Result<()> {
         let arr = array.as_byte_view::<B>();
         let null_count = array.null_count();
         let num_rows = array.len();
@@ -164,43 +157,68 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
             }
 
             Nulls::None => {
-                self.nulls.append_n(rows.len(), false);
-                for &row in rows {
-                    self.do_append_val_inner(arr, row);
+                self.nulls.append_n_non_nulls(rows.len());
+                if arr.data_buffers().is_empty() {
+                    // Fast path: all strings are inline (≤12 bytes).
+                    // The input array's u128 views are already in the correct format;
+                    // copy them directly instead of going through value() → make_view().
+                    self.views.extend(rows.iter().map(|&row| arr.views()[row]));
+                } else {
+                    // Slow path: some strings may be non-inline (>12 bytes).
+                    // Pre-reserve and delegate to do_append_val_inner which
+                    // reads raw views directly and reuses source prefixes.
+                    self.views.try_reserve(rows.len()).map_err(|e| {
+                        datafusion_common::exec_datafusion_err!(
+                            "failed to reserve {0} views: {e}",
+                            rows.len()
+                        )
+                    })?;
+                    for &row in rows {
+                        self.do_append_val_inner(arr, row);
+                    }
                 }
             }
 
             Nulls::All => {
-                self.nulls.append_n(rows.len(), true);
+                self.nulls.append_n_nulls(rows.len());
                 let new_len = self.views.len() + rows.len();
                 self.views.resize(new_len, 0);
             }
         }
+        Ok(())
     }
 
     fn do_append_val_inner(&mut self, array: &GenericByteViewArray<B>, row: usize)
     where
         B: ByteViewType,
     {
-        let value: &[u8] = array.value(row).as_ref();
+        // SAFETY: the caller ensures `row` is valid
+        let view = unsafe { *array.views().get_unchecked(row) };
+        let len = view as u32;
 
-        let value_len = value.len();
-        let view = if value_len <= 12 {
-            make_view(value, 0, 0)
+        if len <= 12 {
+            // Inline value: the view is already self-contained, push as-is.
+            self.views.push(view);
         } else {
-            // Ensure big enough block to hold the value firstly
-            self.ensure_in_progress_big_enough(value_len);
-
-            // Append value
-            let buffer_index = self.completed.len();
-            let offset = self.in_progress.len();
-            self.in_progress.extend_from_slice(value);
-
-            make_view(value, buffer_index as u32, offset as u32)
-        };
-
-        // Append view
-        self.views.push(view);
+            // Non-inline value: copy the buffer data and construct a new view
+            // that points into our own buffers, reusing the source prefix.
+            let src = ByteView::from(view);
+            self.ensure_in_progress_big_enough(len as usize);
+            let new_buffer_index = self.completed.len() as u32;
+            let new_offset = self.in_progress.len() as u32;
+            let src_buf = &array.data_buffers()[src.buffer_index as usize];
+            self.in_progress.extend_from_slice(
+                &src_buf[src.offset as usize..(src.offset + src.length) as usize],
+            );
+            let new_view = ByteView {
+                length: src.length,
+                prefix: src.prefix,
+                buffer_index: new_buffer_index,
+                offset: new_offset,
+            }
+            .as_u128();
+            self.views.push(new_view);
+        }
     }
 
     fn ensure_in_progress_big_enough(&mut self, value_len: usize) {
@@ -298,6 +316,51 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
         }
     }
 
+    /// Returns the bytes stored at `index`, irrespective of nullness.
+    fn value(&self, index: usize) -> &[u8] {
+        let view = &self.views[index];
+        let byte_view = ByteView::from(*view);
+        let length = byte_view.length as usize;
+        if length <= 12 {
+            // SAFETY: `view` is a valid inline view with `length` bytes.
+            unsafe { GenericByteViewArray::<B>::inline_value(view, length) }
+        } else {
+            let buffer_index = byte_view.buffer_index as usize;
+            let offset = byte_view.offset as usize;
+            if buffer_index < self.completed.len() {
+                &self.completed[buffer_index][offset..offset + length]
+            } else {
+                &self.in_progress[offset..offset + length]
+            }
+        }
+    }
+
+    fn values_preserving_inner(&self, selection: GroupSelection<'_>) -> Result<ArrayRef> {
+        selection.validate_num_groups(self.len())?;
+        let mut selected = Self::new().with_max_block_size(self.max_block_size);
+        for index in selection.iter() {
+            let is_null = self.nulls.is_null(index);
+            selected.nulls.append(!is_null);
+            if is_null {
+                selected.views.push(0);
+                continue;
+            }
+
+            let value = self.value(index);
+            let view = if value.len() <= 12 {
+                make_view(value, 0, 0)
+            } else {
+                selected.ensure_in_progress_big_enough(value.len());
+                let buffer_index = selected.completed.len() as u32;
+                let offset = selected.in_progress.len() as u32;
+                selected.in_progress.extend_from_slice(value);
+                make_view(value, buffer_index, offset)
+            };
+            selected.views.push(view);
+        }
+        Ok(selected.build_inner())
+    }
+
     fn build_inner(self) -> ArrayRef {
         let Self {
             views,
@@ -326,7 +389,7 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
         unsafe {
             Arc::new(GenericByteViewArray::<B>::new_unchecked(
                 views,
-                completed,
+                completed.into(),
                 null_buffer,
             ))
         }
@@ -363,12 +426,10 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
         //
         //   - Shift the `buffer index` of remaining non-inlined `views`
         //
-        let first_n_views = self.views.drain(0..n).collect::<Vec<_>>();
+        let first_n_views = split_vec_min_alloc(&mut self.views, n);
 
-        let last_non_inlined_view = first_n_views
-            .iter()
-            .rev()
-            .find(|view| ((**view) as u32) > 12);
+        let last_non_inlined_view =
+            first_n_views.iter().rfind(|view| ((**view) as u32) > 12);
 
         // All taken views inlined
         let Some(view) = last_non_inlined_view else {
@@ -381,7 +442,7 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
             unsafe {
                 return Arc::new(GenericByteViewArray::<B>::new_unchecked(
                     views,
-                    Vec::new(),
+                    Vec::new().into(),
                     null_buffer,
                 ));
             }
@@ -432,7 +493,7 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
         unsafe {
             Arc::new(GenericByteViewArray::<B>::new_unchecked(
                 views,
-                buffers,
+                buffers.into(),
                 null_buffer,
             ))
         }
@@ -446,7 +507,7 @@ impl<B: ByteViewType> ByteViewGroupValueBuilder<B> {
             self.flush_in_progress();
         }
         self.completed
-            .drain(0..last_remaining_buffer_index + 1)
+            .drain(0..=last_remaining_buffer_index)
             .collect()
     }
 
@@ -508,7 +569,7 @@ impl<B: ByteViewType> GroupColumn for ByteViewGroupValueBuilder<B> {
     }
 
     fn vectorized_equal_to(
-        &self,
+        &mut self,
         group_indices: &[usize],
         array: &ArrayRef,
         rows: &[usize],
@@ -547,8 +608,7 @@ impl<B: ByteViewType> GroupColumn for ByteViewGroupValueBuilder<B> {
     }
 
     fn vectorized_append(&mut self, array: &ArrayRef, rows: &[usize]) -> Result<()> {
-        self.vectorized_append_inner(array, rows);
-        Ok(())
+        self.vectorized_append_inner(array, rows)
     }
 
     fn len(&self) -> usize {
@@ -571,6 +631,10 @@ impl<B: ByteViewType> GroupColumn for ByteViewGroupValueBuilder<B> {
 
     fn build(self: Box<Self>) -> ArrayRef {
         Self::build_inner(*self)
+    }
+
+    fn values_preserving(&self, selection: GroupSelection<'_>) -> Result<ArrayRef> {
+        self.values_preserving_inner(selection)
     }
 
     fn take_n(&mut self, n: usize) -> ArrayRef {
@@ -635,7 +699,7 @@ mod tests {
         };
 
         let equal_to =
-            |builder: &ByteViewGroupValueBuilder<StringViewType>,
+            |builder: &mut ByteViewGroupValueBuilder<StringViewType>,
              lhs_rows: &[usize],
              input_array: &ArrayRef,
              rhs_rows: &[usize],
@@ -661,7 +725,7 @@ mod tests {
         };
 
         let equal_to =
-            |builder: &ByteViewGroupValueBuilder<StringViewType>,
+            |builder: &mut ByteViewGroupValueBuilder<StringViewType>,
              lhs_rows: &[usize],
              input_array: &ArrayRef,
              rhs_rows: &[usize],
@@ -744,7 +808,7 @@ mod tests {
     where
         A: FnMut(&mut ByteViewGroupValueBuilder<StringViewType>, &ArrayRef, &[usize]),
         E: FnMut(
-            &ByteViewGroupValueBuilder<StringViewType>,
+            &mut ByteViewGroupValueBuilder<StringViewType>,
             &[usize],
             &ArrayRef,
             &[usize],
@@ -829,7 +893,7 @@ mod tests {
         // Check
         let mut equal_to_results = make_true_buffer(input_array.len());
         equal_to(
-            &builder,
+            &mut builder,
             &[0, 1, 2, 3, 4, 5, 6, 7, 7, 7, 8, 8],
             &input_array,
             &[0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11],

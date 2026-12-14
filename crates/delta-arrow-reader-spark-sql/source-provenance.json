@@ -11,8 +11,8 @@
     },
     {
       "package": "datafusion-physical-plan",
-      "version": "54.1.0",
-      "registry_archive_sha256": "9bc84da934c903407ba297971ebcc020c4c1a38aafd765d6c144c76eff3fa6a1",
+      "version": "56.0.0",
+      "registry_archive_sha256": "5acf70dcab32c05c21d33dfe2e4e10bcdf71f575fa798f08fc1e2e90c6733c43",
       "source": "vendor/dependencies/datafusion-physical-plan"
     },
     {
@@ -29,8 +29,8 @@
     },
     {
       "package": "datafusion-physical-optimizer",
-      "version": "54.1.0",
-      "registry_archive_sha256": "86046eed10950c5f9aaed9acfd148e9bd2e1dfdfe4f9aef607d1447b271e4183",
+      "version": "56.0.0",
+      "registry_archive_sha256": "de0ec66fa1a41b6a72a2a354967979d9d540b8e0b54c2b4b6563c9d302babde9",
       "source": "vendor/dependencies/datafusion-physical-optimizer"
     },
     {
@@ -95,15 +95,15 @@
     },
     {
       "package": "datafusion-datasource",
-      "version": "54.1.0",
-      "registry_archive_sha256": "b840a8bce0bcbf5afad02946d438591e7c373f7afccaf3d874c04485772514dd",
+      "version": "56.0.0",
+      "registry_archive_sha256": "e2652b6cbc45682ce959ea23fba683ce16918e581eab43652a0826251f1b8b11",
       "source": "vendor/dependencies/datafusion-datasource",
       "change_summary": "Use the owned full table schema width for filter unprojection before column reassignment and file-source support checks, including custom sources with expression-only projections.",
       "modified_files": [
         {
           "path": "src/file_scan_config/mod.rs",
-          "registry_source_sha256": "8e7ba2660240ea968043d4bdd9e14ba075bcaa58a61f1563a0aeb9641e398beb",
-          "vendored_source_sha256": "10cbae93a13a58e755421865d89addd40f34712bd61e966056a28384072aaf94",
+          "registry_source_sha256": "8d8ff0c8049a449d2d5f3a774c2f00cac3a97e8c950b1a4a3f7b0d95f5c1d068",
+          "vendored_source_sha256": "94a92725ab1fd45b7d1444bf75780c71541e376fa878bf7e3e1ab7df63a87272",
           "change": "Pass table_schema.fields().len() to unproject_expr_with_input_schema_size; add the DAR modification notice."
         }
       ],

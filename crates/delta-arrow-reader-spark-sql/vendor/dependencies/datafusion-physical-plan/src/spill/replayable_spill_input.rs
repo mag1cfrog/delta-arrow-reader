@@ -1,19 +1,6 @@
-// Licensed to the Apache Software Foundation (ASF) under one
-// or more contributor license agreements.  See the NOTICE file
-// distributed with this work for additional information
-// regarding copyright ownership.  The ASF licenses this file
-// to you under the Apache License, Version 2.0 (the
-// "License"); you may not use this file except in compliance
-// with the License.  You may obtain a copy of the License at
-//
-//   http://www.apache.org/licenses/LICENSE-2.0
-//
-// Unless required by applicable law or agreed to in writing,
-// software distributed under the License is distributed on an
-// "AS IS" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY
-// KIND, either express or implied.  See the License for the
-// specific language governing permissions and limitations
-// under the License.
+// SPDX-License-Identifier: Apache-2.0
+// SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
+// SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
 
 //! Utility for replaying a one-shot input `RecordBatchStream` through spill.
 //!
@@ -26,9 +13,8 @@ use std::task::{Context, Poll};
 use arrow::datatypes::SchemaRef;
 use arrow::record_batch::RecordBatch;
 use datafusion_common::{Result, internal_err};
-use datafusion_execution::RecordBatchStream;
 use datafusion_execution::SendableRecordBatchStream;
-use datafusion_execution::disk_manager::RefCountedTempFile;
+use datafusion_execution::{RecordBatchStream, SpillFile};
 use futures::Stream;
 use parking_lot::Mutex;
 
@@ -91,7 +77,7 @@ pub(crate) struct ReplayableStreamSource {
 /// Inner state exclusively owned by either [`ReplayableStreamSource`] or one [`ReplayableSpillStream`]
 enum StateInner {
     Unopened,
-    Replayable(Option<RefCountedTempFile>),
+    Replayable(Option<Arc<dyn SpillFile>>),
     Poisoned,
 }
 
@@ -222,10 +208,10 @@ impl ReplayableSpillStream {
         schema: SchemaRef,
         spill_manager: &SpillManager,
         shared_state: Arc<Mutex<Option<StateInner>>>,
-        spill_file: Option<RefCountedTempFile>,
+        spill_file: Option<Arc<dyn SpillFile>>,
     ) -> Result<Self> {
         let inner = if let Some(file) = spill_file.as_ref() {
-            spill_manager.read_spill_as_stream(file.clone(), None)?
+            spill_manager.read_spill_as_stream(Arc::clone(file), None)?
         } else {
             Box::pin(EmptyRecordBatchStream::new(Arc::clone(&schema)))
         };

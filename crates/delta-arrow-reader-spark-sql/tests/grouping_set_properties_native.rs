@@ -11,11 +11,13 @@ use datafusion::functions_aggregate::count::count_udaf;
 use datafusion::physical_expr::aggregate::AggregateExprBuilder;
 use datafusion::physical_expr::expressions::{Column, lit};
 use datafusion::physical_expr::{LexOrdering, PhysicalSortExpr};
-use datafusion::physical_plan::aggregates::{AggregateExec, AggregateMode, PhysicalGroupBy};
+use datafusion::physical_plan::aggregates::{
+    AggregateExec, AggregateMode, GroupClusteringMode, PhysicalGroupBy,
+};
 use datafusion::physical_plan::repartition::RepartitionExec;
 use datafusion::physical_plan::test::TestMemoryExec;
 use datafusion::physical_plan::{
-    Distribution, ExecutionPlan, InputOrderMode, Partitioning, PhysicalExpr, collect, displayable,
+    Distribution, ExecutionPlan, Partitioning, PhysicalExpr, collect, displayable,
 };
 use datafusion::prelude::SessionContext;
 use serde_json::{Value, json};
@@ -35,12 +37,10 @@ fn memory_input(
 ) -> TestResult<Arc<dyn ExecutionPlan>> {
     let schema = Arc::new(Schema::new_with_metadata(
         vec![
-            Field::new("a", DataType::Int32, false)
-                .with_metadata([("origin".into(), "group-a".into())].into()),
-            Field::new("b", DataType::Int32, false)
-                .with_metadata([("origin".into(), "group-b".into())].into()),
+            Field::new("a", DataType::Int32, false).with_metadata([("origin", "group-a")]),
+            Field::new("b", DataType::Int32, false).with_metadata([("origin", "group-b")]),
         ],
-        [("source".into(), "grouping-set-properties".into())].into(),
+        [("source", "grouping-set-properties")],
     ));
     let batches = rows
         .chunks(batch_size)
@@ -104,7 +104,7 @@ fn log_aggregate_properties(id: &str, plan: &Arc<AggregateExec>) {
             "equivalence_properties":plan.properties().equivalence_properties().to_string(),
             "constraints":format!("{:?}",plan.properties().equivalence_properties().constraints()),
             "partitioning":format!("{:?}",plan.properties().output_partitioning()),
-            "input_order_mode":format!("{:?}",plan.input_order_mode()),
+            "input_order_mode":format!("{:?}",plan.group_clustering_mode()),
         })
     );
 }
@@ -162,7 +162,10 @@ fn masked_constants_do_not_choose_a_final_sorted_prefix() -> TestResult {
             .is_expr_constant(&column("key", 0))
             .is_none()
     );
-    assert_eq!(final_aggregate.input_order_mode(), &InputOrderMode::Linear);
+    assert_eq!(
+        final_aggregate.group_clustering_mode(),
+        &GroupClusteringMode::None
+    );
     assert!(
         partial
             .properties()
@@ -326,7 +329,7 @@ async fn masked_leading_sort_key_does_not_leave_a_dependent_sorted_suffix() -> T
         "GROUPING_SET_NATIVE_ROWS {}",
         json!({"id":"masked_leading_sort_key","actual":actual})
     );
-    assert_eq!(grouped.input_order_mode(), &InputOrderMode::Linear);
+    assert_eq!(grouped.group_clustering_mode(), &GroupClusteringMode::None);
     assert!(grouped.properties().output_ordering().is_none());
     let mut expected = json!([
         ["1", "1", "0", "1"],
@@ -383,8 +386,8 @@ async fn single_masked_set_keeps_original_sorted_group_index() -> TestResult {
             })
         );
         assert_eq!(
-            grouped.input_order_mode(),
-            &InputOrderMode::PartiallySorted(vec![2])
+            grouped.group_clustering_mode(),
+            &GroupClusteringMode::Partial(vec![2])
         );
         assert_eq!(
             actual,
@@ -419,8 +422,11 @@ async fn ordinary_single_set_and_final_ordering_remain_valid() -> TestResult {
             &format!("valid_final_grouping_set_{grouping_set}"),
             &final_aggregate,
         );
-        assert_eq!(partial.input_order_mode(), &InputOrderMode::Sorted);
-        assert_ne!(final_aggregate.input_order_mode(), &InputOrderMode::Linear);
+        assert_eq!(partial.group_clustering_mode(), &GroupClusteringMode::Full);
+        assert_ne!(
+            final_aggregate.group_clustering_mode(),
+            &GroupClusteringMode::None
+        );
         assert!(partial.properties().output_ordering().is_some());
         assert!(final_aggregate.properties().output_ordering().is_some());
         let actual = collect_encoded_rows(final_aggregate).await?;
@@ -479,12 +485,10 @@ async fn empty_group_key_lists_do_not_make_duplicate_ids_constant() -> TestResul
 async fn one_masked_grouping_set_keeps_unique_indexes_on_the_unmasked_key() -> TestResult {
     let schema = Arc::new(Schema::new_with_metadata(
         vec![
-            Field::new("a", DataType::Int32, false)
-                .with_metadata([("origin".into(), "masked-a".into())].into()),
-            Field::new("b", DataType::Int32, false)
-                .with_metadata([("origin".into(), "unique-b".into())].into()),
+            Field::new("a", DataType::Int32, false).with_metadata([("origin", "masked-a")]),
+            Field::new("b", DataType::Int32, false).with_metadata([("origin", "unique-b")]),
         ],
-        [("source".into(), "single-mask-unique-key".into())].into(),
+        [("source", "single-mask-unique-key")],
     ));
     let batch = RecordBatch::try_new(
         schema.clone(),
