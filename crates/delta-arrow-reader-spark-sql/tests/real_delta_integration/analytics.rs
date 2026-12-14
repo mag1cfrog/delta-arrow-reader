@@ -318,3 +318,12 @@ async fn ordinary_calendar_cast_values() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn null_string_results() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/null-string-results.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

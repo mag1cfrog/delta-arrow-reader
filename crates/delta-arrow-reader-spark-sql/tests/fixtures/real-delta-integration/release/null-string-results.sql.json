@@ -1,0 +1,611 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "is_valid",
+      "sql": "SELECT is_valid_utf8(NULL) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "regex_substr",
+      "sql": "SELECT regexp_substr('1', NULL) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "regex_instr",
+      "sql": "SELECT regexp_instr(v,'') AS result FROM VALUES (0,'aaa'),(1,'caf\u00e9 12'),(2,''),(3,CAST(NULL AS STRING)) AS t(i,v) ORDER BY i",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1"
+          ],
+          [
+            "1"
+          ],
+          [
+            "1"
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "to_json",
+      "sql": "SELECT to_json(NULL) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "utf8_typed",
+      "sql": "SELECT is_valid_utf8(CAST(NULL AS STRING)) AS s, is_valid_utf8(CAST(NULL AS BINARY)) AS b, is_valid_utf8('') AS e",
+      "expected": {
+        "schema": [
+          {
+            "name": "s",
+            "type": "boolean"
+          },
+          {
+            "name": "b",
+            "type": "boolean"
+          },
+          {
+            "name": "e",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null,
+            "true"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "utf8_mixed",
+      "sql": "SELECT id, is_valid_utf8(customer_name) AS s, is_valid_utf8(region) AS r, is_valid_utf8(CAST(customer_name AS BINARY)) AS b FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "s",
+            "type": "boolean"
+          },
+          {
+            "name": "r",
+            "type": "boolean"
+          },
+          {
+            "name": "b",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "2",
+            "true",
+            null,
+            "true"
+          ],
+          [
+            "3",
+            "true",
+            null,
+            "true"
+          ],
+          [
+            "4",
+            null,
+            "true",
+            null
+          ],
+          [
+            "5",
+            "true",
+            "true",
+            "true"
+          ],
+          [
+            "6",
+            "true",
+            "true",
+            "true"
+          ],
+          [
+            "7",
+            null,
+            "true",
+            null
+          ],
+          [
+            "8",
+            "true",
+            "true",
+            "true"
+          ],
+          [
+            "9",
+            "true",
+            "true",
+            "true"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "utf8_bytes",
+      "sql": "SELECT id, is_valid_utf8(CASE id WHEN 1 THEN X'FF' WHEN 3 THEN X'C3A9' ELSE CAST(NULL AS BINARY) END) AS b FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "b",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "false"
+          ],
+          [
+            "3",
+            "true"
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "substr_missing",
+      "sql": "SELECT id, regexp_substr(customer_name, CAST(NULL AS STRING)) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "substr_mixed",
+      "sql": "SELECT id, regexp_substr('abc', CASE id WHEN 1 THEN NULL WHEN 3 THEN 'b(c)' ELSE 'z' END) AS v FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            "bc"
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "substr_column",
+      "sql": "SELECT id, regexp_substr(customer_name, '[a-z]') AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "a"
+          ],
+          [
+            "3",
+            "z"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "a"
+          ],
+          [
+            "6",
+            "z"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            "a"
+          ],
+          [
+            "9",
+            "z"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "instr_partition",
+      "sql": "SELECT id, regexp_instr(region, '') AS n FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            "1"
+          ],
+          [
+            "5",
+            "1"
+          ],
+          [
+            "6",
+            "1"
+          ],
+          [
+            "7",
+            "1"
+          ],
+          [
+            "8",
+            "1"
+          ],
+          [
+            "9",
+            "1"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "instr_mixed",
+      "sql": "SELECT id, regexp_instr(customer_name, CASE WHEN id <= 4 THEN '' WHEN id <= 6 THEN 'z' ELSE NULL END) AS n FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "n",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            "1"
+          ],
+          [
+            "3",
+            "1"
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            "0"
+          ],
+          [
+            "6",
+            "1"
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_null_column",
+      "sql": "SELECT to_json(n) AS v FROM (SELECT id, NULL AS n FROM customers) t ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_typed",
+      "sql": "SELECT id, to_json(CASE WHEN id=1 THEN CAST(NULL AS ARRAY<INT>) ELSE array(id, CAST(NULL AS INT)) END) AS v FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            "[3,null]"
+          ],
+          [
+            "4",
+            "[4,null]"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "json_options",
+      "sql": "SELECT id, to_json(NULL, map('ignoreNullFields','false')) AS v FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "v",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_literals",
+      "sql": "SELECT id, is_valid_utf8(NULL) AS u, regexp_substr('1', NULL) AS r, to_json(NULL) AS j FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "u",
+            "type": "boolean"
+          },
+          {
+            "name": "r",
+            "type": "string"
+          },
+          {
+            "name": "j",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null,
+            null
+          ]
+        ]
+      }
+    }
+  ]
+}
