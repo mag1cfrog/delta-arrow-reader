@@ -19,7 +19,15 @@ pub fn rewrite_sort_cols_by_aggs(
 ) -> Result<Vec<Sort>> {
     let plan_inputs = plan.inputs();
     let proj_exprs = if plan_inputs.len() == 1 {
-        plan.expressions()
+        let mut exprs = plan.expressions();
+        if let LogicalPlan::Extension(_) = plan {
+            // Distribution keys describe partitioning and may have no output column.
+            exprs.retain(|expr| {
+                let (qualifier, name) = expr.qualified_name();
+                plan.schema().has_column(&Column::new(qualifier, name))
+            });
+        }
+        exprs
     } else {
         vec![]
     };
