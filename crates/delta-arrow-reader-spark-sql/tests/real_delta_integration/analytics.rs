@@ -336,3 +336,12 @@ async fn conv_positive() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn url_query_argument() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/url-query-argument.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

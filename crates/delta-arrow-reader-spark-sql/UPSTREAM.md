@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail TRY_PARSE_URL adapter treats the third argument as a
+parameter name only for QUERY (#168). A missing value in that position
+produces SQL NULL. Two-argument calls still extract the requested part,
+and strict PARSE_URL keeps its existing behavior.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/url-query-argument.sql.json) cover both ANSI modes.
+
 The local Sail CONV adapter shares prefix parsing and overflow checks
 between fixed positive and negative destination bases (#168). A positive
 destination prints the unsigned 64-bit value. A negative input at or above
