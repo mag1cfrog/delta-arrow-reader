@@ -37,10 +37,10 @@ use sail_common_datafusion::rename::physical_plan::rename_physical_plan;
 use sail_plan::correlated_subquery::LowerSparkCorrelatedSubqueries;
 use sail_plan::expression_errors::{PrepareSparkExpressions, SparkSqlExpressionSemantics};
 use sail_plan::like_errors::{PreserveSparkLikeErrors, set_spark_query_start_time};
-use sail_plan::physical_plan::SparkQueryPlanner;
 use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
+mod concat_join;
 mod file_metadata;
 mod scan_rename_projections;
 mod statement_planning;
@@ -56,8 +56,11 @@ pub use sail_plan::config::PlanConfig as SparkSqlOptions;
 ///
 /// The builder retains the host's configuration, runtime and other rules. This
 /// replaces its query planner with one supporting native DataFusion plans and
-/// the retained Spark nodes. When the builder has no optimizer of its own, it
-/// also adds a rule for Spark queries right after filter pushdown in DataFusion's
+/// the retained Spark nodes. A physical rule binds computed Spark CONCAT
+/// join keys before the host's physical rules run.
+///
+/// When the builder has no logical optimizer of its own, this also adds a
+/// rule for Spark queries right after filter pushdown in DataFusion's
 /// default optimizer, ahead of rules added with `with_optimizer_rule`. An
 /// optimizer the host set, with `with_optimizer_rules` or by building from an
 /// existing state, is kept as it is, without that rule. Call once before building
@@ -86,7 +89,7 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
         }
         *builder.optimizer() = Some(optimizer);
     }
-    builder = builder.with_query_planner(Arc::new(SparkQueryPlanner));
+    builder = concat_join::configure(builder);
     for rule in spark_rules {
         builder = builder.with_analyzer_rule(rule);
     }
