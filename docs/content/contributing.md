@@ -84,14 +84,17 @@ Run the CLI checks from the repository root on Linux, with a C compiler,
 `python3`, and `openssl` available. The GCS and S3 credential tests use Python's
 standard library and OpenSSL to serve local OAuth, STS, and container credential
 endpoints over HTTP or TLS. The GCS tests also verify JWT signatures.
-Set `cli_version` to the workspace version in `Cargo.toml`:
+The integration tests build `target/debug/dar`. Use that binary for the
+remaining checks.
 
 ```console
-cli_version=X.Y.Z
-cargo build --locked -p delta-arrow-reader-cli
-cargo test --locked -p delta-arrow-reader-cli
+cli_version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
+check_dir=$(mktemp -d)
+cargo fmt --package delta-arrow-reader-cli -- --check
 cargo clippy --locked -p delta-arrow-reader-cli --all-targets -- -D warnings
+cargo test --locked -p delta-arrow-reader-cli
 cargo xtask cli test-process target/debug/dar --expected-version "$cli_version" --repository .
+cargo xtask cli test-agent-workflow target/debug/dar --expected-version "$cli_version" --output-directory "$check_dir/agent"
 cargo xtask cli test-scan target/debug/dar --repository .
 ```
 
@@ -99,10 +102,15 @@ The Cargo tests compare IPC schemas and rows with the Rust core and check
 argument validation and process errors. The xtask suites read the IPC output and
 exercise backpressure, partial results, broken pipes, signals, HTTPS, and shutdown
 with pending blocking reads. They use checked-in fixtures, local servers, and
-Linux process controls; no cloud credentials are needed. The CLI Source job runs
-formatting, Clippy, and unit and integration tests on relevant feature PRs.
-The process and scan acceptance suites run after approval on release-plz PRs or through a manual
-release validation run. See the
+Linux process controls. You don't need cloud credentials. By default,
+`test-agent-workflow` saves stdout and stderr from each invocation in
+`$check_dir/agent/records`.
+
+On relevant PRs, **CLI Source** runs the formatting, Clippy, and Cargo checks,
+then runs `test-process` and `test-agent-workflow` on the debug binary.
+Approved release PRs and manual CLI builds repeat both checks on the
+packaged binary and add `test-scan`.
+See the
 [CLI release tools](https://github.com/mag1cfrog/delta-arrow-reader/blob/main/crates/delta-arrow-reader-cli/release/README.md#validate-a-cli-release)
 for approval and artifact details.
 
