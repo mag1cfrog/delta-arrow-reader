@@ -378,6 +378,10 @@ impl SparkResultMetadata {
             .clone()
             .with_name(self.name())
             .with_data_type(self.result_data_type(value.data_type())?);
+        // Spark declares even a guaranteed one-row scalar subquery nullable until inlining.
+        if self.lifetime == ResultMetadataLifetime::UntilScalarInlining {
+            field.set_nullable(true);
+        }
         clear_inherited_field_metadata(&mut field);
         field.metadata_mut().extend(self.metadata.to_hashmap());
         Ok(Arc::new(field))
@@ -3065,6 +3069,9 @@ fn scalar_metadata_boundary_expires_only_after_inlining() -> datafusion_common::
         .build()?;
     let scalar = datafusion_expr::expr_fn::scalar_subquery(Arc::new(subquery));
     let boundary = drop_scalar_subquery_metadata(scalar.clone(), &field);
+    assert!(!scalar.nullable(schema.as_ref())?);
+    assert!(boundary.nullable(schema.as_ref())?);
+    assert!(boundary.to_field(schema.as_ref())?.1.is_nullable());
     assert_eq!(
         boundary.to_field(schema.as_ref())?.1.metadata(),
         &extensions

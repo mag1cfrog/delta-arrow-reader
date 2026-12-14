@@ -192,10 +192,14 @@ impl ExprSchemable for Expr {
                     .as_ref()
                     .map(|expr| expr.get_type(schema))
                     .transpose()?;
-                // If the branches have no common type, keep the old provisional
-                // type. The analyzer reports the error.
                 let common_type =
                     get_coerce_type_for_case_expression(&then_types, else_type.as_ref());
+                if common_type.is_none() && case.is_spark_searched() {
+                    return Err(plan_datafusion_err!(
+                        "[DATATYPE_MISMATCH.DATA_DIFF_TYPES] CASE result types are incompatible: {then_types:?}, {else_type:?}"
+                    ));
+                }
+                // Other CASE expressions keep a provisional type until analysis.
                 let result_type = common_type.unwrap_or_else(|| {
                     then_types
                         .into_iter()
@@ -334,6 +338,23 @@ impl ExprSchemable for Expr {
             Expr::Column(c) => input_schema.nullable(c),
             Expr::OuterReferenceColumn(field, _) => Ok(field.is_nullable()),
             Expr::Literal(value, _) => Ok(value.is_null()),
+            Expr::Case(case) if case.is_spark_searched() => {
+                // Spark includes nullable arms through the first literal TRUE.
+                let mut nullable = false;
+                for (when, then) in &case.when_then_expr {
+                    nullable |= then.nullable(input_schema)?;
+                    if matches!(
+                        when.as_ref(),
+                        Expr::Literal(ScalarValue::Boolean(Some(true)), _)
+                    ) {
+                        return Ok(nullable);
+                    }
+                }
+                match &case.else_expr {
+                    Some(value) => Ok(nullable || value.nullable(input_schema)?),
+                    None => Ok(true),
+                }
+            }
             Expr::Case(case) => {
                 let nullable_then = case.when_then_expr.iter().find_map(|(w, t)| {
                     let is_nullable = match t.nullable(input_schema) {

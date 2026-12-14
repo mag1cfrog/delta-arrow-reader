@@ -865,6 +865,31 @@ pub struct Case {
 }
 
 impl Case {
+    const SPARK_SEARCHED_CASE: &str = "delta_arrow_reader.spark_searched_case";
+
+    /// Keep Spark's declaration rules on a searched CASE with Boolean guards.
+    pub fn new_spark_searched(
+        when_then_expr: Vec<(Box<Expr>, Box<Expr>)>,
+        else_expr: Option<Box<Expr>>,
+    ) -> Self {
+        let marker = Metadata::from([(Self::SPARK_SEARCHED_CASE, "true")]);
+        let base = Expr::Literal(ScalarValue::Boolean(Some(true)), Some(marker.into()));
+        Self::new(Some(Box::new(base)), when_then_expr, else_expr)
+    }
+
+    /// Distinguish a marked expression from a user-written CASE TRUE.
+    pub fn is_spark_searched(&self) -> bool {
+        let Some(Expr::Literal(ScalarValue::Boolean(Some(true)), Some(metadata))) =
+            self.expr.as_deref()
+        else {
+            return false;
+        };
+        metadata
+            .inner()
+            .get(Self::SPARK_SEARCHED_CASE)
+            .is_some_and(|value| value == "true")
+    }
+
     /// Create a new Case expression
     pub fn new(
         expr: Option<Box<Expr>>,
