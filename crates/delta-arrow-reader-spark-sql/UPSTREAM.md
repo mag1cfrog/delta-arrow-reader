@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail SQL parser allows SAMPLE as a table alias (#1914).
+TABLESAMPLE remains reserved for the sampling clause. The [Spark 4.2.0
+cases](tests/fixtures/real-delta-integration/release/1914.sql.json)
+keep the original unquoted VALUES query and cover aliases on registered
+Delta tables, joins, derived tables and sampling clauses.
+
 The local DataFusion 54.1.0 expression fork preserves output positions
 when mapping functional dependencies through a projection (#1916).
 The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/1916.sql.json)
