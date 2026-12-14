@@ -57,8 +57,7 @@ impl ScalarUDFImpl for SparkPmod {
     /// Spark: `Pmod.nullable = true`, unconditional (not narrowed by ANSI mode).
     /// <https://github.com/apache/spark/blob/v4.2.0/sql/catalyst/src/main/scala/org/apache/spark/sql/catalyst/expressions/arithmetic.scala#L1061>
     fn return_field_from_args(&self, args: ReturnFieldArgs) -> Result<FieldRef> {
-        let field = self.inner.return_field_from_args(args)?;
-        Ok(Arc::new(field.as_ref().clone().with_nullable(true)))
+        self.inner.return_field_from_args(args)
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
@@ -81,7 +80,7 @@ impl ScalarUDFImpl for SparkPmod {
             })?;
             return Ok(ColumnarValue::Array(Arc::new(result)));
         }
-        spark_pmod(&args.args, self.ansi_mode)
+        spark_pmod(&args.args, self.ansi_mode, args.return_type())
     }
 }
 
@@ -121,7 +120,7 @@ fn positive_bigint_pmod_matches_the_existing_kernel() -> Result<()> {
             };
             let number_rows = left.len();
             let field = Arc::new(Field::new("value", DataType::Int64, true));
-            let expected = spark_pmod(args, ansi_mode);
+            let expected = spark_pmod(args, ansi_mode, field.data_type());
             let actual = SparkPmod::new(ansi_mode).invoke_with_args(ScalarFunctionArgs {
                 args: args.to_vec(),
                 arg_fields: vec![field.clone(), field.clone()],
@@ -141,6 +140,57 @@ fn positive_bigint_pmod_matches_the_existing_kernel() -> Result<()> {
                 }
                 difference => panic!("{difference:?}"),
             }
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn pmod_uses_the_planned_type_and_ansi_mode() -> Result<()> {
+    use datafusion::arrow::datatypes::Field;
+    use datafusion::arrow::error::ArrowError;
+    use datafusion_common::DataFusionError;
+    use datafusion_common::ScalarValue::{self, Decimal128, Float64, Int32, Int64, Null};
+
+    for ansi_mode in [false, true] {
+        let udf = SparkPmod::new(ansi_mode);
+        let evaluate = |left: ScalarValue, right: ScalarValue| -> Result<ScalarValue> {
+            let arg_fields = vec![
+                Arc::new(Field::new("a", left.data_type(), left.is_null())),
+                Arc::new(Field::new("b", right.data_type(), right.is_null())),
+            ];
+            let return_field = udf.return_field_from_args(ReturnFieldArgs {
+                arg_fields: &arg_fields,
+                scalar_arguments: &[Some(&left), Some(&right)],
+            })?;
+            assert!(return_field.is_nullable());
+            let mut config = datafusion_common::config::ConfigOptions::default();
+            config.execution.enable_ansi_mode = !ansi_mode;
+            let result = udf.invoke_with_args(ScalarFunctionArgs {
+                args: vec![ColumnarValue::Scalar(left), ColumnarValue::Scalar(right)],
+                arg_fields,
+                number_rows: 1,
+                return_field: Arc::clone(&return_field),
+                config_options: Arc::new(config),
+            })?;
+            assert_eq!(result.data_type(), *return_field.data_type());
+            ScalarValue::try_from_array(&result.into_array(1)?, 0)
+        };
+        assert_eq!(
+            evaluate(Decimal128(Some(-525), 6, 2), Decimal128(Some(2100), 4, 3))?,
+            Decimal128(Some(1050), 4, 3)
+        );
+        assert_eq!(evaluate(Null, Int32(Some(3)))?, Int32(None));
+        assert_eq!(evaluate(Null, Null)?, Float64(None));
+        assert_eq!(evaluate(Int64(None), Int64(Some(0)))?, Int64(None));
+        let zero = evaluate(Int32(Some(-5)), Int32(Some(0)));
+        if ansi_mode {
+            assert!(matches!(
+                zero.unwrap_err().find_root(),
+                DataFusionError::ArrowError(cause, _) if matches!(cause.as_ref(), ArrowError::DivideByZero)
+            ));
+        } else {
+            assert_eq!(zero?, Int32(None));
         }
     }
     Ok(())

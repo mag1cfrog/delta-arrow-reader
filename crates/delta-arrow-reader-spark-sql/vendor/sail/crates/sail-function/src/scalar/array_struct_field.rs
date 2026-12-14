@@ -379,8 +379,7 @@ mod tests {
     fn inline_outer_projection_matches_case_selection() -> Result<()> {
         let structs = StructArray::try_new(
             vec![Arc::new(
-                Field::new("x", DataType::Int64, true)
-                    .with_metadata([("origin".into(), "outer_field".into())].into()),
+                Field::new("x", DataType::Int64, true).with_metadata([("origin", "outer_field")]),
             )]
             .into(),
             vec![Arc::new(Int64Array::from(vec![
@@ -428,8 +427,8 @@ mod tests {
 
     #[test]
     fn inline_bigint_projection_matches_the_original_list_projection() -> Result<()> {
-        let field = Field::new("x", DataType::Int64, true)
-            .with_metadata([("origin".into(), "inline_projection".into())].into());
+        let field =
+            Field::new("x", DataType::Int64, true).with_metadata([("origin", "inline_projection")]);
         let original = ArrayStructField::new();
         let inline = ArrayStructField::for_inline_column();
         for (struct_nulls, child_value) in [

@@ -286,6 +286,7 @@ mod tests {
                 vec![Arc::clone(&dummy)],
                 column.clone(),
                 Some(make_batch(Int32Array::from(starts).slice(offsets, length))?),
+                &[],
             );
             let stop = LambdaArgument::new(
                 vec![Arc::clone(&dummy)],
@@ -293,8 +294,9 @@ mod tests {
                 Some(make_batch(
                     Int32Array::from(denominators).slice(offsets, length),
                 )?),
+                &[],
             );
-            let step = LambdaArgument::new(vec![Arc::clone(&dummy)], literal(2), None);
+            let step = LambdaArgument::new(vec![Arc::clone(&dummy)], literal(2), None, &[]);
             let lambdas = [&start, &stop, &step];
             let (expected, original_rows) = evaluate_lambdas_until_null(&lambdas, length)?;
             let (actual, selected_rows) = evaluate_int_sequence_lambdas(&lambdas, length)?;
@@ -310,6 +312,7 @@ mod tests {
             vec![dummy],
             divide,
             Some(make_batch(Int32Array::from(vec![0]))?),
+            &[],
         );
         let lambdas = [&reachable_failure];
         assert_eq!(
@@ -327,8 +330,7 @@ mod tests {
     fn list_scalar_adapter_preserves_fields_nulls_and_storage() -> Result<()> {
         let fields: Fields = vec![
             Field::new("id", DataType::Int32, false),
-            Field::new("value", DataType::Int32, true)
-                .with_metadata([("unit".into(), "count".into())].into()),
+            Field::new("value", DataType::Int32, true).with_metadata([("unit", "count")]),
         ]
         .into();
         for elements_nullable in [false, true] {
@@ -342,7 +344,7 @@ mod tests {
             )?);
             let field = Arc::new(
                 Field::new("entry", values.data_type().clone(), elements_nullable)
-                    .with_metadata([("origin".into(), "element".into())].into()),
+                    .with_metadata([("origin", "element")]),
             );
             for parent_null in [false, true] {
                 let nulls = Some(NullBuffer::from(vec![true, !parent_null, true]));
@@ -446,8 +448,7 @@ mod tests {
     #[test]
     fn list_scalar_adapter_extracts_the_first_row_and_rejects_empty_output() -> Result<()> {
         let field = Arc::new(
-            Field::new("entry", DataType::Int32, true)
-                .with_metadata([("origin".into(), "element".into())].into()),
+            Field::new("entry", DataType::Int32, true).with_metadata([("origin", "element")]),
         );
         for parent_null in [false, true] {
             let values: ArrayRef = Arc::new(Int32Array::from(vec![11, 22]));

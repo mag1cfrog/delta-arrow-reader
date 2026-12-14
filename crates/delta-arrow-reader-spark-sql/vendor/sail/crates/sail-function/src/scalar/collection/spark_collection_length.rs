@@ -72,7 +72,7 @@ mod tests {
                     DataType::new_list(DataType::Int32, children_nullable),
                     false,
                 )
-                .with_metadata([("source".into(), "array".into())].into()),
+                .with_metadata([("source", "array")]),
             );
             let map = Arc::new(Field::new(
                 "m",

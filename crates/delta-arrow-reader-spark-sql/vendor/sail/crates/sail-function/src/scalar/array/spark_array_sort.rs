@@ -326,6 +326,7 @@ mod tests {
             )),
             &schema,
             &ExecutionProps::new(),
+            &Default::default(),
         )?
         .evaluate(&RecordBatch::try_new(
             Arc::clone(schema.inner()),
