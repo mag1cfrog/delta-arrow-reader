@@ -160,7 +160,9 @@ async fn cloud_table_locations_with_explicit_namespaces() -> TestResult {
         ("https://s3.us-east-1.amazonaws.com/bucket/table/", false),
         ("https://bucket.s3.us-east-1.amazonaws.com/table/", false),
         ("https://s3bucket.s3.us-east-1.amazonaws.com/table/", false),
-        ("https://s3.s3.us-east-1.amazonaws.com/table/", false),
+        ("https://s3bucket.s3.amazonaws.com/table/", false),
+        ("https://s3-logs.s3.us-east-1.amazonaws.com/table/", false),
+        ("https://s3-logs.s3.amazonaws.com/table/", false),
         (
             "https://account.blob.core.windows.net/container/table/",
             false,
