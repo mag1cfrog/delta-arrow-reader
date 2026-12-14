@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // Spark SQL adaptation for DAR. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 
 use std::sync::Arc;

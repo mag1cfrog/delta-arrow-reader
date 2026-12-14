@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -116,6 +117,9 @@ fn try_unwrap_cast_comparison(
 ) -> Result<Option<Arc<dyn PhysicalExpr>>> {
     // Get the data type of the inner expression
     let inner_type = inner_expr.data_type(schema)?;
+    if datafusion_common::cast::decimal_cast_can_overflow(&inner_type, cast_type) {
+        return Ok(None);
+    }
 
     match cast_predicate_preimage(&inner_type, cast_type, op, literal_value)? {
         Some(CastPredicatePreimage::Exact(casted_literal)) => {

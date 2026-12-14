@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -625,7 +626,10 @@ impl ProjectionExprs {
         input_schema: &Schema,
         projected_schema: &Schema,
     ) -> Result<Projector> {
-        let output_schema = self.project_schema(input_schema)?;
+        // Rebind lambda captures just as the ordinary projector does. Metadata
+        // changes the declared output, never the layout of the input scope.
+        let projector = self.make_projector(input_schema)?;
+        let output_schema = projector.output_schema();
         if output_schema.fields().len() != projected_schema.fields().len() {
             return Err(internal_datafusion_err!(
                 "Projection has {} output fields but metadata schema has {} fields",
@@ -653,9 +657,8 @@ impl ProjectionExprs {
         ));
 
         Ok(Projector {
-            projection: self.clone(),
             output_schema,
-            expression_metrics: None,
+            ..projector
         })
     }
 
@@ -1353,7 +1356,8 @@ pub fn update_expr_with_input_schema_size(
             let projected_expr = projected_exprs.get(column.index()).ok_or_else(|| {
                 internal_datafusion_err!(
                     "Column index {} out of bounds for projected expressions of length {}",
-                    column.index(), projected_exprs.len()
+                    column.index(),
+                    projected_exprs.len()
                 )
             })?;
             Ok(Arc::clone(&projected_expr.expr))

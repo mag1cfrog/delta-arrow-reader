@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -44,6 +45,9 @@ pub(crate) fn pad_data_capacity(length_array: &Int64Array) -> usize {
     length_array
         .iter()
         .flatten()
+        // Negative lengths produce empty strings. Oversized requests fail
+        // per row and must not trigger a large allocation before validation.
+        .filter(|len| (1..=i64::from(i32::MAX)).contains(len))
         .fold(0, |acc, len| acc.saturating_add(len as usize))
 }
 

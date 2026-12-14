@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -1508,6 +1509,11 @@ impl CaseExpr {
 
 /// Uses three-valued bounds when input columns prevent constant evaluation.
 fn evaluate_predicate(predicate: &Arc<dyn PhysicalExpr>) -> Result<NullableInterval> {
+    // A volatile predicate cannot prove that a branch is unreachable. Running
+    // it here would also invoke user code while deriving a schema.
+    if datafusion_physical_expr_common::physical_expr::is_volatile(predicate) {
+        return Ok(NullableInterval::ANY_TRUTH_VALUE);
+    }
     // Create a dummy record with no columns and one row
     let batch = RecordBatch::try_new_with_options(
         Arc::new(Schema::empty()),

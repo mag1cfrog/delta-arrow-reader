@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -14,7 +15,7 @@ use arrow::array::{
     Int8Array, Int16Array, LargeBinaryArray, LargeListViewArray, LargeStringArray,
     ListViewArray, RunArray, StringViewArray, UInt16Array,
 };
-use arrow::datatypes::RunEndIndexType;
+use arrow::datatypes::{DataType, RunEndIndexType};
 use arrow::{
     array::{
         Array, BinaryArray, BooleanArray, Date32Array, Date64Array, Decimal128Array,
@@ -30,6 +31,39 @@ use arrow::{
     },
     datatypes::{ArrowDictionaryKeyType, ArrowPrimitiveType},
 };
+
+/// The cast preimage rules check scale, but allow decimal overflow to
+/// become a boolean comparison. Preserve CAST errors and TRY_CAST NULLs
+/// unless the target can hold the full integral part of the source.
+pub fn decimal_cast_can_overflow(source: &DataType, target: &DataType) -> bool {
+    use DataType::*;
+    let digits = |ty: &DataType| match ty {
+        Decimal32(p, s) | Decimal64(p, s) | Decimal128(p, s) | Decimal256(p, s) => {
+            Some(i16::from(*p) - i16::from(*s))
+        }
+        _ => None,
+    };
+    let target = match target {
+        Dictionary(_, value) => value.as_ref(),
+        t => t,
+    };
+    let Some(capacity) = digits(target) else {
+        return false;
+    };
+    let source = match source {
+        Dictionary(_, value) => value.as_ref(),
+        t => t,
+    };
+    let required = match source {
+        Int8 | UInt8 => 3,
+        Int16 | UInt16 => 5,
+        Int32 | UInt32 => 10,
+        Int64 => 19,
+        UInt64 => 20,
+        other => return digits(other).is_some_and(|n| n > capacity),
+    };
+    required > capacity
+}
 
 // Downcast Array to Date32Array
 pub fn as_date32_array(array: &dyn Array) -> Result<&Date32Array> {

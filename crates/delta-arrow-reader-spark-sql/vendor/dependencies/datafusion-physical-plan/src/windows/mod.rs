@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -503,14 +504,6 @@ pub(crate) fn window_equivalence_properties(
                 // If the window frame is ever-receding, and we have set
                 // monotonicity, we can utilize it to introduce new orderings.
                 let frame = sliding_expr.get_window_frame();
-                let date32_wrapping_end = match expr.order_by().first() {
-                    Some(order_by) => date32_range_can_wrap(
-                        &order_by.expr.data_type(input.schema().as_ref())?,
-                        frame.units,
-                        &frame.end_bound,
-                    ),
-                    None => false,
-                };
                 if frame.end_bound.is_unbounded() {
                     let increasing = set_monotonicity.eq(&SetMonotonicity::Increasing);
                     let window_col = Column::new(expr.name(), i + input_schema_len);
@@ -537,7 +530,7 @@ pub(crate) fn window_equivalence_properties(
                 // we also need to check if the frame is causal. If not, we cannot
                 // utilize set-monotonicity since the set shrinks as the frame
                 // boundary starts "touching" the end of the table.
-                else if frame.is_causal() && !date32_wrapping_end {
+                else if frame.is_causal() {
                     // Find one valid ordering for aggregate arguments instead of
                     // checking all combinations
                     let aggregate_exprs = sliding_expr.get_aggregate_expr().expressions();

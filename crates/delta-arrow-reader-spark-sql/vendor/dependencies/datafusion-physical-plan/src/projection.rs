@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -453,7 +454,20 @@ impl ExecutionPlan for ProjectionExec {
                     self.cache.equivalence_properties(),
                 ));
                 let input = children.swap_remove(0);
-                let projector = self.projector.clone();
+                let projector = if input.schema().fields().len()
+                    == self.input.schema().fields().len()
+                {
+                    self.projector.clone()
+                } else {
+                    // Lambda slots follow the last input column. Rebind them when
+                    // pruning or adding columns changes the scope width.
+                    self.projector
+                        .projection()
+                        .make_projector_with_schema_metadata(
+                            &input.schema(),
+                            self.projector.output_schema(),
+                        )?
+                };
                 let overrides_metadata = ProjectionExec::compute_overrides_metadata(
                     &projector,
                     input.schema().as_ref(),

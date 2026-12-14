@@ -1,3 +1,4 @@
+// Modified for the DAR Spark SQL runtime. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md.
 // SPDX-License-Identifier: Apache-2.0
 // SPDX-FileCopyrightText: See the NOTICE file distributed with this work for additional information regarding copyright ownership
 // SPDX-FileContributor: Licensed to the Apache Software Foundation (ASF) under one or more contributor license agreements
@@ -84,6 +85,9 @@ pub(super) fn supports_cast_predicate_for_binary(
     let Ok(source_type) = info.get_data_type(inner_expr) else {
         return false;
     };
+    if datafusion_common::cast::decimal_cast_can_overflow(&source_type, target_type) {
+        return false;
+    }
 
     let Ok(preimage) = cast_predicate_preimage(&source_type, target_type, op, lit_value)
     else {
@@ -104,6 +108,9 @@ pub(super) fn supports_cast_predicate_for_inlist(
     let Ok(source_type) = info.get_data_type(inner_expr) else {
         return false;
     };
+    if datafusion_common::cast::decimal_cast_can_overflow(&source_type, target_type) {
+        return false;
+    }
 
     // IN-list rewrites only support singleton exact cast preimages. They do
     // not use range preimages (for example timestamp precision narrowing) or
