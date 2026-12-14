@@ -41,29 +41,12 @@ pub(crate) fn file_resolution_url(
 }
 
 pub(crate) fn object_store_path(url: &Url) -> object_store::Result<Path> {
-    if let Some(path) = s3_virtual_host_path_workaround(url)? {
-        return Ok(path);
-    }
     match ObjectStoreScheme::parse(url) {
         Ok((_, path)) => Ok(path),
         // Registered custom stores use the URL's path. Invalid keys still fail
         // Path validation here; object_store's parse error type is private.
         Err(_) => Ok(Path::from_url_path(url.path())?),
     }
-}
-
-// object_store mistakes virtual-hosted buckets starting with "s3" for path-style URLs.
-// Remove this helper and its call once our minimum object_store version fixes
-// https://github.com/mag1cfrog/delta-arrow-reader/issues/399.
-fn s3_virtual_host_path_workaround(url: &Url) -> object_store::Result<Option<Path>> {
-    if url.scheme() == "https"
-        && url.host_str().is_some_and(|host| {
-            host.starts_with("s3") && host.contains(".s3.") && host.ends_with(".amazonaws.com")
-        })
-    {
-        return Ok(Some(Path::from_url_path(url.path())?));
-    }
-    Ok(None)
 }
 
 /// Replaces the URL path with a store-relative object key for Kernel I/O.

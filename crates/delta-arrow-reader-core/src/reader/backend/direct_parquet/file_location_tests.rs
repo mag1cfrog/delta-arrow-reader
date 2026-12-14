@@ -92,8 +92,8 @@ async fn data_file_location_alias_reads_the_declared_object_not_a_prefixed_decoy
             "bucket/other/part.parquet",
         ),
         (
-            "https://s3.s3.us-east-1.amazonaws.com/table/",
-            "https://s3.s3.us-east-1.amazonaws.com/other/part.parquet",
+            "https://s3-logs.s3.us-east-1.amazonaws.com/table/",
+            "https://s3-logs.s3.us-east-1.amazonaws.com/other/part.parquet",
             "other/part.parquet",
             "part.parquet",
         ),
@@ -407,8 +407,8 @@ fn data_file_location_preserves_same_store_paths_and_aliases() -> TestResult {
     for (table, file, expected) in [
         ("s3://bucket/table/", "part.parquet", "table/part.parquet"),
         (
-            "https://s3.s3.us-east-1.amazonaws.com/table/",
-            "https://s3.s3.us-east-1.amazonaws.com/other/part.parquet",
+            "https://s3-logs.s3.us-east-1.amazonaws.com/table/",
+            "https://s3-logs.s3.us-east-1.amazonaws.com/other/part.parquet",
             "other/part.parquet",
         ),
         (
