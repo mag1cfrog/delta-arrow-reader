@@ -115,9 +115,8 @@ These remain candidates, with their evidence and unresolved status intact:
   reuse for cached Delta scan metadata.
 - [#45](https://github.com/mag1cfrog/delta-arrow-reader/issues/45): structured-only
   checkpoint statistics and the Delta Kernel JSON-synthesis contract.
-- [#129](https://github.com/mag1cfrog/delta-arrow-reader/issues/129) and
-  [#200](https://github.com/mag1cfrog/delta-arrow-reader/issues/200): recorded Kernel
-  predicate/projection limitations.
+- [#129](https://github.com/mag1cfrog/delta-arrow-reader/issues/129) tracks Delta
+  Kernel's handling of null predicates on complex columns.
 
 The Parquet predicate-cache finding
 [#223](https://github.com/mag1cfrog/delta-arrow-reader/issues/223) is closed after
