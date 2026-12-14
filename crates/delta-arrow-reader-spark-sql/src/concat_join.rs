@@ -12,11 +12,10 @@ use datafusion::arrow::datatypes::{DataType, FieldRef, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::catalog::Session;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TreeNode};
+use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
 use datafusion::common::{Result, internal_err};
 use datafusion::execution::context::QueryPlanner;
 use datafusion::execution::{SessionState, SessionStateBuilder};
-use datafusion::logical_expr::expr::ScalarFunction;
 use datafusion::logical_expr::{
     ColumnarValue, Expr, LogicalPlan, ReturnFieldArgs, ScalarFunctionArgs, ScalarUDF,
     ScalarUDFImpl, Signature,
@@ -53,12 +52,12 @@ impl QueryPlanner for SparkSqlPlanner {
             .extensions
             .get::<SparkSqlExpressionSemantics>()
             .is_none()
-            || !plan.exists(|node| Ok(has_concat_key(node)))?
+            || !has_concat_key(plan)?
         {
             return SparkQueryPlanner.create_physical_plan(plan, session).await;
         }
 
-        let marked = plan.clone().transform_up(mark_join_keys)?;
+        let marked = plan.clone().transform_up_with_subqueries(mark_join_keys)?;
         if !marked.transformed {
             return SparkQueryPlanner.create_physical_plan(plan, session).await;
         }
@@ -87,18 +86,25 @@ impl QueryPlanner for SparkSqlPlanner {
 }
 
 // Avoid copying plans that do not have a computed CONCAT as an equijoin key.
-fn has_concat_key(plan: &LogicalPlan) -> bool {
-    let LogicalPlan::Join(join) = plan else {
-        return false;
-    };
-    join.on.iter().any(|(left, right)| {
-        [left, right]
-            .into_iter()
-            .any(|key| matches!(key, Expr::ScalarFunction(call) if needs_binding(call)))
-    })
+fn has_concat_key(plan: &LogicalPlan) -> Result<bool> {
+    let visit = plan.apply_with_subqueries(|node| {
+        if let LogicalPlan::Join(join) = node
+            && join
+                .on
+                .iter()
+                .any(|(left, right)| [left, right].into_iter().any(needs_binding))
+        {
+            return Ok(TreeNodeRecursion::Stop);
+        }
+        Ok(TreeNodeRecursion::Continue)
+    })?;
+    Ok(visit == TreeNodeRecursion::Stop)
 }
 
-fn needs_binding(call: &ScalarFunction) -> bool {
+fn needs_binding(expr: &Expr) -> bool {
+    let Expr::ScalarFunction(call) = expr else {
+        return false;
+    };
     call.func
         .inner()
         .downcast_ref::<SparkConcat>()
@@ -118,11 +124,8 @@ fn mark_join_keys(mut plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     let mut changed = false;
     for (left, right) in &mut join.on {
         for key in [left, right] {
-            let Expr::ScalarFunction(call) = key else {
-                continue;
-            };
-            if needs_binding(call) && !has_async_operand(call)? {
-                call.func = Arc::new(ScalarUDF::from(PendingConcat(call.func.clone())));
+            if needs_binding(key) && !has_async_operand(key)? {
+                *key = key.clone().transform_down(mark_concat)?.data;
                 changed = true;
             }
         }
@@ -130,16 +133,23 @@ fn mark_join_keys(mut plan: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     Ok(Transformed::new_transformed(plan, changed))
 }
 
-// Async UDFs must remain visible to DataFusion's async expression extraction.
-fn has_async_operand(call: &ScalarFunction) -> Result<bool> {
-    for arg in &call.args {
-        if arg
-            .exists(|e| Ok(matches!(e, Expr::ScalarFunction(f) if f.func.as_async().is_some())))?
-        {
-            return Ok(true);
-        }
+fn mark_concat(mut expr: Expr) -> Result<Transformed<Expr>> {
+    // A user lambda has its own binding scope outside the join projection.
+    if matches!(expr, Expr::Lambda(_) | Expr::HigherOrderFunction(_)) {
+        return Ok(Transformed::new(expr, false, TreeNodeRecursion::Jump));
     }
-    Ok(false)
+    if needs_binding(&expr)
+        && let Expr::ScalarFunction(call) = &mut expr
+    {
+        call.func = Arc::new(ScalarUDF::from(PendingConcat(call.func.clone())));
+        return Ok(Transformed::yes(expr));
+    }
+    Ok(Transformed::no(expr))
+}
+
+// Async UDFs must remain visible to DataFusion's async expression extraction.
+fn has_async_operand(key: &Expr) -> Result<bool> {
+    key.exists(|e| Ok(matches!(e, Expr::ScalarFunction(f) if f.func.as_async().is_some())))
 }
 
 // Keep ordinary children visible to DataFusion's join projection. If Sail
@@ -200,19 +210,14 @@ impl PhysicalOptimizerRule for BindConcatKeys {
                 };
                 let mut exprs = None;
                 for (index, item) in projection.expr().iter().enumerate() {
-                    let Some(call) = item.expr.downcast_ref::<ScalarFunctionExpr>() else {
-                        continue;
-                    };
-                    let Some(pending) = call.fun().inner().downcast_ref::<PendingConcat>() else {
-                        continue;
-                    };
-                    let keys = exprs.get_or_insert_with(|| projection.expr().to_vec());
-                    keys[index].expr = Arc::new(OrderedConcat {
-                        kernel: pending.0.clone(),
-                        inputs: call.args().to_vec(),
-                        output: call.return_field(&projection.input().schema())?,
-                        options: Arc::new(call.config_options().clone()),
-                    });
+                    let replaced = item
+                        .expr
+                        .clone()
+                        .transform_up(|expr| replace_marker(expr, &projection.input().schema()))?;
+                    if replaced.transformed {
+                        let keys = exprs.get_or_insert_with(|| projection.expr().to_vec());
+                        keys[index].expr = replaced.data;
+                    }
                 }
                 let Some(exprs) = exprs else {
                     return Ok(Transformed::no(node));
@@ -226,6 +231,24 @@ impl PhysicalOptimizerRule for BindConcatKeys {
             })?
             .data)
     }
+}
+
+fn replace_marker(
+    expr: Arc<dyn PhysicalExpr>,
+    input_schema: &Schema,
+) -> Result<Transformed<Arc<dyn PhysicalExpr>>> {
+    let Some(call) = expr.downcast_ref::<ScalarFunctionExpr>() else {
+        return Ok(Transformed::no(expr));
+    };
+    let Some(pending) = call.fun().inner().downcast_ref::<PendingConcat>() else {
+        return Ok(Transformed::no(expr));
+    };
+    Ok(Transformed::yes(Arc::new(OrderedConcat {
+        kernel: pending.0.clone(),
+        inputs: call.args().to_vec(),
+        output: call.return_field(input_schema)?,
+        options: Arc::new(call.config_options().clone()),
+    })))
 }
 
 #[derive(Debug)]

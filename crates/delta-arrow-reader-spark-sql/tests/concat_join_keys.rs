@@ -135,6 +135,35 @@ async fn computed_keys_use_the_input_schema_in_both_join_orders() -> TestResult 
 }
 
 #[tokio::test]
+async fn computed_join_keys_inside_scalar_subqueries() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(8192).build());
+    let inner = "SELECT pad FROM VALUES ('1:', 42) AS l(k, pad)
+        JOIN (VALUES (1)) AS r(n) ON l.k = CONCAT(CAST(r.n AS STRING), ':')";
+    for ansi in [false, true] {
+        for sql in [
+            format!("SELECT ({inner}) AS matched_pad"),
+            format!("SELECT x FROM VALUES (42), (7) AS t(x) WHERE x = ({inner})"),
+        ] {
+            assert_eq!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?, [["42"]]);
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn nested_concat_in_a_join_key_uses_the_same_input() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(8192).build());
+    // UPPER keeps the two CONCAT calls separate during logical optimization.
+    let sql = "SELECT pad FROM VALUES ('1A:', 42) AS l(k, pad)
+        JOIN (VALUES (1)) AS r(n)
+        ON l.k = CONCAT(UPPER(CONCAT(CAST(r.n AS STRING), 'a')), ':')";
+    for ansi in [false, true] {
+        assert_eq!(rows(&ctx, plan(&ctx, sql, ansi).await?).await?, [["42"]]);
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn earlier_nulls_skip_only_later_failures() -> TestResult {
     for size in [1, 32] {
         let ctx = SessionContext::new_with_state(builder(size).build());
