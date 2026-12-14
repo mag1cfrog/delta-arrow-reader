@@ -310,3 +310,12 @@ async fn sample_aliases() -> TestResult {
     )
     .await
 }
+
+#[tokio::test]
+async fn partition_grouping() -> TestResult {
+    verify_partitions(
+        include_str!("../fixtures/real-delta-integration/release/partition-grouping.sql.json"),
+        &[1, 2, 4],
+    )
+    .await
+}

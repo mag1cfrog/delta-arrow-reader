@@ -361,11 +361,15 @@ impl PlanResolver<'_> {
                     Self::add_pivot_references(expression, schema, references)?;
                 }
             }
-            // An aggregate reads a dictionary-encoded STRING argument as its STRING values (#1242).
-            let arguments = arguments
-                .into_iter()
-                .map(|arg| dictionary_string_argument(arg, schema))
-                .collect();
+            // GROUPING and GROUPING_ID match expressions against the grouping list.
+            // Decoding a partition column here would add a cast absent from GROUP BY.
+            let arguments = match canonical_function_name.as_str() {
+                "grouping" | "grouping_id" => arguments,
+                _ => arguments
+                    .into_iter()
+                    .map(|arg| dictionary_string_argument(arg, schema))
+                    .collect(),
+            };
             let input = AggFunctionInput {
                 arguments,
                 distinct: is_distinct,
