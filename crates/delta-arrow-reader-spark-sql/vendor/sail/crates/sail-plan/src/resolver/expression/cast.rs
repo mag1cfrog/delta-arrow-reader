@@ -14,7 +14,7 @@ use sail_function::scalar::datetime::interval_text::interval_fields_text;
 use sail_function::scalar::datetime::spark_date::SparkDate;
 use sail_function::scalar::datetime::spark_date_timestamp_ntz_cast::SparkDateTimestampNtzCast;
 use sail_function::scalar::datetime::spark_interval::{
-    SparkCalendarInterval, SparkDayTimeInterval, SparkTryCalendarInterval, SparkYearMonthInterval,
+    SparkDayTimeInterval, SparkTryCalendarInterval, SparkYearMonthInterval,
 };
 use sail_function::scalar::datetime::spark_interval_to_number::SparkIntervalToNumber;
 use sail_function::scalar::datetime::spark_interval_truncate::SparkIntervalTruncate;
@@ -492,18 +492,13 @@ impl PlanResolver<'_> {
                 DataType::Duration(TimeUnit::Microsecond),
                 _,
             ) => ScalarUDF::new_from_impl(SparkDayTimeInterval::new()).call(vec![expr]),
+            // Spark returns NULL for invalid calendar interval text in both CAST
+            // and TRY_CAST, even with ANSI enabled.
             (
                 DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View,
                 DataType::Interval(IntervalUnit::MonthDayNano),
-                is_try,
-            ) => {
-                let udf = if is_try {
-                    ScalarUDF::new_from_impl(SparkTryCalendarInterval::new())
-                } else {
-                    ScalarUDF::new_from_impl(SparkCalendarInterval::new())
-                };
-                udf.call(vec![expr])
-            }
+                _,
+            ) => ScalarUDF::new_from_impl(SparkTryCalendarInterval::new()).call(vec![expr]),
             (
                 DataType::Utf8 | DataType::LargeUtf8 | DataType::Utf8View,
                 DataType::Date32,
