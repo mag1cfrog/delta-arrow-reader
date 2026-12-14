@@ -1,0 +1,371 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "literal_column",
+      "sql": "SELECT CAST('abc' AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "invalid_name",
+      "sql": "SELECT CAST(customer_name AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "partition_string",
+      "sql": "SELECT CAST(region AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "mixed",
+      "sql": "SELECT CAST(CASE id WHEN 1 THEN '2 months' WHEN 2 THEN 'abc' WHEN 3 THEN '3 days' WHEN 4 THEN '10 seconds' WHEN 5 THEN '' WHEN 6 THEN '-2 months' WHEN 7 THEN '1 month 2 days 3 seconds' WHEN 8 THEN '1 nonsense' ELSE NULL END AS INTERVAL) AS v FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            [
+              2,
+              0,
+              0
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            [
+              0,
+              3,
+              0
+            ]
+          ],
+          [
+            [
+              0,
+              0,
+              10000000000
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            [
+              -2,
+              0,
+              0
+            ]
+          ],
+          [
+            [
+              1,
+              2,
+              3000000000
+            ]
+          ],
+          [
+            null
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "active_rows",
+      "sql": "SELECT CAST(CASE id WHEN 1 THEN 'abc' WHEN 2 THEN '6 months' WHEN 3 THEN '1 day 5 microseconds' ELSE NULL END AS INTERVAL) AS v FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ],
+          [
+            [
+              0,
+              1,
+              5000
+            ]
+          ],
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty_literal",
+      "sql": "SELECT CAST('' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_string",
+      "sql": "SELECT CAST(CAST(NULL AS STRING) AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "valid_literal",
+      "sql": "SELECT CAST('1 month 2 days 3 seconds' AS INTERVAL) AS v",
+      "expected": {
+        "schema": [
+          {
+            "name": "v",
+            "type": "interval"
+          }
+        ],
+        "rows": [
+          [
+            [
+              1,
+              2,
+              3000000000
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_filter",
+      "sql": "SELECT id FROM customers WHERE CAST(CASE WHEN id IN (1,4,7) THEN '1 month' ELSE customer_name END AS INTERVAL) IS NULL ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          }
+        ],
+        "rows": [
+          [
+            "2"
+          ],
+          [
+            "3"
+          ],
+          [
+            "5"
+          ],
+          [
+            "6"
+          ],
+          [
+            "8"
+          ],
+          [
+            "9"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "cast_and_try",
+      "sql": "SELECT id, CAST(customer_name AS INTERVAL) IS NULL AS c, TRY_CAST(customer_name AS INTERVAL) IS NULL AS t FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "c",
+            "type": "boolean"
+          },
+          {
+            "name": "t",
+            "type": "boolean"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "true",
+            "true"
+          ],
+          [
+            "2",
+            "true",
+            "true"
+          ],
+          [
+            "3",
+            "true",
+            "true"
+          ],
+          [
+            "4",
+            "true",
+            "true"
+          ],
+          [
+            "5",
+            "true",
+            "true"
+          ],
+          [
+            "6",
+            "true",
+            "true"
+          ],
+          [
+            "7",
+            "true",
+            "true"
+          ],
+          [
+            "8",
+            "true",
+            "true"
+          ],
+          [
+            "9",
+            "true",
+            "true"
+          ]
+        ]
+      }
+    }
+  ]
+}
