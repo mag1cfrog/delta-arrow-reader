@@ -416,6 +416,14 @@ jobs:
       - run: cargo clippy --locked -p delta-arrow-reader-cli --all-targets -- -D warnings
       - run: cargo test --locked -p delta-arrow-reader-cli
         env: *cli-test-concurrency
+      # The integration tests build target/debug/dar. Reuse it to avoid a second DataFusion build.
+      - name: Check CLI process behavior and agent workflows
+        id: cli-acceptance
+        env:
+          CLI_VERSION: ${{ needs.changes.outputs.package_version }}
+        run: |
+          cargo xtask cli test-process target/debug/dar --expected-version "$CLI_VERSION" --repository "$PWD"
+          cargo xtask cli test-agent-workflow target/debug/dar --expected-version "$CLI_VERSION" --output-directory "$RUNNER_TEMP/agent-workflow"
 
   release-approval:
     name: Approve release checks

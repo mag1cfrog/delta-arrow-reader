@@ -208,6 +208,17 @@ fn cli_sources_run_separate_required_checks() -> Result<()> {
         }
     }
     for path in [
+        "xtask/src/agent_fixtures.rs",
+        "xtask/src/packaged_cli.rs",
+        "xtask/src/packaged_cli/authorization.rs",
+        "xtask/src/process.rs",
+        "xtask/src/process/linux.rs",
+        "xtask/src/process/linux/http.rs",
+        "xtask/src/http_fixture/table.rs",
+    ] {
+        assert!(filter_matches(&filters, "cli", path)?, "{path}");
+    }
+    for path in [
         "crates/delta-arrow-reader-python/src/lib.rs",
         "crates/delta-arrow-reader-python/tests/test_table.py",
         "xtask/src/main.rs",
@@ -237,6 +248,25 @@ fn cli_sources_run_separate_required_checks() -> Result<()> {
             .contains(&json!("cli-checks"))
     );
     let steps = jobs["cli-checks"]["steps"].as_array().unwrap();
+    let acceptance = steps
+        .iter()
+        .skip_while(|step| step["run"] != "cargo test --locked -p delta-arrow-reader-cli")
+        .find(|step| step["id"] == "cli-acceptance")
+        .unwrap();
+    assert!(acceptance["if"].is_null());
+    assert!(acceptance["continue-on-error"].is_null());
+    assert_eq!(
+        acceptance["env"]["CLI_VERSION"],
+        "${{ needs.changes.outputs.package_version }}"
+    );
+    let script = acceptance["run"].as_str().unwrap();
+    for check in ["test-process", "test-agent-workflow"] {
+        let command = format!("cargo xtask cli {check} target/debug/dar");
+        assert!(
+            script.lines().any(|line| line.starts_with(&command)),
+            "{check}"
+        );
+    }
     let toolchain = steps
         .iter()
         .find(|step| step["uses"] == "dtolnay/rust-toolchain@stable")
