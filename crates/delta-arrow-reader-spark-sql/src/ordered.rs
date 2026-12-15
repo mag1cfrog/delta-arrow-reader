@@ -7,6 +7,7 @@ mod scan;
 #[cfg(test)]
 mod tests;
 
+use std::any::Any;
 use std::borrow::Cow;
 use std::sync::Arc;
 
@@ -21,6 +22,7 @@ use datafusion::execution::context::QueryPlanner;
 use datafusion::execution::{SessionState, SessionStateBuilder};
 use datafusion::logical_expr::ScalarUDF;
 use datafusion::logical_expr::{Expr, LogicalPlan, Projection, expr_rewriter::NamePreserver};
+use datafusion::physical_optimizer::projection_pushdown::ProjectionPushdown;
 use datafusion::physical_plan::ExecutionPlan;
 use sail_logical_plan::{
     repartition::RequiredDistributionNode,
@@ -38,7 +40,8 @@ use self::physical::BindOrderedCalls;
 pub(super) use self::physical::validate_physical_plan;
 
 // This selects the host rewrite. DataFusion's short_circuits_on_any_null_argument
-// selects a separate evaluator for SLICE. A call must have only one owner.
+// selects a separate evaluator for SLICE and array lookups.
+// A call must have only one owner.
 // Match the resolved type so a host UDF with the same name keeps its own
 // evaluation rules. The kernel must accept NULLs at skipped positions.
 fn needs_ordered_binding(udf: &ScalarUDF) -> bool {
@@ -74,11 +77,19 @@ impl QueryPlanner for SparkExpressionPlanner {
         };
         let mut builder = SessionStateBuilder::new_from_existing(state.clone())
             .with_session_id(state.session_id().to_owned());
-        builder
+        let rules = &mut builder
             .physical_optimizers()
             .get_or_insert_with(Default::default)
-            .rules
-            .insert(0, Arc::new(BindOrderedCalls));
+            .rules;
+        // ProjectionPushdown can turn concat(s, x) over a CTE into
+        // concat(s, 1/z). Bind the new operand before another rule moves it.
+        // Walk backwards so inserting a rule never shifts the next match.
+        for i in (0..rules.len()).rev() {
+            if (rules[i].as_ref() as &dyn Any).is::<ProjectionPushdown>() {
+                rules.insert(i + 1, Arc::new(BindOrderedCalls));
+            }
+        }
+        rules.insert(0, Arc::new(BindOrderedCalls));
         let state = builder.build();
 
         SparkQueryPlanner.create_physical_plan(&input, &state).await
@@ -95,7 +106,12 @@ fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> 
             prepare |= scan.source.is::<GuardedSource>();
         }
         let found = node.apply_expressions(|expr| {
-            Ok(if contains_ordered_call(expr)? {
+            let operands = match node {
+                LogicalPlan::TableScan(_) => OrderedOperands::ComputedAfterFirst,
+                LogicalPlan::Projection(_) => OrderedOperands::Any,
+                _ => OrderedOperands::Computed,
+            };
+            Ok(if operands.found_in(expr)? {
                 Stop
             } else {
                 Continue
@@ -138,17 +154,34 @@ fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> 
     Ok(Some(Cow::Owned(prepared.data)))
 }
 
-fn contains_ordered_call(root: &Expr) -> Result<bool> {
-    root.exists(|expr| {
-        let Expr::ScalarFunction(call) = expr else {
-            return Ok(false);
-        };
-        Ok(needs_ordered_binding(&call.func)
-            && call
-                .args
-                .iter()
-                .any(|arg| !matches!(arg, Expr::Column(_) | Expr::Literal(..))))
-    })
+// Which operands matter depends on what the optimizer can still change.
+enum OrderedOperands {
+    // Projection pushdown can replace even a bare column with an expression.
+    Any,
+    // At binding time, columns and literals are already values.
+    Computed,
+    // A scan must evaluate the first operand anyway. Later computations
+    // need the host's row selection, even inside a nested call.
+    ComputedAfterFirst,
+}
+
+impl OrderedOperands {
+    fn found_in(&self, root: &Expr) -> Result<bool> {
+        root.exists(|expr| {
+            let Expr::ScalarFunction(call) = expr else {
+                return Ok(false);
+            };
+            if !needs_ordered_binding(&call.func) {
+                return Ok(false);
+            }
+            let computed = |arg: &Expr| !matches!(arg, Expr::Column(_) | Expr::Literal(..));
+            Ok(match self {
+                Self::Any => true,
+                Self::Computed => call.args.iter().any(computed),
+                Self::ComputedAfterFirst => call.args.iter().skip(1).any(computed),
+            })
+        })
+    }
 }
 
 fn needs_projection(node: &LogicalPlan) -> bool {
@@ -230,7 +263,7 @@ impl ProjectedInputs {
         if matches!(expr, Expr::Alias(_) | Expr::WindowFunction(_)) {
             return Ok(Transformed::no(expr));
         }
-        if !contains_ordered_call(&expr)? {
+        if !OrderedOperands::Computed.found_in(&expr)? {
             return Ok(Transformed::new(expr, false, Jump));
         }
         let name = self.project(expr);

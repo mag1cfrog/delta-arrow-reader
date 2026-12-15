@@ -1,16 +1,16 @@
-//! Keep computed predicates where the host can bind their operands.
+//! Keep conditional operands visible to the host while allowing partition pruning.
 
 use std::borrow::Cow;
 use std::sync::Arc;
 
 use datafusion::arrow::datatypes::SchemaRef;
-use datafusion::common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
+use datafusion::common::tree_node::{Transformed, TreeNodeRecursion};
 use datafusion::common::{Constraints, Result, internal_err};
 use datafusion::logical_expr::{
     Expr, LogicalPlan, TableProviderFilterPushDown as PushDown, TableSource, TableType,
 };
 
-use super::{contains_ordered_call, needs_ordered_binding};
+use super::OrderedOperands;
 
 // By the time physical planning sees an exact predicate, projection pruning
 // may already have removed its input columns. Prevent pushdown while the
@@ -20,13 +20,10 @@ pub(crate) fn protect_scan_filters(plan: LogicalPlan) -> Result<LogicalPlan> {
     // Guard even simple calls here, then check the actual predicate below.
     let found = plan.apply_with_subqueries(|node| {
         node.apply_expressions(|expr| {
-            expr.apply(|part| {
-                Ok(match part {
-                    Expr::ScalarFunction(call) if needs_ordered_binding(&call.func) => {
-                        TreeNodeRecursion::Stop
-                    }
-                    _ => TreeNodeRecursion::Continue,
-                })
+            Ok(if OrderedOperands::Any.found_in(expr)? {
+                TreeNodeRecursion::Stop
+            } else {
+                TreeNodeRecursion::Continue
             })
         })
     })?;
@@ -54,7 +51,7 @@ impl TableSource for GuardedSource {
         let mut positions = Vec::new();
         let mut allowed = Vec::new();
         for (index, &filter) in filters.iter().enumerate() {
-            if !contains_ordered_call(filter)? {
+            if !OrderedOperands::ComputedAfterFirst.found_in(filter)? {
                 positions.push(index);
                 allowed.push(filter);
             }
@@ -69,7 +66,13 @@ impl TableSource for GuardedSource {
                 );
             }
             for (index, answer) in positions.into_iter().zip(answers) {
-                result[index] = answer;
+                // Exact partition filters run once in the provider. An inexact
+                // pushdown would evaluate the computed input again above it.
+                if answer != PushDown::Inexact
+                    || !OrderedOperands::Computed.found_in(filters[index])?
+                {
+                    result[index] = answer;
+                }
             }
         }
         Ok(result)

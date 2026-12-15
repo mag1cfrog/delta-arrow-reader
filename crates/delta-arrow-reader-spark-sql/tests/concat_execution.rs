@@ -5,8 +5,10 @@ use std::sync::Arc;
 use arrow::array::{Array, ArrayRef, AsArray, Int32Array, ListArray, StringArray};
 use arrow::datatypes::{DataType, Field, Float64Type, Int64Type, Schema};
 use arrow::record_batch::RecordBatch;
-use datafusion::common::tree_node::TreeNode;
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::datasource::MemTable;
+use datafusion::datasource::physical_plan::FileScanConfig;
+use datafusion::datasource::source::DataSourceExec;
 use datafusion::physical_plan::{Partitioning, collect, repartition::RepartitionExec};
 use datafusion::prelude::{CsvReadOptions, SessionContext};
 
@@ -31,6 +33,39 @@ fn masks(split_partitions: bool) -> TestResult<SessionContext> {
         ctx.register_batch("masks", input)?;
     }
     Ok(ctx)
+}
+
+#[tokio::test]
+async fn merging_a_cte_projection_keeps_the_new_operand_behind_null() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        for (sql, live) in [
+            (
+                "SELECT concat('x', x) FROM (SELECT upper(s) AS x FROM masks)",
+                "xA",
+            ),
+            (
+                "WITH t AS (SELECT upper(s) AS x FROM masks) SELECT concat('x', x) FROM t",
+                "xA",
+            ),
+            (
+                "WITH t AS (SELECT s, 1/z AS x FROM masks) SELECT concat(s, x) FROM t",
+                "a1.0",
+            ),
+        ] {
+            let physical = plan(&ctx, sql, ansi).await?;
+            assert!(matches!(
+                physical.schema().field(0).data_type(),
+                DataType::Utf8 | DataType::Utf8View | DataType::LargeUtf8
+            ));
+            assert_eq!(
+                rows(&ctx, physical).await?,
+                [[None], [text(live)]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
+    }
+    Ok(())
 }
 
 #[tokio::test]
@@ -532,7 +567,7 @@ async fn csv_scan_leaves_computed_predicates_to_the_ordered_filter() -> TestResu
 }
 
 #[tokio::test]
-async fn partition_filters_keep_unprojected_inputs_until_after_filtering() -> TestResult {
+async fn partition_filters_prune_files_when_only_the_first_operand_is_computed() -> TestResult {
     let ctx = SessionContext::new_with_state(builder(32).build());
     let schema = Schema::new(vec![Field::new("z", DataType::Int32, true)]);
     ctx.register_csv(
@@ -545,14 +580,38 @@ async fn partition_filters_keep_unprojected_inputs_until_after_filtering() -> Te
     )
     .await?;
     for ansi in [true, false] {
-        for suffix in ["", " LIMIT 1", " AND z > 0"] {
+        for suffix in ["", " LIMIT 1", " AND z > 0", " AND p = 1"] {
             let sql = format!("SELECT z FROM part WHERE concat(p + 1, 'x') = '2x'{suffix}");
-            assert_eq!(
-                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
-                [[text("1")]],
-                "{sql}"
+            let physical = plan(&ctx, &sql, ansi).await?;
+            let mut files = vec![];
+            physical.apply(|node| {
+                if let Some(source) = node.downcast_ref::<DataSourceExec>()
+                    && let Some(scan) = source.data_source().downcast_ref::<FileScanConfig>()
+                {
+                    for group in &scan.file_groups {
+                        files.extend(
+                            group
+                                .files()
+                                .iter()
+                                .map(|file| file.object_meta.location.to_string()),
+                        );
+                    }
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })?;
+            assert!(
+                matches!(files.as_slice(), [file] if file.ends_with("/p=1/rows.csv")),
+                "{sql}, ANSI={ansi}, {files:?}"
             );
+            assert_eq!(rows(&ctx, physical).await?, [[text("1")]], "{sql}");
         }
+        // This is also an exact partition predicate, but eager evaluation
+        // would divide by zero before CONCAT sees the NULL for p = 0.
+        let sql = "SELECT z FROM part WHERE concat(if(p = 0, NULL, 'a'), 1/p) = 'a1.0'";
+        assert_eq!(
+            rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
+            [[text("1")]]
+        );
         // Optimization can remove the only CONCAT and still leave the scan.
         let sql = "SELECT z FROM part WHERE concat('a','b') = 'ab' AND p = 1";
         assert_eq!(

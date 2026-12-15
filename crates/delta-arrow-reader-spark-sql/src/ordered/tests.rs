@@ -210,7 +210,7 @@ fn sort_key_projection_skips_a_real_input_name_collision() -> Result<()> {
 }
 
 #[test]
-fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
+fn a_scan_cannot_consume_a_conditional_operand_before_binding() -> Result<()> {
     let schema = Schema::new(vec![Field::new("s", DataType::Utf8, true)]);
     let concat = ScalarUDF::from(SparkConcat::new());
     let scan = |arg| {
@@ -250,15 +250,17 @@ fn pushdown_keeps_independent_filters_in_their_original_positions() -> Result<()
 
     let concat = ScalarUDF::from(SparkConcat::new());
     let nested = concat.call(vec![col("t.s"), lit("!")]);
-    let ordered = concat.call(vec![nested, lit("x")]).eq(lit("a!x"));
+    let eager = concat.call(vec![nested.clone(), lit("x")]).eq(lit("a!x"));
+    let ordered = concat.call(vec![col("t.s"), nested]).eq(lit("aa!"));
     let independent = col("t.s").is_not_null();
     use TableProviderFilterPushDown::{Exact, Inexact, Unsupported};
     for support in [Exact, Inexact] {
         let guarded = super::GuardedSource(Arc::new(Source(support.clone())));
         let mixed = independent.clone().or(ordered.clone());
+        let eager_support = if support == Exact { Exact } else { Unsupported };
         assert_eq!(
-            guarded.supports_filters_pushdown(&[&ordered, &independent, &mixed])?,
-            [Unsupported, support, Unsupported],
+            guarded.supports_filters_pushdown(&[&ordered, &independent, &mixed, &eager])?,
+            [Unsupported, support, Unsupported, eager_support],
         );
     }
     Ok(())
@@ -342,9 +344,7 @@ fn a_user_function_named_spark_concat_keeps_its_own_evaluation_rules() -> Result
         Arc::new(|args| Ok(args[0].clone())),
     );
     let computed = datafusion::logical_expr::expr_fn::cast(lit(1), DataType::Utf8);
-    assert!(!super::contains_ordered_call(
-        &user_function.call(vec![computed])
-    )?);
+    assert!(!super::OrderedOperands::Any.found_in(&user_function.call(vec![computed]))?);
     let physical = ScalarFunctionExpr::try_new(
         Arc::new(user_function),
         vec![Arc::new(CastExpr::new(
