@@ -45,6 +45,8 @@ mod ordered;
 mod scan_rename_projections;
 mod statement_planning;
 
+pub use ordered::SparkOrderedExpr;
+
 /// Interpretation of timestamp types without an explicit timezone qualifier.
 pub use sail_plan::config::DefaultTimestampType;
 /// Behavior when a map constructor receives duplicate keys.
@@ -100,14 +102,16 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
 /// A resolved Spark query with its output names before optimizer renaming.
 #[derive(Debug)]
 pub struct SparkSqlQuery {
-    /// Resolved DataFusion plan, before the session's analyzer and optimizer run.
+    /// Resolved plan for inspection before analysis and optimization.
+    /// Execute with [Self::create_physical_plan]. Planning this field directly
+    /// bypasses Spark's query settings and can eagerly evaluate skipped operands.
     pub logical_plan: LogicalPlan,
     /// User-visible output names in result-column order.
     pub column_names: Vec<String>,
 }
 
 impl SparkSqlQuery {
-    /// Create an executable plan while retaining the query's output names.
+    /// Apply Spark evaluation rules and retain the query's output names.
     ///
     /// Use the session that resolved this query. Its Spark analyzer and physical
     /// planner must have been installed with [`configure_spark_sql`]. Rows are
@@ -125,7 +129,7 @@ impl SparkSqlQuery {
         let planning_input =
             scan_rename_projections::merge_scan_rename_projections(&self.logical_plan, &state)
                 .unwrap_or_else(|| self.logical_plan.clone());
-        let frame = DataFrame::new(state, planning_input);
+        let frame = DataFrame::new(state, ordered::protect_scan_filters(planning_input)?);
         let physical = frame.create_physical_plan().await?;
         let named = rename_physical_plan(physical, &self.column_names)?;
         ordered::validate_physical_plan(&named)?;

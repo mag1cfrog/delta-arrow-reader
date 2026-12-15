@@ -7,9 +7,9 @@ use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::SessionStateBuilder;
 use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect, displayable};
 use datafusion::prelude::{SessionConfig, SessionContext};
+use delta_arrow_reader_spark_sql::SparkOrderedExpr;
 use delta_arrow_reader_spark_sql::configure_spark_sql;
 use serde_json::{Value, json};
-use spark_expressions::ShortCircuitOnNullExpr;
 
 #[path = "support/spark_inputs.rs"]
 mod spark_inputs;
@@ -23,7 +23,7 @@ use spark_results::TestResult;
 fn assert_bound_concat(plan: &Arc<dyn ExecutionPlan>) -> TestResult {
     let found = plan.exists(|node| {
         let result = node.apply_expressions(&mut |root| {
-            if root.exists(|expr| Ok(expr.is::<ShortCircuitOnNullExpr>()))? {
+            if root.exists(|expr| Ok(expr.is::<SparkOrderedExpr>()))? {
                 Ok(TreeNodeRecursion::Stop)
             } else {
                 Ok(TreeNodeRecursion::Continue)

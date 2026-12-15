@@ -4,6 +4,7 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
+use super::SparkOrderedExpr;
 use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
@@ -26,7 +27,6 @@ use datafusion::physical_plan::{
 };
 use datafusion::prelude::SessionContext;
 use sail_plan::function::SparkConcat;
-use spark_expressions::ShortCircuitOnNullExpr;
 
 use super::{BindOrderedCalls, plan_for_binding};
 use crate::{SparkSqlOptions, configure_spark_sql, plan_query};
@@ -56,7 +56,7 @@ impl PhysicalOptimizerRule for InspectJoinKeys {
             if let Some(projection) = node.downcast_ref::<ProjectionExec>() {
                 for item in projection.expr() {
                     item.expr.apply(|expr| {
-                        if expr.downcast_ref::<ShortCircuitOnNullExpr>().is_some() {
+                        if expr.downcast_ref::<SparkOrderedExpr>().is_some() {
                             self.replacements.fetch_add(1, Ordering::Relaxed);
                         }
                         Ok(TreeNodeRecursion::Continue)
@@ -173,7 +173,7 @@ fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
         return internal_err!("expected a rebuilt projection");
     };
     assert!(rebuilt.preserves_row_error_prefix());
-    assert!(rebuilt.expr()[0].expr.is::<ShortCircuitOnNullExpr>());
+    assert!(rebuilt.expr()[0].expr.is::<SparkOrderedExpr>());
     Ok(())
 }
 
@@ -231,10 +231,8 @@ fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
 }
 
 #[test]
-fn only_an_identical_inexact_scan_filter_can_be_removed() -> Result<()> {
-    use datafusion::logical_expr::{
-        Expr, LogicalPlanBuilder, TableProviderFilterPushDown, TableScanBuilder, TableSource,
-    };
+fn pushdown_keeps_independent_filters_in_their_original_positions() -> Result<()> {
+    use datafusion::logical_expr::{Expr, TableProviderFilterPushDown, TableSource};
 
     struct Source(TableProviderFilterPushDown);
     impl TableSource for Source {
@@ -254,36 +252,14 @@ fn only_an_identical_inexact_scan_filter_can_be_removed() -> Result<()> {
     let nested = concat.call(vec![col("t.s"), lit("!")]);
     let ordered = concat.call(vec![nested, lit("x")]).eq(lit("a!x"));
     let independent = col("t.s").is_not_null();
-    let plan = |support, residual| {
-        let scan = TableScanBuilder::new("t", Arc::new(Source(support)))
-            .with_filters(vec![ordered.clone(), independent.clone()])
-            .build()?;
-        LogicalPlanBuilder::table_scan(scan)?
-            .filter(residual)?
-            .build()
-    };
-    let residual = independent.clone().and(ordered.clone());
-    let original = plan(TableProviderFilterPushDown::Inexact, residual.clone())?;
-    let Some(prepared) = plan_for_binding(&original)? else {
-        return internal_err!("expected a residual filter");
-    };
-    let LogicalPlan::Filter(filter) = prepared.as_ref() else {
-        return internal_err!("lost residual filter");
-    };
-    assert_eq!(filter.predicate, residual);
-    let LogicalPlan::TableScan(scan) = filter.input.as_ref() else {
-        return internal_err!("expected a scan below the filter");
-    };
-    assert_eq!(scan.filters, std::slice::from_ref(&independent));
-
-    // Finding the same call inside OR is insufficient. The other branch
-    // could admit rows which the original scan would have rejected.
-    let weaker = independent.clone().or(ordered.clone());
-    for unsafe_plan in [
-        plan(TableProviderFilterPushDown::Inexact, weaker)?,
-        plan(TableProviderFilterPushDown::Exact, residual)?,
-    ] {
-        assert!(plan_for_binding(&unsafe_plan).is_err());
+    use TableProviderFilterPushDown::{Exact, Inexact, Unsupported};
+    for support in [Exact, Inexact] {
+        let guarded = super::GuardedSource(Arc::new(Source(support.clone())));
+        let mixed = independent.clone().or(ordered.clone());
+        assert_eq!(
+            guarded.supports_filters_pushdown(&[&ordered, &independent, &mixed])?,
+            [Unsupported, support, Unsupported],
+        );
     }
     Ok(())
 }

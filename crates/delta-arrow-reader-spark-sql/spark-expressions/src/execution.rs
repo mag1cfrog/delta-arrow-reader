@@ -5,13 +5,16 @@ use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
 use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, new_null_array};
-use datafusion::arrow::compute::filter_record_batch;
+use datafusion::arrow::compute::{filter_record_batch, kernels::nullif::nullif, not};
 use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::{Result, ScalarValue, exec_err};
+use datafusion::common::{Result, ScalarValue, exec_err, internal_datafusion_err};
 use datafusion::logical_expr::{ColumnarValue, ScalarFunctionArgs, ScalarUDF, Volatility};
-use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
+use datafusion::physical_expr::{
+    PhysicalExpr, ScalarFunctionExpr,
+    expressions::{Column, Literal},
+};
 use datafusion::physical_expr_common::utils::scatter;
 
 /// Evaluate operands from left to right. The original UDF assembles
@@ -38,23 +41,78 @@ impl ShortCircuitOnNullExpr {
     }
 }
 
-// DataFusion's evaluate_selection may return a scalar unchanged or turn
-// TRUE into the selection bitmap. Expand on the compact batch first so
-// skipped rows always become NULL, including for boolean literals.
-fn evaluate_operand(
-    input: &dyn PhysicalExpr,
-    batch: &RecordBatch,
-    mask: Option<&BooleanArray>,
-) -> Result<ArrayRef> {
-    let selected;
-    let batch = if let Some(mask) = mask {
-        selected = filter_record_batch(batch, mask)?;
-        &selected
-    } else {
-        batch
-    };
-    let value = input.evaluate(batch)?;
-    let rows = batch.num_rows();
+// The selection only shrinks. Rows that have already produced a NULL stay
+// NULL when we scatter a computed value or mask a column. The selected
+// batch can therefore be reused until the number of active rows changes.
+#[derive(Default)]
+struct Selection {
+    mask: Option<BooleanArray>,
+    compact: Option<RecordBatch>,
+}
+
+impl Selection {
+    fn update(&mut self, values: &ArrayRef) {
+        let mask = values
+            .logical_nulls()
+            .filter(|nulls| nulls.null_count() > 0)
+            .map(|nulls| BooleanArray::new(nulls.inner().clone(), None));
+        if let Some(batch) = &self.compact
+            && mask.as_ref().map(BooleanArray::true_count) != Some(batch.num_rows())
+        {
+            self.compact = None;
+        }
+        self.mask = mask;
+    }
+
+    fn evaluate(
+        &mut self,
+        input: &dyn PhysicalExpr,
+        batch: &RecordBatch,
+        evaluate: &mut impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
+    ) -> Result<ArrayRef> {
+        let Some(mask) = &self.mask else {
+            let (value, rows) = evaluate(input, batch)?;
+            if rows > batch.num_rows() {
+                return Err(internal_datafusion_err!(
+                    "Operand prefix exceeds the input batch"
+                ));
+            }
+            return expand(value, rows);
+        };
+        if let Some(literal) = input.downcast_ref::<Literal>() {
+            let selected = expand(
+                ColumnarValue::Scalar(literal.value().clone()),
+                mask.true_count(),
+            )?;
+            return scatter(mask, selected.as_ref());
+        }
+        if let Some(column) = input.downcast_ref::<Column>() {
+            let values = column
+                .evaluate(batch)?
+                .into_array_of_size(batch.num_rows())?;
+            return Ok(nullif(values.as_ref(), &not(mask)?)?);
+        }
+        let compact = match &self.compact {
+            Some(selected) => selected,
+            None => self.compact.insert(filter_record_batch(batch, mask)?),
+        };
+        let (value, rows) = evaluate(input, compact)?;
+        if rows == compact.num_rows() {
+            return scatter(mask, expand(value, rows)?.as_ref());
+        }
+        // The first failed row in the compact batch is the next set bit
+        // after all successful rows. Include skipped rows before that bit.
+        let end =
+            mask.values().set_indices().nth(rows).ok_or_else(|| {
+                internal_datafusion_err!("Operand prefix exceeds the selected rows")
+            })?;
+        scatter(&mask.slice(0, end), expand(value, rows)?.as_ref())
+    }
+}
+
+// Expand scalars only on live rows. In particular, skipped boolean literals
+// must become NULL rather than false.
+fn expand(value: ColumnarValue, rows: usize) -> Result<ArrayRef> {
     // Arrow's new_repeated panics when the last 32-bit offset overflows.
     let width = match &value {
         ColumnarValue::Scalar(ScalarValue::Utf8(Some(s))) => s.len(),
@@ -67,11 +125,7 @@ fn evaluate_operand(
             value.data_type()
         );
     }
-    let values = value.into_array_of_size(rows)?;
-    match mask {
-        Some(mask) => scatter(mask, values.as_ref()),
-        None => Ok(values),
-    }
+    value.into_array_of_size(rows)
 }
 
 impl PartialEq for ShortCircuitOnNullExpr {
@@ -120,12 +174,7 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
         self: Arc<Self>,
         inputs: Vec<Arc<dyn PhysicalExpr>>,
     ) -> Result<Arc<dyn PhysicalExpr>> {
-        Ok(Arc::new(Self {
-            inputs,
-            udf: self.udf.clone(),
-            output: self.output.clone(),
-            options: self.options.clone(),
-        }))
+        Ok(Arc::new(self.with_inputs(inputs)))
     }
 
     fn is_volatile_node(&self) -> bool {
@@ -133,35 +182,75 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
     }
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        let rows = batch.num_rows();
-        // None means all rows still need the next operand.
-        let mut active_rows: Option<BooleanArray> = None;
-        let mut args = Vec::with_capacity(self.inputs.len());
+        self.evaluate_prefix_with(batch, |expr, input| {
+            Ok((expr.evaluate(input)?, input.num_rows()))
+        })
+        .map(ColumnarValue::Array)
+    }
+}
+
+impl ShortCircuitOnNullExpr {
+    /// Rebuild the bound call after an optimizer has rewritten its children.
+    pub fn with_inputs(&self, inputs: Vec<Arc<dyn PhysicalExpr>>) -> Self {
+        Self {
+            inputs,
+            udf: self.udf.clone(),
+            output: self.output.clone(),
+            options: self.options.clone(),
+        }
+    }
+
+    /// Evaluate each operand once. The callback supplies its value and the
+    /// number of successful rows in the supplied batch. A shorter prefix
+    /// excludes the failing row. The caller keeps its error and can locate
+    /// that row in the original batch by the length of the returned array.
+    pub fn evaluate_prefix_with(
+        &self,
+        batch: &RecordBatch,
+        mut evaluate: impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
+    ) -> Result<ArrayRef> {
+        let mut selection = Selection::default();
+        let mut rows = batch.num_rows();
+        let mut args: Vec<ColumnarValue> = Vec::with_capacity(self.inputs.len());
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
         for input in &self.inputs {
-            if rows == 0 || active_rows.as_ref().is_some_and(|mask| !mask.has_true()) {
-                return Ok(ColumnarValue::Array(new_null_array(
-                    self.output.data_type(),
-                    rows,
-                )));
+            if rows == 0 || selection.mask.as_ref().is_some_and(|mask| !mask.has_true()) {
+                return Ok(new_null_array(self.output.data_type(), rows));
             }
-            let value = evaluate_operand(input.as_ref(), batch, active_rows.as_ref())?;
-            // Scattering leaves skipped rows NULL, so the new validity already
-            // includes every earlier mask. Save the operand for the kernel.
-            active_rows = value
-                .logical_nulls()
-                .filter(|nulls| nulls.null_count() > 0)
-                .map(|nulls| BooleanArray::new(nulls.inner().clone(), None));
+            let prefix;
+            let batch = if rows == batch.num_rows() {
+                batch
+            } else {
+                prefix = batch.slice(0, rows);
+                &prefix
+            };
+            let value = selection.evaluate(input.as_ref(), batch, &mut evaluate)?;
+            if value.len() < rows {
+                // A later operand may fail on an earlier row. Only that
+                // shorter prefix can be passed to the kernel.
+                rows = value.len();
+                if rows == 0 {
+                    return Ok(new_null_array(self.output.data_type(), 0));
+                }
+                for arg in &mut args {
+                    if let ColumnarValue::Array(array) = arg {
+                        *array = array.slice(0, rows);
+                    }
+                }
+            }
+            selection.update(&value);
             args.push(ColumnarValue::Array(value));
             arg_fields.push(input.return_field(batch.schema_ref())?);
         }
-        self.udf.invoke_with_args(ScalarFunctionArgs {
-            args,
-            arg_fields,
-            number_rows: rows,
-            return_field: self.output.clone(),
-            config_options: self.options.clone(),
-        })
+        self.udf
+            .invoke_with_args(ScalarFunctionArgs {
+                args,
+                arg_fields,
+                number_rows: rows,
+                return_field: self.output.clone(),
+                config_options: self.options.clone(),
+            })?
+            .into_array_of_size(rows)
     }
 }
 
@@ -171,6 +260,7 @@ mod tests {
     use datafusion::arrow::array::{Int32Array, StringArray};
     use datafusion::arrow::compute::kernels::numeric::mul;
     use datafusion::arrow::datatypes::DataType;
+    use datafusion::common::internal_err;
     use datafusion::logical_expr::create_udf;
     use datafusion::physical_expr::expressions::{CastExpr, Column, Literal};
 
@@ -188,7 +278,13 @@ mod tests {
             ScalarValue::Boolean(None),
         ] {
             let input = Literal::new(scalar.clone());
-            let output = evaluate_operand(&input, &batch, Some(&mask))?;
+            let mut selection = Selection {
+                mask: Some(mask.clone()),
+                compact: None,
+            };
+            let output = selection.evaluate(&input, &batch, &mut |_, _| {
+                internal_err!("a literal should not filter the batch")
+            })?;
             assert!(output.is_null(0), "{scalar:?}");
             assert_eq!(ScalarValue::try_from_array(&output, 1)?, scalar);
         }
@@ -196,13 +292,63 @@ mod tests {
     }
 
     #[test]
+    fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
+        let batch = RecordBatch::try_from_iter([
+            (
+                "n",
+                Arc::new(Int32Array::from(vec![1, 2, 3, 4])) as ArrayRef,
+            ),
+            (
+                "s",
+                Arc::new(StringArray::from(vec!["a", "b", "c", "d"])) as ArrayRef,
+            ),
+        ])?;
+        let mut selection = Selection::default();
+        selection
+            .update(&(Arc::new(Int32Array::from(vec![None, Some(1), None, Some(2)])) as ArrayRef));
+        let column = Column::new("n", 0);
+        let masked = selection.evaluate(&column, &batch, &mut |_, _| {
+            internal_err!("unexpected callback")
+        })?;
+        assert_eq!(
+            masked.as_ref(),
+            &Int32Array::from(vec![None, Some(2), None, Some(4)]) as &dyn Array
+        );
+        assert!(selection.compact.is_none());
+        let computed = CastExpr::new(Arc::new(column), DataType::Int64, None);
+        let mut calls = 0;
+        let mut previous = None;
+        let mut evaluate = |expr: &dyn PhysicalExpr, input: &RecordBatch| {
+            calls += 1;
+            if let Some(previous) = &previous {
+                assert!(Arc::ptr_eq(previous, input.column(1)));
+            }
+            previous = Some(input.column(1).clone());
+            Ok((expr.evaluate(input)?, input.num_rows()))
+        };
+        for _ in 0..2 {
+            let values = selection.evaluate(&computed, &batch, &mut evaluate)?;
+            selection.update(&values);
+        }
+        assert_eq!(calls, 2);
+        // A failure on compact row 1 corresponds to input row 3. Earlier
+        // skipped positions remain NULL in the successful prefix.
+        let values = selection.evaluate(&computed, &batch, &mut |_, _| {
+            Ok((ColumnarValue::Scalar(ScalarValue::Int64(Some(2))), 1))
+        })?;
+        assert_eq!(
+            values.as_ref(),
+            &datafusion::arrow::array::Int64Array::from(vec![None, Some(2), None]) as &dyn Array
+        );
+        selection.update(&values);
+        assert!(selection.compact.is_none());
+        Ok(())
+    }
+
+    #[test]
     fn oversized_live_literal_returns_an_error() -> Result<()> {
-        let batch = RecordBatch::try_from_iter([(
-            "s",
-            Arc::new(Int32Array::from(vec![1; 8192])) as ArrayRef,
-        )])?;
-        let literal = Literal::new(ScalarValue::Utf8(Some("x".repeat(262_144))));
-        let result = evaluate_operand(&literal, &batch, None);
+        let literal = ScalarValue::Utf8(Some("x".repeat(262_144)));
+        let result = expand(ColumnarValue::Scalar(literal), 8192);
         assert!(result.is_err_and(|err| err.to_string().contains("32-bit offset")));
         Ok(())
     }

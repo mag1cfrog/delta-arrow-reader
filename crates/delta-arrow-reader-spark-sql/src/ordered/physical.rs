@@ -25,7 +25,7 @@ use datafusion::physical_plan::{
 };
 use spark_expressions::ShortCircuitOnNullExpr;
 
-use super::short_circuits_on_any_null;
+use super::{SparkOrderedExpr, needs_ordered_binding};
 
 type PhysicalInput = Arc<dyn PhysicalExpr>;
 type Plan = Arc<dyn ExecutionPlan>;
@@ -59,7 +59,7 @@ impl PhysicalOptimizerRule for BindOrderedCalls {
 // A bare column or literal is already a value, so there is no work to skip.
 fn unbound_short_circuit_call(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
     let call = expr.downcast_ref::<ScalarFunctionExpr>()?;
-    if !short_circuits_on_any_null(call.fun()) {
+    if !needs_ordered_binding(call.fun()) {
         return None;
     }
     call.args()
@@ -125,7 +125,9 @@ fn bind_expression(expr: &PhysicalInput, schema: &Schema) -> Result<PhysicalInpu
                 return Ok(Transformed::no(e));
             };
             let bound = ShortCircuitOnNullExpr::from_call(call, schema)?;
-            Ok(Transformed::yes(Arc::new(bound) as PhysicalInput))
+            Ok(Transformed::yes(
+                Arc::new(SparkOrderedExpr(bound)) as PhysicalInput
+            ))
         })?
         .data)
 }

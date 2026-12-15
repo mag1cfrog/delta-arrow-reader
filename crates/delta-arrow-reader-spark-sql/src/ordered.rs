@@ -2,6 +2,8 @@
 //! to right. Keep their operands visible until DataFusion assigns slots.
 
 mod physical;
+mod prefix;
+mod scan;
 #[cfg(test)]
 mod tests;
 
@@ -17,9 +19,8 @@ use datafusion::common::tree_node::{
 use datafusion::common::{Column, DFSchemaRef, Result, internal_err, plan_err};
 use datafusion::execution::context::QueryPlanner;
 use datafusion::execution::{SessionState, SessionStateBuilder};
-use datafusion::logical_expr::utils::split_conjunction;
+use datafusion::logical_expr::ScalarUDF;
 use datafusion::logical_expr::{Expr, LogicalPlan, Projection, expr_rewriter::NamePreserver};
-use datafusion::logical_expr::{ScalarUDF, TableProviderFilterPushDown};
 use datafusion::physical_plan::ExecutionPlan;
 use sail_logical_plan::{
     repartition::RequiredDistributionNode,
@@ -29,14 +30,18 @@ use sail_plan::expression_errors::SparkSqlExpressionSemantics;
 use sail_plan::function::SparkConcat;
 use sail_plan::physical_plan::SparkQueryPlanner;
 
+pub use prefix::SparkOrderedExpr;
+use scan::GuardedSource;
+pub(super) use scan::protect_scan_filters;
+
 use self::physical::BindOrderedCalls;
 pub(super) use self::physical::validate_physical_plan;
 
-// Logical preparation, physical binding and validation must agree on which
-// calls can skip operands. Opt in by resolved type, so a native or user UDF
-// with the same name keeps its own evaluation rules. A new kernel must accept
-// NULLs at the skipped row positions and support left-to-right evaluation.
-fn short_circuits_on_any_null(udf: &ScalarUDF) -> bool {
+// This selects the host rewrite. DataFusion's short_circuits_on_any_null_argument
+// selects a separate evaluator for SLICE. A call must have only one owner.
+// Match the resolved type so a host UDF with the same name keeps its own
+// evaluation rules. The kernel must accept NULLs at skipped positions.
+fn needs_ordered_binding(udf: &ScalarUDF) -> bool {
     udf.inner().is::<SparkConcat>()
 }
 
@@ -80,12 +85,15 @@ impl QueryPlanner for SparkExpressionPlanner {
     }
 }
 
-// Return None for an ordinary query. Borrow the plan when only the physical
-// rule is needed. Clone it only to prepare scan filters or operator inputs.
+// Borrow the optimized plan when only physical binding is needed. Clone it
+// only to restore guarded sources or project operator inputs.
 fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> {
     let mut bind = false;
     let mut prepare = false;
     plan.apply_with_subqueries(|node| {
+        if let LogicalPlan::TableScan(scan) = node {
+            prepare |= scan.source.is::<GuardedSource>();
+        }
         let found = node.apply_expressions(|expr| {
             Ok(if contains_ordered_call(expr)? {
                 Stop
@@ -97,7 +105,7 @@ fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> 
             return Ok(Continue);
         }
         bind = true;
-        if needs_projection(node) || matches!(node, LogicalPlan::TableScan(_)) {
+        if needs_projection(node) {
             prepare = true;
         } else if !matches!(
             node,
@@ -112,58 +120,22 @@ fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> 
         }
         Ok(Continue)
     })?;
-    if !bind {
+    if !bind && !prepare {
         return Ok(None);
     }
     if !prepare {
         return Ok(Some(Cow::Borrowed(plan)));
     }
-    let prepared = plan
-        .clone()
-        .transform_down_up_with_subqueries(prepare_scan_filters, project_inputs)?;
-    Ok(Some(Cow::Owned(prepared.data)))
-}
-
-// PushDownFilter copies inexact predicates into the scan and keeps a filter
-// above it. Remove only a duplicate whose full predicate still runs there.
-// Walk top down so an unprotected scan is rejected before the provider sees it.
-fn prepare_scan_filters(node: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
-    if let LogicalPlan::TableScan(scan) = &node {
-        for predicate in &scan.filters {
-            if contains_ordered_call(predicate)? {
-                return plan_err!("unsupported ordered Spark call in {}", node.display());
-            }
-        }
-    }
-    let LogicalPlan::Filter(mut filter) = node else {
-        return Ok(Transformed::no(node));
-    };
-    let LogicalPlan::TableScan(scan) = filter.input.as_ref() else {
-        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
-    };
-    if scan.filters.is_empty() || scan.fetch.is_some() || scan.skip.is_some() {
-        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
-    }
-    let residuals = split_conjunction(&filter.predicate);
-    let mut retained = Vec::with_capacity(scan.filters.len());
-    for predicate in &scan.filters {
-        if contains_ordered_call(predicate)?
-            && !predicate.is_volatile()
-            && residuals.contains(&predicate)
-            && scan.source.supports_filters_pushdown(&[predicate])?
-                == [TableProviderFilterPushDown::Inexact]
+    let prepared = plan.clone().transform_up_with_subqueries(|mut node| {
+        if let LogicalPlan::TableScan(scan) = &mut node
+            && let Some(source) = scan.source.downcast_ref::<GuardedSource>()
         {
-            continue;
+            scan.source = source.0.clone();
+            return Ok(Transformed::yes(node));
         }
-        retained.push(predicate.clone());
-    }
-    if retained.len() == scan.filters.len() {
-        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
-    }
-    let mut scan = scan.clone();
-    scan.filters = retained;
-    filter.input = Arc::new(LogicalPlan::TableScan(scan));
-    Ok(Transformed::yes(LogicalPlan::Filter(filter)))
+        project_inputs(node)
+    })?;
+    Ok(Some(Cow::Owned(prepared.data)))
 }
 
 fn contains_ordered_call(root: &Expr) -> Result<bool> {
@@ -171,7 +143,7 @@ fn contains_ordered_call(root: &Expr) -> Result<bool> {
         let Expr::ScalarFunction(call) = expr else {
             return Ok(false);
         };
-        Ok(short_circuits_on_any_null(&call.func)
+        Ok(needs_ordered_binding(&call.func)
             && call
                 .args
                 .iter()

@@ -3,7 +3,7 @@
 use std::sync::Arc;
 
 use arrow::array::{Array, ArrayRef, AsArray, Int32Array, ListArray, StringArray};
-use arrow::datatypes::{DataType, Field, Int64Type, Schema};
+use arrow::datatypes::{DataType, Field, Float64Type, Int64Type, Schema};
 use arrow::record_batch::RecordBatch;
 use datafusion::common::tree_node::TreeNode;
 use datafusion::datasource::MemTable;
@@ -213,11 +213,22 @@ async fn built_in_array_operands_keep_errors_before_a_literal_null() -> TestResu
         "arrays",
         RecordBatch::try_from_iter([
             ("a", Arc::new(values) as ArrayRef),
+            (
+                "aa",
+                Arc::new(ListArray::from_iter_primitive::<Float64Type, _, _>([Some(
+                    vec![Some(1.0)],
+                )])) as ArrayRef,
+            ),
             ("z", Arc::new(Int32Array::from(vec![0])) as ArrayRef),
         ])?,
     )?;
     for (args, message) in [
         ("1/z, NULL, element_at(a, 1)", "divide by zero"),
+        ("1/z, NULL, element_at(a, 0)", "divide by zero"),
+        (
+            "1/z, NULL, arrays_overlap(aa, array(1.0D))",
+            "divide by zero",
+        ),
         ("1/z, NULL, size(slice(a, 1, z))", "divide by zero"),
         ("element_at(a, 3), NULL", "out of bounds"),
     ] {
@@ -254,6 +265,166 @@ async fn built_in_array_operands_keep_errors_before_a_literal_null() -> TestResu
         "{error}"
     );
     assert_eq!(rows(&ctx, plan(&ctx, sql, false).await?).await?, [[None]]);
+    Ok(())
+}
+
+#[tokio::test]
+async fn slice_checks_completed_rows_before_a_later_concat_failure() -> TestResult {
+    let input = RecordBatch::try_from_iter([
+        (
+            "s",
+            Arc::new(StringArray::from(vec!["0", "bad"])) as ArrayRef,
+        ),
+        ("z", Arc::new(Int32Array::from(vec![0, 1])) as ArrayRef),
+    ])?;
+    for batches in [
+        vec![input.clone()],
+        vec![input.slice(0, 1), input.slice(1, 1)],
+    ] {
+        let ctx = SessionContext::new_with_state(builder(32).build());
+        ctx.register_table(
+            "t",
+            Arc::new(MemTable::try_new(input.schema(), vec![batches])?),
+        )?;
+        for expr in [
+            "slice(concat(array(CAST(s AS INT)), array(2)), z, 1)",
+            "slice(array(1), CAST(concat(CAST(s AS INT), '') AS INT), 1)",
+        ] {
+            let sql = format!("SELECT {expr} FROM t");
+            let physical = plan(&ctx, &sql, true).await?;
+            let error = rows(&ctx, physical)
+                .await
+                .err()
+                .ok_or("expected an invalid SLICE start")?;
+            assert!(
+                error
+                    .to_string()
+                    .contains("[INVALID_PARAMETER_VALUE.START]"),
+                "{sql}: {error}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn slice_selects_rows_before_concat_reports_its_first_failure() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    ctx.register_batch(
+        "t",
+        RecordBatch::try_from_iter([
+            (
+                "s",
+                Arc::new(StringArray::from(vec!["first_bad", "0", "last_bad"])) as ArrayRef,
+            ),
+            ("z", Arc::new(Int32Array::from(vec![-1, 0, 1])) as ArrayRef),
+        ])?,
+    )?;
+    // The first array is NULL, so its start is skipped. The second start
+    // is zero and must fail before the last row's invalid cast.
+    let sql = "SELECT slice(if(z < 0, CAST(NULL AS ARRAY<INT>), array(1)),
+                            CAST(concat(CAST(s AS INT), '') AS INT), 1) FROM t";
+    for ansi in [true, false] {
+        let physical = plan(&ctx, sql, ansi).await?;
+        let error = rows(&ctx, physical)
+            .await
+            .err()
+            .ok_or("expected an invalid SLICE start")?;
+        assert!(
+            error
+                .to_string()
+                .contains("[INVALID_PARAMETER_VALUE.START]"),
+            "{sql}: {error}"
+        );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn concat_preserves_constant_lookup_errors_and_skips_user_errors() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        for (operand, expected) in [
+            ("element_at(array(1L), 3)", ansi.then_some("out of bounds")),
+            ("element_at(array(1), 0)", Some("index 0 is invalid")),
+            ("try_element_at(array(1), 0)", Some("index 0 is invalid")),
+            ("element_at(CAST(NULL AS ARRAY<INT>), 0)", None),
+            ("element_at(array(1), CAST(NULL AS INT))", None),
+            ("try_element_at(array(1), 3)", None),
+            ("CAST(raise_error('oops') AS INT)", None),
+            (
+                "CAST(raise_error('oops') AS INT), 1/0",
+                ansi.then_some("Divide by zero"),
+            ),
+        ] {
+            let sql = format!("SELECT concat(NULL, {operand}) FROM masks");
+            let result = async { rows(&ctx, plan(&ctx, &sql, ansi).await?).await }.await;
+            if let Some(message) = expected {
+                let error = result
+                    .err()
+                    .ok_or_else(|| format!("expected {message} for {sql}"))?;
+                assert!(error.to_string().contains(message), "{sql}: {error}");
+            } else {
+                assert_eq!(result?, [[None], [None]], "{sql}, ANSI={ansi}");
+            }
+        }
+        let invalid = "concat(NULL, element_at(array(1), 0))";
+        for sql in [
+            format!("SELECT {invalid} FROM masks LIMIT 0"),
+            format!("SELECT {invalid} FROM (SELECT * FROM masks LIMIT 0)"),
+        ] {
+            assert!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?.is_empty(),
+                "{sql}"
+            );
+        }
+        let sql = "SELECT concat(NULL, element_at(array(1), NULL))";
+        let err = plan(&ctx, sql, ansi)
+            .await
+            .err()
+            .ok_or("expected an untyped index error")?;
+        assert!(
+            err.to_string()
+                .contains("DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"),
+            "{err}"
+        );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn array_constructors_with_a_column_need_a_live_row_to_fail() -> TestResult {
+    // Follow Spark's generated CONCAT evaluation. See 2076-concat-join.md
+    // for Spark 4.2's fallback when generated Java fails to compile.
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        for index in [0, 3] {
+            let lookup = format!("element_at(array(z), {index})");
+            let sql = format!("SELECT concat(NULL, {lookup}) FROM masks");
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[None], [None]]
+            );
+            let empty = format!("SELECT concat({lookup}, NULL) FROM masks WHERE z < 0");
+            assert!(
+                rows(&ctx, plan(&ctx, &empty, ansi).await?)
+                    .await?
+                    .is_empty()
+            );
+            let sql = format!("SELECT concat(1/z, NULL, {lookup}) FROM masks");
+            let physical = plan(&ctx, &sql, ansi).await?;
+            let result = rows(&ctx, physical).await;
+            if ansi {
+                let error = result.err().ok_or("the first row should divide by zero")?;
+                assert!(
+                    error.to_string().to_lowercase().contains("divide by zero"),
+                    "{sql}: {error}"
+                );
+            } else {
+                assert_eq!(result?, [[None], [None]]);
+            }
+        }
+    }
     Ok(())
 }
 
@@ -343,6 +514,8 @@ async fn csv_scan_leaves_computed_predicates_to_the_ordered_filter() -> TestResu
     .await?;
     for predicate in [
         "concat(z + 1, 'x') = '2x'",
+        "concat(z + 1, 'x') = '2x' OR concat(z + 1, 'x') = '3x'",
+        "concat(s, CAST(1/z AS STRING)) = 'a1.0' AND concat(s, CAST(1/z AS STRING)) IS NOT NULL",
         "z > 0 AND concat(CAST(z AS STRING), 'x') = '1x'",
         "concat(s, CAST(1/z AS STRING)) = 'a1.0'",
     ] {
@@ -354,6 +527,38 @@ async fn csv_scan_leaves_computed_predicates_to_the_ordered_filter() -> TestResu
                 "{sql}, ANSI={ansi}"
             );
         }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn partition_filters_keep_unprojected_inputs_until_after_filtering() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    let schema = Schema::new(vec![Field::new("z", DataType::Int32, true)]);
+    ctx.register_csv(
+        "part",
+        concat!(env!("CARGO_MANIFEST_DIR"), "/tests/concat/partitioned/"),
+        CsvReadOptions::new()
+            .schema(&schema)
+            .has_header(true)
+            .table_partition_cols(vec![("p".into(), DataType::Int32)]),
+    )
+    .await?;
+    for ansi in [true, false] {
+        for suffix in ["", " LIMIT 1", " AND z > 0"] {
+            let sql = format!("SELECT z FROM part WHERE concat(p + 1, 'x') = '2x'{suffix}");
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("1")]],
+                "{sql}"
+            );
+        }
+        // Optimization can remove the only CONCAT and still leave the scan.
+        let sql = "SELECT z FROM part WHERE concat('a','b') = 'ab' AND p = 1";
+        assert_eq!(
+            rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
+            [[text("1")]]
+        );
     }
     Ok(())
 }
