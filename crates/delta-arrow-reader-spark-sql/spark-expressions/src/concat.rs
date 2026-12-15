@@ -33,6 +33,10 @@ pub trait ConcatSupport:
     /// Whether a native extension requires the whole-call NULL fold.
     /// Built-ins can defer their own folding without hiding sibling errors.
     fn is_opaque_extension(&self, udf: &ScalarUDF) -> bool;
+    /// Some deterministic calls, such as SQL raise_error, still need a live row.
+    fn requires_live_row(_udf: &ScalarUDF) -> bool {
+        false
+    }
     /// Render Spark timestamps as strings using the requested Arrow offset width.
     fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef>;
     /// Return SUBSTRING bodies that do not reference their lambda parameters.
@@ -464,6 +468,7 @@ impl<S: ConcatSupport> Concat<S> {
             | Expr::SimilarTo(_) => true,
             Expr::ScalarFunction(function) => {
                 function.func.signature().volatility != Volatility::Volatile
+                    && !S::requires_live_row(&function.func)
             }
             _ => return Ok(ConstantState::default()),
         };

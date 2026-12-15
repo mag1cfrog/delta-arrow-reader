@@ -8,6 +8,7 @@ use datafusion::common::Result;
 use datafusion::logical_expr::{Expr, ScalarUDF};
 use datafusion_common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion_expr::registry::FunctionRegistry;
+use sail_function::scalar::misc::raise_error::RaiseError;
 use sail_function::scalar::spark_to_string::value_to_string;
 use sail_function::scalar::string::spark_substring::SparkSubstring;
 use spark_expressions::{Concat, ConcatSupport};
@@ -66,6 +67,12 @@ impl ConcatSupport for SailSupport {
                 .iter()
                 .any(|f| Arc::ptr_eq(f.inner(), udf.inner())),
         }
+    }
+
+    fn requires_live_row(udf: &ScalarUDF) -> bool {
+        udf.inner()
+            .downcast_ref::<RaiseError>()
+            .is_some_and(RaiseError::is_user_error)
     }
 
     fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef> {

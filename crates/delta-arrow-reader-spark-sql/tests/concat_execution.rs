@@ -1,6 +1,7 @@
 //! Regression cases checked against Spark 4.2.0 with ANSI on and off.
 
 use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use arrow::array::{Array, ArrayRef, AsArray, Int32Array, ListArray, StringArray};
 use arrow::datatypes::{DataType, Field, Float64Type, Int64Type, Schema};
@@ -9,6 +10,7 @@ use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::datasource::MemTable;
 use datafusion::datasource::physical_plan::FileScanConfig;
 use datafusion::datasource::source::DataSourceExec;
+use datafusion::logical_expr::{ColumnarValue, Volatility, create_udf};
 use datafusion::physical_plan::{Partitioning, collect, repartition::RepartitionExec};
 use datafusion::prelude::{CsvReadOptions, SessionContext};
 
@@ -388,6 +390,14 @@ async fn concat_preserves_constant_lookup_errors_and_skips_user_errors() -> Test
             ("try_element_at(array(1), 3)", None),
             ("CAST(raise_error('oops') AS INT)", None),
             (
+                "element_at(array(CAST(raise_error('oops') AS INT)), 1)",
+                None,
+            ),
+            (
+                "element_at(array(1), CAST(raise_error('oops') AS INT))",
+                None,
+            ),
+            (
                 "CAST(raise_error('oops') AS INT), 1/0",
                 ansi.then_some("Divide by zero"),
             ),
@@ -423,6 +433,143 @@ async fn concat_preserves_constant_lookup_errors_and_skips_user_errors() -> Test
                 .contains("DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"),
             "{err}"
         );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn empty_scalar_subqueries_skip_constant_lookups_before_folding() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        for sql in [
+            "SELECT (SELECT concat(NULL, element_at(array(1), 0)) LIMIT 0)",
+            "SELECT (SELECT concat(NULL, element_at(array(1), 0)) FROM (SELECT 1 LIMIT 0))",
+            "SELECT (SELECT element_at(array(1), 0) FROM (SELECT 1 LIMIT 0))",
+        ] {
+            assert_eq!(
+                rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
+                [[None]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
+        // Spark checks the constant before simplifying a false predicate.
+        let sql = "SELECT (SELECT concat(NULL, element_at(array(1), 0))
+                   FROM (SELECT * FROM masks WHERE false))";
+        let error = plan(&ctx, sql, ansi)
+            .await
+            .err()
+            .ok_or("expected an index error")?;
+        assert!(error.to_string().contains("index 0 is invalid"), "{error}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn count_prunes_unused_lookups_before_folding() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        for lookup in [
+            "element_at(array(1), 0)",
+            "concat(NULL, element_at(array(1), 0))",
+        ] {
+            let count = format!("SELECT count(*) FROM (SELECT {lookup} AS unused FROM masks)");
+            for sql in [format!("SELECT ({count})"), count] {
+                assert_eq!(
+                    rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                    [[text("2")]],
+                    "{sql}, ANSI={ansi}"
+                );
+            }
+        }
+        let sql = "SELECT count(*) FROM (SELECT element_at(array(1), 0) AS x FROM masks) WHERE x=1";
+        let error = plan(&ctx, sql, ansi)
+            .await
+            .err()
+            .ok_or("expected a live lookup error")?;
+        assert!(error.to_string().contains("index 0 is invalid"), "{error}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_lookup_evaluates_each_operand_once_per_live_row() -> TestResult {
+    let ctx = masks(false)?;
+    // Observe the array and index separately. The outer CONCAT can skip both,
+    // and a NULL array can skip just the index.
+    let observe = |name: &str, ty: DataType| {
+        let count = Arc::new(AtomicUsize::new(0));
+        let rows_read = count.clone();
+        ctx.register_udf(create_udf(
+            name,
+            vec![ty.clone()],
+            ty,
+            Volatility::Volatile,
+            Arc::new(move |args| {
+                let rows = match &args[0] {
+                    ColumnarValue::Array(array) => array.len(),
+                    ColumnarValue::Scalar(_) => 1,
+                };
+                rows_read.fetch_add(rows, Ordering::Relaxed);
+                Ok(args[0].clone())
+            }),
+        ));
+        count
+    };
+    let arrays = observe("observed_array", DataType::new_list(DataType::Int32, true));
+    let indexes = observe("observed_index", DataType::Int32);
+    for ansi in [true, false] {
+        for name in ["element_at", "try_element_at"] {
+            for (expression, counts, expected) in [
+                (
+                    format!("{name}(observed_array(array(z, z)), observed_index(z + 1))"),
+                    (2, 2),
+                    [[text("0")], [text("1")]],
+                ),
+                (
+                    format!("concat(s, {name}(observed_array(array(z)), observed_index(z)))"),
+                    (1, 1),
+                    [[None], [text("a1")]],
+                ),
+                (
+                    format!("{name}(observed_array(if(z = 0, NULL, array(z))), observed_index(z))"),
+                    (2, 1),
+                    [[None], [text("1")]],
+                ),
+            ] {
+                let sql = format!("SELECT {expression} FROM masks");
+                let actual = rows(&ctx, plan(&ctx, &sql, ansi).await?).await?;
+                let reads = (
+                    arrays.swap(0, Ordering::Relaxed),
+                    indexes.swap(0, Ordering::Relaxed),
+                );
+                assert_eq!(reads, counts, "{sql}, ANSI={ansi}");
+                assert_eq!(actual, expected, "{sql}, ANSI={ansi}");
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_lookup_keeps_fallible_inputs_behind_null() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        for name in ["element_at", "try_element_at"] {
+            for args in ["array(CAST(1/z AS INT)), 1", "array(1), CAST(1/z AS INT)"] {
+                let sql = format!("SELECT concat(s, {name}({args})) FROM masks");
+                assert_eq!(
+                    rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                    [[None], [text("a1")]],
+                    "{sql}, ANSI={ansi}"
+                );
+            }
+            let sql = format!("SELECT {name}(array(10, 20), length(s)) FROM masks");
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[None], [text("10")]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
     }
     Ok(())
 }
@@ -468,6 +615,7 @@ async fn constant_arrays_fold_in_spark_order() -> TestResult {
     let ctx = masks(false)?;
     let bad = "array(CAST(1/0 AS INT))";
     let null = "CAST(NULL AS ARRAY<INT>)";
+    let user_error = "array(CAST(raise_error('oops') AS INT))";
     // Spark 4.2 folds an all-constant array CONCAT as a unit. With a column
     // present it first folds independent constants, including those after NULL.
     for (args, fails) in [
@@ -479,6 +627,13 @@ async fn constant_arrays_fold_in_spark_order() -> TestResult {
         (format!("array(z), {null}, {bad}"), true),
         (format!("{null}, array(z), {bad}"), true),
         (format!("{null}, {bad}, array(z)"), true),
+        (format!("{null}, {user_error}, array(1)"), false),
+        (format!("{null}, {user_error}, {bad}"), true),
+        (format!("{null}, {bad}, {user_error}"), true),
+        (
+            format!("{null}, array(element_at({user_error}, 1)), {bad}"),
+            true,
+        ),
     ] {
         let sql = format!("SELECT size(concat({args})) FROM masks");
         let result = plan(&ctx, &sql, true).await;
@@ -496,6 +651,14 @@ async fn constant_arrays_fold_in_spark_order() -> TestResult {
         }
         let legacy = rows(&ctx, plan(&ctx, &sql, false).await?).await?;
         assert_eq!(legacy, [[text("-1")], [text("-1")]], "{sql}");
+    }
+    for ansi in [true, false] {
+        let sql = format!("SELECT concat({null}, {user_error}, array(element_at(array(1), 0)))");
+        let error = plan(&ctx, &sql, ansi)
+            .await
+            .err()
+            .ok_or("expected a constant lookup error")?;
+        assert!(error.to_string().contains("index 0 is invalid"), "{error}");
     }
     Ok(())
 }

@@ -1,10 +1,15 @@
 //! ELEMENT_AT respects ANSI mode while other array and map access keeps its contract.
 
 use std::collections::BTreeSet;
+use std::sync::Arc;
 
+use arrow::array::{ArrayRef, AsArray};
+use arrow::datatypes::{ArrowPrimitiveType, Int32Type, Int64Type};
+use arrow::record_batch::RecordBatch;
 use datafusion::execution::SessionStateBuilder;
+use datafusion::physical_plan::collect;
 use datafusion::prelude::{SessionConfig, SessionContext};
-use delta_arrow_reader_spark_sql::configure_spark_sql;
+use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
 use serde_json::{Value, json};
 
 #[allow(dead_code)]
@@ -171,41 +176,124 @@ async fn element_at_matches_spark_values_and_executed_types() -> TestResult {
     Ok(())
 }
 
-#[tokio::test]
-async fn positive_literal_bigint_lookup_matches_the_bounds_case() -> TestResult {
-    use std::sync::Arc;
-
-    use arrow::array::{ArrayRef, GenericListArray, Int64Array};
-    use arrow::datatypes::{DataType, Int64Type};
-    use arrow::record_batch::RecordBatch;
-    use datafusion::common::cast::as_int64_array;
-    use datafusion::error::Result;
-    use datafusion::physical_plan::{collect, displayable};
-    use delta_arrow_reader_spark_sql::{SparkSqlOptions, plan_query};
-
-    async fn lookup(
-        session: &SessionContext,
-        options: &SparkSqlOptions,
-        sql: &str,
-    ) -> Result<Vec<Option<i64>>> {
-        let query = plan_query(session, sql, options).await?;
-        let plan = query.create_physical_plan(session).await?;
-        assert_eq!(plan.schema().field(0).data_type(), &DataType::Int64);
-        let mut values = Vec::new();
-        for batch in collect(plan, session.task_ctx()).await? {
-            values.extend(as_int64_array(batch.column(0))?.iter());
-        }
-        Ok(values)
-    }
-
-    let session = SessionContext::new_with_state(
+fn lookup_session() -> SessionContext {
+    SessionContext::new_with_state(
         configure_spark_sql(
             SessionStateBuilder::new()
                 .with_default_features()
                 .with_config(SessionConfig::new().with_target_partitions(1)),
         )
         .build(),
-    );
+    )
+}
+
+async fn lookup<T: ArrowPrimitiveType>(
+    session: &SessionContext,
+    options: &SparkSqlOptions,
+    sql: &str,
+) -> datafusion::error::Result<Vec<Option<T::Native>>> {
+    let query = plan_query(session, sql, options).await?;
+    let plan = query.create_physical_plan(session).await?;
+    assert_eq!(plan.schema().field(0).data_type(), &T::DATA_TYPE);
+    let mut values = Vec::new();
+    for batch in collect(plan, session.task_ctx()).await? {
+        values.extend(batch.column(0).as_primitive::<T>().iter());
+    }
+    Ok(values)
+}
+
+#[tokio::test]
+async fn array_indexes_allow_only_spark_int_and_its_narrower_signed_types() -> TestResult {
+    let session = lookup_session();
+    for ansi_mode in [false, true] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..Default::default()
+        };
+        for function in ["element_at", "try_element_at"] {
+            for index in ["1", "CAST(1 AS TINYINT)", "CAST(1 AS SMALLINT)"] {
+                let sql = format!("SELECT {function}(array(7), {index})");
+                assert_eq!(
+                    lookup::<Int32Type>(&session, &options, &sql).await?,
+                    [Some(7)],
+                    "{sql}"
+                );
+            }
+            for index in ["1L", "NULL", "true", "'1'", "1.0", "CAST(1 AS FLOAT)"] {
+                let sql = format!("SELECT {function}(array(7), {index})");
+                let error = plan_query(&session, &sql, &options)
+                    .await
+                    .err()
+                    .ok_or_else(|| format!("expected an invalid index for {sql}"))?;
+                assert!(
+                    error
+                        .to_string()
+                        .contains("DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"),
+                    "{sql}, ANSI={ansi_mode}: {error}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn lookup_uses_the_sliced_list_range_and_child_validity() -> TestResult {
+    use arrow::array::{
+        FixedSizeListArray, Int32Array, LargeListArray, LargeListViewArray, ListArray,
+        ListViewArray,
+    };
+
+    let session = lookup_session();
+    let values = [
+        Some(vec![Some(99), Some(98)]),
+        Some(vec![Some(1), Some(2)]),
+        Some(vec![None, Some(4)]),
+        None,
+        Some(vec![Some(5), Some(6)]),
+    ];
+    let lists: [ArrayRef; 5] = [
+        Arc::new(ListArray::from_iter_primitive::<Int32Type, _, _>(
+            values.clone(),
+        )),
+        Arc::new(LargeListArray::from_iter_primitive::<Int32Type, _, _>(
+            values.clone(),
+        )),
+        Arc::new(ListViewArray::from_iter_primitive::<Int32Type, _, _>(
+            values.clone(),
+        )),
+        Arc::new(LargeListViewArray::from_iter_primitive::<Int32Type, _, _>(
+            values.clone(),
+        )),
+        Arc::new(FixedSizeListArray::from_iter_primitive::<Int32Type, _, _>(
+            values, 2,
+        )),
+    ];
+    for (i, items) in lists.into_iter().enumerate() {
+        let table = format!("sliced_{i}");
+        let index = Int32Array::from(vec![Some(-1), Some(1), Some(0), None]);
+        let input = RecordBatch::try_from_iter([
+            ("items", items.slice(1, 4)),
+            ("idx", Arc::new(index) as ArrayRef),
+        ])?;
+        session.register_batch(table.as_str(), input)?;
+        let sql = format!("SELECT element_at(items, idx) FROM {table}");
+        let options = SparkSqlOptions {
+            ansi_mode: true,
+            ..Default::default()
+        };
+        let actual = lookup::<Int32Type>(&session, &options, &sql).await?;
+        assert_eq!(actual, [Some(2), None, None, None], "{}", items.data_type());
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn positive_literal_bigint_lookup_matches_the_general_lookup() -> TestResult {
+    use arrow::array::{GenericListArray, Int64Array};
+    use datafusion::physical_plan::displayable;
+
+    let session = lookup_session();
     let values = [
         None,
         Some(vec![]),
@@ -255,12 +343,12 @@ async fn positive_literal_bigint_lookup_matches_the_bounds_case() -> TestResult 
                         let direct = format!(
                             "SELECT {function}(items, {index}) FROM {table} WHERE id = {id}"
                         );
-                        let legacy = format!(
+                        let general = format!(
                             "SELECT {function}(CASE WHEN id >= 0 THEN items ELSE NULL END, {index})
                              FROM {table} WHERE id = {id}"
                         );
-                        let direct = lookup(&session, &options, &direct).await;
-                        let legacy = lookup(&session, &options, &legacy).await;
+                        let direct = lookup::<Int64Type>(&session, &options, &direct).await;
+                        let general = lookup::<Int64Type>(&session, &options, &general).await;
                         if id == 1 && ansi_mode && function == "element_at" {
                             assert!(direct.is_err());
                         }
@@ -269,7 +357,7 @@ async fn positive_literal_bigint_lookup_matches_the_bounds_case() -> TestResult 
                         };
                         assert_eq!(
                             direct.map_err(root),
-                            legacy.map_err(root),
+                            general.map_err(root),
                             "{table}, {function}, ANSI = {ansi_mode}, row {id}, index {index}"
                         );
                     }

@@ -1,12 +1,12 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
+mod array_element_at;
 mod bigint_array_literal_index;
 
 use crate::expression_errors::is_locally_evaluable;
 use crate::function::concat::concat_function;
 use datafusion::arrow::datatypes::DataType;
 use datafusion_common::ScalarValue;
-use datafusion_expr::{ExprSchemable, ScalarUDF, cast, expr, lit, when};
-use datafusion_functions::math::expr_fn::abs;
+use datafusion_expr::{ExprSchemable, ScalarUDF, cast, expr, lit};
 use datafusion_functions_nested::expr_fn;
 use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::collection::spark_collection_length::SparkCollectionLength;
@@ -16,6 +16,7 @@ use sail_function::scalar::misc::raise_error::RaiseError;
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{ScalarFunction, ScalarFunctionInput};
 
+pub(crate) use self::array_element_at::ArrayElementAt;
 use self::bigint_array_literal_index::BigIntArrayAtLiteralIndex;
 
 fn size(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
@@ -78,12 +79,17 @@ fn element_at(input: ScalarFunctionInput, is_try: bool) -> PlanResult<expr::Expr
             ))]));
         }
     };
-    let index_type = element.get_type(input.function_context.schema)?;
-    if matches!(index_type, DataType::Int64 | DataType::Null) {
-        return Err(PlanError::AnalysisError(format!(
-            "[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] {name} requires an INT array index, got {index_type}"
-        )));
-    }
+    // Spark widens BYTE and SHORT to INT. A general cast here would also
+    // turn a string, fractional value or Boolean into an array index.
+    let element = match element.get_type(input.function_context.schema)? {
+        DataType::Int32 => element,
+        DataType::Int8 | DataType::Int16 => cast(element, DataType::Int32),
+        other => {
+            return Err(PlanError::AnalysisError(format!(
+                "[DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE] {name} requires an INT array index, got {other}"
+            )));
+        }
+    };
     let literal_index = match &element {
         expr::Expr::Literal(ScalarValue::Int32(index), _) => *index,
         _ => None,
@@ -101,29 +107,17 @@ fn element_at(input: ScalarFunctionInput, is_try: bool) -> PlanResult<expr::Expr
         })
         .call(vec![collection]));
     }
-    let zero = format!(
-        "{name}: the index 0 is invalid. An index shall be either < 0 or > 0 (the first element has index 1)"
-    );
-    let bounds = "element_at: the index is out of bounds";
-    // Only constant lookups participate in Spark's array error preparation.
-    // Even ARRAY(z) with a known length needs an input row to fail.
+    // A CASE would repeat each operand in the NULL check, bounds check and
+    // lookup. The optimizer can then lift a failing operand out of its parent.
+    // Only a lookup independent of its input may fail during preparation.
     let constant =
         is_locally_evaluable(&collection, false)? && is_locally_evaluable(&element, false)?;
-    let error = ScalarUDF::from(if constant {
-        RaiseError::new_array_index_error()
-    } else {
-        RaiseError::new()
-    });
-    let missing = if strict {
-        error.call(vec![lit(bounds)])
-    } else {
-        lit(ScalarValue::Null)
-    };
-    let length = expr_fn::array_length(collection.clone());
-    Ok(when(collection.clone().is_null(), lit(ScalarValue::Null))
-        .when(element.clone().eq(lit(0)), error.call(vec![lit(zero)]))
-        .when(abs(element.clone()).not_between(lit(1), length), missing)
-        .otherwise(expr_fn::array_element(collection, element))?)
+    Ok(ScalarUDF::from(ArrayElementAt {
+        name,
+        strict,
+        constant,
+    })
+    .call(vec![collection, element]))
 }
 
 pub(super) fn list_built_in_collection_functions() -> Vec<(&'static str, ScalarFunction)> {

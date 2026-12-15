@@ -32,12 +32,12 @@ use crate::function::float_keys::NormalizeNestedFloatKeys;
 use crate::function::result_coercion::{
     has_coalesce_declaration_cast, prune_coalesce_declaration_cast,
 };
-use crate::function::scalar::SparkArraySlice;
 use crate::function::scalar::conditional::SparkNullIf;
 use crate::function::scalar::math::{
     FusedDecimalDivide, SparkCheckedDivide, SparkCheckedModulo, SparkIntegerDivide,
     SparkNullIfZero, guard_cast_arithmetic, integer_divide_args,
 };
+use crate::function::scalar::{ArrayElementAt, SparkArraySlice};
 use crate::function::scalar::{lower_runtime_regexp_extract, lower_runtime_substring};
 use crate::function::scalar::{
     prepare_stored_array_projection, preserve_local_case_conversion,
@@ -230,9 +230,16 @@ fn arithmetic_candidate(expr: &Expr, schema: &DFSchemaRef) -> Result<bool> {
 
 fn array_index_error_candidate(expr: &Expr) -> Result<bool> {
     expr.exists(|expr| {
-        Ok(matches!(expr, Expr::ScalarFunction(function)
-        if function.func.inner().downcast_ref::<RaiseError>()
-            .is_some_and(RaiseError::is_array_index_error)))
+        let Expr::ScalarFunction(function) = expr else {
+            return Ok(false);
+        };
+        let udf = function.func.inner();
+        Ok(udf
+            .downcast_ref::<RaiseError>()
+            .is_some_and(RaiseError::is_array_index_error)
+            || udf
+                .downcast_ref::<ArrayElementAt>()
+                .is_some_and(|lookup| lookup.constant))
     })
 }
 
@@ -766,6 +773,11 @@ impl PrepareSparkExpressions {
                     Ok(matches!(expr, Expr::ScalarSubquery(subquery) if !subquery.outer_ref_columns.is_empty()))
                 })?;
                 has_array_index_errors |= is_spark_query && array_index_error_candidate(expr)?;
+                // COUNT(*) can discard a lookup in a child projection. Prune
+                // it before folding, including inside scalar subqueries.
+                // Only index errors are strict here. A nested SQL raise_error
+                // still needs a live row.
+                needs_reachability_check |= has_array_index_errors;
                 check_preparation_errors |= has_array_index_errors || arithmetic_candidate(expr, node.schema())?;
                 has_slice_parameters |= expr.exists(|expr| {
                     Ok(matches!(expr, Expr::ScalarFunction(f) if f.func.inner().is::<SparkArraySlice>()))
@@ -3850,11 +3862,6 @@ impl Prepare {
                 if !local
                     && matches!(expr, Expr::Case(_))
                     && !preparation_error_candidate(&expr, schema, self.spark_array_index_errors)?
-                    // A non-nullable array can make the zero-index branch
-                    // unconditional. Keep its column dependency until the
-                    // enclosing expression decides which rows reach it.
-                    && !expr.exists(|child| Ok(matches!(child, Expr::ScalarFunction(f)
-                        if f.func.inner().is::<RaiseError>())))?
                     && let Ok(simplified) = ExprSimplifier::new(info.clone()).simplify(expr.clone())
                 {
                     return Ok(Transformed::yes(simplified));
@@ -3872,7 +3879,7 @@ impl Prepare {
         config: &OptimizerContext,
     ) -> Result<LogicalPlan> {
         Ok(plan
-            .transform_up(|node| {
+            .transform_up_with_subqueries(|node| {
                 let pruned = self.prune_limit_zero(node, true)?;
                 if pruned.transformed {
                     return Ok(pruned);
@@ -3914,7 +3921,13 @@ impl Prepare {
             };
             let pruned = self.prune_projections(pruned, &config, false)?;
             let pruned = if self.spark_array_index_errors
-                && pruned.exists(|node| Ok(matches!(node, LogicalPlan::Limit(_))))?
+                && pruned.apply_with_subqueries(|node| {
+                    Ok(if matches!(node, LogicalPlan::Limit(_)) {
+                        TreeNodeRecursion::Stop
+                    } else {
+                        TreeNodeRecursion::Continue
+                    })
+                })? == TreeNodeRecursion::Stop
             {
                 self.prune_empty_lookup_inputs(pruned, &config)?
             } else {
