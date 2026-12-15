@@ -419,7 +419,9 @@ the registry build of `datafusion-functions-aggregate`.
 | DataFusion Spark | 56.1.0 | Reuse fixed WIDTH_BUCKET bounds and literal JSON_TUPLE keys within a batch |
 | DataFusion datasource | 56.0.0 | Use the full table width when mapping filters through projections on custom file sources |
 | DataFusion SQL | 56.0.0 | Distinguish explicit NULL RANGE bounds from UNBOUNDED when generating SQL |
-| Arrow array, arithmetic and cast crates | 60.2.0 | Handle checked arithmetic, binary slices and strict string parsing up to the first error |
+| Arrow array | 60.2.0 | Format checked integer overflow errors outside the hot loop |
+| Arrow arithmetic | 60.2.0 | Set the output length once for fallible operations on arrays without NULLs. See the [release comparison for #1990](benches/arrow_arith_1990/README.md). |
+| Arrow cast | 60.2.0 | Handle binary slices and strict string parsing up to the first error |
 | lexical-parse-float | 1.0.6 | Hexadecimal floating-point parsing used by Spark string casts |
 | xot | 0.31.2 | Standard iterators for level order, namespace lookup and serialization |
 
