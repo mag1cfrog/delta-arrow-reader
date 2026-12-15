@@ -1,4 +1,5 @@
 //! Supply Sail-specific behavior to the engine-owned CONCAT implementation.
+use super::scalar::{SparkArraySlice, is_bigint_array_lookup};
 use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::Result;
@@ -14,8 +15,12 @@ pub struct SailSupport;
 pub type SparkConcat = Concat<SailSupport>;
 
 impl ConcatSupport for SailSupport {
-    fn may_fold(udf: &ScalarUDF) -> bool {
-        udf.inner().supports_constant_folding()
+    fn is_opaque_extension(udf: &ScalarUDF) -> bool {
+        // These two built-ins defer their own evaluation to preserve row errors.
+        // Keep their siblings visible without enabling folding on either UDF.
+        !udf.inner().supports_constant_folding()
+            && !udf.inner().is::<SparkArraySlice>()
+            && !is_bigint_array_lookup(udf)
     }
 
     fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef> {
@@ -25,7 +30,7 @@ impl ConcatSupport for SailSupport {
         }
     }
 
-    fn substring_bodies(expr: &Expr) -> Result<Option<[&Expr; 3]>> {
+    fn closed_substring_bodies(expr: &Expr) -> Result<Option<[&Expr; 3]>> {
         SparkSubstring::closed_argument_bodies(expr)
     }
 

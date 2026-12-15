@@ -19,6 +19,10 @@ use crate::function::common::{
 
 use self::bigint_array_literal_index::BigIntArrayAtLiteralIndex;
 
+pub(in crate::function) fn is_bigint_array_lookup(udf: &ScalarUDF) -> bool {
+    udf.inner().is::<BigIntArrayAtLiteralIndex>()
+}
+
 fn size(input: ScalarFunctionInput) -> PlanResult<expr::Expr> {
     let value = input.arguments.one()?;
 

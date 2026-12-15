@@ -31,12 +31,15 @@ use datafusion_functions_nested::concat::ArrayConcat;
 pub trait ConcatSupport:
     Clone + std::fmt::Debug + Eq + std::hash::Hash + Send + Sync + 'static
 {
-    /// The staging engine can mark extension calls that must stay opaque.
-    fn may_fold(udf: &ScalarUDF) -> bool;
+    /// Whether a native extension requires the whole-call NULL fold.
+    /// Built-ins can defer their own folding without hiding sibling errors.
+    fn is_opaque_extension(udf: &ScalarUDF) -> bool;
     /// Render Spark timestamps as strings using the requested Arrow offset width.
     fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef>;
-    /// Return the three closed arguments when this SUBSTRING can be folded.
-    fn substring_bodies(expr: &Expr) -> Result<Option<[&Expr; 3]>>;
+    /// Return SUBSTRING bodies that do not reference their lambda parameters.
+    /// They can still contain columns or volatile calls. `constant_state` checks
+    /// whether each body can fold.
+    fn closed_substring_bodies(expr: &Expr) -> Result<Option<[&Expr; 3]>>;
     /// Recognize SUBSTRING calls whose arguments still have logical bindings.
     fn is_logical_substring(expr: &Expr) -> bool;
 }
@@ -370,11 +373,11 @@ impl<S: ConcatSupport> Concat<S> {
     ) -> Result<ExprSimplifyResult> {
         use ExprSimplifyResult::{Original, Simplified};
 
-        // A folding opt-out anywhere in the call keeps the whole native
-        // extension context opaque, including its constant descendants (#883).
+        // An opaque extension protects the whole call, including independent
+        // constants (#883). Built-in operands follow Spark's ordering below.
         for arg in &args {
             if arg.exists(|expr| {
-                Ok(matches!(expr, Expr::ScalarFunction(function) if !S::may_fold(&function.func)))
+                Ok(matches!(expr, Expr::ScalarFunction(function) if S::is_opaque_extension(&function.func)))
             })? {
                 return Ok(Simplified(Expr::Literal(null, None)));
             }
@@ -422,7 +425,7 @@ impl<S: ConcatSupport> Concat<S> {
     }
 
     fn constant_state(expr: &Expr) -> Result<ConstantState> {
-        if let Some(bodies) = S::substring_bodies(expr)? {
+        if let Some(bodies) = S::closed_substring_bodies(expr)? {
             let mut state = Self::arguments_state(bodies)?;
             state.requires_folding |= state.is_constant;
             return Ok(state);
@@ -491,24 +494,32 @@ impl<S: ConcatSupport> Concat<S> {
         {
             return Ok(args);
         }
-        let mut flattened = Vec::with_capacity(args.len());
-        for arg in &args {
-            match Self::nested_concat_args(arg) {
-                Some(inner) => flattened.extend(inner.iter().cloned()),
-                None => flattened.push(arg.clone()),
-            }
-        }
-        let before = args
+        let types = args
             .iter()
             .map(|arg| info.get_data_type(arg))
             .collect::<Result<Vec<_>>>()?;
+        let Ok(output) = concat_return_type(&types) else {
+            return Ok(args);
+        };
+
+        let mut flattened = Vec::with_capacity(args.len());
+        for (arg, ty) in args.iter().zip(types) {
+            if let Some(inner) = Self::nested_concat_args(arg)
+                && can_flatten_into(&ty, &output)
+            {
+                flattened.extend(inner.iter().cloned());
+            } else {
+                flattened.push(arg.clone());
+            }
+        }
         let after = flattened
             .iter()
             .map(|arg| info.get_data_type(arg))
             .collect::<Result<Vec<_>>>()?;
-        match (concat_return_type(&before), concat_return_type(&after)) {
-            (Ok(before_type), Ok(after_type)) if before_type == after_type => Ok(flattened),
-            _ => Ok(args),
+        if concat_return_type(&after).is_ok_and(|ty| ty == output) {
+            Ok(flattened)
+        } else {
+            Ok(args)
         }
     }
 
@@ -542,6 +553,13 @@ impl<S: ConcatSupport> Concat<S> {
             })
             .collect()
     }
+}
+
+// A UTF-8 character can span binary operands. Decode the complete binary
+// result at the string boundary, even when flattening would keep the final type.
+fn can_flatten_into(inner: &DataType, outer: &DataType) -> bool {
+    !matches!(inner, DataType::Binary | DataType::LargeBinary)
+        || matches!(outer, DataType::Binary | DataType::LargeBinary)
 }
 
 fn concat_binary_values(values: &[ColumnarValue], return_type: &DataType) -> Result<ColumnarValue> {
@@ -701,13 +719,13 @@ mod tests {
     struct TestSupport;
 
     impl ConcatSupport for TestSupport {
-        fn may_fold(_: &ScalarUDF) -> bool {
-            true
+        fn is_opaque_extension(_: &ScalarUDF) -> bool {
+            false
         }
         fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef> {
             Ok(cast(array, target)?)
         }
-        fn substring_bodies(_: &Expr) -> Result<Option<[&Expr; 3]>> {
+        fn closed_substring_bodies(_: &Expr) -> Result<Option<[&Expr; 3]>> {
             Ok(None)
         }
         fn is_logical_substring(_: &Expr) -> bool {
