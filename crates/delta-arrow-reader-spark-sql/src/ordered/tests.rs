@@ -4,13 +4,14 @@
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use datafusion::arrow::datatypes::{DataType, Schema};
+use datafusion::arrow::datatypes::{DataType, Field, Schema};
 use datafusion::common::config::ConfigOptions;
 use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::common::{Result, ScalarValue, internal_err};
 use datafusion::execution::SessionStateBuilder;
 use datafusion::logical_expr::{
-    ScalarUDF, col, lit, logical_plan::builder::table_scan_with_filters,
+    LogicalPlan, ScalarUDF, col, lit,
+    logical_plan::builder::{table_scan, table_scan_with_filters},
 };
 use datafusion::physical_expr::{
     LexOrdering, PhysicalExpr, PhysicalSortExpr, ScalarFunctionExpr,
@@ -27,7 +28,7 @@ use datafusion::prelude::SessionContext;
 use sail_plan::function::SparkConcat;
 use spark_expressions::ShortCircuitOnNullExpr;
 
-use super::{BindOrderedCalls, planning_action};
+use super::{BindOrderedCalls, plan_for_binding};
 use crate::{SparkSqlOptions, configure_spark_sql, plan_query};
 
 #[derive(Debug, Default)]
@@ -177,20 +178,48 @@ fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
 }
 
 #[test]
+fn sort_key_projection_skips_a_real_input_name_collision() -> Result<()> {
+    let schema = Schema::new(vec![Field::new("__spark_input_1", DataType::Utf8, true)]);
+    let input = col("t.__spark_input_1");
+    let concat = ScalarUDF::from(SparkConcat::new());
+    let key = concat.call(vec![
+        input.clone(),
+        concat.call(vec![input.clone(), lit("!")]),
+    ]);
+    let plan = table_scan(Some("t"), &schema, None)?
+        .sort([key.sort(true, true)])?
+        .build()?;
+    let Some(prepared) = plan_for_binding(&plan)? else {
+        return internal_err!("expected a projected sort key");
+    };
+    let LogicalPlan::Projection(output) = prepared.as_ref() else {
+        return internal_err!("expected original output columns");
+    };
+    assert_eq!(output.schema, *plan.schema());
+    assert_eq!(output.expr, std::slice::from_ref(&input));
+    let LogicalPlan::Sort(sort) = output.input.as_ref() else {
+        return internal_err!("expected sort below output");
+    };
+    let LogicalPlan::Projection(projected) = sort.input.as_ref() else {
+        return internal_err!("expected the key below the sort");
+    };
+    assert_eq!(projected.expr[0], input);
+    assert_eq!(projected.schema.field(1).name(), "__spark_input_2");
+    assert_eq!(sort.expr[0].expr.clone().unalias(), col("__spark_input_2"));
+    Ok(())
+}
+
+#[test]
 fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
-    let schema = Schema::new(vec![datafusion::arrow::datatypes::Field::new(
-        "s",
-        DataType::Utf8,
-        true,
-    )]);
+    let schema = Schema::new(vec![Field::new("s", DataType::Utf8, true)]);
     let concat = ScalarUDF::from(SparkConcat::new());
     let scan = |arg| {
         let filter = concat.call(vec![col("s"), arg]).is_not_null();
         table_scan_with_filters(Some("t"), &schema, None, vec![filter])?.build()
     };
-    planning_action(&scan(lit("x"))?)?;
+    plan_for_binding(&scan(lit("x"))?)?;
     let nested = concat.call(vec![col("s"), lit("x")]);
-    let Err(error) = planning_action(&scan(nested)?) else {
+    let Err(error) = plan_for_binding(&scan(nested)?) else {
         return internal_err!("expected the scan to reject a computed argument");
     };
     let message = error.to_string();
@@ -198,6 +227,64 @@ fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
         message.contains("unsupported ordered Spark call") && message.contains("TableScan"),
         "{message}"
     );
+    Ok(())
+}
+
+#[test]
+fn only_an_identical_inexact_scan_filter_can_be_removed() -> Result<()> {
+    use datafusion::logical_expr::{
+        Expr, LogicalPlanBuilder, TableProviderFilterPushDown, TableScanBuilder, TableSource,
+    };
+
+    struct Source(TableProviderFilterPushDown);
+    impl TableSource for Source {
+        fn schema(&self) -> Arc<Schema> {
+            Arc::new(Schema::new(vec![Field::new("s", DataType::Utf8, true)]))
+        }
+
+        fn supports_filters_pushdown(
+            &self,
+            filters: &[&Expr],
+        ) -> Result<Vec<TableProviderFilterPushDown>> {
+            Ok(vec![self.0.clone(); filters.len()])
+        }
+    }
+
+    let concat = ScalarUDF::from(SparkConcat::new());
+    let nested = concat.call(vec![col("t.s"), lit("!")]);
+    let ordered = concat.call(vec![nested, lit("x")]).eq(lit("a!x"));
+    let independent = col("t.s").is_not_null();
+    let plan = |support, residual| {
+        let scan = TableScanBuilder::new("t", Arc::new(Source(support)))
+            .with_filters(vec![ordered.clone(), independent.clone()])
+            .build()?;
+        LogicalPlanBuilder::table_scan(scan)?
+            .filter(residual)?
+            .build()
+    };
+    let residual = independent.clone().and(ordered.clone());
+    let original = plan(TableProviderFilterPushDown::Inexact, residual.clone())?;
+    let Some(prepared) = plan_for_binding(&original)? else {
+        return internal_err!("expected a residual filter");
+    };
+    let LogicalPlan::Filter(filter) = prepared.as_ref() else {
+        return internal_err!("lost residual filter");
+    };
+    assert_eq!(filter.predicate, residual);
+    let LogicalPlan::TableScan(scan) = filter.input.as_ref() else {
+        return internal_err!("expected a scan below the filter");
+    };
+    assert_eq!(scan.filters, std::slice::from_ref(&independent));
+
+    // Finding the same call inside OR is insufficient. The other branch
+    // could admit rows which the original scan would have rejected.
+    let weaker = independent.clone().or(ordered.clone());
+    for unsafe_plan in [
+        plan(TableProviderFilterPushDown::Inexact, weaker)?,
+        plan(TableProviderFilterPushDown::Exact, residual)?,
+    ] {
+        assert!(plan_for_binding(&unsafe_plan).is_err());
+    }
     Ok(())
 }
 

@@ -5,6 +5,7 @@ mod physical;
 #[cfg(test)]
 mod tests;
 
+use std::borrow::Cow;
 use std::sync::Arc;
 
 use async_trait::async_trait;
@@ -16,8 +17,9 @@ use datafusion::common::tree_node::{
 use datafusion::common::{Column, DFSchemaRef, Result, internal_err, plan_err};
 use datafusion::execution::context::QueryPlanner;
 use datafusion::execution::{SessionState, SessionStateBuilder};
-use datafusion::logical_expr::ScalarUDF;
+use datafusion::logical_expr::utils::split_conjunction;
 use datafusion::logical_expr::{Expr, LogicalPlan, Projection, expr_rewriter::NamePreserver};
+use datafusion::logical_expr::{ScalarUDF, TableProviderFilterPushDown};
 use datafusion::physical_plan::ExecutionPlan;
 use sail_logical_plan::{
     repartition::RequiredDistributionNode,
@@ -34,7 +36,7 @@ pub(super) use self::physical::validate_physical_plan;
 // calls can skip operands. Opt in by resolved type, so a native or user UDF
 // with the same name keeps its own evaluation rules. A new kernel must accept
 // NULLs at the skipped row positions and support left-to-right evaluation.
-fn requires_left_to_right_evaluation(udf: &ScalarUDF) -> bool {
+fn short_circuits_on_any_null(udf: &ScalarUDF) -> bool {
     udf.inner().is::<SparkConcat>()
 }
 
@@ -56,10 +58,9 @@ impl QueryPlanner for SparkExpressionPlanner {
         {
             return SparkQueryPlanner.create_physical_plan(plan, session).await;
         }
-        let action = planning_action(plan)?;
-        if action == PlanningAction::Unchanged {
+        let Some(input) = plan_for_binding(plan)? else {
             return SparkQueryPlanner.create_physical_plan(plan, session).await;
-        }
+        };
 
         // The host can replace its rules after configure_spark_sql. Prepend
         // ours to its current list without modifying the shared session.
@@ -75,32 +76,15 @@ impl QueryPlanner for SparkExpressionPlanner {
             .insert(0, Arc::new(BindOrderedCalls));
         let state = builder.build();
 
-        let projected;
-        let input = if action == PlanningAction::ProjectThenBind {
-            projected = plan
-                .clone()
-                .transform_up_with_subqueries(project_inputs)?
-                .data;
-            &projected
-        } else {
-            plan
-        };
-        SparkQueryPlanner.create_physical_plan(input, &state).await
+        SparkQueryPlanner.create_physical_plan(&input, &state).await
     }
 }
 
-#[derive(PartialEq, Eq)]
-enum PlanningAction {
-    Unchanged,
-    Bind,
-    ProjectThenBind,
-}
-
-// Check unsupported sites before a source or extension can consume the call.
-// In particular a distribution key can disappear from the physical plan
-// entirely when there is only one input partition.
-fn planning_action(plan: &LogicalPlan) -> Result<PlanningAction> {
-    let mut action = PlanningAction::Unchanged;
+// Return None for an ordinary query. Borrow the plan when only the physical
+// rule is needed. Clone it only to prepare scan filters or operator inputs.
+fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> {
+    let mut bind = false;
+    let mut prepare = false;
     plan.apply_with_subqueries(|node| {
         let found = node.apply_expressions(|expr| {
             Ok(if contains_ordered_call(expr)? {
@@ -112,24 +96,74 @@ fn planning_action(plan: &LogicalPlan) -> Result<PlanningAction> {
         if found != Stop {
             return Ok(Continue);
         }
-        if needs_projection(node) {
-            action = PlanningAction::ProjectThenBind;
-        } else if matches!(
+        bind = true;
+        if needs_projection(node) || matches!(node, LogicalPlan::TableScan(_)) {
+            prepare = true;
+        } else if !matches!(
             node,
             LogicalPlan::Projection(_)
                 | LogicalPlan::Filter(_)
                 | LogicalPlan::Join(_)
                 | LogicalPlan::Aggregate(_)
         ) {
-            if action == PlanningAction::Unchanged {
-                action = PlanningAction::Bind;
-            }
-        } else {
+            // A distribution key can disappear during physical planning
+            // when the input has a single partition.
             return plan_err!("unsupported ordered Spark call in {}", node.display());
         }
         Ok(Continue)
     })?;
-    Ok(action)
+    if !bind {
+        return Ok(None);
+    }
+    if !prepare {
+        return Ok(Some(Cow::Borrowed(plan)));
+    }
+    let prepared = plan
+        .clone()
+        .transform_down_up_with_subqueries(prepare_scan_filters, project_inputs)?;
+    Ok(Some(Cow::Owned(prepared.data)))
+}
+
+// PushDownFilter copies inexact predicates into the scan and keeps a filter
+// above it. Remove only a duplicate whose full predicate still runs there.
+// Walk top down so an unprotected scan is rejected before the provider sees it.
+fn prepare_scan_filters(node: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+    if let LogicalPlan::TableScan(scan) = &node {
+        for predicate in &scan.filters {
+            if contains_ordered_call(predicate)? {
+                return plan_err!("unsupported ordered Spark call in {}", node.display());
+            }
+        }
+    }
+    let LogicalPlan::Filter(mut filter) = node else {
+        return Ok(Transformed::no(node));
+    };
+    let LogicalPlan::TableScan(scan) = filter.input.as_ref() else {
+        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
+    };
+    if scan.filters.is_empty() || scan.fetch.is_some() || scan.skip.is_some() {
+        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
+    }
+    let residuals = split_conjunction(&filter.predicate);
+    let mut retained = Vec::with_capacity(scan.filters.len());
+    for predicate in &scan.filters {
+        if contains_ordered_call(predicate)?
+            && !predicate.is_volatile()
+            && residuals.contains(&predicate)
+            && scan.source.supports_filters_pushdown(&[predicate])?
+                == [TableProviderFilterPushDown::Inexact]
+        {
+            continue;
+        }
+        retained.push(predicate.clone());
+    }
+    if retained.len() == scan.filters.len() {
+        return Ok(Transformed::no(LogicalPlan::Filter(filter)));
+    }
+    let mut scan = scan.clone();
+    scan.filters = retained;
+    filter.input = Arc::new(LogicalPlan::TableScan(scan));
+    Ok(Transformed::yes(LogicalPlan::Filter(filter)))
 }
 
 fn contains_ordered_call(root: &Expr) -> Result<bool> {
@@ -137,7 +171,7 @@ fn contains_ordered_call(root: &Expr) -> Result<bool> {
         let Expr::ScalarFunction(call) = expr else {
             return Ok(false);
         };
-        Ok(requires_left_to_right_evaluation(&call.func)
+        Ok(short_circuits_on_any_null(&call.func)
             && call
                 .args
                 .iter()
