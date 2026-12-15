@@ -2130,11 +2130,11 @@ fn substring_preparation_requires_closed_arguments_and_pure_bodies() -> Result<(
 
 #[test]
 fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result<()> {
+    use crate::function::SparkConcat;
     use datafusion::arrow::array::{ArrayRef, StringArray};
     use datafusion::arrow::error::ArrowError;
     use datafusion_common::DataFusionError;
     use datafusion_expr::{ScalarUDF, cast, col};
-    use sail_function::scalar::collection::spark_concat::SparkConcat;
 
     let schema = Arc::new(DFSchema::try_from(Schema::new(vec![
         datafusion::arrow::datatypes::Field::new("s", DataType::Utf8, true),

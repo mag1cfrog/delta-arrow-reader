@@ -2,10 +2,9 @@
 use std::cmp::Ordering;
 use std::sync::Arc;
 
-use crate::scalar::spark_to_string::value_to_string;
-use crate::scalar::string::spark_substring::SparkSubstring;
 #[cfg(test)]
 use datafusion::arrow::array::StringArray;
+use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::array::{AsArray, BooleanArray, MAX_INLINE_VIEW_LEN};
 use datafusion::arrow::compute::cast;
 use datafusion::arrow::compute::kernels::boolean::{is_null, or};
@@ -22,23 +21,39 @@ use datafusion_expr::{
     TypeSignature, Volatility,
 };
 use datafusion_functions_nested::concat::ArrayConcat;
-use sail_common_datafusion::utils::items::ItemTaker;
+
+/// Hooks for the engine's timestamp formatting and SUBSTRING inspection.
+/// The SQL resolver supplies the implementation when it registers CONCAT.
+pub trait ConcatSupport:
+    Default + Clone + std::fmt::Debug + Eq + std::hash::Hash + Send + Sync + 'static
+{
+    /// Render Spark timestamps as strings using the requested Arrow offset width.
+    fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef>;
+    /// Return SUBSTRING bodies that do not reference their lambda parameters.
+    /// They can still contain columns or volatile calls. `constant_state` checks
+    /// whether each body can fold.
+    fn closed_substring_bodies(expr: &Expr) -> Result<Option<[&Expr; 3]>>;
+    /// Recognize SUBSTRING calls whose arguments still have logical bindings.
+    fn is_logical_substring(expr: &Expr) -> bool;
+}
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
-pub struct SparkConcat {
+pub struct Concat<S> {
+    support: S,
     signature: Signature,
     ordered_evaluation: bool,
 }
 
-impl Default for SparkConcat {
+impl<S: ConcatSupport> Default for Concat<S> {
     fn default() -> Self {
         Self::new()
     }
 }
 
-impl SparkConcat {
+impl<S: ConcatSupport> Concat<S> {
     pub fn new() -> Self {
         Self {
+            support: S::default(),
             signature: Signature::one_of(
                 vec![TypeSignature::Exact(vec![]), TypeSignature::VariadicAny],
                 Volatility::Immutable,
@@ -59,7 +74,7 @@ impl SparkConcat {
     }
 }
 
-impl ScalarUDFImpl for SparkConcat {
+impl<S: ConcatSupport> ScalarUDFImpl for Concat<S> {
     fn name(&self) -> &str {
         "spark_concat"
     }
@@ -109,7 +124,7 @@ impl ScalarUDFImpl for SparkConcat {
     ///   types fall through so the invoke path can apply Spark coercions.
     fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
         // R1: flatten nested concat (Spark's CombineConcats).
-        let args = flatten_nested_concats(args, info, self.ordered_evaluation)?;
+        let args = flatten_nested_concats::<S>(args, info, self.ordered_evaluation)?;
 
         // R2: null propagation. Only fold when the arg types form a valid concat —
         // otherwise fall through so the normal path still raises the type error
@@ -133,7 +148,7 @@ impl ScalarUDFImpl for SparkConcat {
                         | DataType::Binary
                         | DataType::LargeBinary
                 ) {
-                    if has_unfolded_constant_argument(&args)? {
+                    if has_unfolded_constant_argument::<S>(&args)? {
                         return Ok(ExprSimplifyResult::Original(args));
                     }
                     // A later NULL preserves runtime work before it. Opaque
@@ -154,7 +169,7 @@ impl ScalarUDFImpl for SparkConcat {
         if args.len() != 1 {
             return Ok(ExprSimplifyResult::Original(args));
         }
-        let arg = args.one()?;
+        let [arg] = datafusion_common::utils::take_function_args("concat", args)?;
         // `FixedSizeList` and `LargeList` are intentionally omitted:
         // `concat_return_type` does not recognize them as array inputs (it falls
         // through to `Utf8`), so the invoke path coerces them to strings. Returning
@@ -235,9 +250,9 @@ impl ScalarUDFImpl for SparkConcat {
                 } else if args.args.iter().any(|arg| {
                     matches!(arg.data_type(), DataType::LargeUtf8 | DataType::LargeBinary)
                 }) {
-                    cast_columnar_values(args.args, &DataType::LargeUtf8)?
+                    Self::cast_columnar_values(args.args, &DataType::LargeUtf8)?
                 } else {
-                    cast_columnar_values(args.args, &DataType::Utf8)?
+                    Self::cast_columnar_values(args.args, &DataType::Utf8)?
                 };
 
             let casted_args = ScalarFunctionArgs {
@@ -371,12 +386,12 @@ fn has_folding_disabled_argument(args: &[Expr]) -> Result<bool> {
     Ok(false)
 }
 
-fn has_unfolded_constant_argument(args: &[Expr]) -> Result<bool> {
+fn has_unfolded_constant_argument<S: ConcatSupport>(args: &[Expr]) -> Result<bool> {
     if has_folding_disabled_argument(args)? {
         return Ok(false);
     }
     for arg in args {
-        if concat_constant_state(arg)?.1 {
+        if concat_constant_state::<S>(arg)?.1 {
             return Ok(true);
         }
     }
@@ -386,12 +401,12 @@ fn has_unfolded_constant_argument(args: &[Expr]) -> Result<bool> {
 // Return (whole scalar constant, pending constant requiring native folding).
 // The caller has excluded folding-disabled extension contexts.
 // Summarize each child once so column-dependent chains take one syntax walk.
-fn concat_constant_state(expr: &Expr) -> Result<(bool, bool)> {
-    if let Some(bodies) = SparkSubstring::closed_argument_bodies(expr)? {
+fn concat_constant_state<S: ConcatSupport>(expr: &Expr) -> Result<(bool, bool)> {
+    if let Some(bodies) = S::closed_substring_bodies(expr)? {
         let mut constant = true;
         let mut pending = false;
         for body in bodies {
-            let (child_constant, child_pending) = concat_constant_state(body)?;
+            let (child_constant, child_pending) = concat_constant_state::<S>(body)?;
             constant &= child_constant;
             pending |= child_pending;
         }
@@ -425,7 +440,7 @@ fn concat_constant_state(expr: &Expr) -> Result<(bool, bool)> {
     };
     let mut pending = false;
     expr.apply_children(|child| {
-        let (child_constant, child_pending) = concat_constant_state(child)?;
+        let (child_constant, child_pending) = concat_constant_state::<S>(child)?;
         constant &= child_constant;
         pending |= child_pending;
         Ok(TreeNodeRecursion::Continue)
@@ -436,9 +451,7 @@ fn concat_constant_state(expr: &Expr) -> Result<(bool, bool)> {
         pending = !matches!(expr, Expr::Literal(_, _));
     } else if expr.short_circuits()
         && !matches!(expr, Expr::BinaryExpr(_))
-        && !matches!(expr, Expr::ScalarFunction(function)
-            if function.func.inner().downcast_ref::<SparkSubstring>()
-                .is_some_and(SparkSubstring::has_logical_arguments))
+        && !S::is_logical_substring(expr)
     {
         pending = false;
     }
@@ -461,48 +474,47 @@ fn concat_binary_values(values: &[ColumnarValue], return_type: &DataType) -> Res
     Ok(ColumnarValue::Array(concatenated))
 }
 
-fn cast_columnar_values(
-    values: Vec<ColumnarValue>,
-    target_type: &DataType,
-) -> Result<Vec<ColumnarValue>> {
-    values
-        .into_iter()
-        .map(|value| {
-            // Use the same local time as CAST, including historical offsets
-            // with nonzero seconds that Arrow's ISO formatter cannot express.
-            if matches!(value.data_type(), DataType::Timestamp(_, _)) {
-                let scalar = matches!(value, ColumnarValue::Scalar(_));
-                let array = value.into_array(1)?;
-                let strings = match target_type {
-                    DataType::LargeUtf8 => value_to_string::<i64>(&array)?,
-                    _ => value_to_string::<i32>(&array)?,
-                };
-                return Ok(if scalar {
-                    ColumnarValue::Scalar(ScalarValue::try_from_array(&strings, 0)?)
-                } else {
-                    ColumnarValue::Array(strings)
-                });
-            }
-            match value {
-                ColumnarValue::Scalar(scalar) => {
-                    Ok(ColumnarValue::Scalar(scalar.cast_to(target_type)?))
+impl<S: ConcatSupport> Concat<S> {
+    fn cast_columnar_values(
+        values: Vec<ColumnarValue>,
+        target_type: &DataType,
+    ) -> Result<Vec<ColumnarValue>> {
+        values
+            .into_iter()
+            .map(|value| {
+                // Use the same local time as CAST, including historical offsets
+                // with nonzero seconds that Arrow's ISO formatter cannot express.
+                if matches!(value.data_type(), DataType::Timestamp(_, _)) {
+                    let scalar = matches!(value, ColumnarValue::Scalar(_));
+                    let array = value.into_array(1)?;
+                    let strings = S::format_timestamp(array.as_ref(), target_type)?;
+                    return Ok(if scalar {
+                        ColumnarValue::Scalar(ScalarValue::try_from_array(&strings, 0)?)
+                    } else {
+                        ColumnarValue::Array(strings)
+                    });
                 }
-                ColumnarValue::Array(array) => {
-                    // Repeated views can share a small buffer, yet exceed the
-                    // offset range when the fallback cast copies their bytes.
-                    if target_type == &DataType::Utf8
-                        && array.data_type() == &DataType::Utf8View
-                        && array.as_string_view().total_bytes_len() > i32::MAX as usize
-                    {
-                        return datafusion_common::exec_err!(
-                            "CONCAT input exceeds the 32-bit offset limit for UTF-8"
-                        );
+                match value {
+                    ColumnarValue::Scalar(scalar) => {
+                        Ok(ColumnarValue::Scalar(scalar.cast_to(target_type)?))
                     }
-                    Ok(ColumnarValue::Array(cast(&array, target_type)?))
+                    ColumnarValue::Array(array) => {
+                        // Repeated views can share a small buffer, yet exceed the
+                        // offset range when the fallback cast copies their bytes.
+                        if target_type == &DataType::Utf8
+                            && array.data_type() == &DataType::Utf8View
+                            && array.as_string_view().total_bytes_len() > i32::MAX as usize
+                        {
+                            return datafusion_common::exec_err!(
+                                "CONCAT input exceeds the 32-bit offset limit for UTF-8"
+                            );
+                        }
+                        Ok(ColumnarValue::Array(cast(&array, target_type)?))
+                    }
                 }
-            }
-        })
-        .collect()
+            })
+            .collect()
+    }
 }
 
 /// Cast list arrays to the target list type.
@@ -535,13 +547,13 @@ fn cast_list_columnar_values(
 }
 
 /// If `expr` is a nested `spark_concat` call, return its arguments.
-fn nested_concat_args(expr: &Expr, ordered_evaluation: bool) -> Option<&[Expr]> {
+fn nested_concat_args<S: ConcatSupport>(expr: &Expr, ordered_evaluation: bool) -> Option<&[Expr]> {
     match expr {
         Expr::ScalarFunction(inner)
             if inner
                 .func
                 .inner()
-                .downcast_ref::<SparkConcat>()
+                .downcast_ref::<Concat<S>>()
                 .is_some_and(|concat| concat.ordered_evaluation == ordered_evaluation) =>
         {
             Some(&inner.args)
@@ -555,20 +567,20 @@ fn nested_concat_args(expr: &Expr, ordered_evaluation: bool) -> Option<&[Expr]> 
 /// kernel pass. Only flatten within the same evaluation mode and when the return
 /// type is preserved. This guards the array element-type / dimension merge in
 /// `return_type`; otherwise the arguments are returned unchanged.
-fn flatten_nested_concats(
+fn flatten_nested_concats<S: ConcatSupport>(
     args: Vec<Expr>,
     info: &SimplifyContext,
     ordered_evaluation: bool,
 ) -> Result<Vec<Expr>> {
     if !args
         .iter()
-        .any(|arg| nested_concat_args(arg, ordered_evaluation).is_some())
+        .any(|arg| nested_concat_args::<S>(arg, ordered_evaluation).is_some())
     {
         return Ok(args);
     }
     let mut flattened = Vec::with_capacity(args.len());
     for arg in &args {
-        match nested_concat_args(arg, ordered_evaluation) {
+        match nested_concat_args::<S>(arg, ordered_evaluation) {
             Some(inner) => flattened.extend(inner.iter().cloned()),
             None => flattened.push(arg.clone()),
         }
@@ -693,8 +705,33 @@ mod tests {
     use datafusion_common::config::ConfigOptions;
 
     use super::*;
+    // Exercise the kernel without a SQL resolver. The host suites cover
+    // Spark-specific timestamps and SUBSTRING.
+    #[derive(Default, Debug, Clone, PartialEq, Eq, Hash)]
+    struct TestSupport;
 
-    include!("../../../tests/fixtures/concat-row-cost-1388-original.rs");
+    impl ConcatSupport for TestSupport {
+        fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef> {
+            Ok(cast(array, target)?)
+        }
+        fn closed_substring_bodies(_: &Expr) -> Result<Option<[&Expr; 3]>> {
+            Ok(None)
+        }
+        fn is_logical_substring(_: &Expr) -> bool {
+            false
+        }
+    }
+
+    type TestConcat = Concat<TestSupport>;
+
+    fn cast_columnar_values(
+        values: Vec<ColumnarValue>,
+        ty: &DataType,
+    ) -> Result<Vec<ColumnarValue>> {
+        TestConcat::cast_columnar_values(values, ty)
+    }
+
+    include!("../tests/fixtures/concat-row-cost-1388-original.rs");
 
     fn concat_arguments(values: Vec<ColumnarValue>, rows: usize) -> Result<ScalarFunctionArgs> {
         let fields = values
@@ -708,7 +745,7 @@ mod tests {
                 ColumnarValue::Array(_) => None,
             })
             .collect::<Vec<_>>();
-        let return_field = SparkConcat::new().return_field_from_args(ReturnFieldArgs {
+        let return_field = TestConcat::new().return_field_from_args(ReturnFieldArgs {
             arg_fields: &fields,
             scalar_arguments: &scalars,
         })?;
@@ -724,7 +761,7 @@ mod tests {
     fn assert_original_concat(values: Vec<ColumnarValue>, rows: usize) -> Result<()> {
         let description = format!("args={values:?}, rows={rows}");
         let expected = original_concat(concat_arguments(values.clone(), rows)?);
-        let actual = SparkConcat::new().invoke_with_args(concat_arguments(values, rows)?);
+        let actual = TestConcat::new().invoke_with_args(concat_arguments(values, rows)?);
         match (actual, expected) {
             (Ok(ColumnarValue::Array(actual)), Ok(ColumnarValue::Array(expected))) => {
                 assert_eq!(actual.data_type(), expected.data_type(), "{description}");
@@ -749,7 +786,7 @@ mod tests {
     #[test]
     fn concat_row_path_matches_frozen_materialization() -> Result<()> {
         let inputs: Vec<Vec<Option<String>>> = serde_json::from_str(include_str!(
-            "../../../tests/fixtures/concat-row-cost-1388-inputs.json"
+            "../tests/fixtures/concat-row-cost-1388-inputs.json"
         ))
         .map_err(|error| {
             datafusion_common::internal_datafusion_err!("invalid CONCAT corpus: {error}")
@@ -910,7 +947,7 @@ mod tests {
             ],
             ROWS,
         )?;
-        let result = SparkConcat::new().invoke_with_args(args);
+        let result = TestConcat::new().invoke_with_args(args);
         assert!(result.is_err_and(|e| e.to_string().contains("32-bit offset")));
         Ok(())
     }
@@ -1017,7 +1054,7 @@ mod tests {
                     .iter()
                     .map(|value| Arc::new(Field::new("v", value.data_type(), true)))
                     .collect::<Vec<_>>();
-                let udf = SparkConcat::new();
+                let udf = TestConcat::new();
                 let return_field = udf.return_field_from_args(ReturnFieldArgs {
                     arg_fields: &arg_fields,
                     scalar_arguments: &[None, None],
@@ -1059,7 +1096,7 @@ mod tests {
     #[test]
     fn binary_concat_identity_agrees_with_its_result_type() -> Result<()> {
         let info = SimplifyContext::builder().build();
-        let udf = SparkConcat::new();
+        let udf = TestConcat::new();
         for value in [
             ScalarValue::Binary(Some(vec![0, 255])),
             ScalarValue::LargeBinary(Some(vec![0, 255])),

@@ -4575,6 +4575,7 @@ dependencies = [
  "sail-logical-plan",
  "sail-sql-analyzer",
  "serde_json",
+ "spark-expressions",
  "thiserror",
  "tokio",
  "tokio-stream",
@@ -4885,6 +4886,10 @@ name = "spark-expressions"
 version = "0.1.0"
 dependencies = [
  "datafusion",
+ "datafusion-common",
+ "datafusion-expr",
+ "datafusion-functions-nested",
+ "serde_json",
 ]
 
 [[package]]

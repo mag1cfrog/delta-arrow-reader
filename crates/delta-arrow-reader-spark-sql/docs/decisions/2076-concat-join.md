@@ -38,7 +38,7 @@ of the right input. Slot 2 only exists after joining the rows.
 
 1. The [registry](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
    marks string and binary calls for ordered evaluation. It keeps the cast
-   visible to DataFusion. The [kernel](../../vendor/sail/crates/sail-function/src/scalar/collection/spark_concat.rs)
+   visible to DataFusion. The [kernel](../../spark-expressions/src/concat.rs)
    still chooses the output type and combines the values.
 2. After logical optimization, [`SparkExpressionPlanner`](../../src/ordered.rs)
    visits the plan and its subqueries. It runs

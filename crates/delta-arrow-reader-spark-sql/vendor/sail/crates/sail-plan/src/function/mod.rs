@@ -16,6 +16,7 @@ mod aggregate;
 mod collection_result;
 pub(crate) mod common;
 mod comparison;
+mod concat;
 pub(crate) mod float_extrema;
 pub(crate) mod float_keys;
 mod generator;
@@ -28,12 +29,11 @@ pub(crate) mod temporal_coercion;
 mod window;
 
 pub(crate) use aggregate::aggregate_argument_needs_validation;
-pub use sail_function::scalar::collection::spark_concat::SparkConcat;
-
 pub(crate) use aggregate::expression_is_nondeterministic;
 pub(crate) use aggregate::get_built_in_aggregate_function;
 pub(crate) use aggregate::require_deterministic_scalar_expression;
 pub(crate) use comparison::SparkStringTemporalComparisonCast;
+pub use concat::SparkConcat;
 pub(crate) use scalar::{get_lambda_parameters, is_higher_order_function};
 pub(crate) use window::get_built_in_window_function;
 

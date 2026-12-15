@@ -31,7 +31,7 @@ reconstruct files from experimental build caches.
 `--workspace` also runs the unit tests for the retained Sail crates and
 [`spark-expressions`](spark-expressions/src/lib.rs). This crate evaluates
 computed arguments only on rows where every earlier argument was non-NULL.
-The caller supplies the function that combines the results. Run
+The [CONCAT kernel](spark-expressions/src/concat.rs) combines the results. Run
 `cargo test --locked -p spark-expressions --lib` to test the evaluator on
 its own. CI runs the workspace tests on Linux, macOS and Windows.
 

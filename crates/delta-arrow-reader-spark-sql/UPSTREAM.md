@@ -2440,8 +2440,12 @@ code-point controls and the strict remaining compatibility differences.
 
 The [registry](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
 selects ordered evaluation for string and binary calls. It keeps the
-[existing kernel](vendor/sail/crates/sail-function/src/scalar/collection/spark_concat.rs)
-and its folding rules. Other argument types retain their existing path.
+[existing kernel](spark-expressions/src/concat.rs) and its folding rules.
+Other argument types retain their existing path. The kernel moved from
+`sail-function` with its Sail 0.7.1 provenance. The
+[adapter](vendor/sail/crates/sail-plan/src/function/concat.rs) supplies
+timestamp formatting and SUBSTRING inspection. Keep these files when
+refreshing Sail.
 
 The [host planner](src/ordered.rs) leaves operands visible until DataFusion
 binds their columns. This replaces the local Sail fork's generated CONCAT
@@ -2489,8 +2493,8 @@ overflow the 32-bit offsets of its fallback cast, CONCAT returns an execution
 error before Arrow allocates the destination. Large strings and all-scalar
 calls keep their existing conversions.
 
-The [committed corpus](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json)
-compares against the [frozen pre-change invocation](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs)
+The [committed corpus](spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json)
+compares against the [frozen pre-change invocation](spark-expressions/tests/fixtures/concat-row-cost-1388-original.rs)
 from staging `05cde76fe6d46d505916e349ef23436a94416c7d`, using the unchanged
 conversion, binary and list helpers. Inline guard tests use repeated views over
 small buffers to check the i32 capacity boundary without allocating multi-GiB

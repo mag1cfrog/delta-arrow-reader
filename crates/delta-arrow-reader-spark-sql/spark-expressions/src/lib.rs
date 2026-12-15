@@ -1,4 +1,6 @@
-//! Evaluate computed arguments left to right on rows that still need them.
+//! Spark logical calls and physical evaluation, independent of SQL parsing.
+mod concat;
 mod execution;
 
+pub use concat::{Concat, ConcatSupport};
 pub use execution::ShortCircuitOnNullExpr;
