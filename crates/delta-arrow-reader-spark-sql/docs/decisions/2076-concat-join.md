@@ -36,21 +36,38 @@ of the right input. Slot 2 only exists after joining the rows.
 
 ## Follow a key through the planner
 
-1. After logical optimization, [`SparkConcatPlanner`](../../src/concat.rs)
-   visits the plan and its subqueries. It recognizes the resolved `SparkConcat`
-   type, including calls nested inside other expressions. Calls with only
-   columns and literals have no work to skip. Native SQL delegates directly
-   to Sail.
-2. For computed calls, the planner prepends [`BindSparkConcat`](../../src/concat/physical.rs)
-   to a query-local copy of the host's current physical rules. DataFusion
-   assigns the column positions. The rule walks expressions from the
-   innermost call out, so the host's rules see executable expressions.
-3. [`ShortCircuitConcatExpr`](../../src/concat/expression.rs) evaluates the
-   first operand on the batch. Each NULL removes a row from the next
-   operand's selection. `evaluate_selection` preserves the positions of
-   surviving rows. Passing the saved values to the existing kernel avoids
-   evaluating volatile operands twice. This also works for mixed inputs
-   and arrays.
+1. [Sail's registry](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+   passes the arguments and schema to the [CONCAT resolver](../../spark-expressions/src/concat.rs).
+   The resolver keeps the cast visible in the logical plan. It chooses
+   the folding rules, preserves the result metadata contract and returns
+   an ordinary DataFusion scalar call.
+2. After logical optimization, [`SparkExpressionPlanner`](../../src/ordered.rs)
+   visits the plan and its subqueries. For a computed call, it prepends
+   [`BindOrderedCalls`](../../src/ordered/physical.rs) to the query's physical
+   rules. Columns and literals alone have no work to skip. Native SQL
+   delegates directly to Sail.
+3. DataFusion assigns column positions. The rule walks each expression
+   from the innermost call out. In this join, it binds the cast on the
+   right input, where `n` is column 0.
+4. [`NullPropagatingExpr`](../../spark-expressions/src/execution.rs)
+   evaluates the first operand on the batch. Each NULL removes a row from
+   the next operand's selection. `evaluate_selection` restores the original
+   row positions. The kernel gets the saved values, so even a volatile
+   operand runs only once per selected row.
+
+## Which functions use the rule
+
+Logical preparation, physical binding and final validation share
+[`needs_null_short_circuit`](../../src/ordered.rs). Only the resolved
+`SparkConcat` type opts in. A host UDF called `spark_concat` keeps its own
+evaluation rules.
+
+Before opting another function in, check that any NULL makes the result
+NULL, later operands can be skipped, and the kernel accepts arrays with
+NULLs at skipped positions. Check the order of failures across rows too.
+The evaluator finishes each operand across all active rows before starting
+the next one. A function that must report the earliest failing row needs
+separate error handling.
 
 ## Where to bind each expression
 
@@ -105,11 +122,12 @@ User-written lambdas keep their own scope. In ANSI mode, Spark can raise
 division by zero inside `TRANSFORM` where the local CONCAT skips that row.
 Neither behavior is specific to join binding.
 
-Run the [planner checks](../../src/concat/tests.rs), [join regressions](../../tests/concat_join_keys.rs)
+Run the [planner checks](../../src/ordered/tests.rs), [join regressions](../../tests/concat_join_keys.rs)
 and runtime suites from this crate.
 
 ```sh
-RUST_MIN_STACK=33554432 cargo test --locked --lib --test concat_join_keys \
+RUST_MIN_STACK=33554432 cargo test --locked -p delta-arrow-reader-spark-sql \
+  -p spark-expressions --lib --test concat_join_keys \
   --test concat_execution --test concat_runtime_order --test nested_lambda_captures \
   --test slice_null_evaluation
 ```

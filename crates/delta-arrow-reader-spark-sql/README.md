@@ -28,9 +28,13 @@ DataFusion, Arrow and lexical patches do not change existing DAR release builds.
 Normal compilation uses the source under `vendor/`; it does not apply patches or
 reconstruct files from experimental build caches.
 
-`--workspace` also runs the retained Sail crates' unit tests with the same
-dependency overrides. The crate's CI uses these commands on Linux, macOS and
-Windows.
+`--workspace` also runs the unit tests for the retained Sail crates and
+[`spark-expressions`](spark-expressions/src/lib.rs). The latter owns CONCAT
+resolution, its kernel and the physical expression that skips operands on
+NULL rows. The host enables the `sail-compat` feature for Spark formatting
+and folding. See [the planner walkthrough](docs/decisions/2076-concat-join.md)
+for how a call reaches that expression. CI runs the workspace tests on
+Linux, macOS and Windows.
 
 The test profile omits debug information and requests symbol stripping to reduce
 artifact sizes. To keep symbols and line tables for a focused test backtrace:

@@ -30,6 +30,7 @@ PRODUCT_PATHS = (
     "crates/delta-arrow-reader-spark-sql/Cargo.toml",
     "crates/delta-arrow-reader-spark-sql/Cargo.lock",
     "crates/delta-arrow-reader-spark-sql/src",
+    "crates/delta-arrow-reader-spark-sql/spark-expressions",
     "crates/delta-arrow-reader-spark-sql/vendor",
 )
 
@@ -58,9 +59,9 @@ def bound_hashes():
     for path in (
         SUITE.parent / "run.py", SUITE.parent / "queries.json", SUITE.parent / "schedule.json",
         REPORTS / "strings-1388-preflight.json.gz", REPORTS / "strings-1388-substring-preflight.json.gz",
-        WORKSPACE / "vendor/sail/crates/sail-function/src/scalar/collection/spark_concat.rs",
-        WORKSPACE / "vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json",
-        WORKSPACE / "vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs",
+        WORKSPACE / "spark-expressions/src/concat.rs",
+        WORKSPACE / "spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json",
+        WORKSPACE / "spark-expressions/tests/fixtures/concat-row-cost-1388-original.rs",
         WORKSPACE / "tests/concat_row_cost.rs", WORKSPACE / "UPSTREAM.md",
     ):
         hashes[str(path.relative_to(WORKSPACE))] = execution.digest(path)

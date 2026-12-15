@@ -1,0 +1,23 @@
+[package]
+name = "spark-expressions"
+version = "0.1.0"
+edition.workspace = true
+rust-version.workspace = true
+license = "Apache-2.0"
+publish = false
+
+[lints]
+workspace = true
+
+[features]
+sail-compat = ["dep:sail-function"]
+
+[dependencies]
+datafusion.workspace = true
+datafusion-common.workspace = true
+datafusion-expr.workspace = true
+datafusion-functions-nested.workspace = true
+sail-function = { path = "../vendor/sail/crates/sail-function", optional = true }
+
+[dev-dependencies]
+serde_json.workspace = true

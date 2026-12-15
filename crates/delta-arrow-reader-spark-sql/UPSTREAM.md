@@ -2430,13 +2430,20 @@ whole-call NULL boundary for extensions that disable folding still apply.
 The logical optimizer can flatten compatible calls and extract shared
 expressions. Local and constant evaluation keep their existing behavior.
 
-The [host planner](src/concat.rs) now leaves operands visible until DataFusion
-binds their columns. It replaces the local Sail fork's generated CONCAT
-lambdas and runtime adapter. The [physical expression](src/concat/expression.rs)
+The [registry](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+delegates CONCAT to [the engine's resolver and kernel](spark-expressions/src/concat.rs).
+The kernel moved from `sail-function` with its Sail 0.7.1 provenance.
+The optional [Sail adapter](spark-expressions/src/compat.rs) uses the
+existing timestamp formatter, SUBSTRING argument inspection and staging's
+constant-folding policy. Keep these files when refreshing Sail.
+
+The [host planner](src/ordered.rs) leaves operands visible until DataFusion
+binds their columns. This replaces the local Sail fork's generated CONCAT
+lambdas and runtime adapter. The [physical expression](spark-expressions/src/execution.rs)
 evaluates each operand once on rows that still need it and passes the saved
-values to the original kernel. This applies to computed arguments of all
-supported types, including mixed inputs and arrays. Columns and literals
-alone need no rewrite. Native DataFusion SQL keeps its usual planner path.
+values to the kernel. Only Spark CONCAT opts in. This covers mixed inputs
+and arrays. Columns and literals alone need no rewrite. Native DataFusion
+SQL keeps its usual planner path.
 
 The [planning notes](docs/decisions/2076-concat-join.md) cover join inputs,
 validation and limits. DataFusion may extract asynchronous operands before
@@ -2468,8 +2475,8 @@ the old per-input casts and concatenated Utf8 output before outer NULL masking.
 Excluded cases use the retained old materialization route, preserving its
 capacity failures. Large strings and all-scalar calls also retain that route.
 
-The [committed corpus](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json)
-compares against the [frozen pre-change invocation](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs)
+The [committed corpus](spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json)
+compares against the [frozen pre-change invocation](spark-expressions/tests/fixtures/concat-row-cost-1388-original.rs)
 from staging `05cde76fe6d46d505916e349ef23436a94416c7d`, using the unchanged
 conversion, binary and list helpers. Inline guard tests use repeated views over
 small buffers to check the i32 capacity boundary without allocating multi-GiB

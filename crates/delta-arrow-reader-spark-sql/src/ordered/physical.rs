@@ -1,4 +1,4 @@
-//! Bind computed Spark CONCAT after DataFusion has resolved input columns.
+//! Bind ordered Spark calls after DataFusion has resolved input columns.
 
 use std::sync::Arc;
 
@@ -23,19 +23,19 @@ use datafusion::physical_plan::{
     joins::{HashJoinExec, NestedLoopJoinExec, NestedLoopJoinExecBuilder, utils::JoinFilter},
     projection::ProjectionExec,
 };
-use sail_function::scalar::collection::spark_concat::SparkConcat;
+use spark_expressions::NullPropagatingExpr;
 
-use super::expression::ShortCircuitConcatExpr;
+use super::needs_null_short_circuit;
 
 type PhysicalInput = Arc<dyn PhysicalExpr>;
 type Plan = Arc<dyn ExecutionPlan>;
 
 #[derive(Debug)]
-pub(super) struct BindSparkConcat;
+pub(super) struct BindOrderedCalls;
 
-impl PhysicalOptimizerRule for BindSparkConcat {
+impl PhysicalOptimizerRule for BindOrderedCalls {
     fn name(&self) -> &str {
-        "plan_ordered_concat"
+        "plan_ordered_calls"
     }
 
     fn schema_check(&self) -> bool {
@@ -45,7 +45,7 @@ impl PhysicalOptimizerRule for BindSparkConcat {
     fn optimize(&self, plan: Plan, _: &ConfigOptions) -> Result<Plan> {
         Ok(plan
             .transform_up(|node| {
-                if !has_unbound_concat(&node)? {
+                if !has_unbound_call(&node)? {
                     return Ok(Transformed::no(node));
                 }
                 let bound = bind_node(node)?;
@@ -56,18 +56,20 @@ impl PhysicalOptimizerRule for BindSparkConcat {
     }
 }
 
-// Simple operands already have values. All computed operands, including
-// array and mixed-type calls, need Spark's left-to-right evaluation.
-fn computed_concat(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
-    let call = ScalarFunctionExpr::try_downcast_func::<SparkConcat>(expr.as_ref())?;
+// A bare column or literal is already a value, so there is no work to skip.
+fn ordered_call(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
+    let call = expr.downcast_ref::<ScalarFunctionExpr>()?;
+    if !needs_null_short_circuit(call.fun()) {
+        return None;
+    }
     call.args()
         .iter()
         .any(|e| !e.is::<Column>() && !e.is::<Literal>())
         .then_some(call)
 }
 
-fn has_unbound_concat(node: &Plan) -> Result<bool> {
-    let contains = |expr: &PhysicalInput| expr.exists(|e| Ok(computed_concat(e).is_some()));
+fn has_unbound_call(node: &Plan) -> Result<bool> {
+    let contains = |expr: &PhysicalInput| expr.exists(|e| Ok(ordered_call(e).is_some()));
     if node.apply_expressions(&mut |root| Ok(if contains(root)? { Stop } else { Continue }))?
         == Stop
     {
@@ -99,8 +101,8 @@ fn has_unbound_concat(node: &Plan) -> Result<bool> {
 }
 
 fn ensure_bound(node: &Plan, phase: &str) -> Result<()> {
-    if has_unbound_concat(node)? {
-        return plan_err!("unbound computed Spark CONCAT in {} {phase}", node.name());
+    if has_unbound_call(node)? {
+        return plan_err!("unbound ordered Spark call in {} {phase}", node.name());
     }
     Ok(())
 }
@@ -118,10 +120,10 @@ fn bind_expression(expr: &PhysicalInput, schema: &Schema) -> Result<PhysicalInpu
     Ok(expr
         .clone()
         .transform_up(|e| {
-            let Some(call) = computed_concat(&e) else {
+            let Some(call) = ordered_call(&e) else {
                 return Ok(Transformed::no(e));
             };
-            let bound = ShortCircuitConcatExpr::from_call(call, schema)?;
+            let bound = NullPropagatingExpr::from_call(call, schema)?;
             Ok(Transformed::yes(Arc::new(bound) as PhysicalInput))
         })?
         .data)
@@ -183,17 +185,14 @@ fn bind_node(node: Plan) -> Result<Plan> {
     if let Some(aggregate) = node.downcast_ref::<AggregateExec>() {
         return bind_aggregate(aggregate);
     }
-    plan_err!(
-        "unbound computed Spark CONCAT in unsupported {}",
-        node.name()
-    )
+    plan_err!("unbound ordered Spark call in unsupported {}", node.name())
 }
 
 // Aggregate FILTER can suppress failures in argument expressions. Projecting
 // those arguments below the aggregate would evaluate them on excluded rows.
 fn bind_aggregate(aggregate: &AggregateExec) -> Result<Plan> {
     if aggregate.limit_options().is_some() {
-        return plan_err!("unexpected optimized aggregate before CONCAT binding");
+        return plan_err!("unexpected optimized aggregate before binding ordered calls");
     }
     let grouping = aggregate.group_expr();
     let mut keys = grouping.expr().to_vec();
@@ -219,7 +218,7 @@ fn bind_aggregate(aggregate: &AggregateExec) -> Result<Plan> {
         }
         let Some(updated) = function.with_new_expressions(inputs.args, inputs.order_by_exprs)
         else {
-            return plan_err!("cannot bind Spark CONCAT in {}", function.name());
+            return plan_err!("cannot bind ordered Spark call in {}", function.name());
         };
         *function = Arc::new(updated);
     }

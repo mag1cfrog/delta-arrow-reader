@@ -1,10 +1,6 @@
-//! Keep CONCAT arguments visible until DataFusion binds their input columns.
-//!
-//! A join key can move from the joined schema to a projection on one side.
-//! Generating lambdas before that move can capture the wrong column positions.
-//! See docs/decisions/2076-concat-join.md for an example.
+//! Bind Spark functions that must evaluate computed arguments from left
+//! to right. Keep their operands visible until DataFusion assigns slots.
 
-mod expression;
 mod physical;
 #[cfg(test)]
 mod tests;
@@ -20,24 +16,33 @@ use datafusion::common::tree_node::{
 use datafusion::common::{Column, DFSchemaRef, Result, internal_err, plan_err};
 use datafusion::execution::context::QueryPlanner;
 use datafusion::execution::{SessionState, SessionStateBuilder};
+use datafusion::logical_expr::ScalarUDF;
 use datafusion::logical_expr::{Expr, LogicalPlan, Projection, expr_rewriter::NamePreserver};
 use datafusion::physical_plan::ExecutionPlan;
-use sail_function::scalar::collection::spark_concat::SparkConcat;
 use sail_logical_plan::{
     repartition::RequiredDistributionNode,
     sort::{RequiredSortNode, SortWithinPartitionsNode},
 };
 use sail_plan::expression_errors::SparkSqlExpressionSemantics;
 use sail_plan::physical_plan::SparkQueryPlanner;
+use spark_expressions::SparkConcat;
 
-use self::physical::BindSparkConcat;
+use self::physical::BindOrderedCalls;
 pub(super) use self::physical::validate_physical_plan;
 
+// Logical preparation, physical binding and validation must agree on which
+// calls can skip operands. Opt in by resolved type, so a native or user UDF
+// with the same name keeps its own evaluation rules. A new kernel must accept
+// NULLs at the skipped row positions and support left-to-right evaluation.
+fn needs_null_short_circuit(udf: &ScalarUDF) -> bool {
+    udf.inner().is::<SparkConcat>()
+}
+
 #[derive(Debug)]
-pub(super) struct SparkConcatPlanner;
+pub(super) struct SparkExpressionPlanner;
 
 #[async_trait]
-impl QueryPlanner for SparkConcatPlanner {
+impl QueryPlanner for SparkExpressionPlanner {
     async fn create_physical_plan(
         &self,
         plan: &LogicalPlan,
@@ -59,7 +64,7 @@ impl QueryPlanner for SparkConcatPlanner {
         // The host can replace its rules after configure_spark_sql. Prepend
         // ours to its current list without modifying the shared session.
         let Some(state) = session.as_any().downcast_ref::<SessionState>() else {
-            return internal_err!("Spark CONCAT planning requires a DataFusion SessionState");
+            return internal_err!("Spark expression planning requires a DataFusion SessionState");
         };
         let mut builder = SessionStateBuilder::new_from_existing(state.clone())
             .with_session_id(state.session_id().to_owned());
@@ -67,7 +72,7 @@ impl QueryPlanner for SparkConcatPlanner {
             .physical_optimizers()
             .get_or_insert_with(Default::default)
             .rules
-            .insert(0, Arc::new(BindSparkConcat));
+            .insert(0, Arc::new(BindOrderedCalls));
         let state = builder.build();
 
         let projected;
@@ -98,7 +103,7 @@ fn planning_action(plan: &LogicalPlan) -> Result<PlanningAction> {
     let mut action = PlanningAction::Unchanged;
     plan.apply_with_subqueries(|node| {
         let found = node.apply_expressions(|expr| {
-            Ok(if contains_computed_concat(expr)? {
+            Ok(if contains_ordered_call(expr)? {
                 Stop
             } else {
                 Continue
@@ -120,19 +125,19 @@ fn planning_action(plan: &LogicalPlan) -> Result<PlanningAction> {
                 action = PlanningAction::Bind;
             }
         } else {
-            return plan_err!("unsupported computed Spark CONCAT in {}", node.display());
+            return plan_err!("unsupported ordered Spark call in {}", node.display());
         }
         Ok(Continue)
     })?;
     Ok(action)
 }
 
-fn contains_computed_concat(root: &Expr) -> Result<bool> {
+fn contains_ordered_call(root: &Expr) -> Result<bool> {
     root.exists(|expr| {
         let Expr::ScalarFunction(call) = expr else {
             return Ok(false);
         };
-        Ok(call.func.inner().is::<SparkConcat>()
+        Ok(needs_null_short_circuit(&call.func)
             && call
                 .args
                 .iter()
@@ -155,14 +160,14 @@ fn needs_projection(node: &LogicalPlan) -> bool {
 
 // These unary operators use scalar inputs as window arguments or sort and
 // partition keys. Put the entire input in a projection so a surrounding
-// CASE still controls which rows evaluate CONCAT.
+// CASE still controls which rows evaluate the call.
 fn project_inputs(node: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
     if !needs_projection(&node) {
         return Ok(Transformed::no(node));
     }
     let children = node.inputs();
     let [input] = children.as_slice() else {
-        return internal_err!("Expected one input for Spark CONCAT projection");
+        return internal_err!("Expected one input for ordered input projection");
     };
     let mut projected = ProjectedInputs {
         input: input.schema().clone(),
@@ -219,7 +224,7 @@ impl ProjectedInputs {
         if matches!(expr, Expr::Alias(_) | Expr::WindowFunction(_)) {
             return Ok(Transformed::no(expr));
         }
-        if !contains_computed_concat(&expr)? {
+        if !contains_ordered_call(&expr)? {
             return Ok(Transformed::new(expr, false, Jump));
         }
         let name = self.project(expr);

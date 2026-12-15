@@ -14,6 +14,12 @@ cannot undo a failure in an argument Spark would have skipped.
 The [computed CONCAT join](2076-concat-join.md) shows why the resolver
 should leave operands visible to DataFusion. The physical expression chooses
 which rows need each operand and passes the values to the registered kernel.
+The [CONCAT resolver and kernel](../../spark-expressions/src/concat.rs) live
+in `spark-expressions`. The [Sail adapter](../../spark-expressions/src/compat.rs)
+defines `SparkConcat` as `Concat<SailSupport>`. The adapter supplies timestamp
+formatting, SUBSTRING argument inspection and the host's constant-folding
+policy. A consumer without Sail can implement `ConcatSupport` and leave
+the `sail-compat` feature disabled.
 
 ## Where to make a change
 

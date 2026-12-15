@@ -407,7 +407,7 @@ async fn slice_concat_coordinates_preserve_null_short_circuiting() -> TestResult
             let plan = datafusion::physical_plan::displayable(physical.as_ref())
                 .indent(true)
                 .to_string();
-            assert!(plan.contains("ShortCircuitConcatExpr"), "{plan}");
+            assert!(plan.contains("NullPropagatingExpr[spark_concat]"), "{plan}");
             let actual = spark_results::capture_spark_query_result(
                 &session,
                 &json!({
@@ -481,7 +481,7 @@ async fn slice_selected_lambda_coordinates_keep_variables_and_captures() -> Test
                     let plan = datafusion::physical_plan::displayable(physical.as_ref())
                         .indent(true)
                         .to_string();
-                    assert!(plan.contains("ShortCircuitConcatExpr"), "{plan}");
+                    assert!(plan.contains("NullPropagatingExpr[spark_concat]"), "{plan}");
                 }
                 let schema = physical.schema();
                 assert_eq!(

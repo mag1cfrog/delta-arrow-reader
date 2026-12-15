@@ -24,9 +24,9 @@ use datafusion::physical_plan::{
     sorts::sort::SortExec,
 };
 use datafusion::prelude::SessionContext;
-use sail_function::scalar::collection::spark_concat::SparkConcat;
+use spark_expressions::{NullPropagatingExpr, SparkConcat};
 
-use super::{BindSparkConcat, expression::ShortCircuitConcatExpr, planning_action};
+use super::{BindOrderedCalls, planning_action};
 use crate::{SparkSqlOptions, configure_spark_sql, plan_query};
 
 #[derive(Debug, Default)]
@@ -54,7 +54,7 @@ impl PhysicalOptimizerRule for InspectJoinKeys {
             if let Some(projection) = node.downcast_ref::<ProjectionExec>() {
                 for item in projection.expr() {
                     item.expr.apply(|expr| {
-                        if expr.downcast_ref::<ShortCircuitConcatExpr>().is_some() {
+                        if expr.downcast_ref::<NullPropagatingExpr>().is_some() {
                             self.replacements.fetch_add(1, Ordering::Relaxed);
                         }
                         Ok(TreeNodeRecursion::Continue)
@@ -155,7 +155,7 @@ fn assert_rejected(result: Result<Arc<dyn ExecutionPlan>>, context: &str) -> Res
     };
     let message = error.to_string();
     assert!(
-        message.contains("unbound computed Spark CONCAT") && message.contains(context),
+        message.contains("unbound ordered Spark call") && message.contains(context),
         "{message}"
     );
     Ok(())
@@ -166,12 +166,12 @@ fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
     let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
     let projection = ProjectionExec::try_new([(raw_concat(true)?, "v".to_owned())], input)?
         .with_row_error_prefix(true);
-    let bound = BindSparkConcat.optimize(Arc::new(projection), &ConfigOptions::default())?;
+    let bound = BindOrderedCalls.optimize(Arc::new(projection), &ConfigOptions::default())?;
     let Some(rebuilt) = bound.downcast_ref::<ProjectionExec>() else {
         return internal_err!("expected a rebuilt projection");
     };
     assert!(rebuilt.preserves_row_error_prefix());
-    assert!(rebuilt.expr()[0].expr.is::<ShortCircuitConcatExpr>());
+    assert!(rebuilt.expr()[0].expr.is::<NullPropagatingExpr>());
     Ok(())
 }
 
@@ -194,7 +194,7 @@ fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
     };
     let message = error.to_string();
     assert!(
-        message.contains("unsupported computed Spark CONCAT") && message.contains("TableScan"),
+        message.contains("unsupported ordered Spark call") && message.contains("TableScan"),
         "{message}"
     );
     Ok(())
@@ -204,9 +204,9 @@ fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
 fn unexpected_physical_site_fails_before_execution() -> Result<()> {
     let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
     let cfg = ConfigOptions::default();
-    BindSparkConcat.optimize(test_sort(input.clone(), false)?, &cfg)?;
+    BindOrderedCalls.optimize(test_sort(input.clone(), false)?, &cfg)?;
     assert_rejected(
-        BindSparkConcat.optimize(test_sort(input, true)?, &cfg),
+        BindOrderedCalls.optimize(test_sort(input, true)?, &cfg),
         "SortExec",
     )
 }
@@ -226,7 +226,7 @@ fn requirements_cannot_hide_computed_inputs() -> Result<()> {
         ),
     ] {
         assert_rejected(
-            BindSparkConcat.optimize(Arc::new(plan), &ConfigOptions::default()),
+            BindOrderedCalls.optimize(Arc::new(plan), &ConfigOptions::default()),
             "OutputRequirement",
         )?;
     }
@@ -264,4 +264,39 @@ async fn host_reintroducing_a_raw_call_fails_at_final_check() -> Result<()> {
         q.create_physical_plan(&ctx).await,
         "after host optimization",
     )
+}
+
+#[test]
+fn a_user_function_named_spark_concat_keeps_its_own_evaluation_rules() -> Result<()> {
+    use datafusion::logical_expr::{Volatility, create_udf};
+
+    let user_function = create_udf(
+        "spark_concat",
+        vec![DataType::Utf8],
+        DataType::Utf8,
+        Volatility::Immutable,
+        Arc::new(|args| Ok(args[0].clone())),
+    );
+    let computed = datafusion::logical_expr::expr_fn::cast(lit(1), DataType::Utf8);
+    assert!(!super::contains_ordered_call(
+        &user_function.call(vec![computed])
+    )?);
+    let physical = ScalarFunctionExpr::try_new(
+        Arc::new(user_function),
+        vec![Arc::new(CastExpr::new(
+            Arc::new(Literal::new(ScalarValue::Int32(Some(1)))),
+            DataType::Utf8,
+            None,
+        ))],
+        &Schema::empty(),
+        Default::default(),
+    )?;
+    let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
+    let plan: Arc<dyn ExecutionPlan> = Arc::new(ProjectionExec::try_new(
+        [(Arc::new(physical) as Arc<dyn PhysicalExpr>, "v".to_owned())],
+        input,
+    )?);
+    let bound = BindOrderedCalls.optimize(plan.clone(), &ConfigOptions::default())?;
+    assert!(Arc::ptr_eq(&plan, &bound));
+    super::validate_physical_plan(&bound)
 }

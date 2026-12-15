@@ -40,8 +40,8 @@ use sail_plan::like_errors::{PreserveSparkLikeErrors, set_spark_query_start_time
 use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
-mod concat;
 mod file_metadata;
+mod ordered;
 mod scan_rename_projections;
 mod statement_planning;
 
@@ -56,7 +56,7 @@ pub use sail_plan::config::PlanConfig as SparkSqlOptions;
 ///
 /// The builder retains the host's configuration, runtime and other rules. This
 /// replaces its query planner with one supporting native DataFusion plans and
-/// the retained Spark nodes. For computed Spark CONCAT calls the planner
+/// the retained Spark nodes. For calls with ordered operands the planner
 /// prepends a physical rule to that query alone. Host rules see the executable
 /// expression with its input columns already bound.
 ///
@@ -90,7 +90,7 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
         }
         *builder.optimizer() = Some(optimizer);
     }
-    builder = builder.with_query_planner(Arc::new(concat::SparkConcatPlanner));
+    builder = builder.with_query_planner(Arc::new(ordered::SparkExpressionPlanner));
     for rule in spark_rules {
         builder = builder.with_analyzer_rule(rule);
     }
@@ -128,7 +128,7 @@ impl SparkSqlQuery {
         let frame = DataFrame::new(state, planning_input);
         let physical = frame.create_physical_plan().await?;
         let named = rename_physical_plan(physical, &self.column_names)?;
-        concat::validate_physical_plan(&named)?;
+        ordered::validate_physical_plan(&named)?;
         Ok(named)
     }
 }

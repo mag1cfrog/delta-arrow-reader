@@ -8,9 +8,9 @@ use datafusion_functions::math::expr_fn::abs;
 use datafusion_functions_nested::expr_fn;
 use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::collection::spark_collection_length::SparkCollectionLength;
-use sail_function::scalar::collection::spark_concat::SparkConcat;
 use sail_function::scalar::collection::spark_reverse::SparkReverse;
 use sail_function::scalar::misc::raise_error::RaiseError;
+use spark_expressions::SparkConcat;
 
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{
@@ -111,29 +111,7 @@ fn element_at(input: ScalarFunctionInput, is_try: bool) -> PlanResult<expr::Expr
 pub(super) fn list_built_in_collection_functions() -> Vec<(&'static str, ScalarFunction)> {
     use crate::function::common::ScalarFunctionBuilder as F;
 
-    let ordinary_concat = F::udf(SparkConcat::new());
-    let ordered_concat = F::udf(SparkConcat::new().with_ordered_evaluation());
-    let concat = F::custom(move |input| {
-        let c06 = !input.arguments.is_empty()
-            && input.arguments.iter().all(|arg| {
-                matches!(
-                    arg.get_type(input.function_context.schema),
-                    Ok(DataType::Null
-                        | DataType::Utf8
-                        | DataType::LargeUtf8
-                        | DataType::Utf8View
-                        | DataType::Binary
-                        | DataType::LargeBinary
-                        | DataType::BinaryView
-                        | DataType::FixedSizeBinary(_))
-                )
-            });
-        if c06 {
-            ordered_concat(input)
-        } else {
-            ordinary_concat(input)
-        }
-    });
+    let concat = SparkConcat::resolver(drop_inherited_column_metadata);
     vec![
         ("cardinality", F::custom(size)),
         ("deep_size", F::unary(expr_fn::cardinality)),
@@ -141,32 +119,7 @@ pub(super) fn list_built_in_collection_functions() -> Vec<(&'static str, ScalarF
         ("size", F::custom(size)),
         (
             "concat",
-            F::custom(move |input| {
-                // Guard C06 STRING/BINARY identities while leaving multi-argument
-                // and raw nested CONCATs visible to CombineConcats.
-                let string_binary_identity = match input.arguments.as_slice() {
-                    [value]
-                        if !matches!(value, expr::Expr::ScalarFunction(function)
-                            if function.func.inner().is::<SparkConcat>()) =>
-                    {
-                        matches!(
-                            value.get_type(input.function_context.schema),
-                            Ok(DataType::Utf8
-                                | DataType::LargeUtf8
-                                | DataType::Utf8View
-                                | DataType::Binary
-                                | DataType::LargeBinary)
-                        )
-                    }
-                    _ => false,
-                };
-                let value = concat(input)?;
-                Ok(if string_binary_identity {
-                    drop_inherited_column_metadata(value)
-                } else {
-                    value
-                })
-            }),
+            F::custom(move |input| Ok(concat(input.arguments, input.function_context.schema))),
         ),
         (
             "reverse",
