@@ -53,7 +53,7 @@ still installed.
 
 **Logical optimization.** The [query-local scan adapter](../../src/ordered/scan.rs)
 keeps conditional CONCAT operands above the scan. Exact providers can
-still prune partitions for `concat('x', CAST(p AS STRING))`. The [scan rules](2076-concat-join.md#how-validation-catches-missed-calls)
+still prune partitions for `concat('x', p + 1)`. The [scan rules](2076-concat-join.md#how-validation-catches-missed-calls)
 explain which prefixes are safe. The physical planner restores the
 underlying sources after optimization.
 

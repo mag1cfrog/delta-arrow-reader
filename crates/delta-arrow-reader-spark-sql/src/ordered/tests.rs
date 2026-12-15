@@ -165,9 +165,7 @@ fn raw_concat(computed: bool) -> Result<Arc<dyn PhysicalExpr>> {
         first.clone()
     };
     Ok(Arc::new(ScalarFunctionExpr::try_new(
-        Arc::new(ScalarUDF::from(
-            SparkConcat::new().with_ordered_evaluation(),
-        )),
+        Arc::new(ScalarUDF::from(SparkConcat::new())),
         vec![first, second],
         &Schema::empty(),
         Default::default(),
@@ -216,7 +214,7 @@ fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
 fn sort_key_projection_skips_a_real_input_name_collision() -> Result<()> {
     let schema = Schema::new(vec![Field::new("__spark_input_1", DataType::Utf8, true)]);
     let input = col("t.__spark_input_1");
-    let concat = ScalarUDF::from(SparkConcat::new().with_ordered_evaluation());
+    let concat = ScalarUDF::from(SparkConcat::new());
     let key = concat.call(vec![
         input.clone(),
         concat.call(vec![input.clone(), lit("!")]),
@@ -247,7 +245,7 @@ fn sort_key_projection_skips_a_real_input_name_collision() -> Result<()> {
 #[test]
 fn a_scan_cannot_consume_a_conditional_operand_before_binding() -> Result<()> {
     let schema = Schema::new(vec![Field::new("s", DataType::Utf8, true)]);
-    let concat = ScalarUDF::from(SparkConcat::new().with_ordered_evaluation());
+    let concat = ScalarUDF::from(SparkConcat::new());
     let scan = |arg| {
         let filter = concat.call(vec![col("s"), arg]).is_not_null();
         table_scan_with_filters(Some("t"), &schema, None, vec![filter])?.build()
@@ -283,7 +281,7 @@ fn pushdown_keeps_independent_filters_in_their_original_positions() -> Result<()
         }
     }
 
-    let concat = ScalarUDF::from(SparkConcat::new().with_ordered_evaluation());
+    let concat = ScalarUDF::from(SparkConcat::new());
     let nested = concat.call(vec![col("t.s"), lit("!")]);
     let eager = concat.call(vec![nested.clone(), lit("x")]).eq(lit("a!x"));
     let prefixed = concat.call(vec![lit("x"), nested.clone()]).eq(lit("xa!"));
