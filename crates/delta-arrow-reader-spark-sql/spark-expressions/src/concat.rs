@@ -1,6 +1,5 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 use std::cmp::Ordering;
-use std::marker::PhantomData;
 use std::sync::Arc;
 
 #[cfg(test)]
@@ -29,11 +28,11 @@ use datafusion_functions_nested::concat::ArrayConcat;
 /// Hooks for the engine's timestamp formatting and constant-folding rules.
 /// The SQL resolver supplies the implementation when it registers CONCAT.
 pub trait ConcatSupport:
-    Clone + std::fmt::Debug + Eq + std::hash::Hash + Send + Sync + 'static
+    Default + Clone + std::fmt::Debug + Eq + std::hash::Hash + Send + Sync + 'static
 {
     /// Whether a native extension requires the whole-call NULL fold.
     /// Built-ins can defer their own folding without hiding sibling errors.
-    fn is_opaque_extension(udf: &ScalarUDF) -> bool;
+    fn is_opaque_extension(&self, udf: &ScalarUDF) -> bool;
     /// Render Spark timestamps as strings using the requested Arrow offset width.
     fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef>;
     /// Return SUBSTRING bodies that do not reference their lambda parameters.
@@ -46,7 +45,7 @@ pub trait ConcatSupport:
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct Concat<S> {
-    support: PhantomData<S>,
+    support: S,
     signature: Signature,
 }
 
@@ -57,10 +56,21 @@ impl<S: ConcatSupport> Default for Concat<S> {
 }
 
 impl<S: ConcatSupport> Concat<S> {
-    /// Share one UDF across all calls. An identity on a string or binary column
-    /// must still drop the column's metadata when the optimizer removes CONCAT.
-    pub fn resolver(drop_metadata: fn(Expr) -> Expr) -> impl Fn(Vec<Expr>, &DFSchema) -> Expr {
-        let udf = ScalarUDF::from(Self::new());
+    /// Resolve a logical call. The host must bind computed operands with
+    /// [crate::ShortCircuitOnNullExpr::from_call] after physical planning
+    /// assigns column positions. Registering the UDF alone evaluates eagerly.
+    ///
+    /// Share one UDF across calls with the same folding policy. When the
+    /// optimizer removes CONCAT from a single string or binary column,
+    /// the result must still drop the column's metadata.
+    pub fn resolver(
+        support: S,
+        drop_metadata: fn(Expr) -> Expr,
+    ) -> impl Fn(Vec<Expr>, &DFSchema) -> Expr {
+        let udf = ScalarUDF::from(Self {
+            support,
+            ..Self::new()
+        });
         move |arguments, schema| {
             // Leave nested calls visible so CombineConcats can flatten them.
             if let [value] = arguments.as_slice()
@@ -83,7 +93,7 @@ impl<S: ConcatSupport> Concat<S> {
 
     pub fn new() -> Self {
         Self {
-            support: PhantomData,
+            support: S::default(),
             signature: Signature::one_of(
                 vec![TypeSignature::Exact(vec![]), TypeSignature::VariadicAny],
                 Volatility::Immutable,
@@ -137,7 +147,7 @@ impl<S: ConcatSupport> ScalarUDFImpl for Concat<S> {
             if let Ok(output) = concat_return_type(&types)
                 && let Ok(null) = ScalarValue::try_from(&output)
             {
-                return Self::simplify_literal_null(args, first_null, null, info);
+                return self.simplify_literal_null(args, first_null, null, info);
             }
         }
 
@@ -366,6 +376,7 @@ impl<S: ConcatSupport> Concat<S> {
     /// Keep earlier operands that could fail, including implicit casts.
     /// Only the physical expression knows which rows reach each operand.
     fn simplify_literal_null(
+        &self,
         args: Vec<Expr>,
         first_null: usize,
         null: ScalarValue,
@@ -377,7 +388,7 @@ impl<S: ConcatSupport> Concat<S> {
         // constants (#883). Built-in operands follow Spark's ordering below.
         for arg in &args {
             if arg.exists(|expr| {
-                Ok(matches!(expr, Expr::ScalarFunction(function) if S::is_opaque_extension(&function.func)))
+                Ok(matches!(expr, Expr::ScalarFunction(function) if self.support.is_opaque_extension(&function.func)))
             })? {
                 return Ok(Simplified(Expr::Literal(null, None)));
             }
@@ -715,11 +726,11 @@ mod tests {
     use super::*;
     // Exercise the kernel without a SQL resolver. The host suites cover
     // Spark-specific timestamps, SUBSTRING and folding opt-outs.
-    #[derive(Debug, Clone, PartialEq, Eq, Hash)]
+    #[derive(Default, Debug, Clone, PartialEq, Eq, Hash)]
     struct TestSupport;
 
     impl ConcatSupport for TestSupport {
-        fn is_opaque_extension(_: &ScalarUDF) -> bool {
+        fn is_opaque_extension(&self, _: &ScalarUDF) -> bool {
             false
         }
         fn format_timestamp(array: &dyn Array, target: &DataType) -> Result<ArrayRef> {

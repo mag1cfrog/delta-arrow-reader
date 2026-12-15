@@ -128,10 +128,7 @@ async fn element_at_matches_spark_values_and_executed_types() -> TestResult {
                 ["6", null, null, null]
             ])
         );
-        for case in records[1..]
-            .iter()
-            .filter(|case| case["scope"] != "spark_rejected")
-        {
+        for case in &records[1..] {
             let result = capture_executed_query_result(&session, case).await;
             println!(
                 "ELEMENT_AT_OBSERVATION {}",
@@ -145,7 +142,9 @@ async fn element_at_matches_spark_values_and_executed_types() -> TestResult {
                 }
                 (Some("error"), Err(error)) => {
                     let id = case["id"].as_str().ok_or("missing ID")?;
-                    let message = if id == "try_zero" {
+                    let message = if case["scope"] == "spark_rejected" {
+                        "DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"
+                    } else if id == "try_zero" {
                         "try_element_at: the index 0 is invalid"
                     } else if id.contains("zero") {
                         "element_at: the index 0 is invalid"

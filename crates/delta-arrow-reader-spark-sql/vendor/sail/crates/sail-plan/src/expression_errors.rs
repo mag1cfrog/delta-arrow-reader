@@ -724,6 +724,8 @@ impl PrepareSparkExpressions {
         };
         let mut found = false;
         let mut check_preparation_errors = false;
+        let mut has_array_index_errors = false;
+        let mut has_limit = false;
         let mut needs_reachability_check = false;
         let mut has_correlated_scalar = false;
         let mut check_groups = false;
@@ -733,6 +735,7 @@ impl PrepareSparkExpressions {
         let mut has_coalesce_declaration_casts = false;
         let mut has_slice_parameters = false;
         plan.apply_with_subqueries(|node| {
+            has_limit |= matches!(node, LogicalPlan::Limit(_));
             if let LogicalPlan::Aggregate(aggregate) = node
                 && !aggregate
                     .group_expr
@@ -762,7 +765,8 @@ impl PrepareSparkExpressions {
                 has_correlated_scalar |= is_spark_query && expr.exists(|expr| {
                     Ok(matches!(expr, Expr::ScalarSubquery(subquery) if !subquery.outer_ref_columns.is_empty()))
                 })?;
-                check_preparation_errors |= preparation_error_candidate(expr, node.schema(), is_spark_query)?;
+                has_array_index_errors |= is_spark_query && array_index_error_candidate(expr)?;
+                check_preparation_errors |= has_array_index_errors || arithmetic_candidate(expr, node.schema())?;
                 has_slice_parameters |= expr.exists(|expr| {
                     Ok(matches!(expr, Expr::ScalarFunction(f) if f.func.inner().is::<SparkArraySlice>()))
                 })?;
@@ -771,11 +775,9 @@ impl PrepareSparkExpressions {
                 })?;
                 Ok(TreeNodeRecursion::Continue)
             })?;
-            Ok(if found && check_preparation_errors && needs_reachability_check && check_groups && has_null_sensitive_comparison && has_constant_struct && has_coalesce_declaration_casts && has_slice_parameters {
-                TreeNodeRecursion::Stop
-            } else {
-                TreeNodeRecursion::Continue
-            })
+            // A child can still introduce a LIMIT 0 or a correlated subquery
+            // after its parent has identified a constant that could fail.
+            Ok(TreeNodeRecursion::Continue)
         })?;
         if !found
             && !check_preparation_errors
@@ -1060,6 +1062,12 @@ impl PrepareSparkExpressions {
         } else if has_null_sensitive_comparison {
             let config = OptimizerContext::new_with_config_options(Arc::new(options.clone()));
             prepare.prune_projections(plan, &config, false)?
+        } else {
+            plan
+        };
+        let plan = if has_array_index_errors && has_limit {
+            let config = OptimizerContext::new_with_config_options(Arc::new(options.clone()));
+            prepare.prune_empty_lookup_inputs(plan, &config)?
         } else {
             plan
         };
@@ -3842,11 +3850,34 @@ impl Prepare {
                 if !local
                     && matches!(expr, Expr::Case(_))
                     && !preparation_error_candidate(&expr, schema, self.spark_array_index_errors)?
+                    // A non-nullable array can make the zero-index branch
+                    // unconditional. Keep its column dependency until the
+                    // enclosing expression decides which rows reach it.
+                    && !expr.exists(|child| Ok(matches!(child, Expr::ScalarFunction(f)
+                        if f.func.inner().is::<RaiseError>())))?
                     && let Ok(simplified) = ExprSimplifier::new(info.clone()).simplify(expr.clone())
                 {
                     return Ok(Transformed::yes(simplified));
                 }
                 Ok(Transformed::no(expr))
+            })?
+            .data)
+    }
+
+    // A nested LIMIT 0 removes its parent lookup before constant folding.
+    // Apply the same rule to the precheck copy and the executable plan.
+    fn prune_empty_lookup_inputs(
+        &self,
+        plan: LogicalPlan,
+        config: &OptimizerContext,
+    ) -> Result<LogicalPlan> {
+        Ok(plan
+            .transform_up(|node| {
+                let pruned = self.prune_limit_zero(node, true)?;
+                if pruned.transformed {
+                    return Ok(pruned);
+                }
+                PropagateEmptyRelation::new().rewrite(pruned.data, config)
             })?
             .data)
     }
@@ -3882,6 +3913,13 @@ impl Prepare {
                 self.prepare_distinct_limits(pruned, 0)?.data
             };
             let pruned = self.prune_projections(pruned, &config, false)?;
+            let pruned = if self.spark_array_index_errors
+                && pruned.exists(|node| Ok(matches!(node, LogicalPlan::Limit(_))))?
+            {
+                self.prune_empty_lookup_inputs(pruned, &config)?
+            } else {
+                pruned
+            };
             self.check_preparation_error_expressions(&pruned, false)?;
         }
         Ok(())
@@ -4080,7 +4118,12 @@ impl Prepare {
                 })
                 .map(|_| ());
         }
-        if constants && is_locally_evaluable(expr, false)? {
+        // SQL raise_error runs only on live rows. Visit independent constants
+        // (such as 1/0) without executing the user error in a skipped operand.
+        if constants && is_locally_evaluable(expr, false)?
+            && !expr.exists(|part| Ok(matches!(part, Expr::ScalarFunction(f)
+                if f.func.inner().downcast_ref::<RaiseError>().is_some_and(RaiseError::is_user_error))))?
+        {
             self.eval_constant(expr)?;
             return Ok(());
         }
