@@ -14,8 +14,8 @@ use datafusion::logical_expr::{ColumnarValue, Expr, Volatility, create_udf};
 use datafusion::physical_optimizer::aggregate_statistics::PreserveAggregateStatisticsSchema;
 use datafusion::prelude::{SessionConfig, SessionContext};
 use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
-use sail_function::scalar::collection::spark_concat::SparkConcat;
 use sail_plan::expression_errors::SparkSqlExpressionSemantics;
+use sail_plan::function::SparkConcat;
 use serde_json::{Value, json};
 
 #[path = "support/string_binary.rs"]
@@ -863,17 +863,17 @@ fn ordered_concat_keeps_prefix_work_and_constant_descendants() -> TestResult {
             Field::new("v", DataType::Utf8, true),
         ]))?))
         .build();
-    let concat = SparkConcat::new().with_ordered_evaluation();
+    let concat = SparkConcat::new();
     let null = lit(ScalarValue::Utf8(None));
     // Spark may eagerly hoist common children across distinct CONCATs. Runtime
     // row selection is installed after that logical optimization boundary.
     assert!(!concat.short_circuits());
-    assert!(!SparkConcat::new().short_circuits());
-    let legacy = ScalarUDF::from(SparkConcat::new()).call(vec![col("v"), col("v")]);
-    let boundary = vec![legacy, null.clone()];
-    match concat.simplify(boundary.clone(), &info)? {
-        ExprSimplifyResult::Original(actual) => assert_eq!(actual, boundary),
-        other => return Err(format!("evaluation modes were flattened together: {other:?}").into()),
+    let nested = ScalarUDF::from(concat.clone()).call(vec![col("v"), col("v")]);
+    match concat.simplify(vec![nested, null.clone()], &info)? {
+        ExprSimplifyResult::Original(actual) => {
+            assert_eq!(actual, vec![col("v"), col("v"), null.clone()])
+        }
+        other => return Err(format!("flattening discarded the prefix: {other:?}").into()),
     }
     for args in [
         vec![col("v"), null.clone()],
@@ -957,10 +957,7 @@ async fn concat_runtime_keeps_opaque_null_boundaries() -> TestResult {
             vec![required.clone(), operand.clone(), null.clone()],
             vec![null.clone(), operand, required],
         ] {
-            match SparkConcat::new()
-                .with_ordered_evaluation()
-                .simplify(args, &info)?
-            {
+            match SparkConcat::new().simplify(args, &info)? {
                 ExprSimplifyResult::Simplified(actual) => assert_eq!(actual, null),
                 other => return Err(format!("opaque NULL boundary changed: {other:?}").into()),
             }
@@ -1176,6 +1173,10 @@ async fn concat_and_substring_preserve_existing_async_operand_planning() -> Test
     for ansi in [false, true] {
         let actual = capture_result(&session,&json!({"sql":"SELECT concat(v,concat_async_identity(v)) AS r FROM concat_async","ansi":ansi})).await?;
         assert_eq!(actual["rows"], json!([["aa"], [null]]));
+        let join = "SELECT pad FROM VALUES ('aa', 42) AS l(k, pad)
+            JOIN concat_async ON k = concat(v, concat_async_identity(v))";
+        let actual = capture_result(&session, &json!({"sql":join,"ansi":ansi})).await?;
+        assert_eq!(actual["rows"], json!([["42"]]), "{actual}");
         for function in ["substring", "substr"] {
             for arguments in [
                 "concat_async_identity(v),1,2",

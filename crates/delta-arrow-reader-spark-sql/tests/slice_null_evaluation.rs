@@ -394,20 +394,6 @@ async fn slice_concat_coordinates_preserve_null_short_circuiting() -> TestResult
         );
         spark_inputs::register_recorded_inputs(&session, &header, batch_size)?;
         for ansi_mode in [true, false] {
-            let query = delta_arrow_reader_spark_sql::plan_query(
-                &session,
-                sql,
-                &delta_arrow_reader_spark_sql::SparkSqlOptions {
-                    ansi_mode,
-                    ..Default::default()
-                },
-            )
-            .await?;
-            let physical = query.create_physical_plan(&session).await?;
-            let plan = datafusion::physical_plan::displayable(physical.as_ref())
-                .indent(true)
-                .to_string();
-            assert!(plan.contains("spark_concat_runtime"), "{plan}");
             let actual = spark_results::capture_spark_query_result(
                 &session,
                 &json!({
@@ -466,7 +452,7 @@ async fn slice_selected_lambda_coordinates_keep_variables_and_captures() -> Test
         );
         spark_inputs::register_recorded_inputs(&session, &header, batch_size)?;
         for ansi_mode in [true, false] {
-            for (sql, runtime_concat) in [(sql, false), (concat_sql, true)] {
+            for sql in [sql, concat_sql] {
                 let query = delta_arrow_reader_spark_sql::plan_query(
                     &session,
                     sql,
@@ -477,12 +463,6 @@ async fn slice_selected_lambda_coordinates_keep_variables_and_captures() -> Test
                 )
                 .await?;
                 let physical = query.create_physical_plan(&session).await?;
-                if runtime_concat {
-                    let plan = datafusion::physical_plan::displayable(physical.as_ref())
-                        .indent(true)
-                        .to_string();
-                    assert!(plan.contains("spark_concat_runtime"), "{plan}");
-                }
                 let schema = physical.schema();
                 assert_eq!(
                     schema.field(1).metadata().get("probe").map(String::as_str),

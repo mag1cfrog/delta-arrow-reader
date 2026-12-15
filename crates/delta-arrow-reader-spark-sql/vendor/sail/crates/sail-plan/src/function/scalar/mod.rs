@@ -1,6 +1,6 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 pub(crate) use array::{SparkArraySlice, prepare_stored_array_projection};
-pub(crate) use collection::lower_runtime_concat;
+pub(crate) use collection::ArrayElementAt;
 pub(crate) use lambda::{get_lambda_parameters, is_higher_order_function};
 pub(crate) use string::{
     lower_runtime_regexp_extract, lower_runtime_substring, preserve_local_case_conversion,

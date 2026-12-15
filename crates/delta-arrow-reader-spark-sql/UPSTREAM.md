@@ -2438,27 +2438,44 @@ code-point controls and the strict remaining compatibility differences.
 
 ### C06 CONCAT runtime argument order
 
-The STRING/BINARY registry selects a query-local ordered CONCAT mode while leaving
-array-valued CONCAT and other argument families on their existing path. Its NULL
-rewrite retains preceding work, with #883's constant-error guard preserved as a
-separate dependency. Folding-disabled extension descendants retain the whole-call NULL
-boundary, including when an earlier operand depends on a column. Logical CONCAT
-remains visible for type-preserving flattening and eager CSE. Spark local/constant
-expression preparation retains its existing evaluator.
+One CONCAT handles string, binary, mixed and array inputs. A literal NULL
+cannot erase a preceding expression that could fail. Spark folds a constant
+array CONCAT from left to right. When a column is present, independent
+constants can fail even after NULL. Extensions that disable folding retain
+the whole-call NULL behavior from #883. The built-in BIGINT array lookup
+and SLICE defer their own evaluation while preserving sibling errors.
+The optimizer can flatten compatible calls and extract shared expressions.
+A binary CONCAT inside a string CONCAT must combine its bytes before
+decoding them as UTF-8.
 
-After logical optimization, SparkQueryPlanner lowers computed CONCAT operands to
-native lambda arguments. The runtime adapter selects surviving rows cumulatively,
-aligns prior arrays once and delegates to the original flat kernel. It neither
-replays failures nor changes numeric, CAST, date, naming or shared DataFusion traits.
-Simple column/literal calls keep the old physical path. Batched volatile calls keep
-their existing state granularity; cross-row competing-error priority and generic RNG
-state are not redefined. The [runtime references](tests/fixtures/README.md#concat-runtime-argument-order-885)
-retain all 192 measured observations, full fields and meaningful failures, plus
-source-count, exact byte/type, slice/buffer and flat-width controls. Native host
-queries remain outside this Spark-only lowering.
-Async UDF operands also retain their existing extraction path: DataFusion's native
-lambda planner rejects async bodies. The C06 adapter does not change that shared
-contract or claim ordered masking for async operands.
+The [registry](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+delegates CONCAT to [the engine's resolver and kernel](spark-expressions/src/concat.rs).
+The kernel moved from `sail-function` with its Sail 0.7.1 provenance.
+The [adapter in sail-plan](vendor/sail/crates/sail-plan/src/function/concat.rs) uses the
+existing timestamp formatter, SUBSTRING argument inspection and staging's
+constant-folding policy. Keep these files when refreshing Sail.
+
+The [host planner](src/ordered.rs) leaves operands visible until DataFusion
+binds their columns. This replaces the local Sail fork's generated CONCAT
+lambdas and runtime adapter. The [physical expression](spark-expressions/src/execution.rs)
+evaluates each operand once on rows that still need it and passes the saved
+values to the kernel. The [host adapter](src/ordered/prefix.rs) supplies
+the patched row-prefix API to consumers such as SLICE. Keep this dependency
+in the host so the expression crate builds against registry DataFusion.
+The [scan adapter](src/ordered/scan.rs) keeps conditional operands above the
+scan. Exact partition pruning still works for a computation after a
+non-NULL literal prefix. Columns and literals need no rewrite unless
+projection pushdown replaces a column with a computation. The host
+repeats binding after each such pass. Native DataFusion SQL keeps its
+usual planner path.
+
+The [planning notes](docs/decisions/2076-concat-join.md) cover join inputs,
+validation and limits. DataFusion may extract asynchronous operands before
+the call, so the row mask cannot govern that work. Batched volatile calls
+keep their existing state granularity and cross-row error priority is
+unchanged. The [runtime references](tests/fixtures/README.md#concat-runtime-argument-order-885)
+retain 192 observations, result fields and failures, plus controls for
+evaluation counts, bytes, types, slices, buffers and wide calls.
 
 ### CONCAT view row path
 
@@ -2482,8 +2499,8 @@ the old per-input casts and concatenated Utf8 output before outer NULL masking.
 Excluded cases use the retained old materialization route, preserving its
 capacity failures. Large strings and all-scalar calls also retain that route.
 
-The [committed corpus](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json)
-compares against the [frozen pre-change invocation](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs)
+The [committed corpus](spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json)
+compares against the [frozen pre-change invocation](spark-expressions/tests/fixtures/concat-row-cost-1388-original.rs)
 from staging `05cde76fe6d46d505916e349ef23436a94416c7d`, using the unchanged
 conversion, binary and list helpers. Inline guard tests use repeated views over
 small buffers to check the i32 capacity boundary without allocating multi-GiB
@@ -2661,8 +2678,8 @@ Projection child replacement reuses the projector for an equal input schema
 and rebases it when that schema changes, retaining child-derived properties and
 the accepted row-error-prefix option. The shared projector prefix transport,
 scalar NULL masks and once-only evaluation paths retain their existing code.
-Internal CONCAT lambdas keep their dummy parameter and selected-row cardinality
-API. The [nested lambda references](tests/fixtures/README.md#nested-lambda-capture-positions)
+Computed CONCAT now selects rows directly. A user lambda inside an operand
+still has its own scope. The [nested lambda references](tests/fixtures/README.md#nested-lambda-capture-positions)
 cover all original and supplemental cases plus CASE and connected consumers.
 
 ### Numeric DATE RANGE bounds
@@ -3379,11 +3396,28 @@ The result-field declaration stays in place in each path.
 
 ### Positive literal BIGINT array lookup (#1410)
 
-ELEMENT_AT and TRY_ELEMENT_AT look up a positive literal index that fits INT
-in a BIGINT List or LargeList column in one pass through offsets and child values.
+ELEMENT_AT and TRY_ELEMENT_AT look up a positive INT literal in a BIGINT
+List or LargeList column in one pass through offsets and child values.
 Strict lookup returns a prefix and the original bounds error at the first
-out-of-bounds row. Other indexes, expressions, storage and element types
-retain the existing lowering.
+out-of-bounds row. The [resolver](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+accepts INT array indexes and widens TINYINT and SMALLINT to INT.
+BIGINT, untyped NULL and non-integer indexes fail during resolution.
+A typed NULL INT index remains valid. Map keys follow their own lookup rules.
+
+The [general array lookup](vendor/sail/crates/sail-plan/src/function/scalar/collection/array_element_at.rs)
+uses the existing DataFusion selection and error prefix hooks in staging.
+It reads each array and index once and gathers the selected values with
+Arrow `take`. Keep this local adapter when refreshing Sail. The
+[CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
+distinguish constant array failures, skipped lookups and SQL `raise_error`.
+The [local array CONCAT adapter](vendor/sail/crates/sail-plan/src/expression_errors/local_concat.rs)
+uses the shared evaluator when checking `VALUES` and keeps skipped
+lookups out of subsequent constant folding. Keep it with the planning
+adapter when refreshing Sail. The planner propagates empty inputs
+through scalar subqueries before checking constant lookups.
+The [array fixtures](tests/array_access/element_at_ansi.rs)
+cover type rejection and the [execution tests](tests/concat_execution.rs)
+cover reachability.
 
 ### Inner-array validity in FLATTEN (#1410)
 

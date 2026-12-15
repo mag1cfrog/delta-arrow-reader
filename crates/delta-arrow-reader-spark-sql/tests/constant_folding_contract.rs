@@ -14,7 +14,6 @@ use datafusion::logical_expr::{
 use datafusion::optimizer::AnalyzerRule;
 use datafusion::optimizer::simplify_expressions::ExprSimplifier;
 use sail_function::scalar::array::spark_array::SparkArray;
-use sail_function::scalar::collection::spark_concat::SparkConcat;
 use sail_function::scalar::datetime::spark_date::SparkDate;
 use sail_function::scalar::datetime::spark_timestamp::SparkTimestamp;
 use sail_function::scalar::spark_cast_string_to_integer::{
@@ -22,6 +21,7 @@ use sail_function::scalar::spark_cast_string_to_integer::{
 };
 use sail_function::scalar::struct_function::StructFunction;
 use sail_plan::expression_errors::{PrepareSparkExpressions, SparkSqlExpressionSemantics};
+use sail_plan::function::SparkConcat;
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct RetainConstant;

@@ -435,8 +435,6 @@ mod tests {
         use crate::scalar::array::spark_array_forall::SparkArrayForall;
         use crate::scalar::array::spark_array_sort::SparkArraySort;
         use crate::scalar::array::spark_sequence::{SparkSequence, SparkSequenceLazy};
-        use crate::scalar::collection::spark_concat::SparkConcat;
-        use crate::scalar::collection::spark_concat_runtime::SparkConcatRuntime;
         use crate::scalar::datetime::convert_tz::{ConvertTz, ConvertTzLazy};
         use crate::scalar::string::spark_substring::SparkSubstring;
 
@@ -453,12 +451,11 @@ mod tests {
                 .iter()
                 .all(|function| !function.supports_constant_folding())
         );
-        let folding: [&dyn HigherOrderUDFImpl; 5] = [
+        let folding: [&dyn HigherOrderUDFImpl; 4] = [
             &ArrayTransform::new(),
             &ConvertTzLazy::new(ConvertTz::new(false)),
             &SparkSubstring::new(),
             &SparkSequenceLazy::new(SparkSequence::new(Arc::from("UTC"), true)),
-            &SparkConcatRuntime::new(SparkConcat::new(), false),
         ];
         assert!(
             folding
