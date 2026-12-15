@@ -137,10 +137,55 @@ A built-in can defer its own folding without suppressing a sibling error.
 For example, normalizing floating-point keys in `arrays_overlap` must
 leave an earlier division by zero visible.
 
-Spark checks local `VALUES` before pruning unused columns. The
-[local array CONCAT adapter](../../vendor/sail/crates/sail-plan/src/expression_errors/local_concat.rs)
-uses the shared evaluator for that check. A local string CONCAT can
-still raise on a later argument.
+A constant lookup can fail before row evaluation. Spark rejects
+`concat(NULL, element_at(array(1), 0))` in both modes. For an array column
+`a`, `concat(1/z, NULL, element_at(a, 0))` skips the lookup. With `z = 0`
+the division fails in ANSI mode and the result is NULL in legacy mode.
+
+### Local VALUES and registered tables
+
+Spark checks expressions over local `VALUES` before pruning unused columns.
+This distinction matters even when the result is always NULL.
+
+```sql
+SELECT concat(CAST(NULL AS ARRAY<INT>), array(element_at(array(1), 0)), array(z))
+FROM VALUES (1) AS t(z)
+```
+
+Spark 4.2.0 returns one NULL in both ANSI modes. Reversing the first two
+operands exposes the invalid index. Replacing `VALUES` with a registered
+table also exposes it because Spark folds the constant lookup separately.
+
+The [local array CONCAT adapter](../../vendor/sail/crates/sail-plan/src/expression_errors/local_concat.rs)
+uses the shared evaluator for the early check. After that check, it
+defers lookups in later operands so the optimizer cannot run them again
+outside CONCAT. A local string CONCAT still checks both operands.
+For example, `concat(NULL, element_at(array(1), 0))` raises an index error.
+
+The [lookup resolver](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+marks candidates for constant folding. Over a registered table, `count(*)`
+can discard an unused lookup in a child projection. Over nonempty local
+`VALUES`, the same lookup can fail before `count(*)` discards it.
+
+The planner propagates `LIMIT 0` through scalar subqueries before folding.
+For example, `SELECT (SELECT element_at(array(1), 0) FROM (SELECT 1 LIMIT 0))`
+returns one NULL. Replacing the limit with `WHERE false` can still raise
+the index error because Spark checks the constant before simplifying the filter.
+
+After local checks, an index that folds to a typed NULL lets Spark skip
+the array expression. For example, a registered table with `z = 0` returns
+NULL for `element_at(array(1/z), CAST(NULL AS INT))`. Local `VALUES (0)`
+raises division by zero in ANSI mode. A nullable index column still
+requires row evaluation.
+
+The [array lookup](../../vendor/sail/crates/sail-plan/src/function/scalar/collection/array_element_at.rs)
+reads the array once per live row and the index only for non-NULL arrays.
+It uses the same values for bounds checking and access. A generated CASE
+repeated both operands. This could repeat a volatile function or let
+DataFusion move a shared division below CONCAT's NULL check.
+The [execution tests](../../tests/concat_execution.rs) check both callback
+counts and values. Keep the positive literal BIGINT fast path and map
+lookup separate.
 
 ## Which functions use the rule
 
@@ -148,7 +193,7 @@ Logical preparation, physical binding and validation all use
 [`needs_ordered_binding`](../../src/ordered.rs). It selects the resolved
 `SparkConcat` type. A host UDF named `spark_concat` keeps its own behavior.
 DataFusion's patched `short_circuits_on_any_null_argument` selects a
-separate evaluator for SLICE. Each call should use only
+separate evaluator for SLICE and array lookups. Each call should use only
 one evaluator.
 
 Before opting another function in, verify that any NULL makes the result
@@ -248,6 +293,37 @@ The [execution tests](../../tests/concat_execution.rs) use that control
 to exercise both paths in the aggregate. Disabling shared expressions
 globally would also suppress errors Spark raises for repeated divisions
 in separate unfiltered CONCAT calls.
+
+Spark 4.2.0 can switch to interpreted evaluation when it fails to compile
+the Java it generates for an array lookup. With a nullable string column
+`s` and ANSI mode on, try `SELECT concat(NULL, element_at(array(s), 3)) FROM t`.
+Spark's fallback raises a bounds error on the first row. With
+`spark.sql.codegen.fallback=false` and `spark.sql.codegen.factoryMode=CODEGEN_ONLY`,
+the same query reports a Java compilation failure. Our evaluator keeps
+CONCAT's left-to-right NULL check and skips this row-dependent lookup.
+Keep this case separate from an invalid lookup on a constant array.
+
+Spark 4.2.0 also has a code generation difference for a NULL index.
+With ANSI on, run `SELECT element_at(array(10, 20), length(s)) FROM masks`.
+On the row with `s = NULL`, the generated Java uses the temporary index
+value `-1` and returns 20. With `spark.sql.codegen.wholeStage=false` and
+`spark.sql.codegen.factoryMode=NO_CODEGEN`, Spark returns NULL for that row.
+We keep the NULL result in both ANSI modes. On the same registered table,
+a literal `CAST(NULL AS INT)` index returns NULL even with code generation
+enabled.
+
+Local `VALUES` can give a different result. In ANSI mode, Spark 4.2.0
+returns two zeros for the query below, even with code generation disabled.
+DAR returns two NULLs. With ANSI off, both return two NULLs.
+
+```sql
+SELECT element_at(array(z), CAST(NULL AS INT)) FROM VALUES (0), (1) AS t(z)
+```
+
+For the same local rows, replacing `z` inside the array with
+`CAST(raise_error('oops') AS INT)` makes Spark raise the error in both
+modes. DAR folds the lookup to NULL. Over a registered table both
+engines return NULL.
 
 Array type coercion is a separate limitation. For example, Spark widens
 `concat(CAST(NULL AS ARRAY<INT>), array(1/z))` to `ARRAY<DOUBLE>`.
