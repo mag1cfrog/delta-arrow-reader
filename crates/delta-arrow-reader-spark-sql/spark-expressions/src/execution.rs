@@ -4,14 +4,15 @@ use std::fmt;
 use std::hash::{Hash, Hasher};
 use std::sync::Arc;
 
-use datafusion::arrow::array::{Array, BooleanArray, new_null_array};
-use datafusion::arrow::compute::and;
+use datafusion::arrow::array::{Array, ArrayRef, BooleanArray, new_null_array};
+use datafusion::arrow::compute::filter_record_batch;
 use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
-use datafusion::common::Result;
 use datafusion::common::config::ConfigOptions;
+use datafusion::common::{Result, ScalarValue, exec_err};
 use datafusion::logical_expr::{ColumnarValue, ScalarFunctionArgs, ScalarUDF, Volatility};
 use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
+use datafusion::physical_expr_common::utils::scatter;
 
 /// Evaluate operands from left to right. The original UDF assembles
 /// the result after we have decided which rows need each operand.
@@ -34,6 +35,42 @@ impl ShortCircuitOnNullExpr {
             output: call.return_field(schema)?,
             options: Arc::new(call.config_options().clone()),
         })
+    }
+}
+
+// DataFusion's evaluate_selection may return a scalar unchanged or turn
+// TRUE into the selection bitmap. Expand on the compact batch first so
+// skipped rows always become NULL, including for boolean literals.
+fn evaluate_operand(
+    input: &dyn PhysicalExpr,
+    batch: &RecordBatch,
+    mask: Option<&BooleanArray>,
+) -> Result<ArrayRef> {
+    let selected;
+    let batch = if let Some(mask) = mask {
+        selected = filter_record_batch(batch, mask)?;
+        &selected
+    } else {
+        batch
+    };
+    let value = input.evaluate(batch)?;
+    let rows = batch.num_rows();
+    // Arrow's new_repeated panics when the last 32-bit offset overflows.
+    let width = match &value {
+        ColumnarValue::Scalar(ScalarValue::Utf8(Some(s))) => s.len(),
+        ColumnarValue::Scalar(ScalarValue::Binary(Some(b))) => b.len(),
+        _ => 0,
+    };
+    if width.saturating_mul(rows) > i32::MAX as usize {
+        return exec_err!(
+            "Repeating a {} operand for {rows} rows exceeds the 32-bit offset limit",
+            value.data_type()
+        );
+    }
+    let values = value.into_array_of_size(rows)?;
+    match mask {
+        Some(mask) => scatter(mask, values.as_ref()),
+        None => Ok(values),
     }
 }
 
@@ -97,8 +134,7 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
         let rows = batch.num_rows();
-        // None means all rows still need the next operand. Allocate a mask
-        // only after the first NULL, then intersect it with each new validity.
+        // None means all rows still need the next operand.
         let mut active_rows: Option<BooleanArray> = None;
         let mut args = Vec::with_capacity(self.inputs.len());
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
@@ -109,20 +145,13 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
                     rows,
                 )));
             }
-            // evaluate_selection restores the original row positions. Save
-            // the result so a volatile operand is never evaluated twice.
-            let value = match &active_rows {
-                None => input.evaluate(batch)?,
-                Some(mask) => input.evaluate_selection(batch, mask)?,
-            }
-            .into_array(rows)?;
-            if let Some(nulls) = value.logical_nulls().filter(|n| n.null_count() > 0) {
-                let valid = BooleanArray::new(nulls.inner().clone(), None);
-                active_rows = Some(match active_rows {
-                    None => valid,
-                    Some(mask) => and(&mask, &valid)?,
-                });
-            }
+            let value = evaluate_operand(input.as_ref(), batch, active_rows.as_ref())?;
+            // Scattering leaves skipped rows NULL, so the new validity already
+            // includes every earlier mask. Save the operand for the kernel.
+            active_rows = value
+                .logical_nulls()
+                .filter(|nulls| nulls.null_count() > 0)
+                .map(|nulls| BooleanArray::new(nulls.inner().clone(), None));
             args.push(ColumnarValue::Array(value));
             arg_fields.push(input.return_field(batch.schema_ref())?);
         }
@@ -139,11 +168,44 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use datafusion::arrow::array::{ArrayRef, Int32Array, StringArray};
+    use datafusion::arrow::array::{Int32Array, StringArray};
     use datafusion::arrow::compute::kernels::numeric::mul;
     use datafusion::arrow::datatypes::DataType;
     use datafusion::logical_expr::create_udf;
-    use datafusion::physical_expr::expressions::{CastExpr, Column};
+    use datafusion::physical_expr::expressions::{CastExpr, Column, Literal};
+
+    #[test]
+    fn masked_literals_have_nulls_at_skipped_positions() -> Result<()> {
+        let batch = RecordBatch::try_from_iter([(
+            "s",
+            Arc::new(Int32Array::from(vec![0, 1])) as ArrayRef,
+        )])?;
+        let mask = BooleanArray::from(vec![false, true]);
+        for scalar in [
+            ScalarValue::from("suffix"),
+            ScalarValue::from(true),
+            ScalarValue::from(false),
+            ScalarValue::Boolean(None),
+        ] {
+            let input = Literal::new(scalar.clone());
+            let output = evaluate_operand(&input, &batch, Some(&mask))?;
+            assert!(output.is_null(0), "{scalar:?}");
+            assert_eq!(ScalarValue::try_from_array(&output, 1)?, scalar);
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn oversized_live_literal_returns_an_error() -> Result<()> {
+        let batch = RecordBatch::try_from_iter([(
+            "s",
+            Arc::new(Int32Array::from(vec![1; 8192])) as ArrayRef,
+        )])?;
+        let literal = Literal::new(ScalarValue::Utf8(Some("x".repeat(262_144))));
+        let result = evaluate_operand(&literal, &batch, None);
+        assert!(result.is_err_and(|err| err.to_string().contains("32-bit offset")));
+        Ok(())
+    }
 
     #[test]
     fn a_different_kernel_receives_only_the_required_casts() -> Result<()> {
