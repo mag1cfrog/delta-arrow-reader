@@ -1746,6 +1746,7 @@ dependencies = [
  "sail-sql-analyzer",
  "serde",
  "serde_json",
+ "spark-expressions",
  "spark-sql-conformance",
  "tokio",
 ]

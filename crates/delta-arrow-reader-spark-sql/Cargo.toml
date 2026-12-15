@@ -118,15 +118,18 @@ panic = "deny"
 unwrap_used = "deny"
 
 [dependencies]
+spark-expressions = { path = "spark-expressions" }
+async-trait = { workspace = true }
 datafusion = { workspace = true }
 sail-common-datafusion = { path = "vendor/sail/crates/sail-common-datafusion" }
+sail-logical-plan = { path = "vendor/sail/crates/sail-logical-plan" }
 sail-plan = { path = "vendor/sail/crates/sail-plan" }
 sail-sql-analyzer = { path = "vendor/sail/crates/sail-sql-analyzer" }
 delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafusion"] }
 
 [dev-dependencies]
+sail-function = { path = "vendor/sail/crates/sail-function" }
 arrow-schema = { workspace = true, features = ["serde"] }
-async-trait = { workspace = true }
 arrow = "=60.2.0"
 bytes = "1"
 datafusion-spark = { workspace = true }
@@ -138,8 +141,6 @@ futures-util = "0.3"
 parquet = "=60.2.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sail-function = { path = "vendor/sail/crates/sail-function" }
-sail-logical-plan = { path = "vendor/sail/crates/sail-logical-plan" }
 spark-sql-conformance = { version = "0.2.0", features = ["arrow"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 
