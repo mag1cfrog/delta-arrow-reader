@@ -51,7 +51,11 @@ Keep query options off the shared session and avoid global UDF registration.
 When the host supplies its own rules, test the fallback with those rules
 still installed.
 
-**Logical optimization.** Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
+**Logical optimization.** The [query-local scan adapter](../../src/ordered/scan.rs)
+keeps computed CONCAT predicates above the scan. The physical planner
+restores the underlying sources after optimization.
+
+Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
 after `push_down_filter` in the default optimizer so pruning can see the
 source column. This precedes rules appended with `with_optimizer_rule`.
 Leave an optimizer supplied via `with_optimizer_rules` or an existing state

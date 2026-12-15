@@ -20,6 +20,9 @@ in `spark-expressions`, which has no Sail dependencies. The
 defines `SparkConcat` as `Concat<SailSupport>`. It supplies timestamp
 formatting, SUBSTRING argument inspection and the host's constant-folding
 policy. Another engine can implement `ConcatSupport` with its own rules.
+It must also [bind computed calls](2076-concat-join.md#follow-a-key-through-the-planner)
+after column positions are known. Registering the resolver alone leaves
+DataFusion free to evaluate all operands eagerly.
 
 ## Where to make a change
 

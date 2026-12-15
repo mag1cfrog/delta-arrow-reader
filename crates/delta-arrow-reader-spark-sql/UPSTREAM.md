@@ -2445,7 +2445,11 @@ The [host planner](src/ordered.rs) leaves operands visible until DataFusion
 binds their columns. This replaces the local Sail fork's generated CONCAT
 lambdas and runtime adapter. The [physical expression](spark-expressions/src/execution.rs)
 evaluates each operand once on rows that still need it and passes the saved
-values to the kernel. Only Spark CONCAT opts in. This covers mixed inputs
+values to the kernel. The [host adapter](src/ordered/prefix.rs) supplies
+the patched row-prefix API to consumers such as SLICE. Keep this dependency
+in the host so the expression crate builds against registry DataFusion.
+The [scan adapter](src/ordered/scan.rs) keeps computed CONCAT predicates
+available for binding. Only Spark CONCAT opts in. This covers mixed inputs
 and arrays. Columns and literals alone need no rewrite. Native DataFusion
 SQL keeps its usual planner path.
 
@@ -3376,11 +3380,19 @@ The result-field declaration stays in place in each path.
 
 ### Positive literal BIGINT array lookup (#1410)
 
-ELEMENT_AT and TRY_ELEMENT_AT look up a positive literal index that fits INT
-in a BIGINT List or LargeList column in one pass through offsets and child values.
+ELEMENT_AT and TRY_ELEMENT_AT look up a positive INT literal in a BIGINT
+List or LargeList column in one pass through offsets and child values.
 Strict lookup returns a prefix and the original bounds error at the first
-out-of-bounds row. Other indexes, expressions, storage and element types
-retain the existing lowering.
+out-of-bounds row. The [resolver](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+rejects BIGINT and untyped NULL array indexes before choosing this path.
+A typed NULL INT index remains valid. Map keys follow their own lookup rules.
+
+The [CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
+distinguish constant array failures from skipped lookups on columns.
+Keep the generated array error separate from SQL `raise_error` during
+constant preparation. The [array fixtures](tests/array_access/element_at_ansi.rs)
+cover type rejection and the [execution tests](tests/concat_execution.rs)
+cover reachability.
 
 ### Inner-array validity in FLATTEN (#1410)
 
