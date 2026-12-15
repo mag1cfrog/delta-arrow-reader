@@ -6,6 +6,12 @@ functions and the execution extensions needed by registered DataFusion providers
 Sail services, Python execution, catalog backends and additional storage readers
 are excluded from this selection.
 
+The local Sail resolver casts the result of TO_NUMBER and TRY_TO_NUMBER
+to DECIMAL(10,0) for a literal NULL format, including CAST(NULL AS STRING)
+(#168). Keeping the call preserves input errors in ANSI mode. Other formats
+still use the precision and scale from the existing number parser.
+The [Spark 4.2.0 cases](tests/fixtures/real-delta-integration/release/null-number-format.sql.json) cover both ANSI modes.
+
 The local Sail planner coerces two untyped NULL operands to DOUBLE for
 addition, subtraction and multiplication (#168). Casting the operands
 keeps their expressions in the plan. A typed operand still determines the

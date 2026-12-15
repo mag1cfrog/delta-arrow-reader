@@ -1,0 +1,806 @@
+{
+  "spark": "4.2.0",
+  "timezone": "UTC",
+  "cases": [
+    {
+      "id": "to_number",
+      "sql": "SELECT to_number('1', NULL) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "try_to_number",
+      "sql": "SELECT try_to_number('1', NULL) AS result",
+      "expected": {
+        "schema": [
+          {
+            "name": "result",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typed_format",
+      "sql": "SELECT to_number('1',CAST(NULL AS STRING)) AS a, try_to_number('1',CAST(NULL AS STRING)) AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "both_null",
+      "sql": "SELECT to_number(NULL,NULL) AS a, try_to_number(NULL,NULL) AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typed_value",
+      "sql": "SELECT to_number(CAST(NULL AS STRING), NULL) AS a, try_to_number(CAST(NULL AS STRING), NULL) AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "untyped_value",
+      "sql": "SELECT to_number(NULL, CAST(NULL AS STRING)) AS a, try_to_number(NULL, CAST(NULL AS STRING)) AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "column_input",
+      "sql": "SELECT id, to_number(customer_name, NULL) AS a, try_to_number(customer_name, NULL) AS b FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null
+          ],
+          [
+            "5",
+            null,
+            null
+          ],
+          [
+            "6",
+            null,
+            null
+          ],
+          [
+            "7",
+            null,
+            null
+          ],
+          [
+            "8",
+            null,
+            null
+          ],
+          [
+            "9",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "column_typed",
+      "sql": "SELECT id, to_number(customer_name, CAST(NULL AS STRING)) AS a, try_to_number(customer_name, CAST(NULL AS STRING)) AS b FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "partition_column",
+      "sql": "SELECT id, to_number(region, NULL) AS a, try_to_number(region, NULL) AS b FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "2",
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null
+          ],
+          [
+            "5",
+            null,
+            null
+          ],
+          [
+            "6",
+            null,
+            null
+          ],
+          [
+            "7",
+            null,
+            null
+          ],
+          [
+            "8",
+            null,
+            null
+          ],
+          [
+            "9",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "empty",
+      "sql": "SELECT id, to_number(customer_name, NULL) AS a, try_to_number(customer_name, NULL) AS b FROM active WHERE id < 0",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": []
+      }
+    },
+    {
+      "id": "decimal_control",
+      "sql": "SELECT to_number('12.34', '99.99') AS a, try_to_number('12.34', '99.99') AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(4,2)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(4,2)"
+          }
+        ],
+        "rows": [
+          [
+            "12.34",
+            "12.34"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "null_value_control",
+      "sql": "SELECT to_number(CAST(NULL AS STRING), '999.99') AS a, try_to_number(CAST(NULL AS STRING), '999.99') AS b",
+      "expected": {
+        "schema": [
+          {
+            "name": "a",
+            "type": "decimal(5,2)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(5,2)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "try_control",
+      "sql": "SELECT id, try_to_number(customer_name, '99') AS a FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(2,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "valid_columns",
+      "sql": "SELECT id, to_number(CAST(id AS STRING), '9') AS a, try_to_number(CAST(id AS STRING), '9') AS b FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(1,0)"
+          },
+          {
+            "name": "b",
+            "type": "decimal(1,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "1",
+            "1"
+          ],
+          [
+            "3",
+            "3",
+            "3"
+          ],
+          [
+            "4",
+            "4",
+            "4"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "format_type",
+      "sql": "SELECT id, typeof(to_number(customer_name, NULL)) AS a, typeof(try_to_number(customer_name, NULL)) AS b FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "string"
+          },
+          {
+            "name": "b",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "3",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "4",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "type_typed",
+      "sql": "SELECT id, typeof(to_number(customer_name, CAST(NULL AS STRING))) AS a, typeof(try_to_number(customer_name, CAST(NULL AS STRING))) AS b FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "string"
+          },
+          {
+            "name": "b",
+            "type": "string"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "2",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "3",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "4",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "5",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "6",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "7",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "8",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ],
+          [
+            "9",
+            "decimal(10,0)",
+            "decimal(10,0)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "typed_outer",
+      "sql": "SELECT id, to_number(customer_name, CAST(NULL AS STRING))+cast(1 AS DECIMAL(3,0)) AS a FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(11,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "type_outer",
+      "sql": "SELECT id, to_number(customer_name, NULL)+cast(1 AS DECIMAL(3,0)) AS a FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(11,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "no_alias",
+      "sql": "SELECT to_number('1',NULL), try_to_number('1',CAST(NULL AS STRING))",
+      "expected": {
+        "schema": [
+          {
+            "name": "to_number(1, NULL)",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "try_to_number(1, CAST(NULL AS STRING))",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "alias_col",
+      "sql": "SELECT id, to_number(customer_name,NULL), try_to_number(customer_name,CAST(NULL AS STRING)) FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "to_number(customer_name, NULL)",
+            "type": "decimal(10,0)"
+          },
+          {
+            "name": "try_to_number(customer_name, CAST(NULL AS STRING))",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null,
+            null
+          ],
+          [
+            "3",
+            null,
+            null
+          ],
+          [
+            "4",
+            null,
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "format_err",
+      "sql": "SELECT id, to_number(CAST(CAST(customer_name AS INT) AS STRING), NULL) AS a FROM customers ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            null
+          ],
+          [
+            "2",
+            null
+          ],
+          [
+            "3",
+            null
+          ],
+          [
+            "4",
+            null
+          ],
+          [
+            "5",
+            null
+          ],
+          [
+            "6",
+            null
+          ],
+          [
+            "7",
+            null
+          ],
+          [
+            "8",
+            null
+          ],
+          [
+            "9",
+            null
+          ]
+        ]
+      },
+      "ansi_on": {
+        "condition": "CAST_INVALID_INPUT"
+      }
+    },
+    {
+      "id": "null_alias",
+      "sql": "SELECT to_number(NULL, NULL)",
+      "expected": {
+        "schema": [
+          {
+            "name": "to_number(NULL, NULL)",
+            "type": "decimal(10,0)"
+          }
+        ],
+        "rows": [
+          [
+            null
+          ]
+        ]
+      }
+    },
+    {
+      "id": "combine",
+      "sql": "SELECT id, coalesce(try_to_number(customer_name, CAST(NULL AS STRING)), CAST('0' AS DECIMAL(3,2))) AS a FROM active ORDER BY id",
+      "expected": {
+        "schema": [
+          {
+            "name": "id",
+            "type": "integer"
+          },
+          {
+            "name": "a",
+            "type": "decimal(12,2)"
+          }
+        ],
+        "rows": [
+          [
+            "1",
+            "0.00"
+          ],
+          [
+            "3",
+            "0.00"
+          ],
+          [
+            "4",
+            "0.00"
+          ]
+        ]
+      }
+    }
+  ]
+}
