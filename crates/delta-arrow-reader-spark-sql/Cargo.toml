@@ -11,7 +11,7 @@ repository = "https://github.com/mag1cfrog/delta-arrow-reader"
 # Keep the selected dependency forks out of existing DAR release builds until
 # the CLI integration and its packaging changes are reviewed.
 [workspace]
-members = ["vendor/sail/crates/*"]
+members = ["vendor/sail/crates/*", "spark-expressions"]
 exclude = ["vendor/dependencies/*"]
 resolver = "3"
 

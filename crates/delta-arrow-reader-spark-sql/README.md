@@ -28,9 +28,12 @@ DataFusion, Arrow and lexical patches do not change existing DAR release builds.
 Normal compilation uses the source under `vendor/`; it does not apply patches or
 reconstruct files from experimental build caches.
 
-`--workspace` also runs the retained Sail crates' unit tests with the same
-dependency overrides. The crate's CI uses these commands on Linux, macOS and
-Windows.
+`--workspace` also runs the unit tests for the retained Sail crates and
+[`spark-expressions`](spark-expressions/src/lib.rs). This crate evaluates
+computed arguments only on rows where every earlier argument was non-NULL.
+The caller supplies the function that combines the results. Run
+`cargo test --locked -p spark-expressions --lib` to test the evaluator on
+its own. CI runs the workspace tests on Linux, macOS and Windows.
 
 The test profile omits debug information and requests symbol stripping to reduce
 artifact sizes. To keep symbols and line tables for a focused test backtrace:
