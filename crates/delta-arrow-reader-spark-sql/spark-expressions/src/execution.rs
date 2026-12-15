@@ -16,14 +16,14 @@ use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
 /// Evaluate operands from left to right. The original UDF assembles
 /// the result after we have decided which rows need each operand.
 #[derive(Debug)]
-pub struct NullPropagatingExpr {
+pub struct ShortCircuitOnNullExpr {
     udf: Arc<ScalarUDF>,
     inputs: Vec<Arc<dyn PhysicalExpr>>,
     output: FieldRef,
     options: Arc<ConfigOptions>,
 }
 
-impl NullPropagatingExpr {
+impl ShortCircuitOnNullExpr {
     /// Bind a call whose kernel returns NULL on any NULL input. Each input
     /// becomes a full-length array with NULLs where evaluation was skipped.
     /// The caller must check that the kernel accepts this representation.
@@ -37,15 +37,15 @@ impl NullPropagatingExpr {
     }
 }
 
-impl PartialEq for NullPropagatingExpr {
+impl PartialEq for ShortCircuitOnNullExpr {
     fn eq(&self, other: &Self) -> bool {
         self.udf == other.udf && self.inputs == other.inputs && self.output == other.output
     }
 }
 
-impl Eq for NullPropagatingExpr {}
+impl Eq for ShortCircuitOnNullExpr {}
 
-impl Hash for NullPropagatingExpr {
+impl Hash for ShortCircuitOnNullExpr {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.udf.hash(state);
         self.inputs.hash(state);
@@ -53,9 +53,9 @@ impl Hash for NullPropagatingExpr {
     }
 }
 
-impl fmt::Display for NullPropagatingExpr {
+impl fmt::Display for ShortCircuitOnNullExpr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "NullPropagatingExpr[{}](", self.udf.name())?;
+        write!(f, "ShortCircuitOnNullExpr[{}](", self.udf.name())?;
         for (index, input) in self.inputs.iter().enumerate() {
             if index > 0 {
                 write!(f, ", ")?;
@@ -66,7 +66,7 @@ impl fmt::Display for NullPropagatingExpr {
     }
 }
 
-impl PhysicalExpr for NullPropagatingExpr {
+impl PhysicalExpr for ShortCircuitOnNullExpr {
     fn fmt_sql(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         fmt::Display::fmt(self, f)
     }
@@ -183,7 +183,7 @@ mod tests {
         )?;
         // Ordinary eager evaluation tries to parse "bad" on the first row.
         assert!(call.evaluate(&batch).is_err());
-        let bound = NullPropagatingExpr::from_call(&call, batch.schema_ref())?;
+        let bound = ShortCircuitOnNullExpr::from_call(&call, batch.schema_ref())?;
         let result = bound.evaluate(&batch)?.into_array(batch.num_rows())?;
         let expected = Int32Array::from(vec![None, Some(21)]);
         assert_eq!(result.as_ref(), &expected as &dyn Array);

@@ -38,9 +38,9 @@ of the right input. Slot 2 only exists after joining the rows.
 
 1. [Sail's registry](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
    passes the arguments and schema to the [CONCAT resolver](../../spark-expressions/src/concat.rs).
-   The resolver keeps the cast visible in the logical plan. It chooses
-   the folding rules, preserves the result metadata contract and returns
-   an ordinary DataFusion scalar call.
+   The resolver returns the same scalar function for every input type.
+   It keeps the cast visible in the logical plan and drops inherited
+   column metadata when a one-argument call simplifies to its input.
 2. After logical optimization, [`SparkExpressionPlanner`](../../src/ordered.rs)
    visits the plan and its subqueries. For a computed call, it prepends
    [`BindOrderedCalls`](../../src/ordered/physical.rs) to the query's physical
@@ -49,16 +49,30 @@ of the right input. Slot 2 only exists after joining the rows.
 3. DataFusion assigns column positions. The rule walks each expression
    from the innermost call out. In this join, it binds the cast on the
    right input, where `n` is column 0.
-4. [`NullPropagatingExpr`](../../spark-expressions/src/execution.rs)
+4. [`ShortCircuitOnNullExpr`](../../spark-expressions/src/execution.rs)
    evaluates the first operand on the batch. Each NULL removes a row from
    the next operand's selection. `evaluate_selection` restores the original
    row positions. The kernel gets the saved values, so even a volatile
    operand runs only once per selected row.
 
+## When a literal NULL can replace the call
+
+For a row with `z = 0` in ANSI mode, `concat(1/z, NULL)` raises division
+by zero. Reversing the arguments returns NULL. The optimizer must leave
+the division in the first call for the physical expression to evaluate.
+This also applies when the division is inside an array or nested array.
+
+Constant expressions can fail during planning. Spark 4.2 evaluates a
+fully constant array CONCAT from left to right. In
+`concat(CAST(NULL AS ARRAY<INT>), array(CAST(1/0 AS INT)))` the division
+is unreachable. Adding `array(z)` makes the call depend on a row, so Spark
+folds the constant division separately and raises the error. The
+[execution tests](../../tests/concat_execution.rs) check both cases.
+
 ## Which functions use the rule
 
 Logical preparation, physical binding and final validation share
-[`needs_null_short_circuit`](../../src/ordered.rs). Only the resolved
+[`requires_left_to_right_evaluation`](../../src/ordered.rs). Only the resolved
 `SparkConcat` type opts in. A host UDF called `spark_concat` keeps its own
 evaluation rules.
 

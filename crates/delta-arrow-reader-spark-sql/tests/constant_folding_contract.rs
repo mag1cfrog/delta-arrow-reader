@@ -21,7 +21,7 @@ use sail_function::scalar::spark_cast_string_to_integer::{
 };
 use sail_function::scalar::struct_function::StructFunction;
 use sail_plan::expression_errors::{PrepareSparkExpressions, SparkSqlExpressionSemantics};
-use spark_expressions::SparkConcat;
+use sail_plan::function::SparkConcat;
 
 #[derive(Debug, PartialEq, Eq, Hash)]
 struct RetainConstant;

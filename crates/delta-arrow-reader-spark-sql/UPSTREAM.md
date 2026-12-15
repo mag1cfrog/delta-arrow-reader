@@ -2424,16 +2424,17 @@ code-point controls and the strict remaining compatibility differences.
 
 ### C06 CONCAT runtime argument order
 
-The STRING/BINARY registry selects ordered logical simplification. A later
-NULL preserves preceding work. The #883 constant-error guard and the
-whole-call NULL boundary for extensions that disable folding still apply.
-The logical optimizer can flatten compatible calls and extract shared
-expressions. Local and constant evaluation keep their existing behavior.
+One CONCAT handles string, binary, mixed and array inputs. A literal NULL
+cannot erase a preceding expression that could fail. Spark folds a constant
+array CONCAT from left to right. When a column is present, independent
+constants can fail even after NULL. Extensions that disable folding retain
+the whole-call NULL behavior from #883. The logical optimizer can still
+flatten compatible calls and extract shared expressions.
 
 The [registry](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
 delegates CONCAT to [the engine's resolver and kernel](spark-expressions/src/concat.rs).
 The kernel moved from `sail-function` with its Sail 0.7.1 provenance.
-The optional [Sail adapter](spark-expressions/src/compat.rs) uses the
+The [adapter in sail-plan](vendor/sail/crates/sail-plan/src/function/concat.rs) uses the
 existing timestamp formatter, SUBSTRING argument inspection and staging's
 constant-folding policy. Keep these files when refreshing Sail.
 

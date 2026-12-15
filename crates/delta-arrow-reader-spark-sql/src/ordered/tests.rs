@@ -24,7 +24,8 @@ use datafusion::physical_plan::{
     sorts::sort::SortExec,
 };
 use datafusion::prelude::SessionContext;
-use spark_expressions::{NullPropagatingExpr, SparkConcat};
+use sail_plan::function::SparkConcat;
+use spark_expressions::ShortCircuitOnNullExpr;
 
 use super::{BindOrderedCalls, planning_action};
 use crate::{SparkSqlOptions, configure_spark_sql, plan_query};
@@ -54,7 +55,7 @@ impl PhysicalOptimizerRule for InspectJoinKeys {
             if let Some(projection) = node.downcast_ref::<ProjectionExec>() {
                 for item in projection.expr() {
                     item.expr.apply(|expr| {
-                        if expr.downcast_ref::<NullPropagatingExpr>().is_some() {
+                        if expr.downcast_ref::<ShortCircuitOnNullExpr>().is_some() {
                             self.replacements.fetch_add(1, Ordering::Relaxed);
                         }
                         Ok(TreeNodeRecursion::Continue)
@@ -171,7 +172,7 @@ fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
         return internal_err!("expected a rebuilt projection");
     };
     assert!(rebuilt.preserves_row_error_prefix());
-    assert!(rebuilt.expr()[0].expr.is::<NullPropagatingExpr>());
+    assert!(rebuilt.expr()[0].expr.is::<ShortCircuitOnNullExpr>());
     Ok(())
 }
 

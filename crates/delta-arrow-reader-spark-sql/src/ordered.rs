@@ -24,8 +24,8 @@ use sail_logical_plan::{
     sort::{RequiredSortNode, SortWithinPartitionsNode},
 };
 use sail_plan::expression_errors::SparkSqlExpressionSemantics;
+use sail_plan::function::SparkConcat;
 use sail_plan::physical_plan::SparkQueryPlanner;
-use spark_expressions::SparkConcat;
 
 use self::physical::BindOrderedCalls;
 pub(super) use self::physical::validate_physical_plan;
@@ -34,7 +34,7 @@ pub(super) use self::physical::validate_physical_plan;
 // calls can skip operands. Opt in by resolved type, so a native or user UDF
 // with the same name keeps its own evaluation rules. A new kernel must accept
 // NULLs at the skipped row positions and support left-to-right evaluation.
-fn needs_null_short_circuit(udf: &ScalarUDF) -> bool {
+fn requires_left_to_right_evaluation(udf: &ScalarUDF) -> bool {
     udf.inner().is::<SparkConcat>()
 }
 
@@ -137,7 +137,7 @@ fn contains_ordered_call(root: &Expr) -> Result<bool> {
         let Expr::ScalarFunction(call) = expr else {
             return Ok(false);
         };
-        Ok(needs_null_short_circuit(&call.func)
+        Ok(requires_left_to_right_evaluation(&call.func)
             && call
                 .args
                 .iter()

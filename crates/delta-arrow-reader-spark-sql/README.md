@@ -31,10 +31,11 @@ reconstruct files from experimental build caches.
 `--workspace` also runs the unit tests for the retained Sail crates and
 [`spark-expressions`](spark-expressions/src/lib.rs). The latter owns CONCAT
 resolution, its kernel and the physical expression that skips operands on
-NULL rows. The host enables the `sail-compat` feature for Spark formatting
-and folding. See [the planner walkthrough](docs/decisions/2076-concat-join.md)
-for how a call reaches that expression. CI runs the workspace tests on
-Linux, macOS and Windows.
+NULL rows. Run `cargo test --locked -p spark-expressions --lib` to test
+that crate on its own. The [adapter in sail-plan](vendor/sail/crates/sail-plan/src/function/concat.rs)
+supplies Spark formatting and folding rules. The [planner walkthrough](docs/decisions/2076-concat-join.md)
+follows a call from SQL to execution. CI runs the workspace tests on Linux,
+macOS and Windows.
 
 The test profile omits debug information and requests symbol stripping to reduce
 artifact sizes. To keep symbols and line tables for a focused test backtrace:

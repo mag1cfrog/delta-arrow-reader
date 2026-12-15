@@ -1,6 +1,7 @@
 // Modified from Sail v0.7.1 for the Delta reader experiment. See crates/delta-arrow-reader-spark-sql/UPSTREAM.md in the host repository.
 mod bigint_array_literal_index;
 
+use crate::function::SparkConcat;
 use datafusion::arrow::datatypes::DataType;
 use datafusion_common::ScalarValue;
 use datafusion_expr::{ExprSchemable, ScalarUDF, cast, expr, lit, when};
@@ -10,7 +11,6 @@ use sail_common_datafusion::utils::items::ItemTaker;
 use sail_function::scalar::collection::spark_collection_length::SparkCollectionLength;
 use sail_function::scalar::collection::spark_reverse::SparkReverse;
 use sail_function::scalar::misc::raise_error::RaiseError;
-use spark_expressions::SparkConcat;
 
 use crate::error::{PlanError, PlanResult};
 use crate::function::common::{

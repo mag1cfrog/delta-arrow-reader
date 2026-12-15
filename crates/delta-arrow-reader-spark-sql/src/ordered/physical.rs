@@ -23,9 +23,9 @@ use datafusion::physical_plan::{
     joins::{HashJoinExec, NestedLoopJoinExec, NestedLoopJoinExecBuilder, utils::JoinFilter},
     projection::ProjectionExec,
 };
-use spark_expressions::NullPropagatingExpr;
+use spark_expressions::ShortCircuitOnNullExpr;
 
-use super::needs_null_short_circuit;
+use super::requires_left_to_right_evaluation;
 
 type PhysicalInput = Arc<dyn PhysicalExpr>;
 type Plan = Arc<dyn ExecutionPlan>;
@@ -57,9 +57,9 @@ impl PhysicalOptimizerRule for BindOrderedCalls {
 }
 
 // A bare column or literal is already a value, so there is no work to skip.
-fn ordered_call(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
+fn unbound_short_circuit_call(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
     let call = expr.downcast_ref::<ScalarFunctionExpr>()?;
-    if !needs_null_short_circuit(call.fun()) {
+    if !requires_left_to_right_evaluation(call.fun()) {
         return None;
     }
     call.args()
@@ -69,7 +69,8 @@ fn ordered_call(expr: &PhysicalInput) -> Option<&ScalarFunctionExpr> {
 }
 
 fn has_unbound_call(node: &Plan) -> Result<bool> {
-    let contains = |expr: &PhysicalInput| expr.exists(|e| Ok(ordered_call(e).is_some()));
+    let contains =
+        |expr: &PhysicalInput| expr.exists(|e| Ok(unbound_short_circuit_call(e).is_some()));
     if node.apply_expressions(&mut |root| Ok(if contains(root)? { Stop } else { Continue }))?
         == Stop
     {
@@ -120,10 +121,10 @@ fn bind_expression(expr: &PhysicalInput, schema: &Schema) -> Result<PhysicalInpu
     Ok(expr
         .clone()
         .transform_up(|e| {
-            let Some(call) = ordered_call(&e) else {
+            let Some(call) = unbound_short_circuit_call(&e) else {
                 return Ok(Transformed::no(e));
             };
-            let bound = NullPropagatingExpr::from_call(call, schema)?;
+            let bound = ShortCircuitOnNullExpr::from_call(call, schema)?;
             Ok(Transformed::yes(Arc::new(bound) as PhysicalInput))
         })?
         .data)

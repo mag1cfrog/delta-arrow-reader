@@ -1,16 +1,16 @@
-//! Staging adapters for timestamp formatting, substring analysis and folding.
+//! Supply Sail-specific behavior to the engine-owned CONCAT implementation.
 use datafusion::arrow::array::{Array, ArrayRef};
 use datafusion::arrow::datatypes::DataType;
 use datafusion::common::Result;
 use datafusion::logical_expr::{Expr, ScalarUDF};
 use sail_function::scalar::spark_to_string::value_to_string;
 use sail_function::scalar::string::spark_substring::SparkSubstring;
-
-use crate::{Concat, ConcatSupport};
+use spark_expressions::{Concat, ConcatSupport};
 
 #[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub struct SailSupport;
 
+/// The same concrete UDF type is registered here and recognized by the host planner.
 pub type SparkConcat = Concat<SailSupport>;
 
 impl ConcatSupport for SailSupport {

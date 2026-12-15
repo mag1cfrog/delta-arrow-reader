@@ -4889,7 +4889,6 @@ dependencies = [
  "datafusion-common",
  "datafusion-expr",
  "datafusion-functions-nested",
- "sail-function",
  "serde_json",
 ]
 

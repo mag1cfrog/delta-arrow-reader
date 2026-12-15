@@ -96,6 +96,105 @@ async fn a_later_null_cannot_suppress_an_earlier_ansi_failure() -> TestResult {
 }
 
 #[tokio::test]
+async fn literal_null_keeps_earlier_runtime_errors() -> TestResult {
+    let ctx = masks(false)?;
+    for (expr, legacy) in [
+        ("concat(1/z, CAST(NULL AS STRING))", "NULL"),
+        ("concat(1/z, NULL)", "NULL"),
+        ("concat(CAST(1/z AS STRING), CAST(NULL AS STRING))", "NULL"),
+        (
+            "size(concat(array(CAST(1/z AS INT)), CAST(NULL AS ARRAY<INT>)))",
+            "-1",
+        ),
+        (
+            "size(concat(array(array(CAST(1/z AS INT))), CAST(NULL AS ARRAY<ARRAY<INT>>)))",
+            "-1",
+        ),
+    ] {
+        let sql = format!("SELECT {expr} FROM masks");
+        // The zero divisor comes from a row. Planning must succeed in both modes.
+        let physical = plan(&ctx, &sql, true).await?;
+        let error = rows(&ctx, physical)
+            .await
+            .err()
+            .ok_or("expected ANSI division failure")?;
+        assert!(
+            error.to_string().to_lowercase().contains("divide by zero"),
+            "{sql}: {error}"
+        );
+        let actual = rows(&ctx, plan(&ctx, &sql, false).await?).await?;
+        assert_eq!(actual, [[legacy], [legacy]], "{sql}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn literal_null_skips_only_the_unreachable_division() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        let size_of_null = if ansi { "NULL" } else { "-1" };
+        for (expr, expected) in [
+            ("concat(CAST(NULL AS STRING), 1/z)", "NULL"),
+            ("concat(CAST(NULL AS STRING), CAST(1/z AS STRING))", "NULL"),
+            ("concat(s, CAST(NULL AS STRING), 1/z)", "NULL"),
+            ("concat(concat(s, CAST(NULL AS STRING)), 1/z)", "NULL"),
+            // On the zero row s is already NULL, so 1/z must still be skipped.
+            ("concat(s, 1/z, CAST(NULL AS STRING))", "NULL"),
+            (
+                "size(concat(CAST(NULL AS ARRAY<INT>), array(CAST(1/z AS INT))))",
+                size_of_null,
+            ),
+            (
+                "size(concat(array(z), CAST(NULL AS ARRAY<INT>), array(CAST(1/z AS INT))))",
+                size_of_null,
+            ),
+        ] {
+            let sql = format!("SELECT {expr} FROM masks");
+            let actual = rows(&ctx, plan(&ctx, &sql, ansi).await?).await?;
+            assert_eq!(actual, [[expected], [expected]], "{sql}, ANSI={ansi}");
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn constant_arrays_fold_in_spark_order() -> TestResult {
+    let ctx = masks(false)?;
+    let bad = "array(CAST(1/0 AS INT))";
+    let null = "CAST(NULL AS ARRAY<INT>)";
+    // Spark 4.2 folds an all-constant array CONCAT as a unit. With a column
+    // present it first folds independent constants, including those after NULL.
+    for (args, fails) in [
+        (format!("{bad}, {null}"), true),
+        (format!("{null}, {bad}"), false),
+        (format!("array(1), {null}, {bad}"), false),
+        (format!("if(true, {null}, array(1)), {bad}, {null}"), false),
+        (format!("if(false, {null}, array(1)), {bad}, {null}"), true),
+        (format!("array(z), {null}, {bad}"), true),
+        (format!("{null}, array(z), {bad}"), true),
+        (format!("{null}, {bad}, array(z)"), true),
+    ] {
+        let sql = format!("SELECT size(concat({args})) FROM masks");
+        let result = plan(&ctx, &sql, true).await;
+        if fails {
+            let error = result
+                .err()
+                .ok_or_else(|| format!("expected a planning failure for {sql}"))?;
+            assert!(
+                error.to_string().to_lowercase().contains("divide by zero"),
+                "{sql}: {error}"
+            );
+        } else {
+            let physical = result.map_err(|error| format!("{sql}: {error}"))?;
+            assert_eq!(rows(&ctx, physical).await?, [["NULL"], ["NULL"]], "{sql}");
+        }
+        let legacy = rows(&ctx, plan(&ctx, &sql, false).await?).await?;
+        assert_eq!(legacy, [["-1"], ["-1"]], "{sql}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn join_keys_and_residual_predicates_bind_to_their_own_inputs() -> TestResult {
     let ctx = masks(false)?;
     for ansi in [false, true] {

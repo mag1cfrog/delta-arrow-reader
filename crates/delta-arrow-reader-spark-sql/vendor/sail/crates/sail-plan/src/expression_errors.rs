@@ -2130,11 +2130,11 @@ fn substring_preparation_requires_closed_arguments_and_pure_bodies() -> Result<(
 
 #[test]
 fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result<()> {
+    use crate::function::SparkConcat;
     use datafusion::arrow::array::{ArrayRef, StringArray};
     use datafusion::arrow::error::ArrowError;
     use datafusion_common::DataFusionError;
     use datafusion_expr::{ScalarUDF, cast, col};
-    use spark_expressions::SparkConcat;
 
     let schema = Arc::new(DFSchema::try_from(Schema::new(vec![
         datafusion::arrow::datatypes::Field::new("s", DataType::Utf8, true),
@@ -2158,7 +2158,7 @@ fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result
     let prepared = prepare.precheck_expression(marker.clone(), &schema, false)?;
     assert_eq!(prepared, marker);
     assert!(!is_locally_evaluable(&prepared, false)?);
-    let concat = ScalarUDF::from(SparkConcat::new().with_ordered_evaluation());
+    let concat = ScalarUDF::from(SparkConcat::new());
     for args in [
         vec![lit(ScalarValue::Utf8(None)), prepared.clone()],
         vec![prepared.clone(), lit(ScalarValue::Utf8(None))],
