@@ -1,79 +1,20 @@
 //! Spark CONCAT must bind a computed equijoin key against its own input.
 
-use std::error::Error;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 
-use arrow::array::{Array, ArrayRef, BinaryArray, Int32Array, StringArray};
+use arrow::array::{ArrayRef, BinaryArray, Int32Array, StringArray};
 use arrow::datatypes::DataType;
 use arrow::record_batch::RecordBatch;
-use arrow::util::display::array_value_to_string;
 use datafusion::datasource::MemTable;
-use datafusion::execution::SessionStateBuilder;
 use datafusion::logical_expr::{ColumnarValue, Volatility, create_udf};
-use datafusion::physical_plan::{ExecutionPlan, collect};
-use datafusion::prelude::{SessionConfig, SessionContext};
-use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
+use datafusion::prelude::SessionContext;
 
-type TestResult<T = ()> = Result<T, Box<dyn Error + Send + Sync>>;
+mod concat;
+use concat::{TestResult, builder, plan, rows};
 
 const JOIN: &str = "SELECT * FROM VALUES ('1:', 0) AS l(k, pad)
     JOIN (VALUES (1)) AS r(n) ON l.k = CONCAT(CAST(r.n AS STRING), ':')";
-
-fn builder(batch_size: usize) -> SessionStateBuilder {
-    configure_spark_sql(
-        SessionStateBuilder::new()
-            .with_default_features()
-            .with_config(
-                SessionConfig::new()
-                    .with_target_partitions(2)
-                    .with_batch_size(batch_size),
-            ),
-    )
-}
-
-async fn plan(
-    ctx: &SessionContext,
-    sql: &str,
-    ansi_mode: bool,
-) -> TestResult<Arc<dyn ExecutionPlan>> {
-    let query = plan_query(
-        ctx,
-        sql,
-        &SparkSqlOptions {
-            ansi_mode,
-            ..Default::default()
-        },
-    )
-    .await?;
-    Ok(query.create_physical_plan(ctx).await?)
-}
-
-async fn rows(
-    ctx: &SessionContext,
-    physical: Arc<dyn ExecutionPlan>,
-) -> TestResult<Vec<Vec<String>>> {
-    let mut rows = Vec::new();
-    for batch in collect(physical, ctx.task_ctx()).await? {
-        for row in 0..batch.num_rows() {
-            rows.push(
-                batch
-                    .columns()
-                    .iter()
-                    .map(|column| {
-                        if column.is_null(row) {
-                            Ok("NULL".to_owned())
-                        } else {
-                            array_value_to_string(column.as_ref(), row)
-                        }
-                    })
-                    .collect::<Result<Vec<_>, _>>()?,
-            );
-        }
-    }
-    rows.sort();
-    Ok(rows)
-}
 
 #[tokio::test]
 async fn computed_keys_use_the_input_schema_in_both_join_orders() -> TestResult {
@@ -144,12 +85,18 @@ async fn computed_join_keys_inside_scalar_subqueries() -> TestResult {
 #[tokio::test]
 async fn nested_concat_in_a_join_key_uses_the_same_input() -> TestResult {
     let ctx = SessionContext::new_with_state(builder(8192).build());
-    // UPPER keeps the two CONCAT calls separate during logical optimization.
-    let sql = "SELECT pad FROM VALUES ('1A:', 42) AS l(k, pad)
-        JOIN (VALUES (1)) AS r(n)
-        ON l.k = CONCAT(UPPER(CONCAT(CAST(r.n AS STRING), 'a')), ':')";
-    for ansi in [false, true] {
-        assert_eq!(rows(&ctx, plan(&ctx, sql, ansi).await?).await?, [["42"]]);
+    // A rule that only inspects the root of each key misses the first call.
+    for key in [
+        "UPPER(CONCAT(CAST(r.n AS STRING), 'a', ':'))",
+        "CONCAT(UPPER(CONCAT(CAST(r.n AS STRING), 'a')), ':')",
+    ] {
+        let sql = format!(
+            "SELECT pad FROM VALUES ('1A:', 42) AS l(k, pad)
+            JOIN (VALUES (1)) AS r(n) ON l.k = {key}"
+        );
+        for ansi in [false, true] {
+            assert_eq!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?, [["42"]]);
+        }
     }
     Ok(())
 }

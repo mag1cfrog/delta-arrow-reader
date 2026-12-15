@@ -17,7 +17,7 @@ key and which private helpers to move when extracting the planner.
 
 **Session setup.** The host supplies the runtime, configuration, catalogs
 and registered providers. Call [`configure_spark_sql`](../../src/lib.rs)
-once on its builder. It installs [`ConcatJoinKeyPlanner`](../../src/concat_join.rs),
+once on its builder. It installs [`SparkConcatPlanner`](../../src/concat.rs),
 which delegates to `SparkQueryPlanner`, and appends the four analyzer rules
 below.
 
@@ -58,9 +58,10 @@ Leave an optimizer supplied via `with_optimizer_rules` or an existing state
 intact. Only capture scan rename rules when both analyzer and optimizer
 were defaults.
 
-**Physical planning.** After logical optimization, the host planner marks
-[computed CONCAT equijoin keys](2076-concat-join.md#follow-a-key-through-the-planner)
-and adds a rule to replace those markers for that query. Then
+**Physical planning.** After logical optimization, the host planner checks
+where [computed CONCAT calls](2076-concat-join.md#follow-a-key-through-the-planner)
+will run. It projects window, sort and partition inputs when needed and
+prepends a rule to bind computed calls for this query. Then
 [`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
 lowers Spark runtime expressions, identifies projections that must deliver
 rows before an error, then lowers eligible signed RANGE windows. It drops
@@ -68,7 +69,8 @@ declaration inputs and prepares Spark result fields. `DefaultPhysicalPlanner`
 calls `SparkExtensionPlanner` for recognized nodes, including projection
 boundaries, windows, partition IDs, monotonic IDs, sort and distribution
 requirements. Bind seeded RAND streams on the physical plan and restore
-the query's output names by position.
+the query's output names by position. Check the finished plan for computed
+CONCAT calls that bypassed the rule or appeared during host optimization.
 
 **Sail refreshes.** Leave `src/`, `tests/` and the local planner work listed
 above alone. That includes the modified resolver, function builders and

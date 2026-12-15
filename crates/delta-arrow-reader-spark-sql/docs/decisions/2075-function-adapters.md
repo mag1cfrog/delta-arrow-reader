@@ -12,8 +12,8 @@ and which rows reach it. A kernel that already received all its arguments
 cannot undo a failure in an argument Spark would have skipped.
 
 The [computed CONCAT join](2076-concat-join.md) shows why the resolver
-should leave operands visible to DataFusion. The prototype reused the
-registered kernel and changed how its children were evaluated.
+should leave operands visible to DataFusion. The physical expression chooses
+which rows need each operand and passes the values to the registered kernel.
 
 ## Where to make a change
 

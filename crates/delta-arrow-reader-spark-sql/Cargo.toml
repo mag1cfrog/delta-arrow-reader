@@ -122,6 +122,7 @@ async-trait = { workspace = true }
 datafusion = { workspace = true }
 sail-common-datafusion = { path = "vendor/sail/crates/sail-common-datafusion" }
 sail-function = { path = "vendor/sail/crates/sail-function" }
+sail-logical-plan = { path = "vendor/sail/crates/sail-logical-plan" }
 sail-plan = { path = "vendor/sail/crates/sail-plan" }
 sail-sql-analyzer = { path = "vendor/sail/crates/sail-sql-analyzer" }
 delta-arrow-reader = { path = "../delta-arrow-reader-core", features = ["datafusion"] }
@@ -139,7 +140,6 @@ futures-util = "0.3"
 parquet = "=60.2.0"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-sail-logical-plan = { path = "vendor/sail/crates/sail-logical-plan" }
 spark-sql-conformance = { version = "0.2.0", features = ["arrow"] }
 tokio = { version = "1", features = ["macros", "rt-multi-thread"] }
 

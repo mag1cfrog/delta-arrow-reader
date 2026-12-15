@@ -16,7 +16,7 @@ use datafusion::physical_plan::sorts::sort::SortExec;
 use datafusion::physical_planner::{DefaultPhysicalPlanner, ExtensionPlanner, PhysicalPlanner};
 use datafusion_common::datatype::FieldExt;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
-use datafusion_common::{DFSchema, DataFusionError, Result, internal_err};
+use datafusion_common::{DFSchema, Result, internal_err};
 use datafusion_expr::physical_planning_context::PhysicalPlanningContext;
 use datafusion_expr::{
     Expr, Extension, LogicalPlan, LogicalPlanBuilder, Projection, Union, UserDefinedLogicalNode,
@@ -36,7 +36,7 @@ use self::spark_partition_id::SparkPartitionIdExec;
 use crate::declaration_inputs::drop_declaration_inputs;
 use crate::expression_errors::SparkSqlExpressionSemantics;
 use crate::function::common::{is_arrow_extension_metadata_key, set_result_metadata};
-use crate::function::scalar::{apply_unpivot_runtime_nullability, lower_runtime_concat};
+use crate::function::scalar::apply_unpivot_runtime_nullability;
 use crate::projection_row_errors::{ProjectionRowErrorNode, admit_prefix_producers};
 
 mod input_sort_boundary;
@@ -103,11 +103,7 @@ impl QueryPlanner for SparkQueryPlanner {
                                     {
                                         return Ok(Transformed::yes(value));
                                     }
-                                    lower_runtime_concat(expression)
-                                        .map_err(|error| {
-                                            DataFusionError::External(Box::new(error))
-                                        })?
-                                        .transform_data(apply_unpivot_runtime_nullability)
+                                    apply_unpivot_runtime_nullability(expression)
                                 })
                                 .map(|expression| {
                                     expression.update_data(|expression| name.restore(expression))

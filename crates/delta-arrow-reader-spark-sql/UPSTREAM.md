@@ -2424,27 +2424,27 @@ code-point controls and the strict remaining compatibility differences.
 
 ### C06 CONCAT runtime argument order
 
-The STRING/BINARY registry selects a query-local ordered CONCAT mode while leaving
-array-valued CONCAT and other argument families on their existing path. Its NULL
-rewrite retains preceding work, with #883's constant-error guard preserved as a
-separate dependency. Folding-disabled extension descendants retain the whole-call NULL
-boundary, including when an earlier operand depends on a column. Logical CONCAT
-remains visible for type-preserving flattening and eager CSE. Spark local/constant
-expression preparation retains its existing evaluator.
+The STRING/BINARY registry selects ordered logical simplification. A later
+NULL preserves preceding work. The #883 constant-error guard and the
+whole-call NULL boundary for extensions that disable folding still apply.
+The logical optimizer can flatten compatible calls and extract shared
+expressions. Local and constant evaluation keep their existing behavior.
 
-After logical optimization, SparkQueryPlanner lowers computed CONCAT operands to
-native lambda arguments. The runtime adapter selects surviving rows cumulatively,
-aligns prior arrays once and delegates to the original flat kernel. It neither
-replays failures nor changes numeric, CAST, date, naming or shared DataFusion traits.
-Simple column/literal calls keep the old physical path. Batched volatile calls keep
-their existing state granularity; cross-row competing-error priority and generic RNG
-state are not redefined. The [runtime references](tests/fixtures/README.md#concat-runtime-argument-order-885)
-retain all 192 measured observations, full fields and meaningful failures, plus
-source-count, exact byte/type, slice/buffer and flat-width controls. Native host
-queries remain outside this Spark-only lowering.
-Async UDF operands also retain their existing extraction path: DataFusion's native
-lambda planner rejects async bodies. The C06 adapter does not change that shared
-contract or claim ordered masking for async operands.
+The [host planner](src/concat.rs) now leaves operands visible until DataFusion
+binds their columns. It replaces the local Sail fork's generated CONCAT
+lambdas and runtime adapter. The [physical expression](src/concat/expression.rs)
+evaluates each operand once on rows that still need it and passes the saved
+values to the original kernel. This applies to computed arguments of all
+supported types, including mixed inputs and arrays. Columns and literals
+alone need no rewrite. Native DataFusion SQL keeps its usual planner path.
+
+The [planning notes](docs/decisions/2076-concat-join.md) cover join inputs,
+validation and limits. DataFusion may extract asynchronous operands before
+the call, so the row mask cannot govern that work. Batched volatile calls
+keep their existing state granularity and cross-row error priority is
+unchanged. The [runtime references](tests/fixtures/README.md#concat-runtime-argument-order-885)
+retain 192 observations, result fields and failures, plus controls for
+evaluation counts, bytes, types, slices, buffers and wide calls.
 
 ### CONCAT view row path
 
@@ -2647,8 +2647,8 @@ Projection child replacement reuses the projector for an equal input schema
 and rebases it when that schema changes, retaining child-derived properties and
 the accepted row-error-prefix option. The shared projector prefix transport,
 scalar NULL masks and once-only evaluation paths retain their existing code.
-Internal CONCAT lambdas keep their dummy parameter and selected-row cardinality
-API. The [nested lambda references](tests/fixtures/README.md#nested-lambda-capture-positions)
+Computed CONCAT now selects rows directly. A user lambda inside an operand
+still has its own scope. The [nested lambda references](tests/fixtures/README.md#nested-lambda-capture-positions)
 cover all original and supplemental cases plus CASE and connected consumers.
 
 ### Numeric DATE RANGE bounds

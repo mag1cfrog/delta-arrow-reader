@@ -1,0 +1,255 @@
+//! Keep CONCAT arguments visible until DataFusion binds their input columns.
+//!
+//! A join key can move from the joined schema to a projection on one side.
+//! Generating lambdas before that move can capture the wrong column positions.
+//! See docs/decisions/2076-concat-join.md for an example.
+
+mod expression;
+mod physical;
+#[cfg(test)]
+mod tests;
+
+use std::sync::Arc;
+
+use async_trait::async_trait;
+use datafusion::catalog::Session;
+use datafusion::common::tree_node::{
+    Transformed, TreeNode,
+    TreeNodeRecursion::{Continue, Jump, Stop},
+};
+use datafusion::common::{Column, DFSchemaRef, Result, internal_err, plan_err};
+use datafusion::execution::context::QueryPlanner;
+use datafusion::execution::{SessionState, SessionStateBuilder};
+use datafusion::logical_expr::{Expr, LogicalPlan, Projection, expr_rewriter::NamePreserver};
+use datafusion::physical_plan::ExecutionPlan;
+use sail_function::scalar::collection::spark_concat::SparkConcat;
+use sail_logical_plan::{
+    repartition::RequiredDistributionNode,
+    sort::{RequiredSortNode, SortWithinPartitionsNode},
+};
+use sail_plan::expression_errors::SparkSqlExpressionSemantics;
+use sail_plan::physical_plan::SparkQueryPlanner;
+
+use self::physical::BindSparkConcat;
+pub(super) use self::physical::validate_physical_plan;
+
+#[derive(Debug)]
+pub(super) struct SparkConcatPlanner;
+
+#[async_trait]
+impl QueryPlanner for SparkConcatPlanner {
+    async fn create_physical_plan(
+        &self,
+        plan: &LogicalPlan,
+        session: &dyn Session,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        if session
+            .config_options()
+            .extensions
+            .get::<SparkSqlExpressionSemantics>()
+            .is_none()
+        {
+            return SparkQueryPlanner.create_physical_plan(plan, session).await;
+        }
+        let action = planning_action(plan)?;
+        if action == PlanningAction::Unchanged {
+            return SparkQueryPlanner.create_physical_plan(plan, session).await;
+        }
+
+        // The host can replace its rules after configure_spark_sql. Prepend
+        // ours to its current list without modifying the shared session.
+        let Some(state) = session.as_any().downcast_ref::<SessionState>() else {
+            return internal_err!("Spark CONCAT planning requires a DataFusion SessionState");
+        };
+        let mut builder = SessionStateBuilder::new_from_existing(state.clone())
+            .with_session_id(state.session_id().to_owned());
+        builder
+            .physical_optimizers()
+            .get_or_insert_with(Default::default)
+            .rules
+            .insert(0, Arc::new(BindSparkConcat));
+        let state = builder.build();
+
+        let projected;
+        let input = if action == PlanningAction::ProjectThenBind {
+            projected = plan
+                .clone()
+                .transform_up_with_subqueries(project_inputs)?
+                .data;
+            &projected
+        } else {
+            plan
+        };
+        SparkQueryPlanner.create_physical_plan(input, &state).await
+    }
+}
+
+#[derive(PartialEq, Eq)]
+enum PlanningAction {
+    Unchanged,
+    Bind,
+    ProjectThenBind,
+}
+
+// Check unsupported sites before a source or extension can consume the call.
+// In particular a distribution key can disappear from the physical plan
+// entirely when there is only one input partition.
+fn planning_action(plan: &LogicalPlan) -> Result<PlanningAction> {
+    let mut action = PlanningAction::Unchanged;
+    plan.apply_with_subqueries(|node| {
+        let found = node.apply_expressions(|expr| {
+            Ok(if contains_computed_concat(expr)? {
+                Stop
+            } else {
+                Continue
+            })
+        })?;
+        if found != Stop {
+            return Ok(Continue);
+        }
+        if needs_projection(node) {
+            action = PlanningAction::ProjectThenBind;
+        } else if matches!(
+            node,
+            LogicalPlan::Projection(_)
+                | LogicalPlan::Filter(_)
+                | LogicalPlan::Join(_)
+                | LogicalPlan::Aggregate(_)
+        ) {
+            if action == PlanningAction::Unchanged {
+                action = PlanningAction::Bind;
+            }
+        } else {
+            return plan_err!("unsupported computed Spark CONCAT in {}", node.display());
+        }
+        Ok(Continue)
+    })?;
+    Ok(action)
+}
+
+fn contains_computed_concat(root: &Expr) -> Result<bool> {
+    root.exists(|expr| {
+        let Expr::ScalarFunction(call) = expr else {
+            return Ok(false);
+        };
+        Ok(call.func.inner().is::<SparkConcat>()
+            && call
+                .args
+                .iter()
+                .any(|arg| !matches!(arg, Expr::Column(_) | Expr::Literal(..))))
+    })
+}
+
+fn needs_projection(node: &LogicalPlan) -> bool {
+    match node {
+        LogicalPlan::Window(_) | LogicalPlan::Sort(_) | LogicalPlan::Repartition(_) => true,
+        LogicalPlan::Extension(extension) => {
+            let node = extension.node.as_any();
+            node.is::<RequiredDistributionNode>()
+                || node.is::<RequiredSortNode>()
+                || node.is::<SortWithinPartitionsNode>()
+        }
+        _ => false,
+    }
+}
+
+// These unary operators use scalar inputs as window arguments or sort and
+// partition keys. Put the entire input in a projection so a surrounding
+// CASE still controls which rows evaluate CONCAT.
+fn project_inputs(node: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
+    if !needs_projection(&node) {
+        return Ok(Transformed::no(node));
+    }
+    let children = node.inputs();
+    let [input] = children.as_slice() else {
+        return internal_err!("Expected one input for Spark CONCAT projection");
+    };
+    let mut projected = ProjectedInputs {
+        input: input.schema().clone(),
+        output: node.schema().clone(),
+        columns: vec![],
+        next_id: 0,
+    };
+    let names = NamePreserver::new(&node);
+    let rewritten = node.map_expressions(|root| {
+        let saved = names.save(&root);
+        let result = root.transform_down(|expr| projected.replace_input(expr))?;
+        Ok(result.update_data(|expr| saved.restore(expr)))
+    })?;
+    if projected.columns.is_empty() {
+        return Ok(rewritten);
+    }
+    let operator = rewritten
+        .data
+        .map_children(|child| {
+            let mut inputs: Vec<_> = projected
+                .input
+                .columns()
+                .into_iter()
+                .map(Expr::Column)
+                .collect();
+            inputs.extend(
+                projected
+                    .columns
+                    .drain(..)
+                    .map(|(value, name)| value.alias(name)),
+            );
+            let projection = Projection::try_new(inputs, Arc::new(child))?;
+            Ok(Transformed::yes(LogicalPlan::Projection(projection)))
+        })?
+        .data
+        .recompute_schema()?;
+
+    // Drop the temporary columns and restore the original output metadata.
+    let output = Projection::new_from_schema(Arc::new(operator), projected.output);
+    Ok(Transformed::yes(LogicalPlan::Projection(output)))
+}
+
+struct ProjectedInputs {
+    input: DFSchemaRef,
+    output: DFSchemaRef,
+    columns: Vec<(Expr, String)>,
+    next_id: usize,
+}
+
+impl ProjectedInputs {
+    fn replace_input(&mut self, expr: Expr) -> Result<Transformed<Expr>> {
+        // Walk through aliases and the window function itself, then stop at
+        // each complete scalar input. Never lift a lambda body on its own.
+        if matches!(expr, Expr::Alias(_) | Expr::WindowFunction(_)) {
+            return Ok(Transformed::no(expr));
+        }
+        if !contains_computed_concat(&expr)? {
+            return Ok(Transformed::new(expr, false, Jump));
+        }
+        let name = self.project(expr);
+        Ok(Transformed::new(
+            Expr::Column(Column::new_unqualified(name)),
+            true,
+            Jump,
+        ))
+    }
+
+    fn project(&mut self, expr: Expr) -> String {
+        // Windows sharing a partition key must use the same projected column.
+        if !expr.is_volatile()
+            && let Some((_, name)) = self.columns.iter().find(|(value, _)| *value == expr)
+        {
+            return name.clone();
+        }
+        loop {
+            self.next_id += 1;
+            let name = format!("__spark_input_{}", self.next_id);
+            if !self
+                .input
+                .fields()
+                .iter()
+                .chain(self.output.fields())
+                .any(|f| f.name() == &name)
+            {
+                self.columns.push((expr, name.clone()));
+                return name;
+            }
+        }
+    }
+}

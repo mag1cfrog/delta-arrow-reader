@@ -1,0 +1,267 @@
+//! Inspect the physical expressions at the first host rule, before DataFusion
+//! can merge projections or move expressions into other plan nodes.
+
+use std::sync::Arc;
+use std::sync::atomic::{AtomicUsize, Ordering};
+
+use datafusion::arrow::datatypes::{DataType, Schema};
+use datafusion::common::config::ConfigOptions;
+use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
+use datafusion::common::{Result, ScalarValue, internal_err};
+use datafusion::execution::SessionStateBuilder;
+use datafusion::logical_expr::{
+    ScalarUDF, col, lit, logical_plan::builder::table_scan_with_filters,
+};
+use datafusion::physical_expr::{
+    LexOrdering, PhysicalExpr, PhysicalSortExpr, ScalarFunctionExpr,
+    expressions::{CastExpr, Literal},
+};
+use datafusion::physical_optimizer::{
+    PhysicalOptimizerRule, optimizer::PhysicalOptimizer, output_requirements::OutputRequirementExec,
+};
+use datafusion::physical_plan::{
+    Distribution, ExecutionPlan, collect, empty::EmptyExec, projection::ProjectionExec,
+    sorts::sort::SortExec,
+};
+use datafusion::prelude::SessionContext;
+use sail_function::scalar::collection::spark_concat::SparkConcat;
+
+use super::{BindSparkConcat, expression::ShortCircuitConcatExpr, planning_action};
+use crate::{SparkSqlOptions, configure_spark_sql, plan_query};
+
+#[derive(Debug, Default)]
+struct InspectJoinKeys {
+    visits: AtomicUsize,
+    replacements: AtomicUsize,
+}
+
+impl PhysicalOptimizerRule for InspectJoinKeys {
+    fn name(&self) -> &str {
+        "inspect_join_keys"
+    }
+
+    fn schema_check(&self) -> bool {
+        true
+    }
+
+    fn optimize(
+        &self,
+        plan: Arc<dyn ExecutionPlan>,
+        _: &ConfigOptions,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        self.visits.fetch_add(1, Ordering::Relaxed);
+        plan.apply(|node| {
+            if let Some(projection) = node.downcast_ref::<ProjectionExec>() {
+                for item in projection.expr() {
+                    item.expr.apply(|expr| {
+                        if expr.downcast_ref::<ShortCircuitConcatExpr>().is_some() {
+                            self.replacements.fetch_add(1, Ordering::Relaxed);
+                        }
+                        Ok(TreeNodeRecursion::Continue)
+                    })?;
+                }
+            }
+            Ok(TreeNodeRecursion::Continue)
+        })?;
+        Ok(plan)
+    }
+}
+
+#[tokio::test]
+async fn host_rules_see_replacements_only_for_computed_spark_keys() -> Result<()> {
+    let inspector = Arc::new(InspectJoinKeys::default());
+    let mut rules = PhysicalOptimizer::new().rules;
+    rules.insert(0, inspector.clone());
+    // Replace the entire rule list *after* Spark setup, as a host can do.
+    let builder = configure_spark_sql(SessionStateBuilder::new().with_default_features());
+    let ctx = SessionContext::new_with_state(builder.with_physical_optimizer_rules(rules).build());
+
+    for (condition, expected) in [
+        ("k = CONCAT(CAST(n AS STRING), ':')", 1),
+        ("k = CONCAT(UPPER(CONCAT(CAST(n AS STRING), 'a')), ':')", 2),
+        ("k = UPPER(CONCAT(CAST(n AS STRING), 'a', ':'))", 1),
+        ("k = CONCAT(s, ':')", 0),
+        ("k = CONCAT(n, ':')", 0),
+        // A residual predicate belongs to the join filter, outside the projections.
+        ("k < CONCAT(CAST(n AS STRING), ':')", 0),
+    ] {
+        let sql = format!(
+            "SELECT pad FROM VALUES ('1:', 42), ('1A:', 43), ('0:', 44) AS l(k, pad)
+             JOIN (VALUES (1, '1')) AS r(n, s) ON {condition}"
+        );
+        let query = plan_query(&ctx, &sql, &SparkSqlOptions::default()).await?;
+        let plan = query.create_physical_plan(&ctx).await?;
+        assert_eq!(inspector.visits.swap(0, Ordering::Relaxed), 1, "{sql}");
+        assert_eq!(
+            inspector.replacements.swap(0, Ordering::Relaxed),
+            expected,
+            "{sql}"
+        );
+        let batches = collect(plan, ctx.task_ctx()).await?;
+        assert_eq!(
+            batches.iter().map(|b| b.num_rows()).sum::<usize>(),
+            1,
+            "{sql}"
+        );
+    }
+
+    let native = ctx
+        .sql(
+            "SELECT pad FROM (VALUES ('1:', 42)) AS l(k, pad)
+         JOIN (VALUES (1)) AS r(n) ON k = concat(CAST(n AS VARCHAR), ':')",
+        )
+        .await?;
+    let batches = native.collect().await?;
+    assert_eq!(batches.iter().map(|b| b.num_rows()).sum::<usize>(), 1);
+    assert_eq!(inspector.visits.load(Ordering::Relaxed), 1);
+    assert_eq!(inspector.replacements.load(Ordering::Relaxed), 0);
+    Ok(())
+}
+
+fn raw_concat(computed: bool) -> Result<Arc<dyn PhysicalExpr>> {
+    let first: Arc<dyn PhysicalExpr> = Arc::new(Literal::new(ScalarValue::Utf8(Some("a".into()))));
+    let second: Arc<dyn PhysicalExpr> = if computed {
+        Arc::new(CastExpr::new(
+            Arc::new(Literal::new(ScalarValue::Int32(Some(1)))),
+            DataType::Utf8,
+            None,
+        ))
+    } else {
+        first.clone()
+    };
+    Ok(Arc::new(ScalarFunctionExpr::try_new(
+        Arc::new(ScalarUDF::from(SparkConcat::new())),
+        vec![first, second],
+        &Schema::empty(),
+        Default::default(),
+    )?))
+}
+
+fn sort_key(computed: bool) -> Result<LexOrdering> {
+    let key = PhysicalSortExpr::new_default(raw_concat(computed)?);
+    let Some(ordering) = LexOrdering::new([key]) else {
+        return internal_err!("expected a nonempty sort key");
+    };
+    Ok(ordering)
+}
+
+fn test_sort(input: Arc<dyn ExecutionPlan>, computed: bool) -> Result<Arc<dyn ExecutionPlan>> {
+    Ok(Arc::new(SortExec::new(sort_key(computed)?, input)))
+}
+
+fn assert_rejected(result: Result<Arc<dyn ExecutionPlan>>, context: &str) -> Result<()> {
+    let Err(error) = result else {
+        return internal_err!("expected an unbound CONCAT error in {context}");
+    };
+    let message = error.to_string();
+    assert!(
+        message.contains("unbound computed Spark CONCAT") && message.contains(context),
+        "{message}"
+    );
+    Ok(())
+}
+
+#[test]
+fn rebuilding_an_annotated_projection_preserves_error_delivery() -> Result<()> {
+    let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
+    let projection = ProjectionExec::try_new([(raw_concat(true)?, "v".to_owned())], input)?
+        .with_row_error_prefix(true);
+    let bound = BindSparkConcat.optimize(Arc::new(projection), &ConfigOptions::default())?;
+    let Some(rebuilt) = bound.downcast_ref::<ProjectionExec>() else {
+        return internal_err!("expected a rebuilt projection");
+    };
+    assert!(rebuilt.preserves_row_error_prefix());
+    assert!(rebuilt.expr()[0].expr.is::<ShortCircuitConcatExpr>());
+    Ok(())
+}
+
+#[test]
+fn a_scan_cannot_consume_a_computed_concat_before_binding() -> Result<()> {
+    let schema = Schema::new(vec![datafusion::arrow::datatypes::Field::new(
+        "s",
+        DataType::Utf8,
+        true,
+    )]);
+    let concat = ScalarUDF::from(SparkConcat::new());
+    let scan = |arg| {
+        let filter = concat.call(vec![col("s"), arg]).is_not_null();
+        table_scan_with_filters(Some("t"), &schema, None, vec![filter])?.build()
+    };
+    planning_action(&scan(lit("x"))?)?;
+    let nested = concat.call(vec![col("s"), lit("x")]);
+    let Err(error) = planning_action(&scan(nested)?) else {
+        return internal_err!("expected the scan to reject a computed argument");
+    };
+    let message = error.to_string();
+    assert!(
+        message.contains("unsupported computed Spark CONCAT") && message.contains("TableScan"),
+        "{message}"
+    );
+    Ok(())
+}
+
+#[test]
+fn unexpected_physical_site_fails_before_execution() -> Result<()> {
+    let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
+    let cfg = ConfigOptions::default();
+    BindSparkConcat.optimize(test_sort(input.clone(), false)?, &cfg)?;
+    assert_rejected(
+        BindSparkConcat.optimize(test_sort(input, true)?, &cfg),
+        "SortExec",
+    )
+}
+
+#[test]
+fn requirements_cannot_hide_computed_inputs() -> Result<()> {
+    let input = Arc::new(EmptyExec::new(Arc::new(Schema::empty())));
+    let distribution = Distribution::KeyPartitioned(vec![raw_concat(true)?]);
+    let order = sort_key(true)?;
+    for plan in [
+        OutputRequirementExec::new(input.clone(), None, distribution, None),
+        OutputRequirementExec::new(
+            input.clone(),
+            Some(order.into()),
+            Distribution::UnspecifiedDistribution,
+            None,
+        ),
+    ] {
+        assert_rejected(
+            BindSparkConcat.optimize(Arc::new(plan), &ConfigOptions::default()),
+            "OutputRequirement",
+        )?;
+    }
+    Ok(())
+}
+
+#[derive(Debug)]
+struct InsertLateCall;
+impl PhysicalOptimizerRule for InsertLateCall {
+    fn name(&self) -> &str {
+        "insert_late_call"
+    }
+    fn schema_check(&self) -> bool {
+        true
+    }
+    fn optimize(
+        &self,
+        plan: Arc<dyn ExecutionPlan>,
+        _: &ConfigOptions,
+    ) -> Result<Arc<dyn ExecutionPlan>> {
+        test_sort(plan, true)
+    }
+}
+
+#[tokio::test]
+async fn host_reintroducing_a_raw_call_fails_at_final_check() -> Result<()> {
+    let builder = configure_spark_sql(SessionStateBuilder::new().with_default_features());
+    let ctx = SessionContext::new_with_state(
+        builder
+            .with_physical_optimizer_rule(Arc::new(InsertLateCall))
+            .build(),
+    );
+    let q = plan_query(&ctx, "SELECT 1 AS n", &SparkSqlOptions::default()).await?;
+    assert_rejected(
+        q.create_physical_plan(&ctx).await,
+        "after host optimization",
+    )
+}

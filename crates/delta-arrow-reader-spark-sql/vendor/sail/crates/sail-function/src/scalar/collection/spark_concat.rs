@@ -47,15 +47,12 @@ impl SparkConcat {
         }
     }
 
-    // C06 runtime selection is installed after logical folding/CSE. Scalar
-    // invocation stays eager for Spark's constant and local-relation checks.
+    // This controls STRING/BINARY logical simplification. The host binds
+    // computed calls of every type after folding and common subexpression
+    // elimination. Constant and local-relation checks still run eagerly.
     pub fn with_ordered_evaluation(mut self) -> Self {
         self.ordered_evaluation = true;
         self
-    }
-
-    pub fn has_ordered_evaluation(&self) -> bool {
-        self.ordered_evaluation
     }
 }
 

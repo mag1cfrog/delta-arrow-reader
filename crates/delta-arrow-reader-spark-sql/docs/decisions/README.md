@@ -9,7 +9,7 @@ Both efforts target `feat/spark-sql-staging`.
 | --- | --- |
 | A function, alias, cast, return type or literal fast path | [Function adapters and evaluation rules (#2075)](2075-function-adapters.md) |
 | Which rows an expression evaluates, optimizer rules, error delivery or windows | [Planning and execution (#2076)](2076-planning-and-execution.md) |
-| Computed CONCAT join keys or moving the planner out of Sail | [CONCAT join planning for #2077](2076-concat-join.md) |
+| Computed CONCAT calls or moving the planner out of Sail | [CONCAT join planning for #2077](2076-concat-join.md) |
 
 The decisions describe where new code belongs. Examples of current behavior
 use [staging at 1319a73d](https://github.com/mag1cfrog/delta-arrow-reader/tree/1319a73d0ae6a736508394fa4240e53f0180fbe6/crates/delta-arrow-reader-spark-sql)

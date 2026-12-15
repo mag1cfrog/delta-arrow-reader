@@ -1,4 +1,4 @@
-//! Replace markers after DataFusion has resolved column positions.
+//! Runtime row selection for one physical Spark CONCAT call.
 
 use std::fmt;
 use std::hash::{Hash, Hasher};
@@ -10,79 +10,8 @@ use datafusion::arrow::datatypes::{FieldRef, Schema};
 use datafusion::arrow::record_batch::RecordBatch;
 use datafusion::common::Result;
 use datafusion::common::config::ConfigOptions;
-use datafusion::common::tree_node::{Transformed, TreeNode};
 use datafusion::logical_expr::{ColumnarValue, ScalarFunctionArgs, ScalarUDF};
 use datafusion::physical_expr::{PhysicalExpr, ScalarFunctionExpr};
-use datafusion::physical_optimizer::PhysicalOptimizerRule;
-use datafusion::physical_plan::ExecutionPlan;
-use datafusion::physical_plan::projection::ProjectionExec;
-
-use super::ConcatJoinKeyMarker;
-
-#[derive(Debug)]
-pub(super) struct ReplaceConcatJoinKeyMarkers;
-
-impl PhysicalOptimizerRule for ReplaceConcatJoinKeyMarkers {
-    fn name(&self) -> &str {
-        "replace_concat_join_key_markers"
-    }
-
-    fn schema_check(&self) -> bool {
-        true
-    }
-
-    fn optimize(
-        &self,
-        plan: Arc<dyn ExecutionPlan>,
-        _: &ConfigOptions,
-    ) -> Result<Arc<dyn ExecutionPlan>> {
-        Ok(plan.transform_up(rewrite_projection)?.data)
-    }
-}
-
-fn rewrite_projection(plan: Arc<dyn ExecutionPlan>) -> Result<Transformed<Arc<dyn ExecutionPlan>>> {
-    let Some(projection) = plan.downcast_ref::<ProjectionExec>() else {
-        return Ok(Transformed::no(plan));
-    };
-    let input_schema = projection.input().schema();
-    let mut rewritten = None;
-    for (index, item) in projection.expr().iter().enumerate() {
-        // Replace inner calls first so an outer CONCAT keeps their new children.
-        let result =
-            Arc::clone(&item.expr).transform_up(|expr| replace_marker(expr, &input_schema))?;
-        if result.transformed {
-            let expressions = rewritten.get_or_insert_with(|| projection.expr().to_vec());
-            expressions[index].expr = result.data;
-        }
-    }
-    let Some(expressions) = rewritten else {
-        return Ok(Transformed::no(plan));
-    };
-    let projection = ProjectionExec::try_new_with_schema_metadata(
-        expressions,
-        Arc::clone(projection.input()),
-        &projection.schema(),
-    )?;
-    Ok(Transformed::yes(Arc::new(projection)))
-}
-
-fn replace_marker(
-    expr: Arc<dyn PhysicalExpr>,
-    input_schema: &Schema,
-) -> Result<Transformed<Arc<dyn PhysicalExpr>>> {
-    let Some(call) = expr.downcast_ref::<ScalarFunctionExpr>() else {
-        return Ok(Transformed::no(expr));
-    };
-    let Some(marker) = call.fun().inner().downcast_ref::<ConcatJoinKeyMarker>() else {
-        return Ok(Transformed::no(expr));
-    };
-    Ok(Transformed::yes(Arc::new(ShortCircuitConcatExpr {
-        concat_udf: Arc::clone(&marker.original_udf),
-        inputs: call.args().to_vec(),
-        output: call.return_field(input_schema)?,
-        options: Arc::new(call.config_options().clone()),
-    })))
-}
 
 /// Evaluate operands from left to right. The original CONCAT UDF assembles
 /// the result after we have decided which rows need each operand.
@@ -92,6 +21,17 @@ pub(super) struct ShortCircuitConcatExpr {
     inputs: Vec<Arc<dyn PhysicalExpr>>,
     output: FieldRef,
     options: Arc<ConfigOptions>,
+}
+
+impl ShortCircuitConcatExpr {
+    pub(super) fn from_call(call: &ScalarFunctionExpr, schema: &Schema) -> Result<Self> {
+        Ok(Self {
+            concat_udf: Arc::new(call.fun().clone()),
+            inputs: call.args().to_vec(),
+            output: call.return_field(schema)?,
+            options: Arc::new(call.config_options().clone()),
+        })
+    }
 }
 
 impl PartialEq for ShortCircuitConcatExpr {
