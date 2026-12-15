@@ -7,24 +7,24 @@ use datafusion::arrow::datatypes::DataType;
 use datafusion_common::cast::as_int32_array;
 use datafusion_common::utils::take_function_args;
 use datafusion_common::{DataFusionError, Result, ScalarValue, internal_err, plan_err};
-use datafusion_expr::simplify::SparkArrayIndexError;
+use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext, SparkArrayIndexError};
 use datafusion_expr::{
-    ColumnarValue, EvaluatedRowPrefix, RowEvaluationFailure, ScalarFunctionArgs, ScalarUDFImpl,
-    Signature, Volatility,
+    ColumnarValue, EvaluatedRowPrefix, Expr, RowEvaluationFailure, ScalarFunctionArgs,
+    ScalarUDFImpl, Signature, Volatility,
 };
 
-#[derive(Debug, PartialEq, Eq, Hash)]
+#[derive(Debug, Clone, PartialEq, Eq, Hash)]
 pub(crate) struct ArrayElementAt {
     pub(super) name: &'static str,
     pub(super) strict: bool,
-    // Capture this at resolution. Later rewrites can remove a column
-    // dependency without making the original lookup safe to prepare.
-    pub(crate) constant: bool,
+    // Resolution can allow folding. Local evaluation can revoke it for
+    // conditional operands. Removing a column must never enable it.
+    pub(crate) foldable: bool,
 }
 
 impl ArrayElementAt {
     fn error(&self, message: String) -> DataFusionError {
-        if self.constant {
+        if self.foldable {
             DataFusionError::External(Box::new(SparkArrayIndexError::new(message)))
         } else {
             DataFusionError::Execution(message)
@@ -78,8 +78,21 @@ impl ScalarUDFImpl for ArrayElementAt {
         }
     }
 
+    fn simplify(&self, args: Vec<Expr>, info: &SimplifyContext) -> Result<ExprSimplifyResult> {
+        // After local VALUES checks, Spark can discard the array expression
+        // for a known NULL index. A nullable column still needs row evaluation.
+        if let [array, Expr::Literal(ScalarValue::Int32(None), _)] = args.as_slice()
+            && !array.contains_scalar_subquery()
+        {
+            let ty = self.return_type(&[info.get_data_type(array)?, DataType::Int32])?;
+            let value = ScalarValue::try_new_null(&ty)?;
+            return Ok(ExprSimplifyResult::Simplified(Expr::Literal(value, None)));
+        }
+        Ok(ExprSimplifyResult::Original(args))
+    }
+
     fn supports_constant_folding(&self) -> bool {
-        self.constant
+        self.foldable
     }
 
     fn short_circuits_on_any_null_argument(&self) -> bool {

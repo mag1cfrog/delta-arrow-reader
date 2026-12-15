@@ -110,12 +110,12 @@ fn element_at(input: ScalarFunctionInput, is_try: bool) -> PlanResult<expr::Expr
     // A CASE would repeat each operand in the NULL check, bounds check and
     // lookup. The optimizer can then lift a failing operand out of its parent.
     // Only a lookup independent of its input may fail during preparation.
-    let constant =
+    let foldable =
         is_locally_evaluable(&collection, false)? && is_locally_evaluable(&element, false)?;
     Ok(ScalarUDF::from(ArrayElementAt {
         name,
         strict,
-        constant,
+        foldable,
     })
     .call(vec![collection, element]))
 }

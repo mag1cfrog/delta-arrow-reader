@@ -4,7 +4,7 @@ use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use arrow::array::{ArrayRef, AsArray};
-use arrow::datatypes::{ArrowPrimitiveType, Int32Type, Int64Type};
+use arrow::datatypes::{ArrowPrimitiveType, Float64Type, Int32Type, Int64Type};
 use arrow::record_batch::RecordBatch;
 use datafusion::execution::SessionStateBuilder;
 use datafusion::physical_plan::collect;
@@ -230,6 +230,51 @@ async fn array_indexes_allow_only_spark_int_and_its_narrower_signed_types() -> T
                         .to_string()
                         .contains("DATATYPE_MISMATCH.UNEXPECTED_INPUT_TYPE"),
                     "{sql}, ANSI={ansi_mode}: {error}"
+                );
+            }
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_folded_null_index_skips_a_fallible_array_on_a_registered_table() -> TestResult {
+    let session = lookup_session();
+    let z = Arc::new(arrow::array::Int32Array::from(vec![0, 1])) as ArrayRef;
+    session.register_batch("numbers", RecordBatch::try_from_iter([("z", z)])?)?;
+    for ansi_mode in [true, false] {
+        let options = SparkSqlOptions {
+            ansi_mode,
+            ..Default::default()
+        };
+        for function in ["element_at", "try_element_at"] {
+            for index in ["CAST(NULL AS INT)", "CAST(NULL AS TINYINT)", "nullif(1, 1)"] {
+                let sql = format!("SELECT {function}(array(1/z), {index}) FROM numbers");
+                assert_eq!(
+                    lookup::<Float64Type>(&session, &options, &sql).await?,
+                    [None, None],
+                    "{sql}, ANSI={ansi_mode}"
+                );
+            }
+            let sql = format!(
+                "SELECT {function}(array(CAST(raise_error('skipped') AS INT)), CAST(NULL AS INT)) FROM numbers"
+            );
+            assert_eq!(
+                lookup::<Int32Type>(&session, &options, &sql).await?,
+                [None, None]
+            );
+            if ansi_mode {
+                // Local VALUES must still check the division before the index folds.
+                let sql = format!(
+                    "SELECT {function}(array(1/z), CAST(NULL AS INT)) FROM VALUES (0) t(z)"
+                );
+                let error = lookup::<Float64Type>(&session, &options, &sql)
+                    .await
+                    .err()
+                    .ok_or("expected a division error for local VALUES")?;
+                assert!(
+                    error.to_string().to_lowercase().contains("divide by zero"),
+                    "{error}"
                 );
             }
         }

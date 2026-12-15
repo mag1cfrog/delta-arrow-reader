@@ -16,7 +16,7 @@ use spark_expressions::ShortCircuitOnNullExpr;
 /// A bound call that can supply earlier rows to a consumer such as SLICE
 /// before propagating a later operand failure.
 #[derive(Debug, PartialEq, Eq, Hash)]
-pub struct SparkOrderedExpr(pub(super) ShortCircuitOnNullExpr);
+pub(super) struct SparkOrderedExpr(pub(super) ShortCircuitOnNullExpr);
 
 impl fmt::Display for SparkOrderedExpr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

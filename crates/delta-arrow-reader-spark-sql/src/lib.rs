@@ -45,8 +45,6 @@ mod ordered;
 mod scan_rename_projections;
 mod statement_planning;
 
-pub use ordered::SparkOrderedExpr;
-
 /// Interpretation of timestamp types without an explicit timezone qualifier.
 pub use sail_plan::config::DefaultTimestampType;
 /// Behavior when a map constructor receives duplicate keys.

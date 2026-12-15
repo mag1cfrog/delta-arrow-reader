@@ -32,7 +32,7 @@ use sail_plan::expression_errors::SparkSqlExpressionSemantics;
 use sail_plan::function::SparkConcat;
 use sail_plan::physical_plan::SparkQueryPlanner;
 
-pub use prefix::SparkOrderedExpr;
+use prefix::SparkOrderedExpr;
 use scan::GuardedSource;
 pub(super) use scan::protect_scan_filters;
 
@@ -107,7 +107,7 @@ fn plan_for_binding(plan: &LogicalPlan) -> Result<Option<Cow<'_, LogicalPlan>>> 
         }
         let found = node.apply_expressions(|expr| {
             let operands = match node {
-                LogicalPlan::TableScan(_) => OrderedOperands::ComputedAfterFirst,
+                LogicalPlan::TableScan(_) => OrderedOperands::ConditionalComputation,
                 LogicalPlan::Projection(_) => OrderedOperands::Any,
                 _ => OrderedOperands::Computed,
             };
@@ -160,9 +160,8 @@ enum OrderedOperands {
     Any,
     // At binding time, columns and literals are already values.
     Computed,
-    // A scan must evaluate the first operand anyway. Later computations
-    // need the host's row selection, even inside a nested call.
-    ComputedAfterFirst,
+    // A scan must leave computations that depend on an earlier NULL to the host.
+    ConditionalComputation,
 }
 
 impl OrderedOperands {
@@ -174,14 +173,17 @@ impl OrderedOperands {
             if !needs_ordered_binding(&call.func) {
                 return Ok(false);
             }
-            let computed = |arg: &Expr| !matches!(arg, Expr::Column(_) | Expr::Literal(..));
             Ok(match self {
                 Self::Any => true,
-                Self::Computed => call.args.iter().any(computed),
-                Self::ComputedAfterFirst => call.args.iter().skip(1).any(computed),
+                Self::Computed => call.args.iter().any(is_computed),
+                Self::ConditionalComputation => scan::needs_row_selection(&call.args),
             })
         })
     }
+}
+
+fn is_computed(arg: &Expr) -> bool {
+    !matches!(arg, Expr::Column(_) | Expr::Literal(..))
 }
 
 fn needs_projection(node: &LogicalPlan) -> bool {

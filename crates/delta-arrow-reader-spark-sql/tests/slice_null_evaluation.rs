@@ -1,13 +1,9 @@
 //! SLICE NULL evaluation matches independently captured Spark schemas and errors.
 
-use std::sync::Arc;
-
 use arrow::compute::concat_batches;
-use datafusion::common::tree_node::{TreeNode, TreeNodeRecursion};
 use datafusion::execution::SessionStateBuilder;
-use datafusion::physical_plan::{ExecutionPlan, ExecutionPlanProperties, collect, displayable};
+use datafusion::physical_plan::{ExecutionPlanProperties, collect};
 use datafusion::prelude::{SessionConfig, SessionContext};
-use delta_arrow_reader_spark_sql::SparkOrderedExpr;
 use delta_arrow_reader_spark_sql::configure_spark_sql;
 use serde_json::{Value, json};
 
@@ -17,23 +13,6 @@ mod spark_inputs;
 #[path = "support/spark_results.rs"]
 mod spark_results;
 use spark_results::TestResult;
-
-// These queries have one short-circuiting function, CONCAT. Inspect the
-// bound expression directly so changes to EXPLAIN formatting are harmless.
-fn assert_bound_concat(plan: &Arc<dyn ExecutionPlan>) -> TestResult {
-    let found = plan.exists(|node| {
-        let result = node.apply_expressions(&mut |root| {
-            if root.exists(|expr| Ok(expr.is::<SparkOrderedExpr>()))? {
-                Ok(TreeNodeRecursion::Stop)
-            } else {
-                Ok(TreeNodeRecursion::Continue)
-            }
-        })?;
-        Ok(result == TreeNodeRecursion::Stop)
-    })?;
-    assert!(found, "{}", displayable(plan.as_ref()).indent(true));
-    Ok(())
-}
 
 const ORIGINAL_IDS: &[&str] = &[
     "null_array_bad_start",
@@ -415,17 +394,6 @@ async fn slice_concat_coordinates_preserve_null_short_circuiting() -> TestResult
         );
         spark_inputs::register_recorded_inputs(&session, &header, batch_size)?;
         for ansi_mode in [true, false] {
-            let query = delta_arrow_reader_spark_sql::plan_query(
-                &session,
-                sql,
-                &delta_arrow_reader_spark_sql::SparkSqlOptions {
-                    ansi_mode,
-                    ..Default::default()
-                },
-            )
-            .await?;
-            let physical = query.create_physical_plan(&session).await?;
-            assert_bound_concat(&physical)?;
             let actual = spark_results::capture_spark_query_result(
                 &session,
                 &json!({
@@ -484,7 +452,7 @@ async fn slice_selected_lambda_coordinates_keep_variables_and_captures() -> Test
         );
         spark_inputs::register_recorded_inputs(&session, &header, batch_size)?;
         for ansi_mode in [true, false] {
-            for (sql, runtime_concat) in [(sql, false), (concat_sql, true)] {
+            for sql in [sql, concat_sql] {
                 let query = delta_arrow_reader_spark_sql::plan_query(
                     &session,
                     sql,
@@ -495,9 +463,6 @@ async fn slice_selected_lambda_coordinates_keep_variables_and_captures() -> Test
                 )
                 .await?;
                 let physical = query.create_physical_plan(&session).await?;
-                if runtime_concat {
-                    assert_bound_concat(&physical)?;
-                }
                 let schema = physical.schema();
                 assert_eq!(
                     schema.field(1).metadata().get("probe").map(String::as_str),

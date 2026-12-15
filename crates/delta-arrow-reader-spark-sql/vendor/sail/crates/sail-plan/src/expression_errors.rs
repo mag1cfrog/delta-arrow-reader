@@ -14,7 +14,7 @@ use datafusion::optimizer::propagate_empty_relation::PropagateEmptyRelation;
 use datafusion::optimizer::push_down_filter::PushDownFilter;
 use datafusion::optimizer::simplify_expressions::{ExprSimplifier, prune_null};
 use datafusion::optimizer::{AnalyzerRule, OptimizerContext, OptimizerRule};
-use datafusion::physical_expr::create_physical_expr;
+use datafusion::physical_expr::{PhysicalExpr, create_physical_expr};
 use datafusion_common::config::{ConfigExtension, ConfigOptions};
 use datafusion_common::metadata::FieldMetadata;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
@@ -71,6 +71,8 @@ use sail_function::scalar::string::spark_regexp_extract_all::SparkRegexpExtract;
 use sail_function::scalar::string::spark_regexp_replace::SparkRegexpReplace;
 use sail_function::scalar::string::spark_substring::SparkSubstring;
 use sail_function::scalar::struct_function::StructFunction;
+
+mod local_concat;
 
 /// Prepare Spark nested result declarations and early expression errors.
 #[derive(Debug)]
@@ -239,17 +241,17 @@ fn array_index_error_candidate(expr: &Expr) -> Result<bool> {
             .is_some_and(RaiseError::is_array_index_error)
             || udf
                 .downcast_ref::<ArrayElementAt>()
-                .is_some_and(|lookup| lookup.constant))
+                .is_some_and(|lookup| lookup.foldable))
     })
 }
 
 fn preparation_error_candidate(
     expr: &Expr,
     schema: &DFSchemaRef,
-    spark_array_index_errors: bool,
+    check_spark_array_indexes: bool,
 ) -> Result<bool> {
     Ok(arithmetic_candidate(expr, schema)?
-        || (spark_array_index_errors && array_index_error_candidate(expr)?))
+        || (check_spark_array_indexes && array_index_error_candidate(expr)?))
 }
 
 fn permits_constant_preparation(expr: &Expr) -> Result<bool> {
@@ -731,7 +733,7 @@ impl PrepareSparkExpressions {
         };
         let mut found = false;
         let mut check_preparation_errors = false;
-        let mut has_array_index_errors = false;
+        let mut has_array_index_candidate = false;
         let mut has_limit = false;
         let mut needs_reachability_check = false;
         let mut has_correlated_scalar = false;
@@ -772,13 +774,11 @@ impl PrepareSparkExpressions {
                 has_correlated_scalar |= is_spark_query && expr.exists(|expr| {
                     Ok(matches!(expr, Expr::ScalarSubquery(subquery) if !subquery.outer_ref_columns.is_empty()))
                 })?;
-                has_array_index_errors |= is_spark_query && array_index_error_candidate(expr)?;
-                // COUNT(*) can discard a lookup in a child projection. Prune
-                // it before folding, including inside scalar subqueries.
-                // Only index errors are strict here. A nested SQL raise_error
-                // still needs a live row.
-                needs_reachability_check |= has_array_index_errors;
-                check_preparation_errors |= has_array_index_errors || arithmetic_candidate(expr, node.schema())?;
+                has_array_index_candidate |= is_spark_query && array_index_error_candidate(expr)?;
+                // COUNT(*) can discard a lookup over a scan. Check local
+                // VALUES first, then prune unused projections before folding.
+                needs_reachability_check |= has_array_index_candidate;
+                check_preparation_errors |= has_array_index_candidate || arithmetic_candidate(expr, node.schema())?;
                 has_slice_parameters |= expr.exists(|expr| {
                     Ok(matches!(expr, Expr::ScalarFunction(f) if f.func.inner().is::<SparkArraySlice>()))
                 })?;
@@ -815,7 +815,7 @@ impl PrepareSparkExpressions {
             props,
             has_groups,
             has_null_sensitive_comparison,
-            spark_array_index_errors: is_spark_query,
+            check_spark_array_indexes: is_spark_query,
         };
         let plan = if has_constant_struct || has_coalesce_declaration_casts {
             prepare.prepare_nested_result_declarations(plan)?
@@ -1077,9 +1077,11 @@ impl PrepareSparkExpressions {
         } else {
             plan
         };
-        let plan = if has_array_index_errors && has_limit {
+        // A constant index can still fail in the optimizer after our checks.
+        // Only rewrite the executable plan when a lookup needs this protection.
+        let plan = if has_array_index_candidate && has_limit {
             let config = OptimizerContext::new_with_config_options(Arc::new(options.clone()));
-            prepare.prune_empty_lookup_inputs(plan, &config)?
+            prepare.propagate_empty_limits(plan, &config)?
         } else {
             plan
         };
@@ -1415,7 +1417,7 @@ struct Prepare {
     props: ExecutionProps,
     has_groups: bool,
     has_null_sensitive_comparison: bool,
-    spark_array_index_errors: bool,
+    check_spark_array_indexes: bool,
 }
 
 // Preserve the early local row-evaluation boundary before logical folding.
@@ -1650,7 +1652,7 @@ pub(crate) fn prune_retained_local_like_limits(
         props: props.clone(),
         has_groups: false,
         has_null_sensitive_comparison: false,
-        spark_array_index_errors: false,
+        check_spark_array_indexes: false,
     };
     Ok(plan
         .transform_down_with_subqueries(|node| {
@@ -1727,7 +1729,7 @@ pub(crate) fn try_check_local_row_errors(
         props: props.clone(),
         has_groups: false,
         has_null_sensitive_comparison: false,
-        spark_array_index_errors: false,
+        check_spark_array_indexes: false,
     };
     let Some(batch) = prepare.local_batch(&input)? else {
         return Ok(false);
@@ -1741,7 +1743,8 @@ pub(crate) fn try_check_local_row_errors(
     }
     let expr = prepare_clock(expr.clone())?.data;
     let expr = prepare.precheck_expression(expr, input.schema(), true)?;
-    create_physical_expr(&expr, input.schema(), &prepare.props, &Default::default())?
+    prepare
+        .local_physical_expr(&expr, input.schema())?
         .evaluate(&batch)?;
     Ok(true)
 }
@@ -2013,7 +2016,7 @@ async fn literal_regexp_producer_permissions_and_retention()
             props,
             has_groups: false,
             has_null_sensitive_comparison: false,
-            spark_array_index_errors: true,
+            check_spark_array_indexes: true,
         };
         counts.phase.store(1, Ordering::SeqCst);
         let prepared = prepare.cast_reachability(
@@ -2165,7 +2168,7 @@ fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result
         props,
         has_groups: false,
         has_null_sensitive_comparison: false,
-        spark_array_index_errors: false,
+        check_spark_array_indexes: false,
     };
     let source = datafusion_expr::expr_fn::when(lit(true), lit(ScalarValue::Utf8(None)))
         .otherwise(col("s"))?;
@@ -2782,11 +2785,7 @@ impl Prepare {
         ))
     }
 
-    // Cache arguments after input checks, before current-expression previews can replay producers.
-    fn prepare_array_errors_in_string_calls(
-        &self,
-        node: LogicalPlan,
-    ) -> Result<Transformed<LogicalPlan>> {
+    fn prepare_array_index_errors(&self, node: LogicalPlan) -> Result<Transformed<LogicalPlan>> {
         if known_empty(&node)
             || !node.inputs().iter().try_fold(true, |allowed, input| {
                 Ok::<_, datafusion_common::DataFusionError>(
@@ -2798,9 +2797,27 @@ impl Prepare {
         }
         let schema = datafusion_expr::utils::merge_schema(&node.inputs());
         let names = datafusion_expr::expr_rewriter::NamePreserver::new(&node);
+        let local_input = match &node {
+            LogicalPlan::Projection(project) => Some(project.input.clone()),
+            LogicalPlan::Filter(filter) => Some(filter.input.clone()),
+            _ => None,
+        };
         node.map_expressions(|expr| {
             let name = names.save(&expr);
-            self.prepare_array_errors_in_string_expression(expr, &schema)
+            let prepared = if let Some(input) = &local_input
+                && array_index_error_candidate(&expr)?
+                && is_locally_evaluable(&expr, true)?
+                && early_local_relation(input)?
+            {
+                local_concat::defer_lookups(expr, &schema)?
+            } else {
+                Transformed::no(expr)
+            };
+            // Cache string arguments before local previews can replay their producers.
+            prepared
+                .transform_data(|expr| {
+                    self.prepare_array_errors_in_string_expression(expr, &schema)
+                })
                 .map(|prepared| prepared.update_data(|expr| name.restore(expr)))
         })
     }
@@ -3391,7 +3408,7 @@ impl Prepare {
                         evaluable &= is_locally_evaluable(expr, true)?;
                     }
                     retain_input = is_spark_query
-                        && self.spark_array_index_errors
+                        && self.check_spark_array_indexes
                         && early_local_relation(&project.input)?
                         && input_permits_array_index_preparation(&project.input)?
                         && (literal_groups
@@ -3476,8 +3493,8 @@ impl Prepare {
                     project.input = Arc::new(input);
                     retained = true;
                 }
-                let prepared = if is_spark_query && self.spark_array_index_errors {
-                    self.prepare_array_errors_in_string_calls(node)?
+                let prepared = if is_spark_query && self.check_spark_array_indexes {
+                    self.prepare_array_index_errors(node)?
                 } else {
                     Transformed::no(node)
                 };
@@ -3599,7 +3616,7 @@ impl Prepare {
                             .data;
                         let expr = materialize_metadata_literals(expr)?.data;
                         let expr = simplifier.simplify(expr)?;
-                        create_physical_expr(&expr, project.input.schema(), &self.props, &Default::default())?
+                        self.local_physical_expr(&expr, project.input.schema())?
                             .evaluate(batch)?;
                     }
                 }
@@ -3734,6 +3751,20 @@ impl Prepare {
         })?.data)
     }
 
+    fn local_physical_expr(&self, expr: &Expr, schema: &DFSchema) -> Result<Arc<dyn PhysicalExpr>> {
+        let physical = create_physical_expr(expr, schema, &self.props, &Default::default())?;
+        if self.props.config_options.as_ref().is_some_and(|options| {
+            options
+                .extensions
+                .get::<SparkSqlExpressionSemantics>()
+                .is_some()
+        }) {
+            local_concat::bind(physical, schema.inner())
+        } else {
+            Ok(physical)
+        }
+    }
+
     fn eval_constant(&self, expr: &Expr) -> Result<ColumnarValue> {
         let batch = RecordBatch::try_new_with_options(
             Arc::new(Schema::empty()),
@@ -3861,7 +3892,7 @@ impl Prepare {
                 // Do not simplify arithmetic or Boolean parents before checking it.
                 if !local
                     && matches!(expr, Expr::Case(_))
-                    && !preparation_error_candidate(&expr, schema, self.spark_array_index_errors)?
+                    && !preparation_error_candidate(&expr, schema, self.check_spark_array_indexes)?
                     && let Ok(simplified) = ExprSimplifier::new(info.clone()).simplify(expr.clone())
                 {
                     return Ok(Transformed::yes(simplified));
@@ -3871,9 +3902,8 @@ impl Prepare {
             .data)
     }
 
-    // A nested LIMIT 0 removes its parent lookup before constant folding.
-    // Apply the same rule to the precheck copy and the executable plan.
-    fn prune_empty_lookup_inputs(
+    // Propagate LIMIT 0 through subqueries before folding their parent expressions.
+    fn propagate_empty_limits(
         &self,
         plan: LogicalPlan,
         config: &OptimizerContext,
@@ -3920,7 +3950,9 @@ impl Prepare {
                 self.prepare_distinct_limits(pruned, 0)?.data
             };
             let pruned = self.prune_projections(pruned, &config, false)?;
-            let pruned = if self.spark_array_index_errors
+            // This discarded copy checks both arithmetic and array indexes.
+            // A nested LIMIT 0 can make either kind of failure unreachable.
+            let pruned = if self.check_spark_array_indexes
                 && pruned.apply_with_subqueries(|node| {
                     Ok(if matches!(node, LogicalPlan::Limit(_)) {
                         TreeNodeRecursion::Stop
@@ -3929,7 +3961,7 @@ impl Prepare {
                     })
                 })? == TreeNodeRecursion::Stop
             {
-                self.prune_empty_lookup_inputs(pruned, &config)?
+                self.propagate_empty_limits(pruned, &config)?
             } else {
                 pruned
             };
@@ -3957,7 +3989,7 @@ impl Prepare {
             node.apply_expressions(|expr| {
                 let arithmetic = arithmetic_candidate(expr, &schema)?;
                 let array_index =
-                    self.spark_array_index_errors && array_index_error_candidate(expr)?;
+                    self.check_spark_array_indexes && array_index_error_candidate(expr)?;
                 if !arithmetic && !array_index {
                     return Ok(TreeNodeRecursion::Continue);
                 }
@@ -3988,13 +4020,7 @@ impl Prepare {
                             && is_locally_evaluable(expr, true)? =>
                     {
                         let expr = self.precheck_expression(expr.clone(), &schema, true)?;
-                        let error = match create_physical_expr(
-                            &expr,
-                            &schema,
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(&batch)
+                        let error = match self.local_physical_expr(&expr, &schema)?.evaluate(&batch)
                         {
                             Ok(_) => return Ok(TreeNodeRecursion::Continue),
                             Err(error) => error,
@@ -4070,13 +4096,8 @@ impl Prepare {
                         if !expr.transformed {
                             return Err(error);
                         }
-                        create_physical_expr(
-                            &expr.data,
-                            &schema,
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(&batch)?;
+                        self.local_physical_expr(&expr.data, &schema)?
+                            .evaluate(&batch)?;
                     }
                     None => {
                         let expr = if !arithmetic
@@ -4196,14 +4217,7 @@ impl Prepare {
                     .iter()
                     .map(|row| {
                         row.iter()
-                            .map(|e| {
-                                create_physical_expr(
-                                    e,
-                                    &values.schema,
-                                    &self.props,
-                                    &Default::default(),
-                                )
-                            })
+                            .map(|e| self.local_physical_expr(e, &values.schema))
                             .collect::<Result<Vec<_>>>()
                     })
                     .collect::<Result<Vec<_>>>()?;
@@ -4238,14 +4252,9 @@ impl Prepare {
                     .map(|e| {
                         let e =
                             self.precheck_expression(e.clone(), project.input.schema(), true)?;
-                        create_physical_expr(
-                            &e,
-                            project.input.schema(),
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(input)?
-                        .into_array(input.num_rows())
+                        self.local_physical_expr(&e, project.input.schema())?
+                            .evaluate(input)?
+                            .into_array(input.num_rows())
                     })
                     .collect::<Result<Vec<_>>>()?;
                 RecordBatch::try_new_with_options(
@@ -4279,14 +4288,10 @@ impl Prepare {
                     return Ok(None);
                 }
                 let predicate = self.precheck_expression(predicate, filter.input.schema(), true)?;
-                let mask = create_physical_expr(
-                    &predicate,
-                    filter.input.schema(),
-                    &self.props,
-                    &Default::default(),
-                )?
-                .evaluate(input)?
-                .into_array(input.num_rows())?;
+                let mask = self
+                    .local_physical_expr(&predicate, filter.input.schema())?
+                    .evaluate(input)?
+                    .into_array(input.num_rows())?;
                 filter_record_batch(input, mask.as_boolean())?
             }
             LogicalPlan::Aggregate(aggregate)

@@ -10,7 +10,40 @@ use datafusion::logical_expr::{
     Expr, LogicalPlan, TableProviderFilterPushDown as PushDown, TableSource, TableType,
 };
 
-use super::OrderedOperands;
+use super::{OrderedOperands, is_computed};
+
+// Exact scans can evaluate one computation if the prefix cannot suppress
+// it. In concat('x', p, p + 1), the literal is never NULL, and the addition
+// already handles a NULL p. Two computations still need the host evaluator.
+pub(super) fn needs_row_selection(args: &[Expr]) -> bool {
+    let Some(last) = args.iter().rposition(is_computed) else {
+        return false;
+    };
+    args[..last].iter().any(|prefix| match prefix {
+        Expr::Literal(value, _) => value.is_null(),
+        Expr::Column(_) => !skips_null_input(&args[last], prefix),
+        _ => true,
+    })
+}
+
+fn skips_null_input(expr: &Expr, column: &Expr) -> bool {
+    use datafusion::logical_expr::Operator;
+    match expr {
+        Expr::ScalarFunction(call) => {
+            matches!(call.args.as_slice(), [first, Expr::Literal(..)] if first == column)
+                && call.func.inner().short_circuits_on_null_first_arg()
+                && !expr.is_volatile_node()
+        }
+        Expr::BinaryExpr(binary) => {
+            matches!(
+                binary.op,
+                Operator::Plus | Operator::Minus | Operator::Multiply
+            ) && binary.left.as_ref() == column
+                && matches!(binary.right.as_ref(), Expr::Literal(..))
+        }
+        _ => false,
+    }
+}
 
 // By the time physical planning sees an exact predicate, projection pruning
 // may already have removed its input columns. Prevent pushdown while the
@@ -51,7 +84,7 @@ impl TableSource for GuardedSource {
         let mut positions = Vec::new();
         let mut allowed = Vec::new();
         for (index, &filter) in filters.iter().enumerate() {
-            if !OrderedOperands::ComputedAfterFirst.found_in(filter)? {
+            if !OrderedOperands::ConditionalComputation.found_in(filter)? {
                 positions.push(index);
                 allowed.push(filter);
             }

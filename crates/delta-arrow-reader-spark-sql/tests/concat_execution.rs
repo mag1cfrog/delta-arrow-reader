@@ -1,4 +1,4 @@
-//! Regression cases checked against Spark 4.2.0 with ANSI on and off.
+//! Spark 4.2.0 regressions in both ANSI modes and local execution safeguards.
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -438,6 +438,65 @@ async fn concat_preserves_constant_lookup_errors_and_skips_user_errors() -> Test
 }
 
 #[tokio::test]
+async fn local_array_concat_skips_lookups_after_a_null() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    let null = "CAST(NULL AS ARRAY<INT>)";
+    for ansi in [true, false] {
+        for lookup in [
+            "element_at(array(1), 0)",
+            "try_element_at(array(1), 0)",
+            "element_at(array(1), 2)",
+        ] {
+            // A column anywhere in the call keeps DataFusion from folding
+            // it as a unit. Its skipped lookup must stay skipped there too.
+            for args in [
+                format!("{null}, array({lookup})"),
+                format!("{null}, array({lookup}), array(z)"),
+                format!("if(z = 0, NULL, array(z)), array({lookup})"),
+            ] {
+                let sql = format!("SELECT concat({args}) FROM VALUES (0) AS t(z)");
+                let physical = plan(&ctx, &sql, ansi).await?;
+                assert!(matches!(
+                    physical.schema().field(0).data_type(),
+                    DataType::List(field) if field.data_type() == &DataType::Int32
+                ));
+                assert_eq!(rows(&ctx, physical).await?, [[None]], "{sql}, ANSI={ansi}");
+            }
+        }
+        let sql = format!(
+            "SELECT concat({null}, array(element_at(array(1), 0))) FROM VALUES (1) t(z) LIMIT 0"
+        );
+        assert!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?.is_empty());
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn local_checks_still_report_reachable_indexes_before_pruning() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    for ansi in [true, false] {
+        for sql in [
+            "SELECT concat(array(element_at(array(1), 0)), CAST(NULL AS ARRAY<INT>))
+             FROM VALUES (1) t(z)",
+            "SELECT concat(if(z=0, NULL, array(z)), array(element_at(array(1), 0)))
+             FROM VALUES (0), (1) t(z)",
+            "SELECT concat(NULL, element_at(array(1), 0)) FROM VALUES (1) t(z)",
+            "SELECT count(*) FROM (SELECT element_at(array(1), 0) FROM VALUES (1) t(z))",
+        ] {
+            let error = plan(&ctx, sql, ansi)
+                .await
+                .err()
+                .ok_or_else(|| format!("expected a local index error for {sql}"))?;
+            assert!(
+                error.to_string().contains("index 0 is invalid"),
+                "{sql}: {error}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn empty_scalar_subqueries_skip_constant_lookups_before_folding() -> TestResult {
     let ctx = masks(false)?;
     for ansi in [true, false] {
@@ -465,7 +524,7 @@ async fn empty_scalar_subqueries_skip_constant_lookups_before_folding() -> TestR
 }
 
 #[tokio::test]
-async fn count_prunes_unused_lookups_before_folding() -> TestResult {
+async fn count_over_a_registered_table_prunes_unused_lookups_before_folding() -> TestResult {
     let ctx = masks(false)?;
     for ansi in [true, false] {
         for lookup in [
@@ -730,7 +789,7 @@ async fn csv_scan_leaves_computed_predicates_to_the_ordered_filter() -> TestResu
 }
 
 #[tokio::test]
-async fn partition_filters_prune_files_when_only_the_first_operand_is_computed() -> TestResult {
+async fn exact_partition_filters_prune_files_for_unconditional_computations() -> TestResult {
     let ctx = SessionContext::new_with_state(builder(32).build());
     let schema = Schema::new(vec![Field::new("z", DataType::Int32, true)]);
     ctx.register_csv(
@@ -743,8 +802,19 @@ async fn partition_filters_prune_files_when_only_the_first_operand_is_computed()
     )
     .await?;
     for ansi in [true, false] {
-        for suffix in ["", " LIMIT 1", " AND z > 0", " AND p = 1"] {
-            let sql = format!("SELECT z FROM part WHERE concat(p + 1, 'x') = '2x'{suffix}");
+        for predicate in [
+            "concat(p + 1, 'x') = '2x'",
+            "concat(p + 1, 'x') = '2x' LIMIT 1",
+            "concat(p + 1, 'x') = '2x' AND z > 0",
+            "concat(p + 1, 'x') = '2x' AND p = 1",
+            "concat('x', p + 1) = 'x2'",
+            "concat('x', p + 1) = 'x2' LIMIT 1",
+            "concat('x', 'y', p + 1) = 'xy2'",
+            "concat('x', p + 1, 'z') = 'x2z'",
+            "concat('x', CAST(p AS STRING)) = 'x1'",
+            "concat('x', p, p + 1) = 'x12'",
+        ] {
+            let sql = format!("SELECT z FROM part WHERE {predicate}");
             let physical = plan(&ctx, &sql, ansi).await?;
             let mut files = vec![];
             physical.apply(|node| {
@@ -768,8 +838,8 @@ async fn partition_filters_prune_files_when_only_the_first_operand_is_computed()
             );
             assert_eq!(rows(&ctx, physical).await?, [[text("1")]], "{sql}");
         }
-        // This is also an exact partition predicate, but eager evaluation
-        // would divide by zero before CONCAT sees the NULL for p = 0.
+        // Local safeguard. Spark 4.2.0 raises DIVIDE_BY_ZERO on this CSV
+        // predicate in ANSI mode. Our filter skips 1/p on the NULL row.
         let sql = "SELECT z FROM part WHERE concat(if(p = 0, NULL, 'a'), 1/p) = 'a1.0'";
         assert_eq!(
             rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
@@ -881,11 +951,11 @@ async fn window_inputs_preserve_case_branches_and_user_column_names() -> TestRes
         );
 
         let sql =
-            "SELECT z, max(CASE WHEN z=0 THEN 'x' ELSE concat('foo', CAST(1/z AS STRING)) END)
+            "SELECT z, max(CASE WHEN z=0 THEN 'a' ELSE concat('foo', CAST(1/z AS STRING)) END)
                    OVER (ORDER BY z) FROM masks";
         assert_eq!(
             rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
-            [[text("0"), text("x")], [text("1"), text("x")]]
+            [[text("0"), text("a")], [text("1"), text("foo1.0")]]
         );
         let sql = "SELECT z FROM masks ORDER BY concat(s, CAST(1/z AS STRING)) DESC LIMIT 1";
         assert_eq!(

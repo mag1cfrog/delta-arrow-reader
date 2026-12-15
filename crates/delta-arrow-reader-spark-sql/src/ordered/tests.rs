@@ -120,6 +120,33 @@ async fn host_rules_see_replacements_only_for_computed_spark_keys() -> Result<()
     Ok(())
 }
 
+#[tokio::test]
+async fn slice_coordinates_bind_concat_including_inside_a_lambda() -> Result<()> {
+    let builder = configure_spark_sql(SessionStateBuilder::new().with_default_features());
+    let ctx = SessionContext::new_with_state(builder.build());
+    for expr in [
+        "slice(array(1, 2), cast(concat('', cast(z as string)) as int), 1)",
+        "transform(array(0, 1), x -> slice(array(1, 2),
+             cast(concat('', cast(x + z as string)) as int), 1))",
+    ] {
+        let sql = format!("SELECT {expr} FROM VALUES (1), (2) AS t(z)");
+        let query = plan_query(&ctx, &sql, &SparkSqlOptions::default()).await?;
+        let plan = query.create_physical_plan(&ctx).await?;
+        let found = plan.exists(|node| {
+            let result = node.apply_expressions(&mut |root| {
+                if root.exists(|expr| Ok(expr.is::<SparkOrderedExpr>()))? {
+                    Ok(TreeNodeRecursion::Stop)
+                } else {
+                    Ok(TreeNodeRecursion::Continue)
+                }
+            })?;
+            Ok(result == TreeNodeRecursion::Stop)
+        })?;
+        assert!(found, "{sql}");
+    }
+    Ok(())
+}
+
 fn raw_concat(computed: bool) -> Result<Arc<dyn PhysicalExpr>> {
     let first: Arc<dyn PhysicalExpr> = Arc::new(Literal::new(ScalarValue::Utf8(Some("a".into()))));
     let second: Arc<dyn PhysicalExpr> = if computed {
@@ -251,7 +278,12 @@ fn pushdown_keeps_independent_filters_in_their_original_positions() -> Result<()
     let concat = ScalarUDF::from(SparkConcat::new());
     let nested = concat.call(vec![col("t.s"), lit("!")]);
     let eager = concat.call(vec![nested.clone(), lit("x")]).eq(lit("a!x"));
-    let ordered = concat.call(vec![col("t.s"), nested]).eq(lit("aa!"));
+    let prefixed = concat.call(vec![lit("x"), nested.clone()]).eq(lit("xa!"));
+    let ordered = concat.call(vec![col("t.s"), nested.clone()]).eq(lit("aa!"));
+    let nullable = concat
+        .call(vec![lit("x"), col("t.s"), nested])
+        .eq(lit("xaa!"));
+    let nested_conditional = concat.call(vec![lit("x"), nullable.clone()]).is_not_null();
     let independent = col("t.s").is_not_null();
     use TableProviderFilterPushDown::{Exact, Inexact, Unsupported};
     for support in [Exact, Inexact] {
@@ -260,10 +292,30 @@ fn pushdown_keeps_independent_filters_in_their_original_positions() -> Result<()
         let eager_support = if support == Exact { Exact } else { Unsupported };
         assert_eq!(
             guarded.supports_filters_pushdown(&[&ordered, &independent, &mixed, &eager])?,
-            [Unsupported, support, Unsupported, eager_support],
+            [Unsupported, support, Unsupported, eager_support.clone()],
+        );
+        assert_eq!(
+            guarded.supports_filters_pushdown(&[&prefixed, &nullable, &nested_conditional])?,
+            [eager_support, Unsupported, Unsupported],
         );
     }
     Ok(())
+}
+
+#[test]
+fn scan_arithmetic_must_handle_every_nullable_prefix() {
+    use super::scan::needs_row_selection;
+
+    let p = col("p");
+    let q = col("q");
+    let null = lit(ScalarValue::Int32(None));
+    let add = p.clone() + lit(1);
+    assert!(!needs_row_selection(&[lit("x"), p.clone(), add.clone()]));
+    assert!(needs_row_selection(&[q.clone(), add.clone()]));
+    assert!(needs_row_selection(&[q.clone(), p.clone(), add.clone()]));
+    assert!(needs_row_selection(&[null, add.clone()]));
+    assert!(needs_row_selection(&[p.clone(), p + (lit(1) / q)]));
+    assert!(needs_row_selection(&[add.clone(), add]));
 }
 
 #[test]
