@@ -63,7 +63,7 @@ async fn profile_query(context: &SessionContext, plan: Arc<dyn ExecutionPlan>) -
     nested = vendor / "sail/crates/sail-function/src/scalar"
     deps = vendor / "dependencies"
     entries = [
-        (workspace / "spark-expressions/src/concat.rs", "ScalarUDFImpl for Concat<S>", "SparkConcat"),
+        (nested / "collection/spark_concat.rs", "impl ScalarUDFImpl for SparkConcat", "SparkConcat"),
         (nested / "string/spark_substring.rs", "impl ScalarUDFImpl for SparkSubstring", "SparkSubstring"),
         (vendor / "sail/crates/sail-plan/src/function/scalar/string.rs",
          "impl ScalarUDFImpl for NullPropagatingStringFunction", "SparkCase"),

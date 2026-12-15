@@ -38,7 +38,7 @@ Spark-to-native gap to that work.
 
 CONCAT exceeds native by 3.113 ms with ANSI off and 3.360 ms with ANSI
 on. The one ANSI-on profile samples the
-[encoded-length guard](../../vendor/sail/crates/sail-function/src/scalar/collection/spark_concat.rs)
+[encoded-length guard](../../spark-expressions/src/concat.rs)
 in `can_concat_views_with_utf8_limits`. It checks the remaining Utf8
 offset capacity after every view before calling the same concat
 builder used by native. Preserve what the guard counts and retain the
