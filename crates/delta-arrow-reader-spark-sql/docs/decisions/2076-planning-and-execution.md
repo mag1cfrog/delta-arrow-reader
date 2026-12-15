@@ -52,10 +52,10 @@ When the host supplies its own rules, test the fallback with those rules
 still installed.
 
 **Logical optimization.** The [query-local scan adapter](../../src/ordered/scan.rs)
-keeps conditional CONCAT operands above the scan. A provider can still
-prune partitions when it evaluates the predicate exactly and only the
-first operand is computed. The physical planner restores the underlying
-sources after optimization.
+keeps conditional CONCAT operands above the scan. Exact providers can
+still prune partitions for `concat('x', p + 1)`. The [scan rules](2076-concat-join.md#how-validation-catches-missed-calls)
+explain which prefixes are safe. The physical planner restores the
+underlying sources after optimization.
 
 Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
 after `push_down_filter` in the default optimizer so pruning can see the

@@ -2449,10 +2449,11 @@ values to the kernel. The [host adapter](src/ordered/prefix.rs) supplies
 the patched row-prefix API to consumers such as SLICE. Keep this dependency
 in the host so the expression crate builds against registry DataFusion.
 The [scan adapter](src/ordered/scan.rs) keeps conditional operands above the
-scan. It allows exact partition pruning when only the first operand is
-computed. Columns and literals need no rewrite unless projection pushdown
-replaces a column with a computation. The host repeats binding after each
-such pass. Native DataFusion SQL keeps its usual planner path.
+scan. Exact partition pruning still works for a computation after a
+non-NULL literal prefix. Columns and literals need no rewrite unless
+projection pushdown replaces a column with a computation. The host
+repeats binding after each such pass. Native DataFusion SQL keeps its
+usual planner path.
 
 The [planning notes](docs/decisions/2076-concat-join.md) cover join inputs,
 validation and limits. DataFusion may extract asynchronous operands before
@@ -3395,8 +3396,12 @@ It reads each array and index once and gathers the selected values with
 Arrow `take`. Keep this local adapter when refreshing Sail. The
 [CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
 distinguish constant array failures, skipped lookups and SQL `raise_error`.
-The planner propagates empty inputs through scalar subqueries before
-checking constant lookups. The [array fixtures](tests/array_access/element_at_ansi.rs)
+The [local array CONCAT adapter](vendor/sail/crates/sail-plan/src/expression_errors/local_concat.rs)
+uses the shared evaluator when checking `VALUES` and keeps skipped
+lookups out of subsequent constant folding. Keep it with the planning
+adapter when refreshing Sail. The planner propagates empty inputs
+through scalar subqueries before checking constant lookups.
+The [array fixtures](tests/array_access/element_at_ansi.rs)
 cover type rejection and the [execution tests](tests/concat_execution.rs)
 cover reachability.
 
