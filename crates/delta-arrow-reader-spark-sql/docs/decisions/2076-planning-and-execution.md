@@ -52,8 +52,10 @@ When the host supplies its own rules, test the fallback with those rules
 still installed.
 
 **Logical optimization.** The [query-local scan adapter](../../src/ordered/scan.rs)
-keeps computed CONCAT predicates above the scan. The physical planner
-restores the underlying sources after optimization.
+keeps conditional CONCAT operands above the scan. A provider can still
+prune partitions when it evaluates the predicate exactly and only the
+first operand is computed. The physical planner restores the underlying
+sources after optimization.
 
 Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
 after `push_down_filter` in the default optimizer so pruning can see the
@@ -65,7 +67,9 @@ were defaults.
 **Physical planning.** After logical optimization, the host planner checks
 where [computed CONCAT calls](2076-concat-join.md#follow-a-key-through-the-planner)
 will run. It projects window, sort and partition inputs when needed and
-prepends a rule to bind computed calls for this query. Then
+binds computed calls before the first physical rule and after each
+`ProjectionPushdown`, which can replace columns with expressions.
+
 [`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
 lowers Spark runtime expressions, identifies projections that must deliver
 rows before an error, then lowers eligible signed RANGE windows. It drops

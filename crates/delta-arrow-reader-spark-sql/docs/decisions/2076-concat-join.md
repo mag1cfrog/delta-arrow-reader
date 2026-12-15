@@ -43,10 +43,10 @@ of the right input. Slot 2 only exists after joining the rows.
    uses one UDF type for all input types. It keeps the cast visible and
    drops inherited column metadata when a call simplifies to its input.
 2. After logical optimization, [`SparkExpressionPlanner`](../../src/ordered.rs)
-   visits the plan and its subqueries. For a computed call, it prepends
-   [`BindOrderedCalls`](../../src/ordered/physical.rs) to the query's physical
-   rules. Columns and literals alone have no work to skip. Native SQL
-   delegates directly to Sail.
+   visits the plan and its subqueries. It runs
+   [`BindOrderedCalls`](../../src/ordered/physical.rs) before the host's
+   physical rules and after each `ProjectionPushdown`. Only computed
+   operands need binding. Native SQL delegates directly to Sail.
 3. DataFusion assigns column positions. The rule walks each expression
    from the innermost call out. In this join, it binds the cast on the
    right input, where `n` is column 0.
@@ -56,6 +56,20 @@ of the right input. Slot 2 only exists after joining the rows.
    selected rows, then scatters the values back to the original positions.
    The kernel receives NULLs in skipped positions. Even a volatile operand
    runs only once per selected row.
+
+A CTE can hide work behind a column. Suppose `masks(s STRING, z INT)`
+contains `(NULL, 0)` and `('a', 1)`.
+
+```sql
+WITH t AS (SELECT s, 1/z AS x FROM masks)
+SELECT concat(s, x) FROM t
+```
+
+The first pass sees two columns. When DataFusion combines the projections,
+it replaces `x` with `1/z`. The next binding pass puts that division behind
+the NULL check on `s`. The query returns NULL and `a1.0` in both ANSI modes.
+The planner recognizes the rule by its Rust type. The final check still
+rejects an unbound call introduced by a later host rule.
 
 Use [`SparkSqlQuery::create_physical_plan`](../../src/lib.rs) to execute
 a resolved Spark query. Planning its public `logical_plan` field directly
@@ -95,13 +109,15 @@ This also applies when the division is inside an array or nested array.
 Constant expressions can fail during planning. Spark 4.2 evaluates a
 fully constant array CONCAT from left to right. In
 `concat(CAST(NULL AS ARRAY<INT>), array(CAST(1/0 AS INT)))` the division
-is unreachable. Adding `array(z)` makes the call depend on a row, so Spark
-folds the constant division separately and raises the error. The
-[execution tests](../../tests/concat_execution.rs) check both cases.
+is unreachable. Adding `array(z)` or `array(CAST(raise_error('oops') AS INT))`
+makes the call depend on a live row. Spark then folds the constant
+division separately and raises division by zero in ANSI mode. The
+[Sail adapter](../../vendor/sail/crates/sail-plan/src/function/concat.rs)
+identifies SQL `raise_error` through `ConcatSupport::requires_live_row`.
+Its deterministic signature alone cannot tell us when it may run.
 
-The [Sail adapter](../../vendor/sail/crates/sail-plan/src/function/concat.rs)
-keeps the [#883 contract](../../tests/constant_folding_contract.rs) for native
-extensions that disable folding. When CONCAT contains a literal NULL and
+The adapter keeps the [#883 contract](../../tests/constant_folding_contract.rs)
+for native extensions that disable folding. When CONCAT contains a literal NULL and
 such an extension, the optimizer can return NULL without evaluating any
 operand. The resolver checks the registered implementation by identity.
 A built-in can defer its own folding without suppressing a sibling error.
@@ -113,10 +129,22 @@ A constant lookup can fail before row evaluation. Spark rejects
 `a`, `concat(1/z, NULL, element_at(a, 0))` skips the lookup. With `z = 0`
 the division fails in ANSI mode and the result is NULL in legacy mode.
 The [lookup resolver](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
-marks constant failures for preparation. The planner prunes a nested
-`LIMIT 0` before checking lookups in the projection above it. Even when
-the array length is known, `element_at(array(z), 0)` depends on a row.
-Raising that error during planning would make an empty input fail.
+marks constant failures for preparation. This tells the planner to remove
+unused columns before folding, including a lookup in a subquery whose
+parent only requests `count(*)`. Both the preparation copy and the
+executable plan propagate `LIMIT 0` through scalar subqueries. For example,
+`SELECT (SELECT element_at(array(1), 0) FROM (SELECT 1 LIMIT 0))`
+returns one NULL. Replacing the limit with `WHERE false` can still raise
+the index error because Spark checks the constant before simplifying the filter.
+
+The [array lookup](../../vendor/sail/crates/sail-plan/src/function/scalar/collection/array_element_at.rs)
+reads the array once per live row and the index only for non-NULL arrays.
+It uses the same values for bounds checking and access. A generated CASE
+repeated both operands. This could repeat a volatile function or let
+DataFusion move a shared division below CONCAT's NULL check.
+The [execution tests](../../tests/concat_execution.rs) check both callback
+counts and values. Keep the positive literal BIGINT fast path and map
+lookup separate.
 
 ## Which functions use the rule
 
@@ -124,7 +152,8 @@ Logical preparation, physical binding and validation all use
 [`needs_ordered_binding`](../../src/ordered.rs). It selects the resolved
 `SparkConcat` type. A host UDF named `spark_concat` keeps its own behavior.
 DataFusion's patched `short_circuits_on_any_null_argument` selects a
-separate evaluator for SLICE. Each call should use only one evaluator.
+separate evaluator for SLICE and array lookups. Each call should use only
+one evaluator.
 
 Before opting another function in, verify that any NULL makes the result
 NULL, later operands can be skipped and the kernel accepts arrays with
@@ -161,17 +190,27 @@ already present in either schema. Volatile expressions stay separate.
 
 ## How validation catches missed calls
 
-The [query-local table source](../../src/ordered/scan.rs) declines
-pushdown for predicates containing computed CONCAT calls. It passes
-unrelated predicates to the original source. This keeps the required
-columns available even if the optimizer extracts a common expression
-or the source can evaluate a partition filter exactly. For example,
-`SELECT z FROM part WHERE concat(p + 1, 'x') = '2x'` still needs `p`
-after scanning. DataFusion can place limits above the retained filter.
+The [query-local table source](../../src/ordered/scan.rs) checks every
+CONCAT in a predicate, including nested calls. CONCAT always needs its
+first operand. If every later operand is a column or literal, the adapter
+allows an exact provider to evaluate the predicate. With CSV partitions
+`p=0` and `p=1`, this query should scan only the file under `p=1`.
+
+```sql
+SELECT z FROM part WHERE concat(p + 1, 'x') = '2x'
+```
+
+An inexact provider would leave the computed input to run again above
+the scan, so the adapter declines that pushdown. A computed later operand
+always stays above the scan. For example, `concat(if(p = 0, NULL, 'a'), 1/p)`
+must skip the division on `p=0`. Unrelated filters keep the provider's
+answer. The [partition test](../../tests/concat_execution.rs) checks both
+the file paths and the returned rows.
 
 The planner restores the original sources before physical planning, even
-if optimization removed every CONCAT. It rejects any computed CONCAT
-already inside a scan. Removing such a predicate could admit extra rows.
+if optimization removed every CONCAT. It rejects a scan that already
+contains a conditional computation it cannot bind. Removing a predicate
+at this stage could admit extra rows.
 
 The first physical rule checks every expression root exposed by each
 operator and verifies rebuilt operators. In DataFusion 56,
@@ -214,6 +253,14 @@ the same query reports a Java compilation failure. Our evaluator keeps
 CONCAT's left-to-right NULL check and skips this row-dependent lookup.
 Keep this case separate from an invalid lookup on a constant array.
 
+Spark 4.2.0 also has a code generation difference for a NULL index.
+With ANSI on, run `SELECT element_at(array(10, 20), length(s)) FROM masks`.
+On the row with `s = NULL`, the generated Java uses the temporary index
+value `-1` and returns 20. With `spark.sql.codegen.wholeStage=false` and
+`spark.sql.codegen.factoryMode=NO_CODEGEN`, Spark returns NULL for that row.
+We keep the NULL result in both ANSI modes. A literal `CAST(NULL AS INT)` index also
+returns NULL with code generation enabled.
+
 DataFusion may extract asynchronous operands before row selection.
 User-written lambdas keep their own scope. In ANSI mode, Spark can raise
 division by zero inside `TRANSFORM` where the local CONCAT skips that row.
@@ -224,7 +271,7 @@ and runtime suites from this crate.
 
 ```sh
 RUST_MIN_STACK=33554432 cargo test --locked -p delta-arrow-reader-spark-sql \
-  -p spark-expressions --lib --test concat_join_keys \
+  -p spark-expressions --lib --test concat_join_keys --test array_access \
   --test concat_execution --test concat_runtime_order --test nested_lambda_captures \
   --test slice_null_evaluation
 ```

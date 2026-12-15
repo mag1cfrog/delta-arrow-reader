@@ -2448,10 +2448,11 @@ evaluates each operand once on rows that still need it and passes the saved
 values to the kernel. The [host adapter](src/ordered/prefix.rs) supplies
 the patched row-prefix API to consumers such as SLICE. Keep this dependency
 in the host so the expression crate builds against registry DataFusion.
-The [scan adapter](src/ordered/scan.rs) keeps computed CONCAT predicates
-available for binding. Only Spark CONCAT opts in. This covers mixed inputs
-and arrays. Columns and literals alone need no rewrite. Native DataFusion
-SQL keeps its usual planner path.
+The [scan adapter](src/ordered/scan.rs) keeps conditional operands above the
+scan. It allows exact partition pruning when only the first operand is
+computed. Columns and literals need no rewrite unless projection pushdown
+replaces a column with a computation. The host repeats binding after each
+such pass. Native DataFusion SQL keeps its usual planner path.
 
 The [planning notes](docs/decisions/2076-concat-join.md) cover join inputs,
 validation and limits. DataFusion may extract asynchronous operands before
@@ -3384,13 +3385,18 @@ ELEMENT_AT and TRY_ELEMENT_AT look up a positive INT literal in a BIGINT
 List or LargeList column in one pass through offsets and child values.
 Strict lookup returns a prefix and the original bounds error at the first
 out-of-bounds row. The [resolver](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
-rejects BIGINT and untyped NULL array indexes before choosing this path.
+accepts INT array indexes and widens TINYINT and SMALLINT to INT.
+BIGINT, untyped NULL and non-integer indexes fail during resolution.
 A typed NULL INT index remains valid. Map keys follow their own lookup rules.
 
-The [CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
-distinguish constant array failures from skipped lookups on columns.
-Keep the generated array error separate from SQL `raise_error` during
-constant preparation. The [array fixtures](tests/array_access/element_at_ansi.rs)
+The [general array lookup](vendor/sail/crates/sail-plan/src/function/scalar/collection/array_element_at.rs)
+uses the existing DataFusion selection and error prefix hooks in staging.
+It reads each array and index once and gathers the selected values with
+Arrow `take`. Keep this local adapter when refreshing Sail. The
+[CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
+distinguish constant array failures, skipped lookups and SQL `raise_error`.
+The planner propagates empty inputs through scalar subqueries before
+checking constant lookups. The [array fixtures](tests/array_access/element_at_ansi.rs)
 cover type rejection and the [execution tests](tests/concat_execution.rs)
 cover reachability.
 
