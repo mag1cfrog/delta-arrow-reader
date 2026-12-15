@@ -2428,8 +2428,11 @@ One CONCAT handles string, binary, mixed and array inputs. A literal NULL
 cannot erase a preceding expression that could fail. Spark folds a constant
 array CONCAT from left to right. When a column is present, independent
 constants can fail even after NULL. Extensions that disable folding retain
-the whole-call NULL behavior from #883. The logical optimizer can still
-flatten compatible calls and extract shared expressions.
+the whole-call NULL behavior from #883. The built-in BIGINT array lookup
+and SLICE defer their own evaluation while preserving sibling errors.
+The optimizer can flatten compatible calls and extract shared expressions.
+A binary CONCAT inside a string CONCAT must combine its bytes before
+decoding them as UTF-8.
 
 The [registry](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
 delegates CONCAT to [the engine's resolver and kernel](spark-expressions/src/concat.rs).

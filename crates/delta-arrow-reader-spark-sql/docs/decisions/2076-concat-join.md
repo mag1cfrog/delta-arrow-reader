@@ -51,9 +51,26 @@ of the right input. Slot 2 only exists after joining the rows.
    right input, where `n` is column 0.
 4. [`ShortCircuitOnNullExpr`](../../spark-expressions/src/execution.rs)
    evaluates the first operand on the batch. Each NULL removes a row from
-   the next operand's selection. `evaluate_selection` restores the original
-   row positions. The kernel gets the saved values, so even a volatile
-   operand runs only once per selected row.
+   the next operand's selection. The evaluator expands scalars on the
+   selected rows, then scatters the values back to the original positions.
+   The kernel receives NULLs in skipped positions. Even a volatile operand
+   runs only once per selected row.
+
+DataFusion's `evaluate_selection` can return a scalar unchanged. Expanding
+it across the original batch can overflow an Arrow offset. For example,
+a 256 KiB suffix repeated 8,192 times needs 2^31 bytes. With one live
+row, the evaluator expands the suffix to one value. If the selected rows
+still exceed the 32-bit offset limit for a UTF-8 or binary scalar, the
+evaluator returns an execution error.
+
+## When nested calls can be flattened
+
+Preserve the point where binary values become strings. If `x` and `y`
+hold the bytes `C3` and `A9`, the inner call in `concat(concat(x, y), 1)`
+combines them into the UTF-8 encoding of `é`. Decoding each byte separately
+would lose the character and change the join key. The [join tests](../../tests/concat_join_keys.rs)
+cover numeric and string suffixes. The [metadata tests](../../tests/concat_metadata.rs)
+check that compatible string calls still flatten.
 
 ## When a literal NULL can replace the call
 
@@ -69,10 +86,18 @@ is unreachable. Adding `array(z)` makes the call depend on a row, so Spark
 folds the constant division separately and raises the error. The
 [execution tests](../../tests/concat_execution.rs) check both cases.
 
+The [Sail adapter](../../vendor/sail/crates/sail-plan/src/function/concat.rs)
+keeps the [#883 contract](../../tests/constant_folding_contract.rs) for native
+extensions that disable folding. When CONCAT contains a literal NULL and
+such an extension, the optimizer can return NULL without evaluating any
+operand. BIGINT array lookups and SLICE defer only their own evaluation.
+For example, `concat(1/z, NULL, element_at(a, 1))` must raise division by
+zero in ANSI mode when `z = 0`.
+
 ## Which functions use the rule
 
 Logical preparation, physical binding and final validation share
-[`requires_left_to_right_evaluation`](../../src/ordered.rs). Only the resolved
+[`short_circuits_on_any_null`](../../src/ordered.rs). Only the resolved
 `SparkConcat` type opts in. A host UDF called `spark_concat` keeps its own
 evaluation rules.
 
@@ -97,11 +122,18 @@ already present in either schema. Volatile expressions stay separate.
 
 ## How validation catches missed calls
 
-The planner rejects unsupported logical locations before a provider can
-consume a computed call. For example, a pushed scan filter might disappear
-before physical planning. The first physical rule checks every expression
-root exposed by each operator and verifies rebuilt operators. In DataFusion
-56, `OutputRequirementExec` also carries sort and distribution keys outside
+DataFusion can copy a predicate into a scan and leave the full filter above
+it. For example, the CSV provider reports inexact pushdown for
+`concat(z + 1, 'x') = '2x'`. The planner removes the scan copy only when
+the same nonvolatile predicate remains as a conjunct directly above the
+scan and the provider confirms inexact pushdown. A scan with a row limit
+or offset cannot use this rewrite. Independent scan predicates stay in
+place. The planner rejects any computed CONCAT left in a scan before the
+provider can consume it.
+
+The first physical rule checks every expression root exposed by each
+operator and verifies rebuilt operators. In DataFusion 56,
+`OutputRequirementExec` also carries sort and distribution keys outside
 those roots. The rule inspects those keys explicitly. A single input
 partition can hide an error here because it needs no shuffle.
 

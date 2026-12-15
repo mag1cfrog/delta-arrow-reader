@@ -41,10 +41,14 @@ pub(super) async fn plan(
     Ok(query.create_physical_plan(ctx).await?)
 }
 
+pub(super) fn text(value: &str) -> Option<String> {
+    Some(value.to_owned())
+}
+
 pub(super) async fn rows(
     ctx: &SessionContext,
     physical: Arc<dyn ExecutionPlan>,
-) -> TestResult<Vec<Vec<String>>> {
+) -> TestResult<Vec<Vec<Option<String>>>> {
     let mut rows = Vec::new();
     for batch in collect(physical, ctx.task_ctx()).await? {
         for row in 0..batch.num_rows() {
@@ -54,9 +58,9 @@ pub(super) async fn rows(
                     .iter()
                     .map(|column| {
                         if column.is_null(row) {
-                            Ok("NULL".to_owned())
+                            Ok(None)
                         } else {
-                            array_value_to_string(column.as_ref(), row)
+                            array_value_to_string(column.as_ref(), row).map(Some)
                         }
                     })
                     .collect::<Result<Vec<_>, _>>()?,

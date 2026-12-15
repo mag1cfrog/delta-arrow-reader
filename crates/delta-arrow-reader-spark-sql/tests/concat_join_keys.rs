@@ -11,7 +11,7 @@ use datafusion::logical_expr::{ColumnarValue, Volatility, create_udf};
 use datafusion::prelude::SessionContext;
 
 mod concat;
-use concat::{TestResult, builder, plan, rows};
+use concat::{TestResult, builder, plan, rows, text};
 
 const JOIN: &str = "SELECT * FROM VALUES ('1:', 0) AS l(k, pad)
     JOIN (VALUES (1)) AS r(n) ON l.k = CONCAT(CAST(r.n AS STRING), ':')";
@@ -43,23 +43,26 @@ async fn computed_keys_use_the_input_schema_in_both_join_orders() -> TestResult 
             ));
             assert_eq!(schema.field(1).data_type(), &DataType::Int32);
             assert_eq!(schema.field(2).data_type(), &DataType::Int32);
-            assert_eq!(rows(&ctx, physical).await?, [["1:", "0", "1"]]);
+            assert_eq!(
+                rows(&ctx, physical).await?,
+                [[text("1:"), text("0"), text("1")]]
+            );
         }
         let narrow = "SELECT * FROM VALUES ('1:') AS l(k)
             JOIN (VALUES (1)) AS r(n) ON l.k = CONCAT(CAST(r.n AS STRING), ':')";
         assert_eq!(
             rows(&ctx, plan(&ctx, narrow, ansi).await?).await?,
-            [["1:", "1"]]
+            [[text("1:"), text("1")]]
         );
         let outer = "SELECT * FROM VALUES ('1:', 0), ('3:', 1), (NULL, 2) AS l(k, pad)
             LEFT JOIN (VALUES (1), (1), (NULL)) AS r(n) ON l.k = CONCAT(CAST(r.n AS STRING), ':')";
         assert_eq!(
             rows(&ctx, plan(&ctx, outer, ansi).await?).await?,
             [
-                ["1:", "0", "1"],
-                ["1:", "0", "1"],
-                ["3:", "1", "NULL"],
-                ["NULL", "2", "NULL"]
+                [None, text("2"), None],
+                [text("1:"), text("0"), text("1")],
+                [text("1:"), text("0"), text("1")],
+                [text("3:"), text("1"), None]
             ]
         );
     }
@@ -76,7 +79,10 @@ async fn computed_join_keys_inside_scalar_subqueries() -> TestResult {
             format!("SELECT ({inner}) AS matched_pad"),
             format!("SELECT x FROM VALUES (42), (7) AS t(x) WHERE x = ({inner})"),
         ] {
-            assert_eq!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?, [["42"]]);
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("42")]]
+            );
         }
     }
     Ok(())
@@ -95,7 +101,43 @@ async fn nested_concat_in_a_join_key_uses_the_same_input() -> TestResult {
             JOIN (VALUES (1)) AS r(n) ON l.k = {key}"
         );
         for ansi in [false, true] {
-            assert_eq!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?, [["42"]]);
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("42")]]
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn join_decodes_binary_concat_after_combining_the_bytes() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    // C3 A9 encodes one UTF-8 character. Neither half is valid on its own.
+    ctx.register_batch(
+        "bin",
+        RecordBatch::try_from_iter([
+            (
+                "x",
+                Arc::new(BinaryArray::from(vec![&[0xc3][..], b"a"])) as ArrayRef,
+            ),
+            (
+                "y",
+                Arc::new(BinaryArray::from(vec![&[0xa9][..], b"b"])) as ArrayRef,
+            ),
+        ])?,
+    )?;
+    for suffix in ["1", "'1'"] {
+        let sql = format!(
+            "SELECT pad FROM VALUES ('é1', 42) AS l(k, pad)
+             JOIN bin ON k = concat(concat(x, y), {suffix})"
+        );
+        for ansi in [false, true] {
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("42")]],
+                "{sql}, ANSI={ansi}"
+            );
         }
     }
     Ok(())
@@ -135,7 +177,7 @@ async fn earlier_nulls_skip_only_later_failures() -> TestResult {
                         "{error}"
                     );
                 } else {
-                    assert_eq!(result?, [["1"]]);
+                    assert_eq!(result?, [[text("1")]]);
                 }
             }
         }
@@ -153,7 +195,10 @@ async fn simple_and_annotated_string_columns_preserve_their_values() -> TestResu
             JOIN (VALUES ('1'), (NULL)) AS r(s) ON k = CONCAT({operand}, ':')"
         );
         for ansi in [false, true] {
-            assert_eq!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?, [["42"]]);
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("42")]]
+            );
         }
     }
     Ok(())
@@ -215,7 +260,7 @@ async fn binary_concat_evaluates_volatile_arguments_once_per_surviving_row() -> 
         let sql = "SELECT pad FROM keys JOIN parts ON k = CONCAT(p, observed(s))";
         assert_eq!(
             rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
-            [["0"], ["1"]]
+            [[text("0")], [text("1")]]
         );
         assert_eq!(calls.load(Ordering::SeqCst), 2);
 
