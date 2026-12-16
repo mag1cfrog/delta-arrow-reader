@@ -2446,8 +2446,8 @@ and its folding rules. Other argument types retain their existing path.
 The [host planner](src/ordered.rs) leaves operands visible until DataFusion
 binds their columns. This replaces the local Sail fork's generated CONCAT
 lambdas and runtime adapter. The [physical expression](spark-expressions/src/execution.rs)
-evaluates each operand once on rows that still need it and passes the saved
-values to the kernel. The [host adapter](src/ordered/prefix.rs) supplies
+evaluates each operand once on rows that still need it. The kernel runs only
+on the rows left after the last operand. The [host adapter](src/ordered/prefix.rs) supplies
 the patched row-prefix API to consumers such as SLICE. Keep this dependency
 in the host so the expression crate builds against registry DataFusion.
 The [scan adapter](src/ordered/scan.rs) keeps conditional operands above the
@@ -2484,8 +2484,10 @@ conservative bound, and scalar bytes are multiplied by the array row count.
 Each scalar's standalone length must also fit Utf8, because its old cast still
 materializes one value when the arrays have zero rows. The combined bound covers
 the old per-input casts and concatenated Utf8 output before outer NULL masking.
-Excluded cases use the retained old materialization route, preserving its
-capacity failures. Large strings and all-scalar calls also retain that route.
+Other cases still use the materialization path. If a UTF-8 view array would
+overflow the 32-bit offsets of its fallback cast, CONCAT returns an execution
+error before Arrow allocates the destination. Large strings and all-scalar
+calls keep their existing conversions.
 
 The [committed corpus](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json)
 compares against the [frozen pre-change invocation](vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs)

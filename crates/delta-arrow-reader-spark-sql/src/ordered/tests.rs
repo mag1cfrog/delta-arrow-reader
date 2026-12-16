@@ -120,6 +120,22 @@ async fn host_rules_see_replacements_only_for_computed_spark_keys() -> Result<()
     Ok(())
 }
 
+fn first_ordered_call(plan: &Arc<dyn ExecutionPlan>) -> Result<Option<Arc<dyn PhysicalExpr>>> {
+    let mut found = None;
+    plan.apply(|node| {
+        node.apply_expressions(&mut |root| {
+            root.apply(|expr| {
+                if expr.is::<SparkOrderedExpr>() {
+                    found = Some(Arc::clone(expr));
+                    return Ok(TreeNodeRecursion::Stop);
+                }
+                Ok(TreeNodeRecursion::Continue)
+            })
+        })
+    })?;
+    Ok(found)
+}
+
 #[tokio::test]
 async fn slice_coordinates_bind_concat_including_inside_a_lambda() -> Result<()> {
     let builder = configure_spark_sql(SessionStateBuilder::new().with_default_features());
@@ -132,17 +148,7 @@ async fn slice_coordinates_bind_concat_including_inside_a_lambda() -> Result<()>
         let sql = format!("SELECT {expr} FROM VALUES (1), (2) AS t(z)");
         let query = plan_query(&ctx, &sql, &SparkSqlOptions::default()).await?;
         let plan = query.create_physical_plan(&ctx).await?;
-        let found = plan.exists(|node| {
-            let result = node.apply_expressions(&mut |root| {
-                if root.exists(|expr| Ok(expr.is::<SparkOrderedExpr>()))? {
-                    Ok(TreeNodeRecursion::Stop)
-                } else {
-                    Ok(TreeNodeRecursion::Continue)
-                }
-            })?;
-            Ok(result == TreeNodeRecursion::Stop)
-        })?;
-        assert!(found, "{sql}");
+        assert!(first_ordered_call(&plan)?.is_some(), "{sql}");
     }
     Ok(())
 }
@@ -417,4 +423,71 @@ fn a_user_function_named_spark_concat_keeps_its_own_evaluation_rules() -> Result
     let bound = BindOrderedCalls.optimize(plan.clone(), &ConfigOptions::default())?;
     assert!(Arc::ptr_eq(&plan, &bound));
     super::validate_physical_plan(&bound)
+}
+
+#[tokio::test]
+async fn ordered_concat_keeps_the_first_row_error_after_a_skipped_null() -> Result<()> {
+    use datafusion::arrow::array::{Array, ArrayRef, StringArray};
+    use datafusion::arrow::record_batch::RecordBatch;
+
+    // The first cast fails at row 4. The next fails at selected row 1,
+    // which is input row 2 because the NULL tag skips row 1.
+    let batch = RecordBatch::try_from_iter([
+        (
+            "tag",
+            Arc::new(StringArray::from(vec![
+                Some("a"),
+                None,
+                Some("b"),
+                Some("c"),
+                Some("d"),
+            ])) as ArrayRef,
+        ),
+        (
+            "x",
+            Arc::new(StringArray::from(vec!["1", "skip", "2", "3", "late"])) as ArrayRef,
+        ),
+        (
+            "y",
+            Arc::new(StringArray::from(vec!["7", "skip", "early", "4", "5"])) as ArrayRef,
+        ),
+    ])?;
+    let builder = configure_spark_sql(SessionStateBuilder::new().with_default_features());
+    let ctx = SessionContext::new_with_state(builder.build());
+    ctx.register_batch("inputs", batch.clone())?;
+    let sql = "SELECT concat(tag, CAST(CAST(x AS INT) AS STRING),
+                                  CAST(CAST(y AS INT) AS STRING)) FROM inputs";
+    let query = plan_query(
+        &ctx,
+        sql,
+        &SparkSqlOptions {
+            ansi_mode: true,
+            ..Default::default()
+        },
+    )
+    .await?;
+    let plan = query.create_physical_plan(&ctx).await?;
+
+    // Inspect the actual bound expression. Collecting the query would
+    // discard the successful rows when the execution error surfaced.
+    let Some(call) = first_ordered_call(&plan)? else {
+        return internal_err!("expected the ordered CONCAT adapter");
+    };
+    let prefix = call.evaluate_rows_until_error(&batch)?;
+    prefix.validate(batch.num_rows())?;
+    let Some(failure) = prefix.failure else {
+        return internal_err!("expected an ANSI cast failure");
+    };
+    assert_eq!(failure.row_index, 2);
+    assert!(
+        failure.error.to_string().contains("early"),
+        "{}",
+        failure.error
+    );
+    let values = prefix.values.into_array_of_size(2)?;
+    assert_eq!(
+        values.as_ref(),
+        &StringArray::from(vec![Some("a17"), None]) as &dyn Array
+    );
+    Ok(())
 }

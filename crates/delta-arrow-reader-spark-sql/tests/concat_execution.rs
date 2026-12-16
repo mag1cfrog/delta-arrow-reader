@@ -115,6 +115,7 @@ async fn slice_checks_completed_rows_before_a_later_concat_failure() -> TestResu
         for expr in [
             "slice(concat(array(CAST(s AS INT)), array(2)), z, 1)",
             "slice(array(1), CAST(concat(CAST(s AS INT), '') AS INT), 1)",
+            "slice(array(1), CAST(concat(CAST(CAST(s AS INT) AS STRING), '') AS INT), 1)",
         ] {
             let sql = format!("SELECT {expr} FROM t");
             let physical = plan(&ctx, &sql, true).await?;
@@ -148,20 +149,24 @@ async fn slice_selects_rows_before_concat_reports_its_first_failure() -> TestRes
     )?;
     // The first array is NULL, so its start is skipped. The second start
     // is zero and must fail before the last row's invalid cast.
-    let sql = "SELECT slice(if(z < 0, CAST(NULL AS ARRAY<INT>), array(1)),
-                            CAST(concat(CAST(s AS INT), '') AS INT), 1) FROM t";
-    for ansi in [true, false] {
-        let physical = plan(&ctx, sql, ansi).await?;
-        let error = rows(&ctx, physical)
-            .await
-            .err()
-            .ok_or("expected an invalid SLICE start")?;
-        assert!(
-            error
-                .to_string()
-                .contains("[INVALID_PARAMETER_VALUE.START]"),
-            "{sql}: {error}"
+    for argument in ["CAST(s AS INT)", "CAST(CAST(s AS INT) AS STRING)"] {
+        let sql = format!(
+            "SELECT slice(if(z < 0, CAST(NULL AS ARRAY<INT>), array(1)),
+                                        CAST(concat({argument}, '') AS INT), 1) FROM t"
         );
+        for ansi in [true, false] {
+            let physical = plan(&ctx, &sql, ansi).await?;
+            let error = rows(&ctx, physical)
+                .await
+                .err()
+                .ok_or("expected an invalid SLICE start")?;
+            assert!(
+                error
+                    .to_string()
+                    .contains("[INVALID_PARAMETER_VALUE.START]"),
+                "{sql}: {error}"
+            );
+        }
     }
     Ok(())
 }
@@ -364,6 +369,46 @@ async fn distribute_by_evaluates_a_masked_key_during_a_real_shuffle() -> TestRes
         })?;
         assert!(shuffled, "the test must exercise the hash partitioning key");
         assert_eq!(rows(&ctx, physical).await?, [[text("0")], [text("1")]]);
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn a_late_null_prevents_materializing_discarded_string_views() -> TestResult {
+    use datafusion::common::ScalarValue;
+
+    const ROWS: usize = 8192;
+    // The views share a single 256 KiB string. Expanding the entire input
+    // would exceed the 32-bit UTF-8 offset by one byte.
+    let text = "x".repeat(262_144);
+    let views = ScalarValue::Utf8View(Some(text.clone())).to_array_of_size(ROWS)?;
+    for survivors in [0, 1] {
+        let ctx = SessionContext::new_with_state(builder(ROWS).build());
+        let mut suffixes = vec![None; ROWS];
+        if survivors == 1 {
+            suffixes[ROWS - 1] = Some("s");
+        }
+        ctx.register_batch(
+            "views",
+            RecordBatch::try_from_iter([
+                ("v", views.clone()),
+                ("s", Arc::new(StringArray::from(suffixes)) as ArrayRef),
+            ])?,
+        )?;
+        for ansi in [true, false] {
+            let sql = "SELECT concat(v, upper(s)) FROM views";
+            let physical = plan(&ctx, sql, ansi).await?;
+            let schema = physical.schema();
+            let batches = collect(physical, ctx.task_ctx()).await?;
+            let output = arrow::compute::concat_batches(&schema, &batches)?;
+            let keys = output.column(0).as_string_view();
+            assert_eq!(keys.len(), ROWS);
+            assert_eq!(keys.null_count(), ROWS - survivors);
+            if survivors == 1 {
+                assert!(keys.is_valid(ROWS - 1));
+                assert_eq!(keys.value(ROWS - 1), format!("{text}S"));
+            }
+        }
     }
     Ok(())
 }

@@ -49,11 +49,11 @@ of the right input. Slot 2 only exists after joining the rows.
    from the innermost call out. In this join, it binds the cast on the
    right input, where `n` is column 0.
 4. [`ShortCircuitOnNullExpr`](../../spark-expressions/src/execution.rs)
-   evaluates the first operand on the batch. Each NULL removes a row from
-   the next operand's selection. The evaluator expands scalars on the
-   selected rows, then scatters the values back to the original positions.
-   The kernel receives NULLs in skipped positions. Even a volatile operand
-   runs only once per selected row.
+   evaluates the first operand on the batch. Each NULL removes that row
+   from the next argument. The kernel sees only rows where every argument has a
+   value. The evaluator puts the results back in their original positions
+   and fills skipped rows with NULL. Even a volatile operand runs only once
+   per selected row.
 
 Use [`SparkSqlQuery::create_physical_plan`](../../src/lib.rs) to execute
 a resolved Spark query. Planning its public `logical_plan` field directly
@@ -66,6 +66,19 @@ A column needs only a new validity mask. More complex expressions share a
 filtered batch until another operand removes rows. Skipped positions
 remain NULL, so a change in the number of live rows is enough to invalidate
 that batch.
+
+The last argument can still eliminate rows. In `concat(v, upper(s))`,
+8,192 views in `v` can share one 256 KiB string. If only one `s` is
+non-NULL, the kernel needs just one copy. If none survive, the evaluator
+returns a typed NULL array without calling the kernel. The
+[execution tests](../../tests/concat_execution.rs) cover both cases.
+
+An error on a known row shortens the input for all later arguments.
+The [adapter test](../../src/ordered/tests.rs) skips row 1 after a NULL.
+One cast fails at row 4. The next sees rows 0, 2 and 3 and fails on its
+second input. The evaluator maps that failure to original row 2 and
+returns rows 0 and 1, including the skipped NULL. The adapter keeps
+the error from row 2. An error with no row index stops evaluation immediately.
 
 DataFusion's `evaluate_selection` can return a scalar unchanged. Expanding
 it across the original batch can overflow an Arrow offset. For example,
@@ -82,8 +95,8 @@ Logical preparation, physical binding and validation all use
 `spark_concat` keeps its own behavior. SLICE uses a separate evaluator.
 
 Before opting another function in, verify that any NULL makes the result
-NULL, later operands can be skipped and the kernel accepts arrays with
-NULLs at skipped positions.
+NULL, later operands can be skipped and the kernel can run on just the
+rows where every argument has a value.
 
 ## Where to bind each expression
 

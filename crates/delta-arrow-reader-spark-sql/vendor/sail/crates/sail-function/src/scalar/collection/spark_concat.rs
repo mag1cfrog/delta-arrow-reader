@@ -487,7 +487,19 @@ fn cast_columnar_values(
                 ColumnarValue::Scalar(scalar) => {
                     Ok(ColumnarValue::Scalar(scalar.cast_to(target_type)?))
                 }
-                ColumnarValue::Array(array) => Ok(ColumnarValue::Array(cast(&array, target_type)?)),
+                ColumnarValue::Array(array) => {
+                    // Repeated views can share a small buffer, yet exceed the
+                    // offset range when the fallback cast copies their bytes.
+                    if target_type == &DataType::Utf8
+                        && array.data_type() == &DataType::Utf8View
+                        && array.as_string_view().total_bytes_len() > i32::MAX as usize
+                    {
+                        return datafusion_common::exec_err!(
+                            "CONCAT input exceeds the 32-bit offset limit for UTF-8"
+                        );
+                    }
+                    Ok(ColumnarValue::Array(cast(&array, target_type)?))
+                }
             }
         })
         .collect()
@@ -884,8 +896,22 @@ mod tests {
             view,
             ColumnarValue::Scalar(ScalarValue::LargeUtf8(Some(":".into())))
         ]));
-        // Above-limit inputs are guard-only checks: invoking the retained old
-        // route would allocate multi-GiB Utf8 buffers before failing.
+        Ok(())
+    }
+
+    #[test]
+    fn oversized_view_returns_an_error_before_the_fallback_cast() -> Result<()> {
+        const ROWS: usize = 8192;
+        let view = ScalarValue::Utf8View(Some("x".repeat(262_144))).to_array_of_size(ROWS)?;
+        let args = concat_arguments(
+            vec![
+                ColumnarValue::Array(view),
+                ColumnarValue::Scalar(ScalarValue::from("")),
+            ],
+            ROWS,
+        )?;
+        let result = SparkConcat::new().invoke_with_args(args);
+        assert!(result.is_err_and(|e| e.to_string().contains("32-bit offset")));
         Ok(())
     }
 

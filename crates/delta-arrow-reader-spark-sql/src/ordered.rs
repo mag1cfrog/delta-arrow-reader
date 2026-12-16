@@ -43,7 +43,7 @@ pub(super) use self::physical::validate_physical_plan;
 // selects a separate evaluator for SLICE.
 // A call must have only one owner.
 // Match the resolved type so a host UDF with the same name keeps its own
-// evaluation rules. The kernel must accept NULLs at skipped positions.
+// evaluation rules. The kernel runs only on rows with all arguments present.
 fn needs_ordered_binding(udf: &ScalarUDF) -> bool {
     udf.inner()
         .downcast_ref::<SparkConcat>()
