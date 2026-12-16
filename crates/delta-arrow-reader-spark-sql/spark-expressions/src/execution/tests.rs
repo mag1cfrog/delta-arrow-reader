@@ -250,7 +250,7 @@ fn later_failures_shorten_the_prefix_without_replaying_skipped_rows() -> Result<
     )?;
     let bound = ShortCircuitOnNullExpr::from_call(&call, batch.schema_ref())?;
     let mut calls = 0;
-    let result = bound.evaluate_prefix_with(&batch, |expr, input| {
+    let result = bound.evaluate_left_to_right_up_to_first_error(&batch, |expr, input| {
         calls += 1;
         // Row 1 is NULL. The second argument fails at row 4, then the third
         // fails at row 2. Each count refers to the filtered batch it saw.
@@ -279,7 +279,7 @@ fn later_failures_shorten_the_prefix_without_replaying_skipped_rows() -> Result<
     // trimmed to the successful prefix, even without a final filter.
     let unmasked = batch.slice(2, 3);
     let mut seen = Vec::new();
-    let result = bound.evaluate_prefix_with(&unmasked, |expr, input| {
+    let result = bound.evaluate_left_to_right_up_to_first_error(&unmasked, |expr, input| {
         seen.push(input.num_rows());
         if expr.is::<Column>() {
             return Ok((expr.evaluate(input)?, input.num_rows()));

@@ -90,10 +90,13 @@ impl Selection {
         &mut self,
         input: &dyn PhysicalExpr,
         batch: &RecordBatch,
-        evaluate: &mut impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
+        evaluate_argument: &mut impl FnMut(
+            &dyn PhysicalExpr,
+            &RecordBatch,
+        ) -> Result<(ColumnarValue, usize)>,
     ) -> Result<ArrayRef> {
         let Some(selected_row_mask) = &self.selected_row_mask else {
-            let (value, rows) = evaluate(input, batch)?;
+            let (value, rows) = evaluate_argument(input, batch)?;
             if rows > batch.num_rows() {
                 return Err(internal_datafusion_err!(
                     "Operand prefix exceeds the input batch"
@@ -120,7 +123,8 @@ impl Selection {
                 .selected_batch
                 .insert(filter_record_batch(batch, selected_row_mask)?),
         };
-        let (selected_row_values, successful_selected_row_count) = evaluate(input, selected_batch)?;
+        let (selected_row_values, successful_selected_row_count) =
+            evaluate_argument(input, selected_batch)?;
         restore_original_row_positions(
             selected_row_mask,
             selected_row_values,
@@ -249,7 +253,7 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
     }
 
     fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        self.evaluate_prefix_with(batch, |expr, input| {
+        self.evaluate_left_to_right_up_to_first_error(batch, |expr, input| {
             Ok((expr.evaluate(input)?, input.num_rows()))
         })
         .map(ColumnarValue::Array)
@@ -267,18 +271,25 @@ impl ShortCircuitOnNullExpr {
         }
     }
 
-    /// Evaluate arguments from left to right. The callback returns values
-    /// and the number of successful rows in the batch it received. For a
-    /// partial selection, columns and literals bypass the callback.
+    /// Evaluate arguments from left to right, keeping the rows before the
+    /// earliest failing input row. If one argument fails at row 4, the next
+    /// can still fail at row 2. In that case, only rows 0 and 1 remain.
     ///
-    /// An `Err` stops evaluation immediately. To deliver rows before a known
-    /// failure, the callback saves the error and returns just those rows.
-    /// Each new failure occurs on an earlier row and replaces the saved error.
-    /// When a failure was saved, the result length gives its original row index.
-    pub fn evaluate_prefix_with(
+    /// `evaluate_argument` returns the values and the number of successful
+    /// rows in the batch it received. For a partial selection, columns and
+    /// literals bypass the callback.
+    ///
+    /// Returning `Err` stops evaluation immediately. To keep earlier rows,
+    /// the callback saves the error and returns just those rows. If a later
+    /// argument fails on an earlier row, the callback replaces the saved
+    /// error. The result length gives that error's original row index.
+    pub fn evaluate_left_to_right_up_to_first_error(
         &self,
         batch: &RecordBatch,
-        mut evaluate: impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
+        mut evaluate_argument: impl FnMut(
+            &dyn PhysicalExpr,
+            &RecordBatch,
+        ) -> Result<(ColumnarValue, usize)>,
     ) -> Result<ArrayRef> {
         if batch.num_rows() == 0 {
             return Ok(new_null_array(self.output.data_type(), 0));
@@ -289,7 +300,7 @@ impl ShortCircuitOnNullExpr {
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
 
         for input in &self.inputs {
-            let value = selection.evaluate(input.as_ref(), &prefix, &mut evaluate)?;
+            let value = selection.evaluate(input.as_ref(), &prefix, &mut evaluate_argument)?;
             if value.len() < prefix.num_rows() {
                 retain_successful_prefix(&mut prefix, &mut args, value.len());
             }
