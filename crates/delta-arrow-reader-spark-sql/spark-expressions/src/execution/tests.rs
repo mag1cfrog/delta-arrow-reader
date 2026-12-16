@@ -10,7 +10,7 @@ use datafusion::physical_expr::expressions::{CastExpr, Column, Literal};
 fn masked_literals_have_nulls_at_skipped_positions() -> Result<()> {
     let batch =
         RecordBatch::try_from_iter([("s", Arc::new(Int32Array::from(vec![0, 1])) as ArrayRef)])?;
-    let mask = BooleanArray::from(vec![false, true]);
+    let selected_row_mask = BooleanArray::from(vec![false, true]);
     for scalar in [
         ScalarValue::from("suffix"),
         ScalarValue::from(true),
@@ -19,8 +19,8 @@ fn masked_literals_have_nulls_at_skipped_positions() -> Result<()> {
     ] {
         let input = Literal::new(scalar.clone());
         let mut selection = Selection {
-            mask: Some(mask.clone()),
-            compact: None,
+            selected_row_mask: Some(selected_row_mask.clone()),
+            selected_batch: None,
         };
         let output = selection.evaluate(&input, &batch, &mut |_, _| {
             internal_err!("a literal should not filter the batch")
@@ -44,7 +44,7 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
         ),
     ])?;
     let mut selection = Selection::default();
-    selection.exclude_nulls(
+    selection.exclude_null_rows(
         &(Arc::new(Int32Array::from(vec![None, Some(1), None, Some(2)])) as ArrayRef),
     );
     let column = Column::new("n", 0);
@@ -55,7 +55,7 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
         masked.as_ref(),
         &Int32Array::from(vec![None, Some(2), None, Some(4)]) as &dyn Array
     );
-    assert!(selection.compact.is_none());
+    assert!(selection.selected_batch.is_none());
     let computed = CastExpr::new(Arc::new(column), DataType::Int64, None);
     let mut calls = 0;
     let mut previous = None;
@@ -69,11 +69,11 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
     };
     for _ in 0..2 {
         let values = selection.evaluate(&computed, &batch, &mut evaluate)?;
-        selection.exclude_nulls(&values);
+        selection.exclude_null_rows(&values);
     }
     assert_eq!(calls, 2);
-    // A failure on compact row 1 corresponds to input row 3. Earlier
-    // skipped positions remain NULL in the successful prefix.
+    // Row 1 in the selected batch is input row 3. If it fails, rows 0 and 2
+    // still appear as NULL in the result before the error.
     let values = selection.evaluate(&computed, &batch, &mut |_, _| {
         Ok((ColumnarValue::Scalar(ScalarValue::Int64(Some(2))), 1))
     })?;
@@ -81,8 +81,8 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
         values.as_ref(),
         &datafusion::arrow::array::Int64Array::from(vec![None, Some(2), None]) as &dyn Array
     );
-    selection.exclude_nulls(&values);
-    assert!(selection.compact.is_none());
+    selection.exclude_null_rows(&values);
+    assert!(selection.selected_batch.is_none());
     Ok(())
 }
 

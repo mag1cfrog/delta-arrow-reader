@@ -55,30 +55,32 @@ impl ShortCircuitOnNullExpr {
 #[derive(Default)]
 struct Selection {
     /// A true bit selects the corresponding input row. `None` selects all rows.
-    mask: Option<BooleanArray>,
+    selected_row_mask: Option<BooleanArray>,
     /// The filtered batch, built only when a computed argument needs it.
-    compact: Option<RecordBatch>,
+    selected_batch: Option<RecordBatch>,
 }
 
 impl Selection {
     /// Returns true when the mask rules out every row.
     fn is_empty(&self) -> bool {
-        self.mask.as_ref().is_some_and(|mask| !mask.has_true())
+        self.selected_row_mask
+            .as_ref()
+            .is_some_and(|selected_row_mask| !selected_row_mask.has_true())
     }
 
     /// Skip rows where this argument returned NULL. Previously skipped
     /// rows are already NULL in `values`, so they stay excluded.
-    fn exclude_nulls(&mut self, values: &ArrayRef) {
-        let mask = values
+    fn exclude_null_rows(&mut self, values: &ArrayRef) {
+        let selected_row_mask = values
             .logical_nulls()
             .filter(|nulls| nulls.null_count() > 0)
             .map(|nulls| BooleanArray::new(nulls.inner().clone(), None));
-        if let Some(batch) = &self.compact
-            && mask.as_ref().map(BooleanArray::true_count) != Some(batch.num_rows())
+        if let Some(batch) = &self.selected_batch
+            && selected_row_mask.as_ref().map(BooleanArray::true_count) != Some(batch.num_rows())
         {
-            self.compact = None;
+            self.selected_batch = None;
         }
-        self.mask = mask;
+        self.selected_row_mask = selected_row_mask;
     }
 
     /// Evaluate one argument and return its values in input row order.
@@ -90,7 +92,7 @@ impl Selection {
         batch: &RecordBatch,
         evaluate: &mut impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
     ) -> Result<ArrayRef> {
-        let Some(mask) = &self.mask else {
+        let Some(selected_row_mask) = &self.selected_row_mask else {
             let (value, rows) = evaluate(input, batch)?;
             if rows > batch.num_rows() {
                 return Err(internal_datafusion_err!(
@@ -102,22 +104,24 @@ impl Selection {
         if let Some(literal) = input.downcast_ref::<Literal>() {
             let selected = expand(
                 ColumnarValue::Scalar(literal.value().clone()),
-                mask.true_count(),
+                selected_row_mask.true_count(),
             )?;
-            return scatter(mask, selected.as_ref());
+            return scatter(selected_row_mask, selected.as_ref());
         }
         if let Some(column) = input.downcast_ref::<Column>() {
             let values = column
                 .evaluate(batch)?
                 .into_array_of_size(batch.num_rows())?;
-            return Ok(nullif(values.as_ref(), &not(mask)?)?);
+            return Ok(nullif(values.as_ref(), &not(selected_row_mask)?)?);
         }
-        let compact = match &self.compact {
+        let selected_batch = match &self.selected_batch {
             Some(selected) => selected,
-            None => self.compact.insert(filter_record_batch(batch, mask)?),
+            None => self
+                .selected_batch
+                .insert(filter_record_batch(batch, selected_row_mask)?),
         };
-        let (value, successful_selected_rows) = evaluate(input, compact)?;
-        restore_original_row_positions(mask, value, successful_selected_rows)
+        let (value, successful_selected_row_count) = evaluate(input, selected_batch)?;
+        restore_original_row_positions(selected_row_mask, value, successful_selected_row_count)
     }
 }
 
@@ -129,21 +133,24 @@ impl Selection {
 /// Restoring row 1 turns `["1", "2"]` into `["1", NULL, "2"]`. The length
 /// is now 3, the index of the failed row in the original batch.
 fn restore_original_row_positions(
-    mask: &BooleanArray,
+    selected_row_mask: &BooleanArray,
     value: ColumnarValue,
-    successful_selected_rows: usize,
+    successful_selected_row_count: usize,
 ) -> Result<ArrayRef> {
-    if successful_selected_rows == mask.true_count() {
-        return scatter(mask, expand(value, successful_selected_rows)?.as_ref());
+    if successful_selected_row_count == selected_row_mask.true_count() {
+        return scatter(
+            selected_row_mask,
+            expand(value, successful_selected_row_count)?.as_ref(),
+        );
     }
-    let failed_row_index = mask
+    let failed_row_index = selected_row_mask
         .values()
         .set_indices()
-        .nth(successful_selected_rows)
+        .nth(successful_selected_row_count)
         .ok_or_else(|| internal_datafusion_err!("Operand prefix exceeds the selected rows"))?;
     scatter(
-        &mask.slice(0, failed_row_index),
-        expand(value, successful_selected_rows)?.as_ref(),
+        &selected_row_mask.slice(0, failed_row_index),
+        expand(value, successful_selected_row_count)?.as_ref(),
     )
 }
 
@@ -282,14 +289,19 @@ impl ShortCircuitOnNullExpr {
             if value.len() < prefix.num_rows() {
                 retain_successful_prefix(&mut prefix, &mut args, value.len());
             }
-            selection.exclude_nulls(&value);
+            selection.exclude_null_rows(&value);
             if value.is_empty() || selection.is_empty() {
                 return Ok(new_null_array(self.output.data_type(), prefix.num_rows()));
             }
             args.push(value);
             arg_fields.push(input.return_field(batch.schema_ref())?);
         }
-        self.invoke_selected(args, arg_fields, prefix.num_rows(), selection.mask.as_ref())
+        self.invoke_selected(
+            args,
+            arg_fields,
+            prefix.num_rows(),
+            selection.selected_row_mask.as_ref(),
+        )
     }
 
     /// Call the function only on rows where every argument has a value,
@@ -300,15 +312,15 @@ impl ShortCircuitOnNullExpr {
         args: Vec<ArrayRef>,
         arg_fields: Vec<FieldRef>,
         prefix_len: usize,
-        mask: Option<&BooleanArray>,
+        selected_row_mask: Option<&BooleanArray>,
     ) -> Result<ArrayRef> {
-        let (args, number_rows) = if let Some(mask) = mask {
-            let filter = FilterBuilder::new(mask).optimize().build();
+        let (args, number_rows) = if let Some(selected_row_mask) = selected_row_mask {
+            let filter = FilterBuilder::new(selected_row_mask).optimize().build();
             let selected = args
                 .iter()
                 .map(|arg| filter.filter(arg.as_ref()).map(ColumnarValue::Array))
                 .collect::<std::result::Result<Vec<_>, _>>()?;
-            (selected, mask.true_count())
+            (selected, selected_row_mask.true_count())
         } else {
             (
                 args.into_iter().map(ColumnarValue::Array).collect(),
@@ -323,8 +335,8 @@ impl ShortCircuitOnNullExpr {
             config_options: self.options.clone(),
         })?;
         let values = expand(result, number_rows)?;
-        match mask {
-            Some(mask) => scatter(mask, values.as_ref()),
+        match selected_row_mask {
+            Some(selected_row_mask) => scatter(selected_row_mask, values.as_ref()),
             None => Ok(values),
         }
     }
