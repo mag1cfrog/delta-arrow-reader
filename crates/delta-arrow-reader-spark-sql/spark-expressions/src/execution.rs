@@ -104,13 +104,17 @@ impl Selection {
             None => self.compact.insert(filter_record_batch(batch, mask)?),
         };
         let (value, successful_selected_rows) = evaluate(input, compact)?;
-        scatter_prefix(mask, value, successful_selected_rows)
+        restore_original_row_positions(mask, value, successful_selected_rows)
     }
 }
 
-// The callback counts selected rows. The caller needs the original row
-// of the failure, including skipped NULL rows before it.
-fn scatter_prefix(
+// Fill skipped rows with NULL. If evaluation fails, stop just before the
+// failed row so the result length gives its index in the original batch.
+//
+// Suppose the mask selects rows [0, 2, 3, 4]. If rows 0 and 2 produce
+// ["1", "2"] and row 3 fails, we return ["1", NULL, "2"]. Restoring
+// the skipped row 1 makes the length 3, the index of the failed row.
+fn restore_original_row_positions(
     mask: &BooleanArray,
     value: ColumnarValue,
     successful_selected_rows: usize,
@@ -118,13 +122,13 @@ fn scatter_prefix(
     if successful_selected_rows == mask.true_count() {
         return scatter(mask, expand(value, successful_selected_rows)?.as_ref());
     }
-    let input_prefix_len = mask
+    let failed_row_index = mask
         .values()
         .set_indices()
         .nth(successful_selected_rows)
         .ok_or_else(|| internal_datafusion_err!("Operand prefix exceeds the selected rows"))?;
     scatter(
-        &mask.slice(0, input_prefix_len),
+        &mask.slice(0, failed_row_index),
         expand(value, successful_selected_rows)?.as_ref(),
     )
 }
