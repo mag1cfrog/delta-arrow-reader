@@ -24,9 +24,13 @@ use datafusion::physical_expr_common::utils::scatter;
 /// the result after we have decided which rows need each operand.
 #[derive(Debug)]
 pub struct ShortCircuitOnNullExpr {
+    /// The function to call on rows where every argument has a value.
     udf: Arc<ScalarUDF>,
+    /// Argument expressions in the order Spark evaluates them.
     inputs: Vec<Arc<dyn PhysicalExpr>>,
+    /// The result type and nullability, even when every row is skipped.
     output: FieldRef,
+    /// DataFusion settings from the original function call.
     options: Arc<ConfigOptions>,
 }
 
@@ -44,20 +48,26 @@ impl ShortCircuitOnNullExpr {
     }
 }
 
-// The selection only shrinks. Rows that have already produced a NULL stay
-// NULL when we scatter a computed value or mask a column. The selected
-// batch can therefore be reused until the number of active rows changes.
+/// Tracks which rows still need the next argument.
+///
+/// Once a row produces NULL, it stays out of the selection. If the number
+/// of selected rows hasn't changed, we can reuse the filtered batch.
 #[derive(Default)]
 struct Selection {
+    /// A true bit selects the corresponding input row. `None` selects all rows.
     mask: Option<BooleanArray>,
+    /// The filtered batch, built only when a computed argument needs it.
     compact: Option<RecordBatch>,
 }
 
 impl Selection {
+    /// Returns true when the mask rules out every row.
     fn is_empty(&self) -> bool {
         self.mask.as_ref().is_some_and(|mask| !mask.has_true())
     }
 
+    /// Skip rows where this argument returned NULL. Previously skipped
+    /// rows are already NULL in `values`, so they stay excluded.
     fn exclude_nulls(&mut self, values: &ArrayRef) {
         let mask = values
             .logical_nulls()
@@ -71,6 +81,9 @@ impl Selection {
         self.mask = mask;
     }
 
+    /// Evaluate one argument and return its values in input row order.
+    /// Skipped rows get NULL. If the callback reports a failure at a
+    /// known row, the array ends just before that row.
     fn evaluate(
         &mut self,
         input: &dyn PhysicalExpr,
@@ -108,12 +121,13 @@ impl Selection {
     }
 }
 
-// Fill skipped rows with NULL. If evaluation fails, stop just before the
-// failed row so the result length gives its index in the original batch.
-//
-// Suppose the mask selects rows [0, 2, 3, 4]. If rows 0 and 2 produce
-// ["1", "2"] and row 3 fails, we return ["1", NULL, "2"]. Restoring
-// the skipped row 1 makes the length 3, the index of the failed row.
+/// Put each value back in its original row and fill skipped rows with NULL.
+/// If every selected row succeeded, the result has the full input length.
+///
+/// On error, stop just before the failed row. For example, if the mask
+/// selects `[0, 2, 3, 4]` and two rows succeed, the next selected row is 3.
+/// Restoring row 1 turns `["1", "2"]` into `["1", NULL, "2"]`. The length
+/// is now 3, the index of the failed row in the original batch.
 fn restore_original_row_positions(
     mask: &BooleanArray,
     value: ColumnarValue,
@@ -133,8 +147,9 @@ fn restore_original_row_positions(
     )
 }
 
-// Later arguments can fail earlier. Keep previously evaluated arguments
-// aligned with the shortened input without evaluating them again.
+/// Trim the input batch and all previous arguments to the rows before
+/// the error. If one argument fails at row 4 and the next fails at row 2,
+/// keep rows 0 and 1 without evaluating them again.
 fn retain_successful_prefix(
     prefix: &mut Cow<'_, RecordBatch>,
     previous_args: &mut [ArrayRef],
@@ -146,8 +161,13 @@ fn retain_successful_prefix(
     }
 }
 
-// Expand scalars only on live rows. In particular, skipped boolean literals
-// must become NULL rather than false.
+/// Repeat a scalar once per requested row, or check that an existing array
+/// already has that length. For example, `expand` turns `90` into `[90, 90]`
+/// for two rows. The caller fills skipped positions with NULL afterward,
+/// even when the scalar is `false`.
+///
+/// Returns an error if repeating a string or binary value would overflow
+/// Arrow's 32-bit offsets.
 fn expand(value: ColumnarValue, rows: usize) -> Result<ArrayRef> {
     // Arrow's new_repeated panics when the last 32-bit offset overflows.
     let width = match &value {
@@ -272,8 +292,9 @@ impl ShortCircuitOnNullExpr {
         self.invoke_selected(args, arg_fields, prefix.num_rows(), selection.mask.as_ref())
     }
 
-    // Even the last argument can discard rows. Filter once before the kernel
-    // materializes earlier inputs such as repeated UTF-8 views.
+    /// Call the function only on rows where every argument has a value,
+    /// then put the results back in input order. Even the last argument
+    /// can rule out rows, so filter before the function copies large strings.
     fn invoke_selected(
         &self,
         args: Vec<ArrayRef>,
