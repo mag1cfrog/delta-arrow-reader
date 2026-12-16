@@ -120,8 +120,12 @@ impl Selection {
                 .selected_batch
                 .insert(filter_record_batch(batch, selected_row_mask)?),
         };
-        let (value, successful_selected_row_count) = evaluate(input, selected_batch)?;
-        restore_original_row_positions(selected_row_mask, value, successful_selected_row_count)
+        let (selected_row_values, successful_selected_row_count) = evaluate(input, selected_batch)?;
+        restore_original_row_positions(
+            selected_row_mask,
+            selected_row_values,
+            successful_selected_row_count,
+        )
     }
 }
 
@@ -134,13 +138,13 @@ impl Selection {
 /// is now 3, the index of the failed row in the original batch.
 fn restore_original_row_positions(
     selected_row_mask: &BooleanArray,
-    value: ColumnarValue,
+    selected_row_values: ColumnarValue,
     successful_selected_row_count: usize,
 ) -> Result<ArrayRef> {
     if successful_selected_row_count == selected_row_mask.true_count() {
         return scatter(
             selected_row_mask,
-            expand(value, successful_selected_row_count)?.as_ref(),
+            expand(selected_row_values, successful_selected_row_count)?.as_ref(),
         );
     }
     let failed_row_index = selected_row_mask
@@ -150,7 +154,7 @@ fn restore_original_row_positions(
         .ok_or_else(|| internal_datafusion_err!("Operand prefix exceeds the selected rows"))?;
     scatter(
         &selected_row_mask.slice(0, failed_row_index),
-        expand(value, successful_selected_row_count)?.as_ref(),
+        expand(selected_row_values, successful_selected_row_count)?.as_ref(),
     )
 }
 
