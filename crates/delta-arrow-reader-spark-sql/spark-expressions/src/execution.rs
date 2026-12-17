@@ -165,14 +165,14 @@ fn restore_original_row_positions(
 /// Trim the input batch and all previous arguments to the rows before
 /// the error. If one argument fails at row 4 and the next fails at row 2,
 /// keep rows 0 and 1 without evaluating them again.
-fn retain_successful_prefix(
-    prefix: &mut Cow<'_, RecordBatch>,
+fn retain_successful_prefix_rows(
+    prefix_rows: &mut Cow<'_, RecordBatch>,
     previous_args: &mut [ArrayRef],
-    prefix_len: usize,
+    prefix_row_count: usize,
 ) {
-    *prefix = Cow::Owned(prefix.slice(0, prefix_len));
+    *prefix_rows = Cow::Owned(prefix_rows.slice(0, prefix_row_count));
     for arg in previous_args {
-        *arg = arg.slice(0, prefix_len);
+        *arg = arg.slice(0, prefix_row_count);
     }
 }
 
@@ -294,20 +294,23 @@ impl ShortCircuitOnNullExpr {
         if batch.num_rows() == 0 {
             return Ok(new_null_array(self.output.data_type(), 0));
         }
-        let mut prefix = Cow::Borrowed(batch);
+        let mut prefix_rows = Cow::Borrowed(batch);
         let mut rows_to_evaluate = RowsToEvaluate::default();
         let mut args = Vec::with_capacity(self.inputs.len());
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
 
         for input in &self.inputs {
             let value =
-                rows_to_evaluate.evaluate(input.as_ref(), &prefix, &mut evaluate_argument)?;
-            if value.len() < prefix.num_rows() {
-                retain_successful_prefix(&mut prefix, &mut args, value.len());
+                rows_to_evaluate.evaluate(input.as_ref(), &prefix_rows, &mut evaluate_argument)?;
+            if value.len() < prefix_rows.num_rows() {
+                retain_successful_prefix_rows(&mut prefix_rows, &mut args, value.len());
             }
             rows_to_evaluate.exclude_null_rows(&value);
             if value.is_empty() || rows_to_evaluate.is_empty() {
-                return Ok(new_null_array(self.output.data_type(), prefix.num_rows()));
+                return Ok(new_null_array(
+                    self.output.data_type(),
+                    prefix_rows.num_rows(),
+                ));
             }
             args.push(value);
             arg_fields.push(input.return_field(batch.schema_ref())?);
@@ -315,7 +318,7 @@ impl ShortCircuitOnNullExpr {
         self.invoke_selected(
             args,
             arg_fields,
-            prefix.num_rows(),
+            prefix_rows.num_rows(),
             rows_to_evaluate.selected_row_mask.as_ref(),
         )
     }
@@ -327,7 +330,7 @@ impl ShortCircuitOnNullExpr {
         &self,
         args: Vec<ArrayRef>,
         arg_fields: Vec<FieldRef>,
-        prefix_len: usize,
+        prefix_row_count: usize,
         selected_row_mask: Option<&BooleanArray>,
     ) -> Result<ArrayRef> {
         let (args, number_rows) = if let Some(selected_row_mask) = selected_row_mask {
@@ -340,7 +343,7 @@ impl ShortCircuitOnNullExpr {
         } else {
             (
                 args.into_iter().map(ColumnarValue::Array).collect(),
-                prefix_len,
+                prefix_row_count,
             )
         };
         let result = self.udf.invoke_with_args(ScalarFunctionArgs {
