@@ -27,7 +27,7 @@ use datafusion::physical_expr_common::utils::scatter;
 struct ArgumentEvaluator<F> {
     /// Runs an argument on the supplied rows and returns its values and
     /// the number of rows that succeeded before the first error.
-    evaluate_argument: F,
+    evaluate_fn: F,
     /// A true bit selects the corresponding input row. `None` selects all rows.
     selected_row_mask: Option<BooleanArray>,
     /// The filtered batch, built only when a computed argument needs it.
@@ -39,9 +39,9 @@ where
     F: FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
 {
     /// Start with all rows selected and use the same callback for this batch.
-    fn new(evaluate_argument: F) -> Self {
+    fn new(evaluate_fn: F) -> Self {
         Self {
-            evaluate_argument,
+            evaluate_fn,
             selected_row_mask: None,
             selected_batch: None,
         }
@@ -74,7 +74,7 @@ where
     /// known row, the array ends just before that row.
     fn evaluate(&mut self, argument: &dyn PhysicalExpr, batch: &RecordBatch) -> Result<ArrayRef> {
         let Some(selected_row_mask) = &self.selected_row_mask else {
-            let (argument_values, rows) = (self.evaluate_argument)(argument, batch)?;
+            let (argument_values, rows) = (self.evaluate_fn)(argument, batch)?;
             if rows > batch.num_rows() {
                 return Err(internal_datafusion_err!(
                     "Operand prefix exceeds the input batch"
@@ -102,7 +102,7 @@ where
                 .insert(filter_record_batch(batch, selected_row_mask)?),
         };
         let (selected_row_values, successful_selected_row_count) =
-            (self.evaluate_argument)(argument, selected_batch)?;
+            (self.evaluate_fn)(argument, selected_batch)?;
         restore_original_row_positions(
             selected_row_mask,
             selected_row_values,
@@ -218,7 +218,7 @@ impl ShortCircuitOnNullExpr {
     /// earliest failing input row. If one argument fails at row 4, the next
     /// can still fail at row 2. In that case, only rows 0 and 1 remain.
     ///
-    /// `evaluate_argument` returns the values and the number of successful
+    /// `evaluate_fn` returns the values and the number of successful
     /// rows in the batch it received. For a partial selection, columns and
     /// literals bypass the callback.
     ///
@@ -229,13 +229,13 @@ impl ShortCircuitOnNullExpr {
     pub fn evaluate_left_to_right_up_to_first_error(
         &self,
         batch: &RecordBatch,
-        evaluate_argument: impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
+        evaluate_fn: impl FnMut(&dyn PhysicalExpr, &RecordBatch) -> Result<(ColumnarValue, usize)>,
     ) -> Result<ArrayRef> {
         if batch.num_rows() == 0 {
             return Ok(new_null_array(self.output.data_type(), 0));
         }
         let mut prefix_rows = Cow::Borrowed(batch);
-        let mut evaluator = ArgumentEvaluator::new(evaluate_argument);
+        let mut evaluator = ArgumentEvaluator::new(evaluate_fn);
         let mut args = Vec::with_capacity(self.arguments.len());
         let mut arg_fields = Vec::with_capacity(self.arguments.len());
 
