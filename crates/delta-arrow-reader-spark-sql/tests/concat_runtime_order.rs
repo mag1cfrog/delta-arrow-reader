@@ -1176,6 +1176,10 @@ async fn concat_and_substring_preserve_existing_async_operand_planning() -> Test
     for ansi in [false, true] {
         let actual = capture_result(&session,&json!({"sql":"SELECT concat(v,concat_async_identity(v)) AS r FROM concat_async","ansi":ansi})).await?;
         assert_eq!(actual["rows"], json!([["aa"], [null]]));
+        let join = "SELECT pad FROM VALUES ('aa', 42) AS l(k, pad)
+            JOIN concat_async ON k = concat(v, concat_async_identity(v))";
+        let actual = capture_result(&session, &json!({"sql":join,"ansi":ansi})).await?;
+        assert_eq!(actual["rows"], json!([["42"]]), "{actual}");
         for function in ["substring", "substr"] {
             for arguments in [
                 "concat_async_identity(v),1,2",

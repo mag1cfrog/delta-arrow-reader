@@ -9,7 +9,7 @@ Delegate ordinary plans to DataFusion. Preserve Spark distinctions
 before a generic rewrite can lose them. Use a Spark expression or plan node
 only for cases the native operator cannot represent.
 
-Start with the [computed CONCAT join experiment](2076-concat-join.md)
+Start with the [computed CONCAT join example](2076-concat-join.md)
 for #2077. It shows where the first physical rule sees a correctly bound
 key and which private helpers to move when extracting the planner.
 
@@ -17,8 +17,9 @@ key and which private helpers to move when extracting the planner.
 
 **Session setup.** The host supplies the runtime, configuration, catalogs
 and registered providers. Call [`configure_spark_sql`](../../src/lib.rs)
-once on its builder. It replaces the query planner with `SparkQueryPlanner`
-and appends the four analyzer rules below.
+once on its builder. It installs [`SparkExpressionPlanner`](../../src/ordered.rs),
+which delegates to `SparkQueryPlanner`, and appends the four analyzer rules
+below.
 
 **Resolution.** `plan_query` expands explicit variables, accepts one
 read-only statement and normalizes the session zone. [Statement planning](../../src/statement_planning.rs)
@@ -50,25 +51,39 @@ Keep query options off the shared session and avoid global UDF registration.
 When the host supplies its own rules, test the fallback with those rules
 still installed.
 
-**Logical optimization.** Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
+**Logical optimization.** The [query-local scan adapter](../../src/ordered/scan.rs)
+keeps conditional CONCAT operands above the scan. Exact providers can
+still prune partitions for `concat('x', CAST(p AS STRING))`. The [scan rules](2076-concat-join.md#how-validation-catches-missed-calls)
+explain which prefixes are safe. The physical planner restores the
+underlying sources after optimization.
+
+Install [`UnwrapSessionZoneRelabel`](../../vendor/sail/crates/sail-plan/src/relabel_pushdown.rs)
 after `push_down_filter` in the default optimizer so pruning can see the
 source column. This precedes rules appended with `with_optimizer_rule`.
 Leave an optimizer supplied via `with_optimizer_rules` or an existing state
 intact. Only capture scan rename rules when both analyzer and optimizer
 were defaults.
 
-**Physical planning.** After logical optimization, [`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
+**Physical planning.** After logical optimization, the host planner checks
+where [computed CONCAT calls](2076-concat-join.md#follow-a-key-through-the-planner)
+will run. It projects window, sort and partition inputs when needed and
+binds computed calls before the first physical rule and after each
+`ProjectionPushdown`, which can replace columns with expressions.
+
+[`SparkQueryPlanner`](../../vendor/sail/crates/sail-plan/src/physical_plan/mod.rs)
 lowers Spark runtime expressions, identifies projections that must deliver
 rows before an error, then lowers eligible signed RANGE windows. It drops
 declaration inputs and prepares Spark result fields. `DefaultPhysicalPlanner`
 calls `SparkExtensionPlanner` for recognized nodes, including projection
 boundaries, windows, partition IDs, monotonic IDs, sort and distribution
 requirements. Bind seeded RAND streams on the physical plan and restore
-the query's output names by position.
+the query's output names by position. Check the finished plan for computed
+CONCAT calls that bypassed the rule or appeared during host optimization.
 
-**Sail refreshes.** Leave `src/`, `tests/` and the local planner work listed
-above alone. That includes the modified resolver, function builders and
-physical extensions under `vendor/sail/crates/sail-plan/src/`. A directory
+**Sail refreshes.** Keep `src/`, `tests/`, `spark-expressions/` and the local
+planner work listed above. That includes the modified resolver, function
+builders and physical extensions under `vendor/sail/crates/sail-plan/src/`.
+A directory
 name does not establish ownership. Check [provenance](../../source-provenance.json)
 and [UPSTREAM.md](../../UPSTREAM.md) per file. Refresh only verified unchanged
 sources under #2017 and #2019. Review adapted files individually and retain

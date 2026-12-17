@@ -37,11 +37,11 @@ use sail_common_datafusion::rename::physical_plan::rename_physical_plan;
 use sail_plan::correlated_subquery::LowerSparkCorrelatedSubqueries;
 use sail_plan::expression_errors::{PrepareSparkExpressions, SparkSqlExpressionSemantics};
 use sail_plan::like_errors::{PreserveSparkLikeErrors, set_spark_query_start_time};
-use sail_plan::physical_plan::SparkQueryPlanner;
 use sail_plan::projection_row_errors::CaptureSparkInputSortBoundaries;
 use sail_plan::relabel_pushdown::UnwrapSessionZoneRelabel;
 
 mod file_metadata;
+mod ordered;
 mod scan_rename_projections;
 mod statement_planning;
 
@@ -56,8 +56,12 @@ pub use sail_plan::config::PlanConfig as SparkSqlOptions;
 ///
 /// The builder retains the host's configuration, runtime and other rules. This
 /// replaces its query planner with one supporting native DataFusion plans and
-/// the retained Spark nodes. When the builder has no optimizer of its own, it
-/// also adds a rule for Spark queries right after filter pushdown in DataFusion's
+/// the retained Spark nodes. For calls with ordered operands the planner
+/// prepends a physical rule to that query alone. Host rules see the executable
+/// expression with its input columns already bound.
+///
+/// When the builder has no logical optimizer of its own, this also adds a
+/// rule for Spark queries right after filter pushdown in DataFusion's
 /// default optimizer, ahead of rules added with `with_optimizer_rule`. An
 /// optimizer the host set, with `with_optimizer_rules` or by building from an
 /// existing state, is kept as it is, without that rule. Call once before building
@@ -86,7 +90,7 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
         }
         *builder.optimizer() = Some(optimizer);
     }
-    builder = builder.with_query_planner(Arc::new(SparkQueryPlanner));
+    builder = builder.with_query_planner(Arc::new(ordered::SparkExpressionPlanner));
     for rule in spark_rules {
         builder = builder.with_analyzer_rule(rule);
     }
@@ -96,14 +100,16 @@ pub fn configure_spark_sql(mut builder: SessionStateBuilder) -> SessionStateBuil
 /// A resolved Spark query with its output names before optimizer renaming.
 #[derive(Debug)]
 pub struct SparkSqlQuery {
-    /// Resolved DataFusion plan, before the session's analyzer and optimizer run.
+    /// Resolved plan for inspection before analysis and optimization.
+    /// Execute with [Self::create_physical_plan]. Planning this field directly
+    /// bypasses Spark's query settings and can eagerly evaluate skipped operands.
     pub logical_plan: LogicalPlan,
     /// User-visible output names in result-column order.
     pub column_names: Vec<String>,
 }
 
 impl SparkSqlQuery {
-    /// Create an executable plan while retaining the query's output names.
+    /// Apply Spark evaluation rules and retain the query's output names.
     ///
     /// Use the session that resolved this query. Its Spark analyzer and physical
     /// planner must have been installed with [`configure_spark_sql`]. Rows are
@@ -121,9 +127,11 @@ impl SparkSqlQuery {
         let planning_input =
             scan_rename_projections::merge_scan_rename_projections(&self.logical_plan, &state)
                 .unwrap_or_else(|| self.logical_plan.clone());
-        let frame = DataFrame::new(state, planning_input);
+        let frame = DataFrame::new(state, ordered::protect_scan_filters(planning_input)?);
         let physical = frame.create_physical_plan().await?;
-        rename_physical_plan(physical, &self.column_names)
+        let named = rename_physical_plan(physical, &self.column_names)?;
+        ordered::validate_physical_plan(&named)?;
+        Ok(named)
     }
 }
 

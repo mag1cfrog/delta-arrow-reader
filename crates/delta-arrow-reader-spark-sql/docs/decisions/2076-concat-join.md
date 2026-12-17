@@ -1,15 +1,15 @@
-# 2076. Bind a computed CONCAT key on the right side of a join
+# 2076. Bind computed CONCAT calls to the input that evaluates them
 
-**Use a Spark physical expression for the computed key in
-[#2077](https://github.com/mag1cfrog/delta-arrow-reader/issues/2077).**
-Keep its operands visible until DataFusion builds the right projection.
-Then a Spark-only physical optimizer rule can replace the call before
-other rules move it. This worked without a new logical node or a change
-to lambda binding. The production fix and cost comparison remain in #2077.
+Keep CONCAT operands visible until DataFusion has assigned column positions.
+Then use a physical expression to skip later operands on rows where a
+previous operand was NULL. This fixes the capture error in
+[#2077](https://github.com/mag1cfrog/delta-arrow-reader/issues/2077)
+and works when another function surrounds CONCAT.
 
 ## Reproduction
 
-Use two target partitions and run with ANSI both off and on.
+With two target partitions, Spark 4.2.0 returns `('1:', 0, 1)` with ANSI
+both on and off.
 
 ```sql
 SELECT *
@@ -18,96 +18,142 @@ JOIN (VALUES (1)) AS r(n)
   ON l.k = CONCAT(CAST(r.n AS STRING), ':')
 ```
 
-| Query | Spark 4.2.0 | Staging at 1319a73d | Temporary physical expression |
-| --- | --- | --- | --- |
-| As written | `('1:', 0, 1)` | Planning failed at captured index 2 | `('1:', 0, 1)` |
-| Change the left input to `VALUES ('1:') AS l(k)` | `('1:', 1)` | `('1:', 1)` | `('1:', 1)` |
-| Keep `pad` and use `CONCAT(r.n, ':')` | `('1:', 0, 1)` | `('1:', 0, 1)` | `('1:', 0, 1)` |
+Our Sail fork used to turn computed operands into lambdas to defer their
+evaluation. The SQL above has no lambda, yet planning failed with
+`lambda projection lost captured index 2`. Removing `pad` hid the failure.
+Marking only the top-level CONCAT fixed this example but missed keys such
+as `UPPER(CONCAT(CAST(r.n AS STRING), 'a'))`.
 
-Both modes gave the same outcomes. The executed fields on successful
-queries were `k STRING`, `pad INT` when present and `n INT`, in that order.
-
-## Why the timing matters
-
-[Staging](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
-wraps each computed STRING or BINARY CONCAT argument in a lambda after
-logical optimization. This lets [the runtime](../../vendor/sail/crates/sail-function/src/scalar/collection/spark_concat_runtime.rs)
-skip later operands once a row becomes NULL. The failing query contains
-no user lambda. With this rewrite enabled, the first physical optimizer
-rule never saw a plan for the failing query. [Capture compaction](../../vendor/dependencies/datafusion-physical-expr/src/utils/mod.rs)
-reported `lambda projection lost captured index 2`. The two controls did
-reach the rule.
-
-In DataFusion 56.0.0, look in `datafusion/src/physical_planner.rs` at the
-`LogicalPlan::Join` arm. For a computed equality key,
-`wrap_projection_for_join_if_necessary` introduces a projection on that
-side. `create_project_physical_exec_with_props` binds the operands against
-that input. The join consumes the projected key as a column. An
-`ExtensionPlanner` alone cannot intercept an ordinary scalar expression
-in that projection.
-
-Bypassing `lower_runtime_concat` left a `ScalarFunctionExpr` in the first
-physical plan. For the query above, the trace showed the following slots.
+In DataFusion 56, `wrap_projection_for_join_if_necessary` projects the
+computed key on its side of the join. The cast must read `n` at slot 0
+of the right input. Slot 2 only exists after joining the rows.
 
 | Location | Columns |
 | --- | --- |
-| Input to the right projection | `n` at 0 (Int32) |
-| Output of the right projection | `n` at 0, computed string key at 1 |
-| Join before removal of the temporary key | `k` at 0, `pad` at 1, `n` at 2, key at 3 |
+| Right input | `n` at 0 |
+| Right projection | `n` at 0, computed key at 1 |
+| Join before dropping the temporary key | `k` at 0, `pad` at 1, `n` at 2, key at 3 |
 
-The cast must read slot 0 of the right input. Never use the position in
-the joined row to bind that operand. The experiment did not establish
-which rewrite first supplied the bad capture. Keep genuine lambda scope
-work in #1982 and #1983.
+## Follow a key through the planner
 
-## How to repeat the prototype
+1. The [registry](../../vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+   marks string and binary calls for ordered evaluation. It keeps the cast
+   visible to DataFusion. The [kernel](../../vendor/sail/crates/sail-function/src/scalar/collection/spark_concat.rs)
+   still chooses the output type and combines the values.
+2. After logical optimization, [`SparkExpressionPlanner`](../../src/ordered.rs)
+   visits the plan and its subqueries. It runs
+   [`BindOrderedCalls`](../../src/ordered/physical.rs) before the host's
+   physical rules and after each `ProjectionPushdown`. Only computed
+   operands need binding. Native SQL delegates directly to Sail.
+3. DataFusion assigns column positions. The rule walks each expression
+   from the innermost call out. In this join, it binds the cast on the
+   right input, where `n` is column 0.
+4. [`ShortCircuitOnNullExpr`](../../spark-expressions/src/execution.rs)
+   evaluates the first operand on the batch. Each NULL removes that row
+   from the next argument. The kernel sees only rows where every argument has a
+   value. The evaluator puts the results back in their original positions
+   and fills skipped rows with NULL. Even a volatile operand runs only once
+   per selected row.
 
-The following changes were temporary. Keep [the function registration](2075-function-adapters.md)
-and logical simplification unchanged.
+Use [`SparkSqlQuery::create_physical_plan`](../../src/lib.rs) to execute
+a resolved Spark query. Planning its public `logical_plan` field directly
+bypasses the settings that enable binding. On a registered row with
+`s = NULL` and `z = 0`, `concat(s, CAST(1/z AS STRING))` returns NULL.
+Moving the division to the first argument raises an error in ANSI mode.
 
-1. Leave the eligible `SparkConcat` call and ordinary children in place
-   after logical optimization. Insert a `PhysicalOptimizerRule` first in
-   the physical rule list via `configure_spark_sql`. Skip every unmarked
-   query. Log the input to the rule with and without lambda generation.
-2. Walk `ProjectionExec` expressions bottom up. Match the resolved
-   `SparkConcat` UDF with `has_ordered_evaluation()`. Wrap it in a
-   `PhysicalExpr` that exposes the original children, rebuilds them through
-   `with_new_children` and delegates `return_field`. Retain aliases and use
-   `ProjectionExec::try_new_with_schema_metadata` with schema checking on.
-3. Start with every row active. Call `evaluate_selection` once per child
-   on the surviving rows. Expand scalars to the input length and intersect
-   the selection with each result's validity. Return typed NULLs if no rows
-   remain. Pass the saved values, argument fields, result field, options
-   and row count to the existing `SparkConcat` kernel. Never invoke a
-   volatile child again to reconstruct a value.
-4. Run all three queries with the staging planner. For the join test alone,
-   clear the builder's query planner after configuration, retaining the
-   analyzer and physical rule. DataFusion's default query planner also
-   produced all six expected results. No private planner helper was
-   needed for this join.
+For a partially selected batch, a literal needs only the live row count.
+A column needs only a new validity mask. More complex expressions share a
+filtered batch until another operand removes rows. Skipped positions
+remain NULL, so a change in the number of live rows is enough to invalidate
+that batch.
 
-The prototype on the staging dependency graph passed all 11
-[CONCAT tests](../../tests/concat_runtime_order.rs), 16 [LIKE and host
-tests](../../tests/like_escapes.rs) and seven [public API tests](../../tests/public_api.rs).
-These include STRING and BINARY, batch sizes 1 and 32, skipped errors,
-seeded RAND, async operands, native queries in the same session and
-host-supplied logical rules. In the counted three-row case, a volatile
-second operand ran on the two non-NULL rows. With a leading NULL it ran
-on zero rows. The wide test needed a larger test thread stack in the
-unoptimized local build.
+The last argument can still eliminate rows. In `concat(v, upper(s))`,
+8,192 views in `v` can share one 256 KiB string. If only one `s` is
+non-NULL, the kernel needs just one copy. If none survive, the evaluator
+returns a typed NULL array without calling the kernel. The
+[execution tests](../../tests/concat_execution.rs) cover both cases.
 
-A separate build compiled the rule and expression against published
-DataFusion 56.0.0. It omitted the local query marker and used the function
-name in place of the Sail type check. This checks the public interfaces
-only. The SQL runs above used the staging crates and the real Spark function.
+An error on a known row shortens the input for all later arguments.
+The [adapter test](../../src/ordered/tests.rs) skips row 1 after a NULL.
+One cast fails at row 4. The next sees rows 0, 2 and 3 and fails on its
+second input. The evaluator maps that failure to original row 2 and
+returns rows 0 and 1, including the skipped NULL. The adapter keeps
+the error from row 2. An error with no row index stops evaluation immediately.
+
+DataFusion's `evaluate_selection` can return a scalar unchanged. Expanding
+it across the original batch can overflow an Arrow offset. For example,
+a 256 KiB suffix repeated 8,192 times needs 2^31 bytes. With one live
+row, the evaluator expands the suffix to one value. If the selected rows
+still exceed the 32-bit offset limit for a UTF-8 or binary scalar, the
+evaluator returns an execution error.
+
+## Which functions use the rule
+
+Logical preparation, physical binding and validation all use
+[`needs_ordered_binding`](../../src/ordered.rs). It selects the resolved
+`SparkConcat` type with `has_ordered_evaluation()`. A host UDF named
+`spark_concat` keeps its own behavior. SLICE uses a separate evaluator.
+
+Before opting another function in, verify that any NULL makes the result
+NULL, later operands can be skipped and the kernel can run on just the
+rows where every argument has a value.
+
+## Where to bind each expression
+
+| Expression | How the planner keeps the right input |
+| --- | --- |
+| Projection, filter, computed equality key | Bind against the operator's input. Preserve projection metadata and delivery of successful rows before an error. |
+| Hash or nested loop join predicate | Use the join filter's own schema and column indices. |
+| Grouping key, aggregate argument, ordering or filter | Bind inside the aggregate. Its `FILTER` must be able to reject a row before the argument runs. |
+| Window argument, sort or partition key | Project the entire scalar input below the operator and drop the temporary columns above it. Lifting only CONCAT could bypass a surrounding `CASE`. |
+
+Windows can share a deterministic key. Generated column names skip names
+already present in either schema. Volatile expressions stay separate.
+
+## How validation catches missed calls
+
+The [query-local table source](../../src/ordered/scan.rs) checks nested
+calls too. A conditional operand must stay above the scan. Otherwise the
+provider can evaluate it on a row where CONCAT would skip it. An inexact
+provider can also cause a computed operand to run twice.
+
+An exact filter can still prune partitions when a non-NULL literal
+precedes a computation. For `concat('x', CAST(p AS STRING)) = 'x1'`, the
+[partition test](../../tests/concat_execution.rs) checks that only the
+file under `p=1` survives.
+
+The planner restores the original sources before physical planning, even
+if optimization removed every CONCAT. It rejects a scan that already
+contains a conditional computation it cannot bind. Removing a predicate
+at this stage could admit extra rows.
+
+The first physical rule checks every expression root exposed by each
+operator and verifies rebuilt operators. In DataFusion 56,
+`OutputRequirementExec` also carries sort and distribution keys outside
+those roots. The rule inspects those keys explicitly. A single input
+partition can hide an error here because it needs no shuffle.
+
+[`SparkSqlQuery::create_physical_plan`](../../src/lib.rs) checks the final
+plan after host optimization and output renaming. A remaining computed
+`SparkConcat` produces a planning error that identifies the operator. A
+custom operator must expose its executable expressions for this check to
+see them.
+
+## Limits and tests
+
+Logical optimization can still extract shared work. DataFusion can also
+extract asynchronous operands before the host applies row selection.
+A user lambda inside a CONCAT keeps its own scope.
+
+Run the [planner checks](../../src/ordered/tests.rs), [join regressions](../../tests/concat_join_keys.rs)
+and runtime suites from this crate.
 
 ```sh
-RUST_MIN_STACK=33554432 cargo test --locked --test concat_runtime_order --test like_escapes --test public_api
+RUST_MIN_STACK=33554432 cargo test --locked -p delta-arrow-reader-spark-sql \
+  -p spark-expressions --lib --test concat_join_keys --test array_access \
+  --test concat_execution --test concat_runtime_order --test nested_lambda_captures \
+  --test slice_null_evaluation
 ```
-
-This command runs the controls on the checked-out code. Add the three
-join cases to the implementation tests in #2077. The [stock API probe](README.md#reproduce-the-stock-api-checks)
-checks selection separately.
 
 ## Moving the planner in #2071
 
@@ -129,12 +175,7 @@ group the private helpers behind three operations.
 - **Finish execution planning.** Bind seeded RAND streams after physical
   optimization. Restore output names in `SparkSqlQuery` as today.
 
-For #2077 restrict the rewrite to projections it can actually replace.
-The experiment bypassed lambda generation broadly to expose the operands.
-A projection rule alone gives no coverage guarantee for filters, residual
-join predicates or aggregate arguments. Keep a working path for those
-cases and the simple column/literal fast path. Verify that host physical
-rules cannot remove the replacement, and compare costs before switching.
-If a required projection cannot survive to the first rule, make it an
-explicit logical extension with its own input schema and use the existing
-extension planner. This join did not need that fallback.
+Retain the final check after all host rules. When adding an operator, test
+both the supported expression and a deliberately unbound call. The
+[stock API probe](README.md#reproduce-the-stock-api-checks) covers row
+selection separately.

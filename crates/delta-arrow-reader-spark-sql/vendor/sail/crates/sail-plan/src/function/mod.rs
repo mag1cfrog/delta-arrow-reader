@@ -28,6 +28,8 @@ pub(crate) mod temporal_coercion;
 mod window;
 
 pub(crate) use aggregate::aggregate_argument_needs_validation;
+pub use sail_function::scalar::collection::spark_concat::SparkConcat;
+
 pub(crate) use aggregate::expression_is_nondeterministic;
 pub(crate) use aggregate::get_built_in_aggregate_function;
 pub(crate) use aggregate::require_deterministic_scalar_expression;
