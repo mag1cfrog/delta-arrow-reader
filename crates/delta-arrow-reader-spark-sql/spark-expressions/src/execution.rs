@@ -48,19 +48,19 @@ impl ShortCircuitOnNullExpr {
     }
 }
 
-/// Tracks which rows still need the next argument.
+/// Evaluates each argument for the rows that still need it.
 ///
-/// Once a row produces NULL, it stays out of the selection. If the number
-/// of selected rows hasn't changed, we can reuse the filtered batch.
+/// If an argument returns NULL for a row, later arguments skip that row.
+/// The evaluator reuses the filtered batch until the selected rows change.
 #[derive(Default)]
-struct RowsToEvaluate {
+struct ArgumentEvaluator {
     /// A true bit selects the corresponding input row. `None` selects all rows.
     selected_row_mask: Option<BooleanArray>,
     /// The filtered batch, built only when a computed argument needs it.
     selected_batch: Option<RecordBatch>,
 }
 
-impl RowsToEvaluate {
+impl ArgumentEvaluator {
     /// Returns true when the mask rules out every row.
     fn is_empty(&self) -> bool {
         self.selected_row_mask
@@ -88,7 +88,7 @@ impl RowsToEvaluate {
     /// known row, the array ends just before that row.
     fn evaluate(
         &mut self,
-        input: &dyn PhysicalExpr,
+        argument: &dyn PhysicalExpr,
         batch: &RecordBatch,
         evaluate_argument: &mut impl FnMut(
             &dyn PhysicalExpr,
@@ -96,22 +96,22 @@ impl RowsToEvaluate {
         ) -> Result<(ColumnarValue, usize)>,
     ) -> Result<ArrayRef> {
         let Some(selected_row_mask) = &self.selected_row_mask else {
-            let (value, rows) = evaluate_argument(input, batch)?;
+            let (argument_values, rows) = evaluate_argument(argument, batch)?;
             if rows > batch.num_rows() {
                 return Err(internal_datafusion_err!(
                     "Operand prefix exceeds the input batch"
                 ));
             }
-            return expand(value, rows);
+            return expand(argument_values, rows);
         };
-        if let Some(literal) = input.downcast_ref::<Literal>() {
+        if let Some(literal) = argument.downcast_ref::<Literal>() {
             let selected = expand(
                 ColumnarValue::Scalar(literal.value().clone()),
                 selected_row_mask.true_count(),
             )?;
             return scatter(selected_row_mask, selected.as_ref());
         }
-        if let Some(column) = input.downcast_ref::<Column>() {
+        if let Some(column) = argument.downcast_ref::<Column>() {
             let values = column
                 .evaluate(batch)?
                 .into_array_of_size(batch.num_rows())?;
@@ -124,7 +124,7 @@ impl RowsToEvaluate {
                 .insert(filter_record_batch(batch, selected_row_mask)?),
         };
         let (selected_row_values, successful_selected_row_count) =
-            evaluate_argument(input, selected_batch)?;
+            evaluate_argument(argument, selected_batch)?;
         restore_original_row_positions(
             selected_row_mask,
             selected_row_values,
@@ -218,11 +218,11 @@ impl Hash for ShortCircuitOnNullExpr {
 impl fmt::Display for ShortCircuitOnNullExpr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "ShortCircuitOnNullExpr[{}](", self.udf.name())?;
-        for (index, input) in self.inputs.iter().enumerate() {
+        for (index, argument) in self.inputs.iter().enumerate() {
             if index > 0 {
                 write!(f, ", ")?;
             }
-            write!(f, "{input}")?;
+            write!(f, "{argument}")?;
         }
         write!(f, ")")
     }
@@ -295,31 +295,31 @@ impl ShortCircuitOnNullExpr {
             return Ok(new_null_array(self.output.data_type(), 0));
         }
         let mut prefix_rows = Cow::Borrowed(batch);
-        let mut rows_to_evaluate = RowsToEvaluate::default();
+        let mut evaluator = ArgumentEvaluator::default();
         let mut args = Vec::with_capacity(self.inputs.len());
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
 
-        for input in &self.inputs {
-            let value =
-                rows_to_evaluate.evaluate(input.as_ref(), &prefix_rows, &mut evaluate_argument)?;
-            if value.len() < prefix_rows.num_rows() {
-                retain_successful_prefix_rows(&mut prefix_rows, &mut args, value.len());
+        for argument in &self.inputs {
+            let argument_values =
+                evaluator.evaluate(argument.as_ref(), &prefix_rows, &mut evaluate_argument)?;
+            if argument_values.len() < prefix_rows.num_rows() {
+                retain_successful_prefix_rows(&mut prefix_rows, &mut args, argument_values.len());
             }
-            rows_to_evaluate.exclude_null_rows(&value);
-            if value.is_empty() || rows_to_evaluate.is_empty() {
+            evaluator.exclude_null_rows(&argument_values);
+            if argument_values.is_empty() || evaluator.is_empty() {
                 return Ok(new_null_array(
                     self.output.data_type(),
                     prefix_rows.num_rows(),
                 ));
             }
-            args.push(value);
-            arg_fields.push(input.return_field(batch.schema_ref())?);
+            args.push(argument_values);
+            arg_fields.push(argument.return_field(batch.schema_ref())?);
         }
         self.invoke_selected(
             args,
             arg_fields,
             prefix_rows.num_rows(),
-            rows_to_evaluate.selected_row_mask.as_ref(),
+            evaluator.selected_row_mask.as_ref(),
         )
     }
 
