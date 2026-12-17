@@ -8,8 +8,8 @@ use datafusion::logical_expr::Expr;
 use datafusion::physical_optimizer::aggregate_statistics::PreserveAggregateStatisticsSchema;
 use datafusion::prelude::{SessionConfig, SessionContext};
 use delta_arrow_reader_spark_sql::{SparkSqlOptions, configure_spark_sql, plan_query};
-use sail_function::scalar::collection::spark_concat::SparkConcat;
 use sail_plan::expression_errors::SparkSqlExpressionSemantics;
+use sail_plan::function::SparkConcat;
 use serde_json::{Value, json};
 use std::collections::{BTreeMap, HashSet};
 

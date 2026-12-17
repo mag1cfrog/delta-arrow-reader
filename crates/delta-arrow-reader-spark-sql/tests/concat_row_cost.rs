@@ -41,7 +41,7 @@ async fn query(session: &SessionContext, sql: &str, ansi: bool) -> TestResult<Ve
 #[tokio::test]
 async fn concat_row_path_preserves_storage_and_scalar_column_forms() -> TestResult {
     let inputs: Vec<Vec<Option<String>>> = serde_json::from_str(include_str!(
-        "../vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json"
+        "../spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json"
     ))?;
     let inputs = inputs
         .into_iter()

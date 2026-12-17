@@ -40,14 +40,12 @@ use self::physical::BindOrderedCalls;
 pub(super) use self::physical::validate_physical_plan;
 
 // This selects the host rewrite. DataFusion's short_circuits_on_any_null_argument
-// selects a separate evaluator for SLICE.
+// selects a separate evaluator for SLICE and array lookups.
 // A call must have only one owner.
 // Match the resolved type so a host UDF with the same name keeps its own
 // evaluation rules. The kernel runs only on rows with all arguments present.
 fn needs_ordered_binding(udf: &ScalarUDF) -> bool {
-    udf.inner()
-        .downcast_ref::<SparkConcat>()
-        .is_some_and(SparkConcat::has_ordered_evaluation)
+    udf.inner().is::<SparkConcat>()
 }
 
 #[derive(Debug)]

@@ -14,7 +14,7 @@ use datafusion::optimizer::propagate_empty_relation::PropagateEmptyRelation;
 use datafusion::optimizer::push_down_filter::PushDownFilter;
 use datafusion::optimizer::simplify_expressions::{ExprSimplifier, prune_null};
 use datafusion::optimizer::{AnalyzerRule, OptimizerContext, OptimizerRule};
-use datafusion::physical_expr::create_physical_expr;
+use datafusion::physical_expr::{PhysicalExpr, create_physical_expr};
 use datafusion_common::config::{ConfigExtension, ConfigOptions};
 use datafusion_common::metadata::FieldMetadata;
 use datafusion_common::tree_node::{Transformed, TreeNode, TreeNodeRecursion};
@@ -71,6 +71,8 @@ use sail_function::scalar::string::spark_regexp_extract_all::SparkRegexpExtract;
 use sail_function::scalar::string::spark_regexp_replace::SparkRegexpReplace;
 use sail_function::scalar::string::spark_substring::SparkSubstring;
 use sail_function::scalar::struct_function::StructFunction;
+
+mod local_concat;
 
 /// Prepare Spark nested result declarations and early expression errors.
 #[derive(Debug)]
@@ -1721,7 +1723,8 @@ pub(crate) fn try_check_local_row_errors(
     }
     let expr = prepare_clock(expr.clone())?.data;
     let expr = prepare.precheck_expression(expr, input.schema(), true)?;
-    create_physical_expr(&expr, input.schema(), &prepare.props, &Default::default())?
+    prepare
+        .local_physical_expr(&expr, input.schema())?
         .evaluate(&batch)?;
     Ok(true)
 }
@@ -2130,11 +2133,11 @@ fn substring_preparation_requires_closed_arguments_and_pure_bodies() -> Result<(
 
 #[test]
 fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result<()> {
+    use crate::function::SparkConcat;
     use datafusion::arrow::array::{ArrayRef, StringArray};
     use datafusion::arrow::error::ArrowError;
     use datafusion_common::DataFusionError;
     use datafusion_expr::{ScalarUDF, cast, col};
-    use sail_function::scalar::collection::spark_concat::SparkConcat;
 
     let schema = Arc::new(DFSchema::try_from(Schema::new(vec![
         datafusion::arrow::datatypes::Field::new("s", DataType::Utf8, true),
@@ -2158,7 +2161,7 @@ fn substring_precheck_keeps_computed_null_source_constants_reachable() -> Result
     let prepared = prepare.precheck_expression(marker.clone(), &schema, false)?;
     assert_eq!(prepared, marker);
     assert!(!is_locally_evaluable(&prepared, false)?);
-    let concat = ScalarUDF::from(SparkConcat::new().with_ordered_evaluation());
+    let concat = ScalarUDF::from(SparkConcat::new());
     for args in [
         vec![lit(ScalarValue::Utf8(None)), prepared.clone()],
         vec![prepared.clone(), lit(ScalarValue::Utf8(None))],
@@ -3579,7 +3582,7 @@ impl Prepare {
                             .data;
                         let expr = materialize_metadata_literals(expr)?.data;
                         let expr = simplifier.simplify(expr)?;
-                        create_physical_expr(&expr, project.input.schema(), &self.props, &Default::default())?
+                        self.local_physical_expr(&expr, project.input.schema())?
                             .evaluate(batch)?;
                     }
                 }
@@ -3712,6 +3715,20 @@ impl Prepare {
                 })?.update_data(|expr| name.restore(expr)))
             })
         })?.data)
+    }
+
+    fn local_physical_expr(&self, expr: &Expr, schema: &DFSchema) -> Result<Arc<dyn PhysicalExpr>> {
+        let physical = create_physical_expr(expr, schema, &self.props, &Default::default())?;
+        if self.props.config_options.as_ref().is_some_and(|options| {
+            options
+                .extensions
+                .get::<SparkSqlExpressionSemantics>()
+                .is_some()
+        }) {
+            local_concat::bind(physical, schema.inner())
+        } else {
+            Ok(physical)
+        }
     }
 
     fn eval_constant(&self, expr: &Expr) -> Result<ColumnarValue> {
@@ -3937,13 +3954,7 @@ impl Prepare {
                             && is_locally_evaluable(expr, true)? =>
                     {
                         let expr = self.precheck_expression(expr.clone(), &schema, true)?;
-                        let error = match create_physical_expr(
-                            &expr,
-                            &schema,
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(&batch)
+                        let error = match self.local_physical_expr(&expr, &schema)?.evaluate(&batch)
                         {
                             Ok(_) => return Ok(TreeNodeRecursion::Continue),
                             Err(error) => error,
@@ -4019,13 +4030,8 @@ impl Prepare {
                         if !expr.transformed {
                             return Err(error);
                         }
-                        create_physical_expr(
-                            &expr.data,
-                            &schema,
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(&batch)?;
+                        self.local_physical_expr(&expr.data, &schema)?
+                            .evaluate(&batch)?;
                     }
                     None => {
                         let expr = if !arithmetic
@@ -4080,7 +4086,12 @@ impl Prepare {
                 })
                 .map(|_| ());
         }
-        if constants && is_locally_evaluable(expr, false)? {
+        // SQL raise_error runs only on live rows. Visit independent constants
+        // (such as 1/0) without executing the user error in a skipped operand.
+        if constants && is_locally_evaluable(expr, false)?
+            && !expr.exists(|part| Ok(matches!(part, Expr::ScalarFunction(f)
+                if f.func.inner().downcast_ref::<RaiseError>().is_some_and(RaiseError::is_user_error))))?
+        {
             self.eval_constant(expr)?;
             return Ok(());
         }
@@ -4140,14 +4151,7 @@ impl Prepare {
                     .iter()
                     .map(|row| {
                         row.iter()
-                            .map(|e| {
-                                create_physical_expr(
-                                    e,
-                                    &values.schema,
-                                    &self.props,
-                                    &Default::default(),
-                                )
-                            })
+                            .map(|e| self.local_physical_expr(e, &values.schema))
                             .collect::<Result<Vec<_>>>()
                     })
                     .collect::<Result<Vec<_>>>()?;
@@ -4182,14 +4186,9 @@ impl Prepare {
                     .map(|e| {
                         let e =
                             self.precheck_expression(e.clone(), project.input.schema(), true)?;
-                        create_physical_expr(
-                            &e,
-                            project.input.schema(),
-                            &self.props,
-                            &Default::default(),
-                        )?
-                        .evaluate(input)?
-                        .into_array(input.num_rows())
+                        self.local_physical_expr(&e, project.input.schema())?
+                            .evaluate(input)?
+                            .into_array(input.num_rows())
                     })
                     .collect::<Result<Vec<_>>>()?;
                 RecordBatch::try_new_with_options(
@@ -4223,14 +4222,10 @@ impl Prepare {
                     return Ok(None);
                 }
                 let predicate = self.precheck_expression(predicate, filter.input.schema(), true)?;
-                let mask = create_physical_expr(
-                    &predicate,
-                    filter.input.schema(),
-                    &self.props,
-                    &Default::default(),
-                )?
-                .evaluate(input)?
-                .into_array(input.num_rows())?;
+                let mask = self
+                    .local_physical_expr(&predicate, filter.input.schema())?
+                    .evaluate(input)?
+                    .into_array(input.num_rows())?;
                 filter_record_batch(input, mask.as_boolean())?
             }
             LogicalPlan::Aggregate(aggregate)

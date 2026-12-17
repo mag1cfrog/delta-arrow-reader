@@ -36,6 +36,57 @@ fn masks(split_partitions: bool) -> TestResult<SessionContext> {
 }
 
 #[tokio::test]
+async fn merging_a_cte_projection_keeps_the_new_operand_behind_null() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        for (sql, live) in [
+            (
+                "SELECT concat('x', x) FROM (SELECT upper(s) AS x FROM masks)",
+                "xA",
+            ),
+            (
+                "WITH t AS (SELECT upper(s) AS x FROM masks) SELECT concat('x', x) FROM t",
+                "xA",
+            ),
+            (
+                "WITH t AS (SELECT s, 1/z AS x FROM masks) SELECT concat(s, x) FROM t",
+                "a1.0",
+            ),
+        ] {
+            let physical = plan(&ctx, sql, ansi).await?;
+            assert!(matches!(
+                physical.schema().field(0).data_type(),
+                DataType::Utf8 | DataType::Utf8View | DataType::LargeUtf8
+            ));
+            assert_eq!(
+                rows(&ctx, physical).await?,
+                [[None], [text(live)]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn mixed_operands_stop_at_the_first_null() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        for (arguments, live) in [
+            ("s, CAST(1 / z AS INT)", "a1"),
+            ("s, 1 / z", "a1.0"),
+            ("'x', s, CAST(1 / z AS INT)", "xa1"),
+            ("s, (1 / z) > 0", "atrue"),
+        ] {
+            let sql = format!("SELECT concat({arguments}) FROM masks");
+            let actual = rows(&ctx, plan(&ctx, &sql, ansi).await?).await?;
+            assert_eq!(actual, [[None], [text(live)]], "{sql}, ANSI={ansi}");
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn sql_null_is_distinct_from_the_string_null() -> TestResult {
     let ctx = masks(false)?;
     let sql = "SELECT concat(if(z=0, NULL, 'NU'), 'LL') FROM masks";
@@ -75,6 +126,35 @@ async fn a_large_literal_only_needs_space_for_live_rows() -> TestResult {
 }
 
 #[tokio::test]
+async fn array_operands_stop_at_the_first_null_including_nested_arrays() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        // In legacy mode Spark's size(NULL) returns -1.
+        let missing = if ansi { None } else { text("-1") };
+        for (arguments, live) in [
+            ("if(z=0, NULL, array(1)), array(CAST(1/z AS INT))", "2"),
+            (
+                "array(1), if(z=0, NULL, array(1)), array(CAST(1/z AS INT))",
+                "3",
+            ),
+            (
+                "if(z=0, NULL, array(array(1))), array(array(CAST(1/z AS INT)))",
+                "2",
+            ),
+        ] {
+            let sql = format!("SELECT z, size(concat({arguments})) FROM masks");
+            let actual = rows(&ctx, plan(&ctx, &sql, ansi).await?).await?;
+            assert_eq!(
+                actual,
+                [[text("0"), missing.clone()], [text("1"), text(live)]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_later_null_cannot_suppress_an_earlier_ansi_failure() -> TestResult {
     let ctx = masks(false)?;
     for sql in [
@@ -90,6 +170,72 @@ async fn a_later_null_cannot_suppress_an_earlier_ansi_failure() -> TestResult {
             error.to_string().to_lowercase().contains("divide by zero"),
             "{sql}: {error}"
         );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn literal_null_keeps_earlier_runtime_errors() -> TestResult {
+    let ctx = masks(false)?;
+    for (expr, legacy) in [
+        ("concat(1/z, CAST(NULL AS STRING))", None),
+        ("concat(1/z, NULL)", None),
+        ("concat(CAST(1/z AS STRING), CAST(NULL AS STRING))", None),
+        (
+            "size(concat(array(CAST(1/z AS INT)), CAST(NULL AS ARRAY<INT>)))",
+            text("-1"),
+        ),
+        (
+            "size(concat(array(array(CAST(1/z AS INT))), CAST(NULL AS ARRAY<ARRAY<INT>>)))",
+            text("-1"),
+        ),
+    ] {
+        let sql = format!("SELECT {expr} FROM masks");
+        // The zero divisor comes from a row. Planning must succeed in both modes.
+        let physical = plan(&ctx, &sql, true).await?;
+        let error = rows(&ctx, physical)
+            .await
+            .err()
+            .ok_or("expected ANSI division failure")?;
+        assert!(
+            error.to_string().to_lowercase().contains("divide by zero"),
+            "{sql}: {error}"
+        );
+        let actual = rows(&ctx, plan(&ctx, &sql, false).await?).await?;
+        assert_eq!(actual, [[legacy.clone()], [legacy]], "{sql}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn literal_null_skips_only_the_unreachable_division() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [true, false] {
+        let size_of_null = if ansi { None } else { text("-1") };
+        for (expr, expected) in [
+            ("concat(CAST(NULL AS STRING), 1/z)", None),
+            ("concat(CAST(NULL AS STRING), CAST(1/z AS STRING))", None),
+            ("concat(s, CAST(NULL AS STRING), 1/z)", None),
+            ("concat(concat(s, CAST(NULL AS STRING)), 1/z)", None),
+            // On the zero row s is already NULL, so 1/z must still be skipped.
+            ("concat(s, 1/z, CAST(NULL AS STRING))", None),
+            (
+                "size(concat(CAST(NULL AS ARRAY<INT>), array(CAST(1/z AS INT))))",
+                size_of_null.clone(),
+            ),
+            (
+                "size(concat(array(z), CAST(NULL AS ARRAY<INT>), array(CAST(1/z AS INT))))",
+                size_of_null,
+            ),
+        ] {
+            let sql = format!("SELECT {expr} FROM masks");
+            let actual = rows(&ctx, plan(&ctx, &sql, ansi).await?).await?;
+            assert_eq!(
+                actual,
+                [[expected.clone()], [expected]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
     }
     Ok(())
 }
@@ -172,6 +318,106 @@ async fn slice_selects_rows_before_concat_reports_its_first_failure() -> TestRes
 }
 
 #[tokio::test]
+async fn local_array_concat_skips_lookups_after_a_null() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    let null = "CAST(NULL AS ARRAY<INT>)";
+    for ansi in [true, false] {
+        for lookup in [
+            "element_at(array(1), 0)",
+            "try_element_at(array(1), 0)",
+            "element_at(array(1), 2)",
+        ] {
+            // A column anywhere in the call keeps DataFusion from folding
+            // it as a unit. Its skipped lookup must stay skipped there too.
+            for args in [
+                format!("{null}, array({lookup})"),
+                format!("{null}, array({lookup}), array(z)"),
+                format!("if(z = 0, NULL, array(z)), array({lookup})"),
+            ] {
+                let sql = format!("SELECT concat({args}) FROM VALUES (0) AS t(z)");
+                let physical = plan(&ctx, &sql, ansi).await?;
+                assert!(matches!(
+                    physical.schema().field(0).data_type(),
+                    DataType::List(field) if field.data_type() == &DataType::Int32
+                ));
+                assert_eq!(rows(&ctx, physical).await?, [[None]], "{sql}, ANSI={ansi}");
+            }
+        }
+        let sql = format!(
+            "SELECT concat({null}, array(element_at(array(1), 0))) FROM VALUES (1) t(z) LIMIT 0"
+        );
+        assert!(rows(&ctx, plan(&ctx, &sql, ansi).await?).await?.is_empty());
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn constant_arrays_fold_in_spark_order() -> TestResult {
+    let ctx = masks(false)?;
+    let bad = "array(CAST(1/0 AS INT))";
+    let null = "CAST(NULL AS ARRAY<INT>)";
+    let user_error = "array(CAST(raise_error('oops') AS INT))";
+    // Spark 4.2 folds an all-constant array CONCAT as a unit. With a column
+    // present it first folds independent constants, including those after NULL.
+    for (args, fails) in [
+        (format!("{bad}, {null}"), true),
+        (format!("{null}, {bad}"), false),
+        (format!("array(1), {null}, {bad}"), false),
+        (format!("if(true, {null}, array(1)), {bad}, {null}"), false),
+        (format!("if(false, {null}, array(1)), {bad}, {null}"), true),
+        (format!("array(z), {null}, {bad}"), true),
+        (format!("{null}, array(z), {bad}"), true),
+        (format!("{null}, {bad}, array(z)"), true),
+        (format!("{null}, {user_error}, array(1)"), false),
+        (format!("{null}, {user_error}, {bad}"), true),
+        (format!("{null}, {bad}, {user_error}"), true),
+        (
+            format!("{null}, array(element_at({user_error}, 1)), {bad}"),
+            true,
+        ),
+    ] {
+        let sql = format!("SELECT size(concat({args})) FROM masks");
+        let result = plan(&ctx, &sql, true).await;
+        if fails {
+            let error = result
+                .err()
+                .ok_or_else(|| format!("expected a planning failure for {sql}"))?;
+            assert!(
+                error.to_string().to_lowercase().contains("divide by zero"),
+                "{sql}: {error}"
+            );
+        } else {
+            let physical = result.map_err(|error| format!("{sql}: {error}"))?;
+            assert_eq!(rows(&ctx, physical).await?, [[None], [None]], "{sql}");
+        }
+        let legacy = rows(&ctx, plan(&ctx, &sql, false).await?).await?;
+        assert_eq!(legacy, [[text("-1")], [text("-1")]], "{sql}");
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn join_keys_and_residual_predicates_bind_to_their_own_inputs() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        for condition in [
+            "k = concat(s, CAST(1/z AS INT))",
+            "k < concat(s, CAST((pad + 1)/z AS STRING))",
+            "pad = z AND k < concat(s, CAST(1/z AS STRING))",
+        ] {
+            let sql =
+                format!("SELECT z FROM VALUES ('a1',1) AS l(k,pad) JOIN masks ON {condition}");
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("1")]],
+                "{condition}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn a_filter_evaluates_the_division_only_on_surviving_rows() -> TestResult {
     let ctx = masks(false)?;
     let sql = "SELECT z FROM masks WHERE concat(s, CAST(1/z AS STRING)) = 'a1.0'";
@@ -231,8 +477,16 @@ async fn exact_partition_filters_prune_files_for_unconditional_computations() ->
     .await?;
     for ansi in [true, false] {
         for predicate in [
+            "concat(p + 1, 'x') = '2x'",
+            "concat(p + 1, 'x') = '2x' LIMIT 1",
+            "concat(p + 1, 'x') = '2x' AND z > 0",
+            "concat(p + 1, 'x') = '2x' AND p = 1",
+            "concat('x', p + 1) = 'x2'",
+            "concat('x', p + 1) = 'x2' LIMIT 1",
+            "concat('x', 'y', p + 1) = 'xy2'",
+            "concat('x', p + 1, 'z') = 'x2z'",
             "concat('x', CAST(p AS STRING)) = 'x1'",
-            "concat('x', CAST(p AS STRING)) = 'x1' LIMIT 1",
+            "concat('x', p, p + 1) = 'x12'",
         ] {
             let sql = format!("SELECT z FROM part WHERE {predicate}");
             let physical = plan(&ctx, &sql, ansi).await?;
@@ -258,11 +512,41 @@ async fn exact_partition_filters_prune_files_for_unconditional_computations() ->
             );
             assert_eq!(rows(&ctx, physical).await?, [[text("1")]], "{sql}");
         }
+        // Local safeguard. Spark 4.2.0 raises DIVIDE_BY_ZERO on this CSV
+        // predicate in ANSI mode. Our filter skips 1/p on the NULL row.
+        let sql = "SELECT z FROM part WHERE concat(if(p = 0, NULL, 'a'), 1/p) = 'a1.0'";
+        assert_eq!(
+            rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
+            [[text("1")]]
+        );
         // Optimization can remove the only CONCAT and still leave the scan.
         let sql = "SELECT z FROM part WHERE concat('a','b') = 'ab' AND p = 1";
         assert_eq!(
             rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
             [[text("1")]]
+        );
+    }
+    Ok(())
+}
+
+#[tokio::test]
+async fn aggregate_filters_run_before_their_arguments() -> TestResult {
+    let ctx = masks(false)?;
+    for ansi in [false, true] {
+        // Use distinct divisions so both the argument and the predicate reach
+        // the aggregate. Logical CSE can hoist a shared division before either.
+        let sql = "SELECT max(concat('k', CAST(1/z AS STRING))) FILTER (WHERE z > 0),
+                   count(*) FILTER (WHERE concat(s, CAST(2/z AS STRING)) IS NOT NULL)
+                   FROM masks";
+        assert_eq!(
+            rows(&ctx, plan(&ctx, sql, ansi).await?).await?,
+            [[text("k1.0"), text("1")]]
+        );
+        let grouped = "SELECT concat(s, CAST(1/z AS INT)), count(*) FROM masks
+                       GROUP BY concat(s, CAST(1/z AS INT))";
+        assert_eq!(
+            rows(&ctx, plan(&ctx, grouped, ansi).await?).await?,
+            [[None, text("1")], [text("a1"), text("1")]]
         );
     }
     Ok(())

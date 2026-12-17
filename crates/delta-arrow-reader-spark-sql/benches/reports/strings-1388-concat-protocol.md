@@ -31,9 +31,9 @@ conservative sum bounds both old per-input Utf8 materialization and old Utf8
 output capacity, so bypassing casts cannot turn an old offset failure into
 success. Above-limit cases retain the original failure path.
 
-The [input corpus](../../vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-inputs.json)
+The [input corpus](../../spark-expressions/tests/fixtures/concat-row-cost-1388-inputs.json)
 compares the new invocation directly with a
-[frozen baseline invocation](../../vendor/sail/crates/sail-function/tests/fixtures/concat-row-cost-1388-original.rs)
+[frozen baseline invocation](../../spark-expressions/tests/fixtures/concat-row-cost-1388-original.rs)
 that does not use the new guard. Cover ordinary/Large/View strings, every
 scalar/column combination, NULL in each argument, empty/multibyte/long values,
 all-scalar and zero-row calls, fallback failures and accepted BINARY/List paths.

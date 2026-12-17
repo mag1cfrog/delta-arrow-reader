@@ -111,6 +111,39 @@ async fn nested_concat_in_a_join_key_uses_the_same_input() -> TestResult {
 }
 
 #[tokio::test]
+async fn join_decodes_binary_concat_after_combining_the_bytes() -> TestResult {
+    let ctx = SessionContext::new_with_state(builder(32).build());
+    // C3 A9 encodes one UTF-8 character. Neither half is valid on its own.
+    ctx.register_batch(
+        "bin",
+        RecordBatch::try_from_iter([
+            (
+                "x",
+                Arc::new(BinaryArray::from(vec![&[0xc3][..], b"a"])) as ArrayRef,
+            ),
+            (
+                "y",
+                Arc::new(BinaryArray::from(vec![&[0xa9][..], b"b"])) as ArrayRef,
+            ),
+        ])?,
+    )?;
+    for suffix in ["1", "'1'"] {
+        let sql = format!(
+            "SELECT pad FROM VALUES ('é1', 42) AS l(k, pad)
+             JOIN bin ON k = concat(concat(x, y), {suffix})"
+        );
+        for ansi in [false, true] {
+            assert_eq!(
+                rows(&ctx, plan(&ctx, &sql, ansi).await?).await?,
+                [[text("42")]],
+                "{sql}, ANSI={ansi}"
+            );
+        }
+    }
+    Ok(())
+}
+
+#[tokio::test]
 async fn earlier_nulls_skip_only_later_failures() -> TestResult {
     for size in [1, 32] {
         let ctx = SessionContext::new_with_state(builder(size).build());

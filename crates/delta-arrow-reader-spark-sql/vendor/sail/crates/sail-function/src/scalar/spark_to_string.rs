@@ -107,7 +107,7 @@ define_to_string_udf!(
 
 // [Credit]: <https://github.com/apache/arrow-rs/blob/main/arrow-cast/src/cast/string.rs>
 
-pub(super) fn value_to_string<O: OffsetSizeTrait>(array: &dyn Array) -> Result<ArrayRef> {
+pub fn value_to_string<O: OffsetSizeTrait>(array: &dyn Array) -> Result<ArrayRef> {
     let mut builder = GenericStringBuilder::<O>::new();
     let formatter = ArrayFormatter::try_new(array)?;
     let nulls = array.nulls();

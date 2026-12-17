@@ -2153,10 +2153,10 @@ fn substring_logical_visibility_and_runtime_lowering_do_not_invoke_operands()
     use std::sync::Arc;
     use std::sync::atomic::{AtomicUsize, Ordering};
 
+    use crate::function::SparkConcat;
     use datafusion::arrow::datatypes::{Field, Schema};
     use datafusion_expr::simplify::{ExprSimplifyResult, SimplifyContext};
     use datafusion_expr::{Expr, ScalarUDFImpl, Volatility, col, create_udf};
-    use sail_function::scalar::collection::spark_concat::SparkConcat;
 
     use crate::function::common::drop_inherited_column_metadata;
 

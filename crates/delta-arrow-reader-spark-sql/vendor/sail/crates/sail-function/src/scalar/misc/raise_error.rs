@@ -56,6 +56,10 @@ impl RaiseError {
         }
     }
 
+    pub fn is_user_error(&self) -> bool {
+        self.kind == RaiseErrorKind::User
+    }
+
     pub fn is_array_index_error(&self) -> bool {
         self.kind == RaiseErrorKind::ArrayIndex
     }
