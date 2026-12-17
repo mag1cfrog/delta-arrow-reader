@@ -3398,11 +3398,28 @@ The result-field declaration stays in place in each path.
 
 ### Positive literal BIGINT array lookup (#1410)
 
-ELEMENT_AT and TRY_ELEMENT_AT look up a positive literal index that fits INT
-in a BIGINT List or LargeList column in one pass through offsets and child values.
+ELEMENT_AT and TRY_ELEMENT_AT look up a positive INT literal in a BIGINT
+List or LargeList column in one pass through offsets and child values.
 Strict lookup returns a prefix and the original bounds error at the first
-out-of-bounds row. Other indexes, expressions, storage and element types
-retain the existing lowering.
+out-of-bounds row. The [resolver](vendor/sail/crates/sail-plan/src/function/scalar/collection.rs)
+accepts INT array indexes and widens TINYINT and SMALLINT to INT.
+BIGINT, untyped NULL and non-integer indexes fail during resolution.
+A typed NULL INT index remains valid. Map keys follow their own lookup rules.
+
+The [general array lookup](vendor/sail/crates/sail-plan/src/function/scalar/collection/array_element_at.rs)
+uses the existing DataFusion selection and error prefix hooks in staging.
+It reads each array and index once and gathers the selected values with
+Arrow `take`. Keep this local adapter when refreshing Sail. The
+[CONCAT cases](docs/decisions/2076-concat-join.md#when-a-literal-null-can-replace-the-call)
+distinguish constant array failures, skipped lookups and SQL `raise_error`.
+The [local array CONCAT adapter](vendor/sail/crates/sail-plan/src/expression_errors/local_concat.rs)
+uses the shared evaluator when checking `VALUES` and keeps skipped
+lookups out of subsequent constant folding. Keep it with the planning
+adapter when refreshing Sail. The planner propagates empty inputs
+through scalar subqueries before checking constant lookups.
+The [array fixtures](tests/array_access/element_at_ansi.rs)
+cover type rejection and the [execution tests](tests/concat_execution.rs)
+cover reachability.
 
 ### Inner-array validity in FLATTEN (#1410)
 
