@@ -20,34 +20,6 @@ use datafusion::physical_expr::{
 };
 use datafusion::physical_expr_common::utils::scatter;
 
-/// Evaluate operands from left to right. The original UDF assembles
-/// the result after we have decided which rows need each operand.
-#[derive(Debug)]
-pub struct ShortCircuitOnNullExpr {
-    /// The function to call on rows where every argument has a value.
-    udf: Arc<ScalarUDF>,
-    /// Argument expressions in the order Spark evaluates them.
-    inputs: Vec<Arc<dyn PhysicalExpr>>,
-    /// The result type and nullability, even when every row is skipped.
-    output: FieldRef,
-    /// DataFusion settings from the original function call.
-    options: Arc<ConfigOptions>,
-}
-
-impl ShortCircuitOnNullExpr {
-    /// Bind a row-wise function that returns NULL on any NULL input.
-    /// The caller must ensure that later operands can be skipped and that
-    /// the function can run on just the rows with all arguments present.
-    pub fn from_call(call: &ScalarFunctionExpr, schema: &Schema) -> Result<Self> {
-        Ok(Self {
-            udf: Arc::new(call.fun().clone()),
-            inputs: call.args().to_vec(),
-            output: call.return_field(schema)?,
-            options: Arc::new(call.config_options().clone()),
-        })
-    }
-}
-
 /// Evaluates each argument for the rows that still need it.
 ///
 /// If an argument returns NULL for a row, later arguments skip that row.
@@ -199,68 +171,33 @@ fn expand(value: ColumnarValue, rows: usize) -> Result<ArrayRef> {
     value.into_array_of_size(rows)
 }
 
-impl PartialEq for ShortCircuitOnNullExpr {
-    fn eq(&self, other: &Self) -> bool {
-        self.udf == other.udf && self.inputs == other.inputs && self.output == other.output
-    }
-}
-
-impl Eq for ShortCircuitOnNullExpr {}
-
-impl Hash for ShortCircuitOnNullExpr {
-    fn hash<H: Hasher>(&self, state: &mut H) {
-        self.udf.hash(state);
-        self.inputs.hash(state);
-        self.output.hash(state);
-    }
-}
-
-impl fmt::Display for ShortCircuitOnNullExpr {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "ShortCircuitOnNullExpr[{}](", self.udf.name())?;
-        for (index, argument) in self.inputs.iter().enumerate() {
-            if index > 0 {
-                write!(f, ", ")?;
-            }
-            write!(f, "{argument}")?;
-        }
-        write!(f, ")")
-    }
-}
-
-impl PhysicalExpr for ShortCircuitOnNullExpr {
-    fn fmt_sql(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        fmt::Display::fmt(self, f)
-    }
-
-    fn return_field(&self, _: &Schema) -> Result<FieldRef> {
-        Ok(self.output.clone())
-    }
-
-    fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
-        self.inputs.iter().collect()
-    }
-
-    fn with_new_children(
-        self: Arc<Self>,
-        inputs: Vec<Arc<dyn PhysicalExpr>>,
-    ) -> Result<Arc<dyn PhysicalExpr>> {
-        Ok(Arc::new(self.with_inputs(inputs)))
-    }
-
-    fn is_volatile_node(&self) -> bool {
-        self.udf.signature().volatility == Volatility::Volatile
-    }
-
-    fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
-        self.evaluate_left_to_right_up_to_first_error(batch, |expr, input| {
-            Ok((expr.evaluate(input)?, input.num_rows()))
-        })
-        .map(ColumnarValue::Array)
-    }
+/// Evaluate operands from left to right. The original UDF assembles
+/// the result after we have decided which rows need each operand.
+#[derive(Debug)]
+pub struct ShortCircuitOnNullExpr {
+    /// The function to call on rows where every argument has a value.
+    udf: Arc<ScalarUDF>,
+    /// Argument expressions in the order Spark evaluates them.
+    inputs: Vec<Arc<dyn PhysicalExpr>>,
+    /// The result type and nullability, even when every row is skipped.
+    output: FieldRef,
+    /// DataFusion settings from the original function call.
+    options: Arc<ConfigOptions>,
 }
 
 impl ShortCircuitOnNullExpr {
+    /// Bind a row-wise function that returns NULL on any NULL input.
+    /// The caller must ensure that later operands can be skipped and that
+    /// the function can run on just the rows with all arguments present.
+    pub fn from_call(call: &ScalarFunctionExpr, schema: &Schema) -> Result<Self> {
+        Ok(Self {
+            udf: Arc::new(call.fun().clone()),
+            inputs: call.args().to_vec(),
+            output: call.return_field(schema)?,
+            options: Arc::new(call.config_options().clone()),
+        })
+    }
+
     /// Rebuild the bound call after an optimizer has rewritten its children.
     pub fn with_inputs(&self, inputs: Vec<Arc<dyn PhysicalExpr>>) -> Self {
         Self {
@@ -358,6 +295,67 @@ impl ShortCircuitOnNullExpr {
             Some(selected_row_mask) => scatter(selected_row_mask, values.as_ref()),
             None => Ok(values),
         }
+    }
+}
+
+impl PhysicalExpr for ShortCircuitOnNullExpr {
+    fn fmt_sql(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        fmt::Display::fmt(self, f)
+    }
+
+    fn return_field(&self, _: &Schema) -> Result<FieldRef> {
+        Ok(self.output.clone())
+    }
+
+    fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
+        self.inputs.iter().collect()
+    }
+
+    fn with_new_children(
+        self: Arc<Self>,
+        inputs: Vec<Arc<dyn PhysicalExpr>>,
+    ) -> Result<Arc<dyn PhysicalExpr>> {
+        Ok(Arc::new(self.with_inputs(inputs)))
+    }
+
+    fn is_volatile_node(&self) -> bool {
+        self.udf.signature().volatility == Volatility::Volatile
+    }
+
+    fn evaluate(&self, batch: &RecordBatch) -> Result<ColumnarValue> {
+        self.evaluate_left_to_right_up_to_first_error(batch, |expr, input| {
+            Ok((expr.evaluate(input)?, input.num_rows()))
+        })
+        .map(ColumnarValue::Array)
+    }
+}
+
+impl PartialEq for ShortCircuitOnNullExpr {
+    fn eq(&self, other: &Self) -> bool {
+        self.udf == other.udf && self.inputs == other.inputs && self.output == other.output
+    }
+}
+
+impl Eq for ShortCircuitOnNullExpr {}
+
+impl Hash for ShortCircuitOnNullExpr {
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.udf.hash(state);
+        self.inputs.hash(state);
+        self.output.hash(state);
+    }
+}
+
+impl fmt::Display for ShortCircuitOnNullExpr {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "ShortCircuitOnNullExpr[{}](", self.udf.name())?;
+        for (index, argument) in self.inputs.iter().enumerate() {
+            if index > 0 {
+                write!(f, ", ")?;
+            }
+            write!(f, "{argument}")?;
+        }
+        write!(f, ")")
     }
 }
 
