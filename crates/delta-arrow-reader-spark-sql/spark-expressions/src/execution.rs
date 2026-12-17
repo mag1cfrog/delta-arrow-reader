@@ -178,7 +178,7 @@ pub struct ShortCircuitOnNullExpr {
     /// The function to call on rows where every argument has a value.
     udf: Arc<ScalarUDF>,
     /// Argument expressions in the order Spark evaluates them.
-    inputs: Vec<Arc<dyn PhysicalExpr>>,
+    arguments: Vec<Arc<dyn PhysicalExpr>>,
     /// The result type and nullability, even when every row is skipped.
     output: FieldRef,
     /// DataFusion settings from the original function call.
@@ -192,16 +192,16 @@ impl ShortCircuitOnNullExpr {
     pub fn from_call(call: &ScalarFunctionExpr, schema: &Schema) -> Result<Self> {
         Ok(Self {
             udf: Arc::new(call.fun().clone()),
-            inputs: call.args().to_vec(),
+            arguments: call.args().to_vec(),
             output: call.return_field(schema)?,
             options: Arc::new(call.config_options().clone()),
         })
     }
 
     /// Rebuild the bound call after an optimizer has rewritten its children.
-    pub fn with_inputs(&self, inputs: Vec<Arc<dyn PhysicalExpr>>) -> Self {
+    pub fn with_arguments(&self, arguments: Vec<Arc<dyn PhysicalExpr>>) -> Self {
         Self {
-            inputs,
+            arguments,
             udf: self.udf.clone(),
             output: self.output.clone(),
             options: self.options.clone(),
@@ -233,10 +233,10 @@ impl ShortCircuitOnNullExpr {
         }
         let mut prefix_rows = Cow::Borrowed(batch);
         let mut evaluator = ArgumentEvaluator::default();
-        let mut args = Vec::with_capacity(self.inputs.len());
-        let mut arg_fields = Vec::with_capacity(self.inputs.len());
+        let mut args = Vec::with_capacity(self.arguments.len());
+        let mut arg_fields = Vec::with_capacity(self.arguments.len());
 
-        for argument in &self.inputs {
+        for argument in &self.arguments {
             let argument_values =
                 evaluator.evaluate(argument.as_ref(), &prefix_rows, &mut evaluate_argument)?;
             if argument_values.len() < prefix_rows.num_rows() {
@@ -308,14 +308,14 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
     }
 
     fn children(&self) -> Vec<&Arc<dyn PhysicalExpr>> {
-        self.inputs.iter().collect()
+        self.arguments.iter().collect()
     }
 
     fn with_new_children(
         self: Arc<Self>,
-        inputs: Vec<Arc<dyn PhysicalExpr>>,
+        arguments: Vec<Arc<dyn PhysicalExpr>>,
     ) -> Result<Arc<dyn PhysicalExpr>> {
-        Ok(Arc::new(self.with_inputs(inputs)))
+        Ok(Arc::new(self.with_arguments(arguments)))
     }
 
     fn is_volatile_node(&self) -> bool {
@@ -332,7 +332,7 @@ impl PhysicalExpr for ShortCircuitOnNullExpr {
 
 impl PartialEq for ShortCircuitOnNullExpr {
     fn eq(&self, other: &Self) -> bool {
-        self.udf == other.udf && self.inputs == other.inputs && self.output == other.output
+        self.udf == other.udf && self.arguments == other.arguments && self.output == other.output
     }
 }
 
@@ -341,7 +341,7 @@ impl Eq for ShortCircuitOnNullExpr {}
 impl Hash for ShortCircuitOnNullExpr {
     fn hash<H: Hasher>(&self, state: &mut H) {
         self.udf.hash(state);
-        self.inputs.hash(state);
+        self.arguments.hash(state);
         self.output.hash(state);
     }
 }
@@ -349,7 +349,7 @@ impl Hash for ShortCircuitOnNullExpr {
 impl fmt::Display for ShortCircuitOnNullExpr {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "ShortCircuitOnNullExpr[{}](", self.udf.name())?;
-        for (index, argument) in self.inputs.iter().enumerate() {
+        for (index, argument) in self.arguments.iter().enumerate() {
             if index > 0 {
                 write!(f, ", ")?;
             }

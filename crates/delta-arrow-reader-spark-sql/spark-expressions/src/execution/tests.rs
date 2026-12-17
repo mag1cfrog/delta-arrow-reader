@@ -32,7 +32,7 @@ fn masked_literals_have_nulls_at_skipped_positions() -> Result<()> {
 }
 
 #[test]
-fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
+fn masked_arguments_reuse_only_the_current_selection() -> Result<()> {
     let batch = RecordBatch::try_from_iter([
         (
             "n",
@@ -116,7 +116,7 @@ fn a_different_kernel_receives_only_the_required_casts() -> Result<()> {
             Ok(ColumnarValue::Array(mul(&values[0], &values[1])?))
         }),
     );
-    let inputs: Vec<Arc<dyn PhysicalExpr>> = vec![
+    let arguments: Vec<Arc<dyn PhysicalExpr>> = vec![
         Arc::new(Column::new("factor", 0)),
         Arc::new(CastExpr::new(
             Arc::new(Column::new("value", 1)),
@@ -126,7 +126,7 @@ fn a_different_kernel_receives_only_the_required_casts() -> Result<()> {
     ];
     let call = ScalarFunctionExpr::try_new(
         Arc::new(product),
-        inputs,
+        arguments,
         batch.schema_ref(),
         Default::default(),
     )?;
