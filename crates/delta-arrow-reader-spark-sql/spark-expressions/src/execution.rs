@@ -53,14 +53,14 @@ impl ShortCircuitOnNullExpr {
 /// Once a row produces NULL, it stays out of the selection. If the number
 /// of selected rows hasn't changed, we can reuse the filtered batch.
 #[derive(Default)]
-struct Selection {
+struct RowsToEvaluate {
     /// A true bit selects the corresponding input row. `None` selects all rows.
     selected_row_mask: Option<BooleanArray>,
     /// The filtered batch, built only when a computed argument needs it.
     selected_batch: Option<RecordBatch>,
 }
 
-impl Selection {
+impl RowsToEvaluate {
     /// Returns true when the mask rules out every row.
     fn is_empty(&self) -> bool {
         self.selected_row_mask
@@ -295,17 +295,18 @@ impl ShortCircuitOnNullExpr {
             return Ok(new_null_array(self.output.data_type(), 0));
         }
         let mut prefix = Cow::Borrowed(batch);
-        let mut selection = Selection::default();
+        let mut rows_to_evaluate = RowsToEvaluate::default();
         let mut args = Vec::with_capacity(self.inputs.len());
         let mut arg_fields = Vec::with_capacity(self.inputs.len());
 
         for input in &self.inputs {
-            let value = selection.evaluate(input.as_ref(), &prefix, &mut evaluate_argument)?;
+            let value =
+                rows_to_evaluate.evaluate(input.as_ref(), &prefix, &mut evaluate_argument)?;
             if value.len() < prefix.num_rows() {
                 retain_successful_prefix(&mut prefix, &mut args, value.len());
             }
-            selection.exclude_null_rows(&value);
-            if value.is_empty() || selection.is_empty() {
+            rows_to_evaluate.exclude_null_rows(&value);
+            if value.is_empty() || rows_to_evaluate.is_empty() {
                 return Ok(new_null_array(self.output.data_type(), prefix.num_rows()));
             }
             args.push(value);
@@ -315,7 +316,7 @@ impl ShortCircuitOnNullExpr {
             args,
             arg_fields,
             prefix.num_rows(),
-            selection.selected_row_mask.as_ref(),
+            rows_to_evaluate.selected_row_mask.as_ref(),
         )
     }
 

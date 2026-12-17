@@ -18,11 +18,11 @@ fn masked_literals_have_nulls_at_skipped_positions() -> Result<()> {
         ScalarValue::Boolean(None),
     ] {
         let input = Literal::new(scalar.clone());
-        let mut selection = Selection {
+        let mut rows_to_evaluate = RowsToEvaluate {
             selected_row_mask: Some(selected_row_mask.clone()),
             selected_batch: None,
         };
-        let output = selection.evaluate(&input, &batch, &mut |_, _| {
+        let output = rows_to_evaluate.evaluate(&input, &batch, &mut |_, _| {
             internal_err!("a literal should not filter the batch")
         })?;
         assert!(output.is_null(0), "{scalar:?}");
@@ -43,19 +43,19 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
             Arc::new(StringArray::from(vec!["a", "b", "c", "d"])) as ArrayRef,
         ),
     ])?;
-    let mut selection = Selection::default();
-    selection.exclude_null_rows(
+    let mut rows_to_evaluate = RowsToEvaluate::default();
+    rows_to_evaluate.exclude_null_rows(
         &(Arc::new(Int32Array::from(vec![None, Some(1), None, Some(2)])) as ArrayRef),
     );
     let column = Column::new("n", 0);
-    let masked = selection.evaluate(&column, &batch, &mut |_, _| {
+    let masked = rows_to_evaluate.evaluate(&column, &batch, &mut |_, _| {
         internal_err!("unexpected callback")
     })?;
     assert_eq!(
         masked.as_ref(),
         &Int32Array::from(vec![None, Some(2), None, Some(4)]) as &dyn Array
     );
-    assert!(selection.selected_batch.is_none());
+    assert!(rows_to_evaluate.selected_batch.is_none());
     let computed = CastExpr::new(Arc::new(column), DataType::Int64, None);
     let mut calls = 0;
     let mut previous = None;
@@ -68,21 +68,21 @@ fn masked_inputs_reuse_only_the_current_selection() -> Result<()> {
         Ok((expr.evaluate(input)?, input.num_rows()))
     };
     for _ in 0..2 {
-        let values = selection.evaluate(&computed, &batch, &mut evaluate)?;
-        selection.exclude_null_rows(&values);
+        let values = rows_to_evaluate.evaluate(&computed, &batch, &mut evaluate)?;
+        rows_to_evaluate.exclude_null_rows(&values);
     }
     assert_eq!(calls, 2);
     // Row 1 in the selected batch is input row 3. If it fails, rows 0 and 2
     // still appear as NULL in the result before the error.
-    let values = selection.evaluate(&computed, &batch, &mut |_, _| {
+    let values = rows_to_evaluate.evaluate(&computed, &batch, &mut |_, _| {
         Ok((ColumnarValue::Scalar(ScalarValue::Int64(Some(2))), 1))
     })?;
     assert_eq!(
         values.as_ref(),
         &datafusion::arrow::array::Int64Array::from(vec![None, Some(2), None]) as &dyn Array
     );
-    selection.exclude_null_rows(&values);
-    assert!(selection.selected_batch.is_none());
+    rows_to_evaluate.exclude_null_rows(&values);
+    assert!(rows_to_evaluate.selected_batch.is_none());
     Ok(())
 }
 
